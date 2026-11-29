@@ -20,6 +20,10 @@ CAT = json.load(open(ROOT + '/app/data/catalog.json'))
 MEDIA = json.load(open(ROOT + '/app/data/media.json'))
 # 공간 장 왼쪽 사진: 공간 id → 사진 주소 — 목차 템플릿(공간별 가치 제안 여정)과 같은 표
 SPACE_PH = json.load(open(ROOT + '/build/toc/space_photos.json'))
+# 표지 · 간지 · 목차 사진으로 쓸 수 있다고 사진을 보고 승인한 그 업종 현장 사진 (세부 업종 → 주소, 좋은 순) — 있으면 이것만 쓴다
+APPROVED = json.load(open(HERE + '/venue_photos.json')) if os.path.exists(HERE + '/venue_photos.json') else {}
+NEUTRAL_COVERS = [('GEN', '도시 야경'), ('OF', '유리 외벽 건물'), ('FN', '도심 빌딩 숲')]
+BAD_CUTS = json.load(open(ROOT + '/app/web/src/domain/templates/scenario_image_fixes.json')).get('replace', {})
 MEDIA_LABEL = {g[0]: g[2] for c in MEDIA['case'].values() for g in c.get('g', [])}
 CASE = {str(c['id']): c for c in CAT['cases']}
 IND_CASES = {}
@@ -206,10 +210,10 @@ DIMS = json.load(open(ROOT + '/app/data/picture_dims.json'))
 VENUE_WORDS = {
     'fb_qsr': '패스트푸드 버거 드라이브스루 퀵서비스 주문 키오스크 메뉴보드', 'fb_cafe': '카페 베이커리 커피 빵 쇼케이스 메뉴보드', 'fb_rest': '레스토랑 식당 다이닝 테이블 주방',
     'rt_mall': '백화점 쇼핑몰 면세점 아트리움', 'rt_hyper': '대형마트 마트 슈퍼 SSM 신선식품 계산대 진열대', 'rt_flag': '플래그십 쇼룸 전시장 브랜드 매장 체험존',
-    'rt_small': '편의점 약국 소형 매장 계산대 진열대', 'sv_unmanned': '스터디카페 PC방 무인매장 무인 열람실', 'sv_screen': '스크린골프 골프 타석 시뮬레이터 실내 스포츠',
+    'rt_small': '편의점 약국 소형 매장 계산대 진열대', 'sv_unmanned': '스터디카페 PC방 무인매장 무인 열람실 게임', 'sv_screen': '스크린골프 골프 타석 시뮬레이터 실내 스포츠',
     'sv_laundry': '빨래방 코인세탁 세탁 건조기 세탁기', 'sv_beauty': '미용실 헤어 뷰티 살롱 피부관리 네일', 'ht_large': '호텔 리조트 객실 로비 연회장',
     'ht_mid': '호텔 비즈니스호텔 객실 로비 조식', 'ht_stay': '레지던스 풀빌라 스테이 객실 거실 침실', 'tp_park': '테마파크 놀이공원 어트랙션 관광지 공연장',
-    'tp_museum': '박물관 미술관 전시관 갤러리 전시실 전시', 'vn_stadium': '경기장 야구장 축구장 아레나 관중석 전광판 스타디움', 'vn_cinema': '영화관 극장 상영관 공연장 공연홀 스크린 객석',
+    'tp_museum': '박물관 미술관 전시관 갤러리 전시실 전시', 'vn_stadium': '경기장 야구장 축구장 아레나 관중석 전광판 스타디움', 'vn_cinema': '영화관 극장 상영관 공연장 공연홀 객석',
     'sf_fitness': '피트니스 헬스 스포츠센터 체육관 운동 골프클럽', 'ad_ooh': '옥외 광고 전광판 외벽 미디어 파사드 버스정류장 사이니지', 'of_hq': '사옥 본사 오피스 사무실 회의실 로비',
     'of_sme': '오피스 사무실 회의실 업무 공간', 'of_cowork': '공유오피스 오피스 라운지 미팅룸 코워킹', 'rs_apt': '아파트 세대 거실 주방 단지 모델하우스',
     'rs_officetel': '오피스텔 원룸 스튜디오 세탁실 임대주택', 'rs_senior': '시니어 실버타운 요양 레지던스 어르신', 'id_partner': '인테리어 가구 빌트인 쇼룸 키친 주방 갤러리',
@@ -246,6 +250,30 @@ SPACE_EXTRA = {
 }
 # 사진이 적은 세부 업종이 공간 말이 맞을 때 빌려 쓸 수 있는 다른 업종 (군부대의 행정실 · 상황실 = 오피스 · 공공 사진)
 ALSO_IND = {'mi_military': ('OF',), 'sv_beauty': ('RT',), 'fn_hq': ('OF',), 'fn_bank': ('OF',), 'mf_logistics': ('RT',), 'rg_church': ('ED',), 'rs_senior': ('MD',), 'md_ltc': ('RS',)}
+# 비전 판독의 장소 종류 → 그 장소가 맞는 업종 (composer pictures.PLACE 와 같은 기준). 표에 없는 장소(로비 · 외관 · 사무실 · 기타 …)는 업종과 무관
+PLACE_IND = {
+    '카페·베이커리': {'FB', 'SV'}, '패스트푸드·퀵서비스': {'FB'}, '레스토랑·식당': {'FB', 'HT'}, '대형마트·슈퍼': {'RT'}, '백화점·쇼핑몰': {'RT', 'AD'},
+    '브랜드 매장·쇼룸': {'RT', 'OE', 'ID'}, '편의점·소형 매장': {'RT', 'SV'}, '전통시장': set(), '호텔 로비·프런트': {'HT'}, '호텔 객실': {'HT'},
+    '연회장·행사장': {'HT', 'VN', 'OF', 'RG'}, '교실·강의실': {'ED'}, '병원·의료': {'MD'}, '공장·물류': {'MF'}, '은행·금융': {'FN'},
+    '공공기관·교통': {'PB'}, '경기장·공연장·영화관': {'VN', 'TP', 'RG', 'MB'}, '전시·박물관·테마파크': {'TP'}, '주거(거실·주방·침실)': {'RS', 'ID'},
+}
+# 기관 덱(청사 · 부대 · 은행 · 본사 · 병원 · 공장 · 학교)은 사무실 · 회의실 · 로비 사진을 업종 사진이 모자랄 때 쓸 수 있다
+OFFICE_LIKE = {'PB', 'MI', 'FN', 'OF', 'MD', 'MF', 'ED', 'OE', 'RG', 'MB'}
+NEUTRAL_PLACES = {'사무실', '회의실', '건물 로비·라운지'}
+# 장소 종류만으로는 가릴 수 없는 업종(교회 = 강당 · 연회장, 방송 = 스튜디오) — 판독 문장에 그 업종의 말이 있어야 한다
+SHOWS_REQUIRED = {'RG', 'MB'}
+# 교회 사진이 몇 장뿐 — 교육관 · 친교실 · 강당으로 읽히는 교실 · 연회장 · 공연장 사진까지 (DECK_NOT 이 대학 · 경기장 · 영화관을 뺀다)
+NEUTRAL_EXTRA = {'rg_church': {'교실·강의실', '연회장·행사장', '경기장·공연장·영화관'}}
+# 그 덱에서만 빼는 장면 (교회 덱의 축구장 · 대학 PC실, 방송 덱의 방송통신대 시험장)
+DECK_NOT = {'rg_church': re.compile(r'축구|야구|경기장|스타디움|영화|극장|상영|PC|컴퓨터|도서관|대학|매장|식당|레스토랑|카페'),
+            'mb_studio': re.compile(r'대학|학생|시험|교실|도서관|홈시어터|거실')}
+# 판독 문장 · 설명에 이런 말이 있으면 표지 · 간지 · 목차 사진으로 쓰지 않는다 (덱 자기 업종의 말은 예외) — 다른 업종의 화면 · 매장 · 시설이 분명하다
+NOT_VENUE_TERMS = ['미래교실', '교통정보', '경찰', '휴대폰 매장', '통신 매장', '스마트폰 광고', '빨래방', '코인 ?세탁', '세탁기들', '쇼룸', '모델하우스', '경마', '공항', 'PC방', '게임', '정유', '플랜트', '화학', '술집', '주점', '바 카운터', '술병', '기차', '열차', '홈시어터', '리클라이너', '수영장', '풀사이드', '자동차 전시', '자동차', '동물', '반려', '방송통신대', '시뮬레이터', 'IBM', '레고', 'LEGO']
+
+
+def not_venue(text, own):
+    """판독 · 설명에 다른 업종이 분명한 말이 있다 — 이 덱 업종의 말(own)과 겹치는 말은 빼고(PC방 덱의 PC방)"""
+    return any(t in text for t in NOT_VENUE_TERMS if not any(t in w or w in t for w in own))
 PH_IND = {pre: g for g, pre in PH.items() if g == g.upper() and g not in ('SF', 'RG', 'MB', 'MI')}
 SOURCE_DESC = {}
 for _md in ('src/fill_sources.md', 'src/photo_sources.md'):
@@ -484,6 +512,7 @@ def build_vertical(v):
             if alt:
                 space_img[sp['id']] = img(alt['src'], alt['name'])
                 show(alt['src'])
+                show(src_)  # 원래 공간 사진은 상세 구성(toc_content)의 공간 장에 그대로 나온다 — 간지 · 목차에 다시 뽑히지 않게
                 continue
         space_img[sp['id']] = space_photo(sp)
         show(src_)
@@ -526,6 +555,17 @@ def build_vertical(v):
         own = any(w in t for w in strong)
         if not own and any(w in t for w in sib): return False   # another venue of the same industry
         if (p.get('ind') or '') != ind and not own: return False  # another industry's photo only when it names this venue
+        # 설명 글의 낱말만 맞는 사진(인테리어 '갤러리' 쇼룸이 박물관 덱에, 'AI 미래교실 … 스크린'이 영화관 덱에)은 빼고 —
+        # 비전 판독이 본 장소 종류가 이 업종의 장소이거나, 업종과 무관한 장소(로비 · 외관 …)면 판독 문장 자체에 이 업종의 말이 있어야 한다
+        f = FACTS.get(p['src']) or {}
+        place = f.get('place') or ''
+        seen = f.get('shows') or ''
+        if ind in SHOWS_REQUIRED and not any(w in seen for w in strong | space_w): return False
+        if vid in DECK_NOT and DECK_NOT[vid].search(seen + ' ' + t): return False
+        if place in PLACE_IND:
+            if ind not in PLACE_IND[place]: return False
+        elif not any(w in seen for w in strong | space_w): return False
+        if not_venue(seen, strong): return False
         return True
     photos, ids = [], set()
     known = ph_all() + all_case_photos()
@@ -537,12 +577,39 @@ def build_vertical(v):
     def usable_photo(p):
         f = FACTS.get(p['src'])
         return bool(f) and f.get('kind') == 'photo' and f.get('place') != '제품·화면만' and f.get('quality') != 'low' and not NEVER.search(photo_text(p))
-    tier2 = [p for cid in cases for p in case_photos(cid) if usable_photo(p)]
+    # 모든 예비 단계에도 장소 규칙: 판독한 장소 종류가 이 업종의 장소이거나(표에 있는 장소), 중립 장소(사무실 · 회의실 · 로비 —
+    # 청사 · 부대 · 은행 · 본사 같은 기관 덱에서만)여야 하고, 다른 업종이 분명한 장면(NOT_VENUE)은 어느 단계에서도 쓰지 않는다
+    neutral = (NEUTRAL_PLACES if ind in OFFICE_LIKE else set()) | NEUTRAL_EXTRA.get(vid, set())
+    def place_ok(p):
+        f = FACTS.get(p['src']) or {}
+        place = f.get('place') or ''
+        if not_venue((f.get('shows') or '') + ' ' + (p.get('name') or ''), strong): return False
+        if vid in DECK_NOT and DECK_NOT[vid].search((f.get('shows') or '') + ' ' + photo_text(p)): return False
+        if place in neutral: return True
+        if ind in SHOWS_REQUIRED and not any(w in (f.get('shows') or '') for w in strong | space_w): return False
+        if place in PLACE_IND: return ind in PLACE_IND[place]
+        return place in neutral or any(w in (f.get('shows') or '') for w in strong | space_w)
+    tier2 = [p for cid in cases for p in case_photos(cid) if usable_photo(p) and place_ok(p)]
     also = ALSO_IND.get(vid, ())
-    tier3 = sorted([p for p in known if plain_photo(p) and not any(w in photo_text(p) for w in sib)
+    tier3 = sorted([p for p in known if plain_photo(p) and place_ok(p) and not any(w in photo_text(p) for w in sib)
                     and ((p.get('ind') or '') == ind or (p.get('ind') or '') in also) and rel(p) > 0], key=lambda p: (-rel(p), -photo_width(p)))
     tier4 = [{'src': f'img/cover/{ind}.jpg', 'name': f'{GROUPS.get(group, group)} 대표 사진', 'w': 1600}]
-    tier5 = sorted([p for p in known if (p.get('ind') or '') in also and plain_photo(p) and not any(w in photo_text(p) for w in sib)], key=lambda p: -photo_width(p))
+    tier5 = sorted([p for p in known + facts_photos({q['src'] for q in known}) if plain_photo(p) and place_ok(p) and not any(w in photo_text(p) for w in sib)
+                    and ((FACTS.get(p['src']) or {}).get('place') in neutral or (p.get('ind') or '') in (ind,) + tuple(also))], key=lambda p: -photo_width(p))
+
+    if vid in APPROVED:
+        # 비전 판독의 장소 분류(대학 PC실 = 사무실, 스크린골프 = 경기장 …)로는 다른 업종 사진이 계속 섞여 — 사진을 보고 승인한 목록만 쓴다
+        byid = {q['src']: q for q in known + facts_photos({q['src'] for q in known})}
+        photos = [byid.get(src) or {'src': src, 'name': (FACTS.get(src) or {}).get('shows') or '', 'kind': 'fact', 'ind': ind} for src in APPROVED[vid]]
+        # 승인 사진이 모자라면: 업종이 드러나지 않는 도시 · 건물 사진 → 이 덱 제품의 공식 컷 (다른 업종 현장은 쓰지 않는다)
+        tier2, tier3, tier5 = [], [], []
+        tier4 = [{'src': f'img/cover/{c}.jpg', 'name': n, 'w': 1600} for c, n in NEUTRAL_COVERS]
+        deck_products = [k for sp in vp['spaces'] for k in sp['products']]
+        cuts, cut_used = [], set()
+        for k in dict.fromkeys(deck_products):
+            src = prod.image_of(k) if k in prod.P else None
+            src = (BAD_CUTS.get(src) or {}).get('src', src) if src else None
+            if src: cuts.append({'src': src, 'name': prod.P[k][1], 'w': 1600, 'cut': True})
 
     def photo(min_w=360, prefer=()):
         """the best photo of this venue the deck has not shown yet (prefer = words of the chapter the slot stands for)"""
@@ -557,7 +624,13 @@ def build_vertical(v):
                 show(best[1]['src'])
                 return img(best[1]['src'], best[1]['name'])
         if min_w > 360: return photo(360, prefer)
-        raise ValueError(f'{vid}: 표지 · 목차 · 간지에 쓸 이 업종 사진이 모자랍니다')
+        if vid in APPROVED:
+            # 제품 컷은 반복 금지의 예외 — 다른 장에 나온 컷이어도 되고, 표지 · 간지 · 목차끼리만 겹치지 않게
+            for p in cuts:
+                if p['src'] not in cut_used:
+                    cut_used.add(p['src'])
+                    return img(p['src'], p['name'], 'contain')
+        raise ValueError(f'{vid}: 표지 · 목차 · 간지에 쓸 이 업종 사진이 모자랍니다 (단계별 후보 {[len(t) for t in (photos, tier2, tier3, tier4, tier5)]} · 이미 쓴 사진 {len(shown)})')
 
     # ---------------- pages (computed after assembly; placeholders first)
     D = Deck(v)
@@ -622,7 +695,7 @@ def build_vertical(v):
             if unseen(p['src']):
                 show(p['src'])
                 return img(p['src'], f"{p['name']} · {CASE[next(c for c in cases if p in case_photos(c) + case_details(c))]['cust']}")
-        same = [p for p in photos if p.get('case') and p['case'] not in cases and unseen(p['src']) and photo_width(p) >= min_w]
+        same = [] if vid in APPROVED else [p for p in photos if p.get('case') and p['case'] not in cases and unseen(p['src']) and photo_width(p) >= min_w]
         if same:
             show(same[0]['src'])
             return img(same[0]['src'], f"{same[0]['name']} · {same[0]['cust']}")

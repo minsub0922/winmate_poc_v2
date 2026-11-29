@@ -1,6 +1,18 @@
 {
  "about": "같은 그림이 한 시나리오 안에서 두 번 나오지 않게 바꾼 이미지 — app/scripts/dedupe_scenario_images.mjs가 만든다(직접 고치지 않음). swaps: 시나리오 → 장(0부터) → 이미지 칸 → { f 레이아웃, from 원래 주소(레이아웃 자체 사진이면 null), to 바꾼 값 } · kept: 바꿀 그림이 없어 남긴 반복.",
  "swaps": {
+  "bs05": {
+   "5": {
+    "1": {
+     "f": "L_PH_SS_TP_A",
+     "from": "img/media/g1.json#702",
+     "to": {
+      "src": "img/media/g1.json#704",
+      "name": "테마파크 입구 앞 조형물과 광장 · 뽀로로앤타요 테마파크 제주"
+     }
+    }
+   }
+  },
   "bs14": {
    "8": {
     "4": {
@@ -44,14 +56,6 @@
       "src": "img/prod/g02.json#113",
       "name": "무풍 1Way 카세트 · 무풍 1Way 왼쪽 측면"
      }
-    },
-    "3": {
-     "f": "L_VS_MAP_6",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#57",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 정면"
-     }
     }
    }
   },
@@ -63,14 +67,6 @@
      "to": {
       "src": "img/prod/g02.json#113",
       "name": "무풍 1Way 카세트 · 무풍 1Way 왼쪽 측면"
-     }
-    },
-    "1": {
-     "f": "L_VS_MAP_6",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#57",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 정면"
      }
     }
    },
@@ -271,18 +267,6 @@
     }
    }
   },
-  "bs_v_knowledge_industry_center_1": {
-   "6": {
-    "5": {
-     "f": "L_VS_MAP_7",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#57",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 정면"
-     }
-    }
-   }
-  },
   "bs_v_knowledge_industry_center_2": {
    "4": {
     "0": {
@@ -461,29 +445,9 @@
       "name": "상업용 세탁 · 건조기 · WF18A9100KV 오른쪽 45도"
      }
     }
-   },
-   "11": {
-    "2": {
-     "f": "L_PH_SF_B",
-     "from": "img/media/g1.json#267",
-     "to": {
-      "src": "img/media/g1.json#262",
-      "name": "교통서비스센터 대형 비디오월과 관제 화면 · 인천대교 고속도로 교통서비스센터"
-     }
-    }
    }
   },
   "bs_v_smart_factory_1": {
-   "6": {
-    "5": {
-     "f": "L_VS_MAP_7",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#57",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 정면"
-     }
-    }
-   },
    "8": {
     "0": {
      "f": "L_VS_SPACE",
@@ -523,14 +487,6 @@
      "to": {
       "src": "img/prod/g02.json#120",
       "name": "무풍 4Way 카세트 · 무풍 4Way 측면 바람문 열림"
-     }
-    },
-    "2": {
-     "f": "L_VS_MAP_5",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#58",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 오른쪽 측면"
      }
     }
    },
@@ -767,14 +723,6 @@
      "to": {
       "src": "img/prod/g02.json#119",
       "name": "무풍 4Way 카세트 · 무풍 4Way 측면"
-     }
-    },
-    "2": {
-     "f": "L_VS_MAP_5",
-     "from": "img/prod/g07.json#56",
-     "to": {
-      "src": "img/prod/g07.json#57",
-      "name": "비스포크 AI 공기청정기 · Infinite AI 공기청정기   에센셜 베이지 팝업 청정부스터 열린 정면"
      }
     }
    },
@@ -1322,9 +1270,9 @@
    }
   },
   "bs_std_sv_unmanned": {
-   "6": {
-    "1": {
-     "f": "L_VS_CORE_1",
+   "1": {
+    "3": {
+     "f": "L_VS_TOC",
      "from": "img/bs/p-qm55c.png",
      "to": {
       "src": "img/prod/g07.json#156",
@@ -1426,19 +1374,17 @@
    }
   },
   "bs_std_sv_laundry": {
-   "6": {
+   "1": {
     "0": {
-     "f": "L_VS_CORE_1",
+     "f": "L_VS_TOC",
      "from": "img/prod/g07.json#4",
      "to": {
       "src": "img/prod/g07.json#3",
       "name": "상업용 세탁기 · WF18A9100KV 오른쪽 45도"
      }
-    }
-   },
-   "7": {
-    "1": {
-     "f": "L_VS_CORE_2",
+    },
+    "3": {
+     "f": "L_VS_TOC",
      "from": "img/prod/g00.json#1",
      "to": {
       "src": "img/prod/g00.json#2",
@@ -1489,20 +1435,30 @@
   },
   "bs_std_sv_beauty": {
    "5": {
-    "0": {
-     "f": "L_VS_NEEDS",
-     "from": "img/prod/g01.json#137",
-     "to": {
-      "src": "img/prod/g01.json#136",
-      "name": "360 냉난방 · 360 정면 원형패널"
-     }
-    },
     "1": {
      "f": "L_VS_NEEDS",
      "from": "img/prod/g00.json#1",
      "to": {
+      "src": "img/prod/g00.json#2",
+      "name": "비즈니스TV · 비즈니스TV 좌측면 45도"
+     }
+    }
+   },
+   "7": {
+    "0": {
+     "f": "L_VS_CORE_2",
+     "from": "img/prod/g00.json#1",
+     "to": {
       "src": "img/prod/g00.json#0",
       "name": "비즈니스TV · 비즈니스TV 정면"
+     }
+    },
+    "1": {
+     "f": "L_VS_CORE_2",
+     "from": "img/bs/p-sm-x930.png",
+     "to": {
+      "src": "img/prod/g02.json#202",
+      "name": "갤럭시 탭 S11 울트라 5G · 갤럭시 탭 S11 울트라 5G 그레이 정면"
      }
     }
    },
@@ -1521,8 +1477,8 @@
      "f": "L_VS_SPACE",
      "from": "img/prod/g01.json#137",
      "to": {
-      "src": "img/prod/g01.json#135",
-      "name": "360 냉난방 · 360 정면 사각패널"
+      "src": "img/prod/g01.json#136",
+      "name": "360 냉난방 · 360 정면 원형패널"
      }
     }
    },
@@ -1543,6 +1499,16 @@
      "to": {
       "src": "img/prod/g06.json#210",
       "name": "AI 세탁기 21kg · 그랑데 드럼 세탁기 AI 25kg 첫번째 이미지"
+     }
+    }
+   },
+   "14": {
+    "0": {
+     "f": "L_VS_MAP_3",
+     "from": "img/prod/g01.json#137",
+     "to": {
+      "src": "img/prod/g01.json#135",
+      "name": "360 냉난방 · 360 정면 사각패널"
      }
     }
    }
@@ -2014,6 +1980,16 @@
    }
   },
   "bs_std_sf_fitness": {
+   "1": {
+    "2": {
+     "f": "L_VS_TOC",
+     "from": "img/prod/g00.json#109",
+     "to": {
+      "src": "img/prod/g00.json#108",
+      "name": "호텔 TV HU8000F 시리즈 · 호텔 TV HU8000F 시리즈 정면"
+     }
+    }
+   },
    "5": {
     "0": {
      "f": "L_VS_NEEDS",
@@ -2055,8 +2031,8 @@
      "f": "L_VS_CORE_2",
      "from": "img/prod/g00.json#109",
      "to": {
-      "src": "img/prod/g00.json#108",
-      "name": "호텔 TV HU8000F 시리즈 · 호텔 TV HU8000F 시리즈 정면"
+      "src": "img/prod/g00.json#110",
+      "name": "호텔 TV HU8000F 시리즈 · 호텔 TV HU8000F 시리즈 좌측 45도"
      }
     }
    },
@@ -2079,14 +2055,6 @@
     }
    },
    "16": {
-    "0": {
-     "f": "L_VS_MAP_5",
-     "from": "img/prod/g00.json#109",
-     "to": {
-      "src": "img/prod/g00.json#110",
-      "name": "호텔 TV HU8000F 시리즈 · 호텔 TV HU8000F 시리즈 좌측 45도"
-     }
-    },
     "1": {
      "f": "L_VS_MAP_5",
      "from": "img/prod/g07.json#39",
@@ -2562,6 +2530,16 @@
    }
   },
   "bs_std_rs_senior": {
+   "8": {
+    "1": {
+     "f": "L_VS_CORE_3",
+     "from": "img/prod/g00.json#144",
+     "to": {
+      "src": "img/prod/g00.json#146",
+      "name": "2025 QLED 4K QF7S (138cm) · 2025 QLED 4K QF7S   세번째 이미지이며, 거실 벽에 TV가 설치되어 있으며 화면에는 여러가지 색상의 풍선이 보이는 라이프스타일 컷입니다."
+     }
+    }
+   },
    "11": {
     "0": {
      "f": "L_VS_SPACE",
@@ -2896,6 +2874,16 @@
      }
     }
    },
+   "11": {
+    "0": {
+     "f": "L_VS_SPACE",
+     "from": "img/bs/p-qm55c.png",
+     "to": {
+      "src": "img/prod/g07.json#156",
+      "name": "스마트 사이니지 QM55C · 단독형 UHD M 시리즈 정면"
+     }
+    }
+   },
    "12": {
     "0": {
      "f": "L_VS_SPACE",
@@ -2907,14 +2895,6 @@
     }
    },
    "18": {
-    "0": {
-     "f": "L_VS_MAP_7",
-     "from": "img/bs/p-qm55c.png",
-     "to": {
-      "src": "img/prod/g07.json#156",
-      "name": "스마트 사이니지 QM55C · 단독형 UHD M 시리즈 정면"
-     }
-    },
     "1": {
      "f": "L_VS_MAP_7",
      "from": "img/prod/g03.json#38",
@@ -3001,14 +2981,6 @@
   },
   "bs_std_mi_military": {
    "5": {
-    "0": {
-     "f": "L_VS_NEEDS",
-     "from": "img/prod/g01.json#137",
-     "to": {
-      "src": "img/prod/g01.json#136",
-      "name": "360 냉난방 · 360 정면 원형패널"
-     }
-    },
     "2": {
      "f": "L_VS_NEEDS",
      "from": "img/prod/g04.json#157",
@@ -3026,6 +2998,14 @@
       "src": "img/media/g0.json#342",
       "name": "실외기·실내기와 터치중앙제어기 구성도 · SAC 제어 시스템"
      }
+    },
+    "1": {
+     "f": "L_VS_CORE_1",
+     "from": "img/prod/g06.json#212",
+     "to": {
+      "src": "img/prod/g06.json#210",
+      "name": "AI 세탁기 21kg · 그랑데 드럼 세탁기 AI 25kg 첫번째 이미지"
+     }
     }
    },
    "11": {
@@ -3033,8 +3013,8 @@
      "f": "L_VS_SPACE",
      "from": "img/prod/g01.json#137",
      "to": {
-      "src": "img/prod/g01.json#135",
-      "name": "360 냉난방 · 360 정면 사각패널"
+      "src": "img/prod/g01.json#136",
+      "name": "360 냉난방 · 360 정면 원형패널"
      }
     }
    },
@@ -3055,6 +3035,24 @@
      "to": {
       "src": "img/prod/g04.json#158",
       "name": "A3 컬러 디지털 복합기 MX9 시리즈 40 ppm SL-G409X · 제품 측면"
+     }
+    }
+   },
+   "15": {
+    "0": {
+     "f": "L_VS_MAP_4",
+     "from": "img/prod/g01.json#137",
+     "to": {
+      "src": "img/prod/g01.json#135",
+      "name": "360 냉난방 · 360 정면 사각패널"
+     }
+    },
+    "3": {
+     "f": "L_VS_MAP_4",
+     "from": "img/prod/g00.json#144",
+     "to": {
+      "src": "img/prod/g00.json#146",
+      "name": "2025 QLED 4K QF7S (138cm) · 2025 QLED 4K QF7S   세번째 이미지이며, 거실 벽에 TV가 설치되어 있으며 화면에는 여러가지 색상의 풍선이 보이는 라이프스타일 컷입니다."
      }
     }
    }
@@ -3232,9 +3230,9 @@
    }
   },
   "bs_std_md_clinic": {
-   "5": {
-    "0": {
-     "f": "L_VS_NEEDS",
+   "1": {
+    "2": {
+     "f": "L_VS_TOC",
      "from": "img/prod/g00.json#1",
      "to": {
       "src": "img/prod/g00.json#2",
@@ -3488,9 +3486,9 @@
    }
   },
   "bs_std_fn_bank": {
-   "7": {
-    "0": {
-     "f": "L_VS_CORE_2",
+   "1": {
+    "3": {
+     "f": "L_VS_TOC",
      "from": "img/bs/p-sm-x930.png",
      "to": {
       "src": "img/prod/g02.json#202",
@@ -3508,7 +3506,7 @@
      }
     }
    },
-   "14": {
+   "11": {
     "0": {
      "f": "L_VS_SPACE",
      "from": "img/bs/p-qm55c.png",
@@ -3530,9 +3528,9 @@
    }
   },
   "bs_std_fn_hq": {
-   "6": {
-    "1": {
-     "f": "L_VS_CORE_1",
+   "1": {
+    "3": {
+     "f": "L_VS_TOC",
      "from": "img/prod/g00.json#157",
      "to": {
       "src": "img/prod/g00.json#158",
@@ -3624,13 +3622,13 @@
    }
   },
   "bs_std_rg_church": {
-   "6": {
-    "0": {
-     "f": "L_VS_CORE_1",
-     "from": "img/prod/g00.json#94",
+   "1": {
+    "2": {
+     "f": "L_VS_TOC",
+     "from": "img/bs/p-wa75d.png",
      "to": {
-      "src": "img/prod/g00.json#93",
-      "name": "실내용 The Wall IWC · 실내용 The Wall IWC 시리즈 정면 인스크린 On"
+      "src": "img/prod/g00.json#6",
+      "name": "Flip Pro 전자칠판 · Flip Pro 전자칠판 55인치 정면"
      }
     }
    },
@@ -3649,8 +3647,8 @@
      "f": "L_VS_CORE_3",
      "from": "img/bs/p-wa75d.png",
      "to": {
-      "src": "img/prod/g00.json#6",
-      "name": "Flip Pro 전자칠판 · Flip Pro 전자칠판 55인치 정면"
+      "src": "img/prod/g00.json#7",
+      "name": "Flip Pro 전자칠판 · Flip Pro 전자칠판 55인치 정측면 45도"
      }
     },
     "1": {
@@ -3662,15 +3660,17 @@
      }
     }
    },
-   "16": {
-    "1": {
-     "f": "L_VS_MAP_5",
-     "from": "img/bs/p-wa75d.png",
+   "11": {
+    "0": {
+     "f": "L_VS_SPACE",
+     "from": "img/prod/g00.json#94",
      "to": {
-      "src": "img/prod/g00.json#7",
-      "name": "Flip Pro 전자칠판 · Flip Pro 전자칠판 55인치 정측면 45도"
+      "src": "img/prod/g00.json#93",
+      "name": "실내용 The Wall IWC · 실내용 The Wall IWC 시리즈 정면 인스크린 On"
      }
-    },
+    }
+   },
+   "16": {
     "3": {
      "f": "L_VS_MAP_5",
      "from": "img/bs/p-vm55b.png",
@@ -3682,6 +3682,16 @@
    }
   },
   "bs_std_mb_studio": {
+   "7": {
+    "1": {
+     "f": "L_VS_CORE_2",
+     "from": "img/prod/g00.json#157",
+     "to": {
+      "src": "img/prod/g00.json#156",
+      "name": "뷰피니티 S7 S70H 4K 블랙 (LS27H704) · 뷰피니티 S7 S70H 4K 블랙   정면"
+     }
+    }
+   },
    "8": {
     "0": {
      "f": "L_VS_CORE_3",
@@ -3714,16 +3724,6 @@
    }
   },
   "bs_account_paulbassett": {
-   "4": {
-    "1": {
-     "f": "L_TOC_UAPAIN",
-     "from": "img/media/g0.json#684",
-     "to": {
-      "src": "img/media/g0.json#685",
-      "name": "드라이브스루 주문대의 세로형 메뉴보드 근접 · 커피빈 학동역 DT점, 서초역 1번출구점"
-     }
-    }
-   },
    "7": {
     "3": {
      "f": "L_TOC_CPPOS",
@@ -3769,14 +3769,6 @@
   },
   "bs_sub_ed_univ": {
    "1": {
-    "0": {
-     "f": "L_TOC_INDEX8",
-     "from": "img/media/g0.json#440",
-     "to": {
-      "src": "img/media/g0.json#441",
-      "name": "붉은 천장에 설치된 시스템에어컨 360 · 국민대학교"
-     }
-    },
     "5": {
      "f": "L_TOC_INDEX8",
      "from": "img/media/g0.json#428",
@@ -3789,8 +3781,8 @@
      "f": "L_TOC_INDEX8",
      "from": "img/media/g0.json#433",
      "to": {
-      "src": "img/media/g0.json#437",
-      "name": "대형 화면 앞 모니터로 작업하는 학생 · 국민대학교"
+      "src": "img/media/g0.json#441",
+      "name": "붉은 천장에 설치된 시스템에어컨 360 · 국민대학교"
      }
     }
    },
@@ -3885,8 +3877,8 @@
      "f": "L_TOC_INDEX8",
      "from": "img/media/g0.json#882",
      "to": {
-      "src": "img/media/g0.json#887",
-      "name": "호텔 건물 외벽 간판 · 신라스테이 서초"
+      "src": "img/media/g0.json#885",
+      "name": "기계실의 터보 냉동기 · 신라스테이 서초"
      }
     },
     "5": {
@@ -3895,16 +3887,6 @@
      "to": {
       "src": "img/media/g0.json#902",
       "name": "대형 테이블이 놓인 회의실 · 쉐라톤 서울 디큐브시티 호텔"
-     }
-    }
-   },
-   "13": {
-    "1": {
-     "f": "L_VS_SPACE",
-     "from": "img/media/g0.json#882",
-     "to": {
-      "src": "img/media/g0.json#883",
-      "name": "벽걸이 TV가 있는 호텔 라운지 공간 · 신라스테이 서초"
      }
     }
    },
@@ -3933,14 +3915,6 @@
      "to": {
       "src": "img/prod/g00.json#108",
       "name": "호텔 TV HU8000F 시리즈 · 호텔 TV HU8000F 시리즈 정면"
-     }
-    },
-    "2": {
-     "f": "L_VS_MAP_10",
-     "from": "img/prod/g00.json#144",
-     "to": {
-      "src": "img/prod/g00.json#146",
-      "name": "2025 QLED 4K QF7S (138cm) · 2025 QLED 4K QF7S   세번째 이미지이며, 거실 벽에 TV가 설치되어 있으며 화면에는 여러가지 색상의 풍선이 보이는 라이프스타일 컷입니다."
      }
     },
     "4": {
@@ -3991,8 +3965,8 @@
      "f": "L_SUB_FLOW",
      "from": "img/media/g0.json#882",
      "to": {
-      "src": "img/media/g0.json#885",
-      "name": "기계실의 터보 냉동기 · 신라스테이 서초"
+      "src": "img/media/g0.json#883",
+      "name": "벽걸이 TV가 있는 호텔 라운지 공간 · 신라스테이 서초"
      }
     }
    }
@@ -4247,16 +4221,6 @@
       "name": "상업용 세탁기 · WF18A9100KV 정면"
      }
     }
-   },
-   "34": {
-    "3": {
-     "f": "L_VS_CASE",
-     "from": "img/media/g1.json#132",
-     "to": {
-      "src": "img/media/g1.json#128",
-      "name": "기둥에 걸린 컬러 이페이퍼 세로 사이니지 · KT 광화문빌딩 웨스트"
-     }
-    }
    }
   },
   "bs_sub_fn_bank": {
@@ -4291,14 +4255,6 @@
   },
   "bs_sub_std_ht_mid": {
    "1": {
-    "0": {
-     "f": "L_TOC_INDEX7",
-     "from": "img/media/g0.json#887",
-     "to": {
-      "src": "img/media/g0.json#885",
-      "name": "기계실의 터보 냉동기 · 신라스테이 서초"
-     }
-    },
     "1": {
      "f": "L_TOC_INDEX7",
      "from": "img/media/g0.json#962",
@@ -4431,22 +4387,6 @@
   },
   "bs_sub_std_md_clinic": {
    "1": {
-    "0": {
-     "f": "L_TOC_INDEX7",
-     "from": "img/media/g0.json#1121",
-     "to": {
-      "src": "img/media/g0.json#1120",
-      "name": "제트 청소기와 스테이션 옆 강아지 · 이리온 동물병원"
-     }
-    },
-    "1": {
-     "f": "L_TOC_INDEX7",
-     "from": "img/media/g0.json#1123",
-     "to": {
-      "src": "img/media/g0.json#1119",
-      "name": "카펫 위 청소기 헤드 클로즈업 · 이리온 동물병원"
-     }
-    },
     "4": {
      "f": "L_TOC_INDEX7",
      "from": "img/media/g0.json#1153",
@@ -4461,16 +4401,6 @@
      "to": {
       "src": "img/media/g0.json#1109",
       "name": "천장에 설치된 원형 시스템에어컨 · 나클리닉"
-     }
-    }
-   },
-   "2": {
-    "0": {
-     "f": "L_VS_DIV_R1",
-     "from": "img/media/g0.json#1121",
-     "to": {
-      "src": "img/media/g0.json#1124",
-      "name": "유리 외벽 병원 건물 정면 · 이리온 동물병원"
      }
     }
    },
@@ -4621,14 +4551,6 @@
       "name": "도서관 천장의 시스템에어컨 360 · 광교푸른숲도서관– 삼성 시스템에어컨 360"
      }
     },
-    "4": {
-     "f": "L_TOC_INDEX7",
-     "from": "img/media/g1.json#797",
-     "to": {
-      "src": "img/media/g1.json#801",
-      "name": "스포츠센터 건물 정면 외관 · 웰페리온 스포츠센터"
-     }
-    },
     "5": {
      "f": "L_TOC_INDEX7",
      "from": "img/media/g1.json#253",
@@ -4703,31 +4625,10 @@
   }
  },
  "kept": {
-  "bs01": [
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   }
-  ],
-  "bs02": [
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   }
-  ],
   "bs07": [
    {
     "page": 5,
     "key": "img/bs/p-km24c.png",
-    "why": "대체할 공식 컷을 찾을 수 없는 그림"
-   }
-  ],
-  "bs08": [
-   {
-    "page": 5,
-    "key": "img/bs/p-qm43c.png",
     "why": "대체할 공식 컷을 찾을 수 없는 그림"
    }
   ],
@@ -4758,16 +4659,6 @@
     "page": 2,
     "key": "img/fill/r9-bs13.json#3",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/bs/bs13-8-3.jpg",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/fill/r9-bs13.json#6",
-    "why": "대체할 공식 컷을 찾을 수 없는 그림"
    },
    {
     "page": 2,
@@ -4991,11 +4882,6 @@
    {
     "page": 4,
     "key": "img/ac360.jpg",
-    "why": "제품을 알 수 없는 컷"
-   },
-   {
-    "page": 6,
-    "key": "img/bs/p-ifr.png",
     "why": "제품을 알 수 없는 컷"
    },
    {
@@ -5701,17 +5587,17 @@
    },
    {
     "page": 12,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 7,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 17,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -5777,12 +5663,12 @@
   "bs_std_rt_hyper": [
    {
     "page": 8,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 6,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -5819,12 +5705,12 @@
    },
    {
     "page": 8,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 17,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -5857,6 +5743,16 @@
   ],
   "bs_std_sv_unmanned": [
    {
+    "page": 7,
+    "key": "img/bs/p-qm55c.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 17,
+    "key": "img/bs/p-qm55c.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 17,
     "key": "img/prod/g01.json#137",
     "why": "이 제품의 다른 공식 컷이 없음"
@@ -5882,9 +5778,9 @@
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
-    "page": 17,
-    "key": "img/bs/p-qm55c.png",
-    "why": "이 제품의 다른 공식 컷이 없음"
+    "page": 7,
+    "key": "img/bs/p-km24c.png",
+    "why": "대체할 공식 컷을 찾을 수 없는 그림"
    },
    {
     "page": 9,
@@ -5916,8 +5812,18 @@
   ],
   "bs_std_sv_laundry": [
    {
+    "page": 7,
+    "key": "img/prod/g07.json#4",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 6,
     "key": "img/prod/g07.json#4",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 8,
+    "key": "img/prod/g00.json#1",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -5928,6 +5834,11 @@
   ],
   "bs_std_sv_beauty": [
    {
+    "page": 6,
+    "key": "img/prod/g01.json#137",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 7,
     "key": "img/media/g0.json#338",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
@@ -5936,17 +5847,22 @@
     "page": 6,
     "key": "img/prod/g06.json#212",
     "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 7,
+    "key": "img/bs/p-infinite-ai.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
    }
   ],
   "bs_std_ht_large": [
    {
     "page": 15,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 22,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6109,6 +6025,11 @@
   ],
   "bs_std_sf_fitness": [
    {
+    "page": 17,
+    "key": "img/prod/g00.json#109",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 6,
     "key": "img/prod/g07.json#39",
     "why": "이 제품의 다른 공식 컷이 없음"
@@ -6179,12 +6100,12 @@
    },
    {
     "page": 15,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 22,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6233,17 +6154,17 @@
    },
    {
     "page": 14,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 7,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 17,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6353,12 +6274,12 @@
    },
    {
     "page": 19,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 21,
-    "key": "img/prod/g00.json#27",
+    "key": "img/prod/g00.json#28",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6428,6 +6349,11 @@
   ],
   "bs_std_pb_agency": [
    {
+    "page": 19,
+    "key": "img/bs/p-qm55c.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 7,
     "key": "img/media/g0.json#11",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
@@ -6443,14 +6369,19 @@
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
-    "page": 9,
-    "key": "img/media/g0.json#220",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+    "page": 7,
+    "key": "img/bs/p-km24c.png",
+    "why": "대체할 공식 컷을 찾을 수 없는 그림"
    },
    {
     "page": 6,
     "key": "img/bs/p-km24c.png",
     "why": "대체할 공식 컷을 찾을 수 없는 그림"
+   },
+   {
+    "page": 9,
+    "key": "img/media/g0.json#220",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
     "page": 6,
@@ -6502,6 +6433,11 @@
   ],
   "bs_std_mi_military": [
    {
+    "page": 6,
+    "key": "img/prod/g01.json#137",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 8,
     "key": "img/media/g0.json#11",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
@@ -6515,6 +6451,11 @@
     "page": 9,
     "key": "img/media/g0.json#344",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 2,
+    "key": "img/bs/p-vm55b.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 8,
@@ -6601,6 +6542,11 @@
     "page": 8,
     "key": "img/media/g0.json#338",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 6,
+    "key": "img/prod/g00.json#1",
+    "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 9,
@@ -6696,14 +6642,9 @@
   ],
   "bs_std_fn_bank": [
    {
-    "page": 7,
-    "key": "img/media/g0.json#11",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
-   },
-   {
-    "page": 9,
-    "key": "img/media/g0.json#344",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+    "page": 15,
+    "key": "img/bs/p-qm55c.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 17,
@@ -6723,6 +6664,21 @@
    {
     "page": 6,
     "key": "img/bs/p-qm55c.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 7,
+    "key": "img/media/g0.json#11",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 9,
+    "key": "img/media/g0.json#344",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 8,
+    "key": "img/bs/p-sm-x930.png",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6749,6 +6705,11 @@
    },
    {
     "page": 7,
+    "key": "img/prod/g00.json#157",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 7,
     "key": "img/prod/g00.json#94",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
@@ -6770,16 +6731,6 @@
   ],
   "bs_std_oe_telco": [
    {
-    "page": 13,
-    "key": "img/prod/g00.json#27",
-    "why": "이 제품의 다른 공식 컷이 없음"
-   },
-   {
-    "page": 8,
-    "key": "img/prod/g00.json#27",
-    "why": "이 제품의 다른 공식 컷이 없음"
-   },
-   {
     "page": 12,
     "key": "img/bs/p-sm-x930.png",
     "why": "이 제품의 다른 공식 컷이 없음"
@@ -6790,19 +6741,39 @@
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
+    "page": 2,
+    "key": "img/bs/p-sm-x930.png",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 13,
+    "key": "img/prod/g00.json#28",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 8,
+    "key": "img/prod/g00.json#28",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 15,
     "key": "img/media/g0.json#306",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
-    "page": 9,
-    "key": "img/media/g0.json#220",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+    "page": 7,
+    "key": "img/prod/g02.json#159",
+    "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 6,
     "key": "img/prod/g02.json#159",
     "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 9,
+    "key": "img/media/g0.json#220",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
     "page": 6,
@@ -6812,6 +6783,11 @@
   ],
   "bs_std_rg_church": [
    {
+    "page": 7,
+    "key": "img/prod/g00.json#94",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 17,
     "key": "img/prod/g00.json#94",
     "why": "이 제품의 다른 공식 컷이 없음"
@@ -6819,17 +6795,32 @@
    {
     "page": 6,
     "key": "img/prod/g00.json#94",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 7,
+    "key": "img/prod/g09.json#217",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 2,
+    "key": "img/media/g0.json#306",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 17,
+    "key": "img/media/g0.json#306",
+    "why": "이 솔루션 · 사례의 다른 화면이 없음"
+   },
+   {
+    "page": 17,
+    "key": "img/bs/p-wa75d.png",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
     "page": 6,
     "key": "img/bs/p-wa75d.png",
     "why": "이 제품의 다른 공식 컷이 없음"
-   },
-   {
-    "page": 17,
-    "key": "img/media/g0.json#306",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
     "page": 8,
@@ -6849,6 +6840,11 @@
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
+    "page": 2,
+    "key": "img/prod/g00.json#94",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
     "page": 7,
     "key": "img/prod/g00.json#94",
     "why": "이 제품의 다른 공식 컷이 없음"
@@ -6856,6 +6852,11 @@
    {
     "page": 6,
     "key": "img/prod/g00.json#94",
+    "why": "이 제품의 다른 공식 컷이 없음"
+   },
+   {
+    "page": 2,
+    "key": "img/bs/p-vm55b.png",
     "why": "이 제품의 다른 공식 컷이 없음"
    },
    {
@@ -6964,11 +6965,6 @@
     "page": 7,
     "key": "img/media/g0.json#229",
     "why": "이 솔루션 · 사례의 다른 화면이 없음"
-   },
-   {
-    "page": 8,
-    "key": "img/media/g0.json#806",
-    "why": "이 도입사례의 다른 사진이 없음"
    }
   ],
   "bs_account_paulbassett": [
@@ -6997,11 +6993,6 @@
    {
     "page": 5,
     "key": "/assets/account-cases/episode-1-1-1.webp",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 8,
-    "key": "/assets/account-cases/episode-3-R.webp",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
    },
    {
@@ -7039,11 +7030,6 @@
    {
     "page": 2,
     "key": "img/ph/ed-library.jpg",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 5,
-    "key": "img/ph/ed-lecture-led.jpg",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
    },
    {
@@ -7114,11 +7100,6 @@
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
    },
    {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
     "page": 28,
     "key": "/assets/subs/care-2.webp",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
@@ -7181,11 +7162,6 @@
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
    },
    {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
     "page": 21,
     "key": "/assets/subs/care-1.webp",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
@@ -7238,18 +7214,8 @@
   ],
   "bs_sub_of_hq": [
    {
-    "page": 9,
-    "key": "img/media/g1.json#127",
-    "why": "이 도입사례의 다른 사진이 없음"
-   },
-   {
     "page": 2,
     "key": "/assets/vertical-std/of_hq.webp",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
    },
    {
@@ -7284,11 +7250,6 @@
    },
    {
     "page": 10,
-    "key": "img/prod/g07.json#38",
-    "why": "제품을 알 수 없는 컷"
-   },
-   {
-    "page": 10,
     "key": "/assets/subs/p-AP90H03163UGD.webp",
     "why": "대체할 공식 컷을 찾을 수 없는 그림"
    },
@@ -7319,16 +7280,6 @@
    }
   ],
   "bs_sub_fn_bank": [
-   {
-    "page": 2,
-    "key": "img/ph/fn-tab-customer.jpg",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
    {
     "page": 6,
     "key": "img/prod/g07.json#38",
@@ -7397,16 +7348,6 @@
     "page": 2,
     "key": "/assets/vertical-std/md_clinic.webp",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 7,
-    "key": "img/media/g0.json#354",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
     "page": 9,
@@ -7496,16 +7437,6 @@
     "page": 13,
     "key": "img/ph/of-kids-ac.jpg",
     "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/fill/ais-a.json#6",
-    "why": "같은 사진을 대신할 같은 현장 사진이 없음 — scenario_image_fixes.json 에서 골라 둔다"
-   },
-   {
-    "page": 2,
-    "key": "img/media/g0.json#179",
-    "why": "이 솔루션 · 사례의 다른 화면이 없음"
    },
    {
     "page": 8,

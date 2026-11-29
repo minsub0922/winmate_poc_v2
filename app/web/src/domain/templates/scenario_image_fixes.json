@@ -120,6 +120,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 카운터 위 디지털 메뉴보드 — 도입 후 매장"
+    },
+    "5": {
+     "f": "L_C10",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/lib/p00.json#293",
+      "name": "비즈니스TV · 벽면에 비즈니스TV가 설치된 카페의 카운터 정면 모습입니다.",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 카페 카운터의 삼성 비즈니스 TV 메뉴보드"
     }
    },
    "14": {
@@ -218,6 +229,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 옥상 DVM 실외기 — 에너지 효과 (반복 사진과 다른 컷)"
+    },
+    "5": {
+     "f": "L_C10",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/media/g0.json#180",
+      "name": "빌딩 숲과 b.IoT 로고 키 비주얼",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 삼성 빌딩 통합 솔루션 b.IoT 키 비주얼"
     }
    },
    "6": {
@@ -253,12 +275,12 @@
      "f": "L_PH_CH_B",
      "from": "img/fill/r9-bs03.json#3",
      "to": {
-      "src": "img/media/g0.json#436",
-      "name": "링 조명이 있는 빈 강의실 전경 · 국민대학교",
+      "src": "img/lib/p00.json#100",
+      "name": "삼성 Flip Pro WM75B · 강의실 벽에 월마운트로 설치된 대형 Flip Pro 앞에서 발표하는 강사",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "CUSTOMER · 다른 대학 표식 없는 현대식 강의실"
+     "why": "MISMATCH · 강의실 벽 Flip Pro 앞에서 수업하는 참여형 강의실"
     }
    },
    "7": {
@@ -367,6 +389,30 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 튤립 정원 뒤 야외 무대 LED (반복 사진과 다른 컷)"
+    },
+    "1": {
+     "f": "L_PH_SS_TP_A",
+     "from": "img/fill/r9-bs05.json#3",
+     "to": {
+      "src": "img/media/g1.json#702",
+      "name": "테마파크 안에 줄지어 선 키오스크 사이니지 · 뽀로로앤타요 테마파크 제주",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 테마파크에 줄지어 선 키오스크 — 매표 게이트"
+    }
+   },
+   "3": {
+    "1": {
+     "f": "L_VP_N",
+     "from": "img/bs/p-ifr.png",
+     "to": {
+      "src": "img/lib/p00.json#307",
+      "name": "스페이셜 사이니지 · 사파리 대기 공간에 설치된 스페이셜 사이니지 속 3D 호랑이 아트",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 사파리 대기 공간 세로 사이니지 호랑이 — 대기 체험"
     }
    }
   },
@@ -382,6 +428,17 @@
       "pos": "50% 50%"
      },
      "why": "INDUSTRY · 백화점 매장 벽면 비디오월 — 자동차 전시장 아님"
+    },
+    "4": {
+     "f": "L_PH_MI_RT_C",
+     "from": "img/fill/r4-fbrt.json#17",
+     "to": {
+      "src": "img/bs/bs06-4-4.jpg",
+      "name": "4F 상담 · 대기 라운지",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 패션 매장 피팅룸 · 상담 대기 공간"
     }
    },
    "3": {
@@ -421,6 +478,17 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 룰루레몬 파르나스몰 매장의 세로형 사이니지 — 사례 현장"
+    },
+    "3": {
+     "f": "L_CL_D",
+     "from": "img/bs/bs06-11-3.jpg",
+     "to": {
+      "src": "img/media/g1.json#479",
+      "name": "쇼핑몰 공간의 초대형 LED 비디오월 · 더현대 서울",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 더현대 서울 VMD존 대형 LED 사이니지 (사례 고객 본인 현장)"
     }
    }
   },
@@ -526,6 +594,45 @@
      },
      "why": "KIND · 복도에서 태블릿을 쓰는 간호사 — 간호스테이션·복도"
     }
+   },
+   "7": {
+    "1": {
+     "f": "L_PH_SS_MD_D",
+     "from": "img/bs/bs08-8-t29.jpg",
+     "to": {
+      "src": "img/media/g0.json#1152",
+      "name": "진료 정보와 홍보 영상이 나오는 대기실 모니터 · 인천 더드림병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 병원 대기 공간 안내 모니터 화면 — 로비 안내 화면 칸에 맞음"
+    }
+   },
+   "8": {
+    "3": {
+     "f": "L_VP_H",
+     "from": "img/bs/p-qm43c.png",
+     "to": {
+      "src": "img/media/g0.json#29",
+      "name": "병원 안내 콘텐츠와 모바일 VXT 앱",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 병원 안내 사이니지 화면(가족 대기실 · 길 안내)과 모바일 앱 — 보호자가 보는 안내 화면"
+    }
+   },
+   "13": {
+    "0": {
+     "f": "L_AIS_37",
+     "from": "img/ph/md-care-room.jpg",
+     "to": {
+      "src": "img/media/g0.json#1134",
+      "name": "병상에서 태블릿 거치대를 쓰는 환자 · 메드렉스 병원 병상 TV탭",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · 병상에서 거치 태블릿을 쓰는 환자 — 병실 장면"
+    }
    }
   },
   "bs09": {
@@ -575,6 +682,32 @@
       "pos": "50% 50%"
      },
      "why": "CUSTOMER · 경찰 현수막 없는 교통 관제 비디오월"
+    }
+   },
+   "1": {
+    "2": {
+     "f": "L_PH_MI_PB_B",
+     "from": "img/ph/ad-dept-led.jpg",
+     "to": {
+      "src": "img/lib/p00.json#28",
+      "name": "옥외형 사이니지 OH55A-S · 버스 정류장 옥외 사이니지 패널을 배트로 치는 내구성 시연",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 버스 정류장 옥외 사이니지 OH55A-S(내구성 시연) — 현장 옥외 장비"
+    }
+   },
+   "2": {
+    "2": {
+     "f": "L_PH_MI_PB_C",
+     "from": "img/fill/r9-bs09.json#1",
+     "to": {
+      "src": "img/bs/bs09-6-t4.jpg",
+      "name": "한낮에도 선명한 역 출입구 옥외 안내",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 한낮 역 출입구 — ② 역 출입구 칸"
     }
    }
   },
@@ -781,6 +914,19 @@
      },
      "why": "CUSTOMER · 라이온즈파크 파란 관람석·우중간 전광판 — 단 p3[2]가 같은 사진(크롭)이라 p3[2] 교체 필요"
     }
+   },
+   "12": {
+    "0": {
+     "f": "L_AIS_37",
+     "from": "img/fill/r9-bs12.json#10",
+     "to": {
+      "src": "img/bs/bs12-10-0.jpg",
+      "name": "스윗박스 · 관람석",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 전광판이 보이는 야구장 관람석 전경 — 마감 장 사진, 큰 타사 로고 없음"
+    }
    }
   },
   "bs13": {
@@ -795,6 +941,32 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 스크린골프 타석을 이용하는 손님 — 예약·이용 단계"
+    }
+   },
+   "1": {
+    "2": {
+     "f": "L_C10",
+     "from": "img/bs/bs13-8-3.jpg",
+     "to": {
+      "src": "img/media/g1.json#629",
+      "name": "원형 에어컨이 달린 목재 보 천장 · 토즈 스터디센터",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 천장 360 카세트 — 자동화 솔루션(SAC 제어) 장 주제"
+    }
+   },
+   "10": {
+    "0": {
+     "f": "L_PH_EF_G",
+     "from": "img/fill/r9-bs13.json#6",
+     "to": {
+      "src": "img/media/g1.json#759",
+      "name": "태블릿 관리 앱 화면과 천장 에어컨 삽입 · 골프존파크 덕풍레이크점",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 태블릿 관리 앱으로 매장 공조 확인하는 장면"
     }
    }
   },
@@ -837,6 +1009,19 @@
      },
      "why": "REPEAT · 매장 천장 360 카세트 실내기, 표지와 다른 사진"
     }
+   },
+   "5": {
+    "1": {
+     "f": "L_CCH_I",
+     "from": "img/bs/bs15-6-1.jpg",
+     "to": {
+      "src": "img/fill/retail.json#5",
+      "name": "매장 진열대 앞 인버터 콘덴싱 유닛 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "PRODUCT · 매장 진열대 앞 삼성 인버터 콘덴싱 유닛"
+    }
    }
   },
   "bs16": {
@@ -851,6 +1036,19 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 디스플레이 모듈 교체하는 엔지니어 — 사이니지 유지보수"
+    }
+   },
+   "7": {
+    "3": {
+     "f": "L_SA_D",
+     "from": "img/bs/bs16-8-3.jpg",
+     "to": {
+      "src": "img/media/g0.json#672",
+      "name": "카페 벽에 걸린 디지털 메뉴판 · 노아스 로스팅 용인구성점",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 매장 디지털 메뉴보드 화면이 보이는 현장 사진"
     }
    }
   },
@@ -892,6 +1090,19 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 갤럭시 폰과 삼성 모니터 DeX — 삼성 제품 장면"
+    }
+   },
+   "5": {
+    "1": {
+     "f": "L_PH_SS_FN_B",
+     "from": "img/fill/r4-fnoe.json#1",
+     "to": {
+      "src": "img/media/g0.json#774",
+      "name": "미리작성 태블릿 화면을 펜으로 누르는 손 · KB국민은행 InsighT 지점",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 미리작성 서식 화면을 펜으로 누르는 창구 태블릿, 큰 타행 로고 없음"
     }
    }
   },
@@ -1016,6 +1227,41 @@
      },
      "why": "REPEAT · TV에 3D 맵 뷰가 뜬 거실 — AI 아파트 표지에 맞고 p11과 다른 사진"
     }
+   },
+   "6": {
+    "1": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#38",
+     "to": {
+      "src": "img/lib/p00.json#279",
+      "name": "비스포크 에어드레서 · 라운지 창가에 나란히 설치된 비스포크 에어드레서 2대",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 비스포크 에어드레서 2대가 또렷이 보이는 가로 사진"
+    },
+    "3": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1481",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 그레이 톤의 주방 전경을 배경으로 오른쪽에는 아일랜드 식탁 의자 2개와 블라인드가 내려진 커다란 창문이 놓여 있습니다. 이미지 가운데에 Infinite AI 공기청정기 상단부가 확대되어 보입니다. 공기청정기 상단에는 알림 창 부분이 이산화탄소 3100",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 주거 주방 가운데 Infinite AI 공기청정기가 또렷이 보임"
+    },
+    "4": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#2",
+     "to": {
+      "src": "img/lib/p01.json#1415",
+      "name": "Bespoke AI 콤보 25/18kg (177.8mm LCD) · 따뜻한 우드톤 거실에 세탁기 있습니다. 세탁기 왼쪽에는 아일랜드 탁자있고 위에는 그림, 바구니, 수건 등이 있습니다. 그 위에는 상단 수납공간도 있고 다양한 물건이 있습니다. 세탁기 오른쪽에는 큰 창이 있습니다, 창 밖에는 푸른나무가 보입니다.",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "PRODUCT · 주거 공간의 Bespoke AI 콤보 세탁건조기"
+    }
    }
   },
   "bs_v_ai_apartment_2": {
@@ -1024,12 +1270,12 @@
      "f": "L_PH_CH_B",
      "from": "img/media/g1.json#342",
      "to": {
-      "src": "img/fill/r9-bs04.json#10",
-      "name": "SmartThings로 난방 상태를 태블릿에서 원격 확인",
+      "src": "img/media/g1.json#303",
+      "name": "스마트폰 앱으로 난방 온도를 조절하는 손 · 양평 가래골길 전원주택",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "MISMATCH · 태블릿으로 가전 상태를 원격 확인하는 장면 (바라는 모습)"
+     "why": "SPACE · 스마트폰 앱으로 가전 상태를 원격 확인하는 손"
     },
     "0": {
      "f": "L_PH_CH_B",
@@ -1054,6 +1300,65 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 스마트싱스 앱 에너지 사용량 그래프 화면"
+    }
+   },
+   "6": {
+    "1": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1481",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 그레이 톤의 주방 전경을 배경으로 오른쪽에는 아일랜드 식탁 의자 2개와 블라인드가 내려진 커다란 창문이 놓여 있습니다. 이미지 가운데에 Infinite AI 공기청정기 상단부가 확대되어 보입니다. 공기청정기 상단에는 알림 창 부분이 이산화탄소 3100",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 집 안 공간에 놓인 Infinite AI 공기청정기가 또렷함"
+    },
+    "3": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#38",
+     "to": {
+      "src": "img/lib/p00.json#279",
+      "name": "비스포크 에어드레서 · 라운지 창가에 나란히 설치된 비스포크 에어드레서 2대",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 에어드레서 2대 정면이 또렷함"
+    },
+    "4": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#2",
+     "to": {
+      "src": "img/lib/p01.json#1415",
+      "name": "Bespoke AI 콤보 25/18kg (177.8mm LCD) · 따뜻한 우드톤 거실에 세탁기 있습니다. 세탁기 왼쪽에는 아일랜드 탁자있고 위에는 그림, 바구니, 수건 등이 있습니다. 그 위에는 상단 수납공간도 있고 다양한 물건이 있습니다. 세탁기 오른쪽에는 큰 창이 있습니다, 창 밖에는 푸른나무가 보입니다.",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "PRODUCT · 거실에 놓인 Bespoke AI 콤보가 또렷함"
+    }
+   },
+   "11": {
+    "0": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#382",
+     "to": {
+      "src": "img/media/g0.json#110",
+      "name": "모니터의 SmartThings Pro 에너지 관제 화면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · 모니터의 SmartThings Pro 관제 화면 — 운영실"
+    },
+    "2": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#384",
+     "to": {
+      "src": "img/media/g0.json#87",
+      "name": "노트북의 3D 공간 인터랙티브 뷰",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 노트북의 3D 공간 맵 뷰 화면"
     }
    }
   },
@@ -1081,6 +1386,19 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 책상 · 모니터가 있는 사무실 업무 공간, 타사 간판 없음"
+    }
+   },
+   "9": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/ph/of-meeting-display.jpg",
+     "to": {
+      "src": "img/lib/p00.json#586",
+      "name": "The Wall 올인원 · 회의실 The Wall 올인원에 다자간 화상회의 화면을 띄운 회의 장면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 회의실 The Wall 올인원 화상회의 장면"
     }
    }
   },
@@ -1206,6 +1524,19 @@
      },
      "why": "INDUSTRY · 객석에서 본 공연장 무대 LED, 공연장 업종에 맞고 간판 없음"
     }
+   },
+   "11": {
+    "2": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#833",
+     "to": {
+      "src": "img/media/g1.json#861",
+      "name": "비디오월에 표시된 물방울 영상 · CGV상암",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 여러 패널에 하나로 이어진 콘텐츠 — 일괄 배포 칸"
+    }
    }
   },
   "bs_v_knowledge_industry_center_1": {
@@ -1220,6 +1551,17 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 앱 하나로 사무 공간 조명 · 설비를 묶어 제어하는 루틴 화면"
+    },
+    "0": {
+     "f": "L_VS_CORE_2",
+     "from": "img/bs/p-ifr.png",
+     "to": {
+      "src": "img/lib/p00.json#90",
+      "name": "삼성 Flip Pro WM75B · 소회의실에서 이동형 스탠드에 세운 Flip Pro로 디자인 시안을 발표하는 장면",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · Flip으로 자료를 띄워 설명하는 장면 — 홍보자료 설명"
     }
    },
    "8": {
@@ -1233,6 +1575,19 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 오픈 천장 업무 공간에 360 카세트가 또렷이 보임"
+    }
+   },
+   "6": {
+    "5": {
+     "f": "L_VS_MAP_7",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1460",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 원목 카페 테이블 공간 입구에 놓인 Infinite AI 공기청정기",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 테이블 공간 입구 Infinite AI 공기청정기가 또렷함"
     }
    }
   },
@@ -1325,6 +1680,17 @@
       "fit": "contain"
      },
      "why": "KIND · 33㎡ Infinite AI 공기청정기 정면이라 납작한 칸에서도 형태가 보임"
+    },
+    "4": {
+     "f": "L_VS_MAP_5",
+     "from": "img/prod/g07.json#159",
+     "to": {
+      "src": "img/lib/p00.json#467",
+      "name": "비디오월  Razor 베젤 0.88mm 시리즈 · 철도 관제실 벽면 Razor 비디오월과 관제 콘솔 데스크, CCTV·노선도 표시",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 관제실 벽면 Razor 비디오월이 가로 칸에서 또렷이 보임"
     }
    },
    "9": {
@@ -1445,6 +1811,17 @@
       "pos": "50% 50%"
      },
      "why": "INDUSTRY · 공용 태블릿 충전 보관함 — 공용 단말 일괄 설정 장면"
+    },
+    "3": {
+     "f": "L_PH_SOL_S",
+     "from": "img/media/g1.json#266",
+     "to": {
+      "src": "img/media/g0.json#247",
+      "name": "Knox Manage 콘솔과 다중 플랫폼 단말",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SOLUTION · Knox Manage 콘솔 — 실시간 단말 관리 화면"
     }
    }
   },
@@ -1471,6 +1848,30 @@
       "fit": "contain"
      },
      "why": "KIND · 납작한 33㎡ 공기청정기 정면 컷 — 작은 칸에서도 식별됨"
+    }
+   },
+   "11": {
+    "2": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#267",
+     "to": {
+      "src": "img/media/g0.json#254",
+      "name": "Knox 방패가 뜬 업무용 러기드 태블릿",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · Knox 방패가 뜬 업무용 러기드 단말 화면"
+    },
+    "3": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#762",
+     "to": {
+      "src": "img/media/g0.json#249",
+      "name": "테마 레이어로 표현한 Knox Configure 폰",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 회로 기판 위 폰 — 하드웨어 기반 보안 플랫폼(Knox) 그림"
     }
    }
   },
@@ -1506,12 +1907,12 @@
      "f": "L_VS_SPACE",
      "from": "img/media/g0.json#1188",
      "to": {
-      "src": "img/bs/bs14-7-0.jpg",
-      "name": "입고 도크 · 박스 라벨 스캔",
+      "src": "img/fill/mobile.json#23",
+      "name": "물류창고 선반 앞 작업자 (samsung.com)",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "MISMATCH · 물류 도크에서 박스 라벨을 스캔하는 작업자"
+     "why": "MISMATCH · 물류창고 선반 앞 태블릿으로 확인하는 작업자"
     }
    },
    "14": {
@@ -1525,6 +1926,19 @@
       "pos": "50% 50%"
      },
      "why": "CUSTOMER · 공장 현장에서 태블릿·모니터를 쓰는 장면, 타사명 없음"
+    }
+   },
+   "6": {
+    "5": {
+     "f": "L_VS_MAP_7",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1460",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 원목 카페 테이블 공간 입구에 놓인 Infinite AI 공기청정기",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 테이블 공간 입구 Infinite AI 공기청정기가 또렷함"
     }
    }
   },
@@ -1552,6 +1966,17 @@
       "fit": "contain"
      },
      "why": "KIND · 납작한 33㎡ 공기청정기 정면 컷 — 작은 칸에서도 식별됨"
+    },
+    "3": {
+     "f": "L_VS_MAP_6",
+     "from": "img/prod/g07.json#38",
+     "to": {
+      "src": "img/lib/p00.json#279",
+      "name": "비스포크 에어드레서 · 라운지 창가에 나란히 설치된 비스포크 에어드레서 2대",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 라운지 창가 에어드레서 2대, 가로 띠에서도 제품이 또렷함"
     }
    },
    "7": {
@@ -1604,6 +2029,17 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · Knox Configure 대시보드와 여러 단말"
+    },
+    "2": {
+     "f": "L_PH_SOL_S",
+     "from": "img/media/g1.json#174",
+     "to": {
+      "src": "img/media/g0.json#247",
+      "name": "Knox Manage 콘솔과 다중 플랫폼 단말",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SOLUTION · Knox Manage 콘솔과 다중 플랫폼 단말 화면"
     }
    }
   },
@@ -1645,6 +2081,43 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · Knox Configure 대시보드와 여러 단말"
+    },
+    "0": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#174",
+     "to": {
+      "src": "img/ph/of-desk-control.jpg",
+      "name": "PC로 냉난방을 관리하는 담당자 (대구상공회의소)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · PC 업무 중인 사무실 직원 — 영업 지원실 장면"
+    }
+   },
+   "8": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g1.json#182",
+     "to": {
+      "src": "img/lib/p01.json#183",
+      "name": "갤럭시 북6 울트라 (40.6cm) Core™ Ultra 7 / 1 TB NVMe SSD, Copilot+ PC · 금융 트레이딩 데스크에서 모니터와 함께 갤럭시 북6 울트라로 차트를 분석하는 직원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 금융 업무 공간에서 노트북(갤럭시 북) 사용"
+    }
+   },
+   "9": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g1.json#168",
+     "to": {
+      "src": "img/media/g0.json#780",
+      "name": "태블릿 전자서식에 S펜으로 서명하는 모습 · KEB하나은행",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · 태블릿 전자서식에 S펜 서명 — 전자 인수 서명"
     }
    }
   },
@@ -1673,6 +2146,17 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 스마트싱스 아파트 앱 화면"
+    },
+    "2": {
+     "f": "L_VS_NEEDS",
+     "from": "img/media/g1.json#404",
+     "to": {
+      "src": "img/media/g1.json#303",
+      "name": "스마트폰 앱으로 난방 온도를 조절하는 손 · 양평 가래골길 전원주택",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 앱으로 난방 · 에너지를 조절하는 화면"
     }
    },
    "6": {
@@ -1685,6 +2169,17 @@
       "fit": "contain"
      },
      "why": "KIND · VM55B 45도 컷 — 디스플레이 형태가 보임"
+    },
+    "1": {
+     "f": "L_VS_MAP_7",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1475",
+      "name": "Infinite AI 공기청정기 (80㎡, S필터, 1등급) · 베이지 톤의 침구가 깔린 침대에 누워 회색 이불을 덮고 잠들어 있는 엄마와 아기의 옆모습이 보입니다. 오른쪽 하단에는 BESPOKE 큐브™ Air Infinite Line이 정면을 바라보고 서 있습니다. 공기청정기 왼쪽에는 검은색 원 안에 입을 가리는",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 침실 장면에 Infinite AI 공기청정기가 알아보이게 보임"
     }
    }
   },
@@ -1731,6 +2226,19 @@
      },
      "why": "MISMATCH · 벽걸이 호텔 TV가 잘 보이는 객실"
     }
+   },
+   "9": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g0.json#961",
+     "to": {
+      "src": "img/media/g0.json#238",
+      "name": "관리자가 객실 TV 화면을 원격 관리",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 관리자가 모니터로 객실 TV를 원격 관리하는 백오피스 장면"
+    }
    }
   },
   "bs_v_smart_network_1": {
@@ -1771,6 +2279,19 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 프로모션 사이니지 옆 통신 매장 직원 — 덱 안 다른 사진"
+    }
+   },
+   "11": {
+    "0": {
+     "f": "L_PH_SOL_S",
+     "from": "img/media/g1.json#516",
+     "to": {
+      "src": "img/fill/retail.json#20",
+      "name": "휴대폰으로 매장 화면을 바꾸는 장면 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "INDUSTRY · 폰으로 매장 사이니지 콘텐츠를 바꾸는 장면(콘텐츠 제작)"
     }
    }
   },
@@ -1814,6 +2335,30 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 객실 TV 웰컴 화면"
+    },
+    "3": {
+     "f": "L_PH_SOL_S",
+     "from": "img/media/g0.json#821",
+     "to": {
+      "src": "img/fill/hotel.json#0",
+      "name": "호텔 프런트데스크와 투숙객 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 짐 든 투숙객이 프런트에 선 체크아웃 장면, 브랜드 없음"
+    }
+   },
+   "5": {
+    "1": {
+     "f": "L_VS_CORE_2",
+     "from": "img/media/g0.json#822",
+     "to": {
+      "src": "img/media/g0.json#938",
+      "name": "객실 침대 옆 전화기 · 페이토 호텔",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 객실 침대 옆 전화기 — 객실 전화 문의"
     }
    }
   },
@@ -1836,12 +2381,12 @@
      "f": "L_VS_SPACE",
      "from": "img/ph/rt-ceiling-ac.jpg",
      "to": {
-      "src": "img/fill/r9-bs10.json#9",
-      "name": "쇼핑 통로 천장의 360 카세트와 쇼핑객 (두타면세점)",
+      "src": "img/media/g1.json#498",
+      "name": "매장 중앙 로비와 진열 테이블 · 메가스토어 삼성대치",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "MISMATCH · 매장 천장 360 카세트와 쇼핑객"
+     "why": "MISMATCH · 삼성 매장 체험 공간 — 통신 매장 체험존에 가까움"
     }
    },
    "2": {
@@ -1868,6 +2413,19 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 프로모션 사이니지 옆 통신 매장 직원 — 덱 안 다른 사진"
+    }
+   },
+   "4": {
+    "1": {
+     "f": "L_VS_CORE_1",
+     "from": "img/media/g0.json#196",
+     "to": {
+      "src": "img/bs/bs15-7-3.jpg",
+      "name": "콜드체인 엔지니어 냉동 쇼케이스 점검",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 점검 중인 엔지니어 — 방문 케어 서비스 장면"
     }
    }
   },
@@ -1923,6 +2481,32 @@
      },
      "why": "MISMATCH · 천장 에어컨 아래 폰으로 알림을 확인하는 담당자"
     }
+   },
+   "4": {
+    "1": {
+     "f": "L_VS_CORE_1",
+     "from": "img/media/g0.json#185",
+     "to": {
+      "src": "img/prod/g02.json#147",
+      "name": "빌딩통합솔루션 b.IoT · 빌딩통합솔루션 b.IoT 대표 이미지",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · b.IoT 대시보드 화면 — 현장 현황 확인"
+    }
+   },
+   "9": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/ph/of-rooftop-odu.jpg",
+     "to": {
+      "src": "img/media/g1.json#171",
+      "name": "기계실의 대형 공조기(AHU) · 대구 삼성 창조 캠퍼스",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 기계실 내부 공조 설비 장면(공간 맞음)"
+    }
    }
   },
   "bs_v_smart_office_2": {
@@ -1937,6 +2521,19 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 업무 공간 천장의 원형 360 카세트가 보이는 사무실"
+    }
+   },
+   "6": {
+    "3": {
+     "f": "L_VS_MAP_5",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1460",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 원목 카페 테이블 공간 입구에 놓인 Infinite AI 공기청정기",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 라운지형 공간에 Infinite AI 공기청정기가 또렷이 보임"
     }
    }
   },
@@ -1988,6 +2585,30 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 전력 계통판이 있는 관제실 (전력 설비 관리)"
+    },
+    "2": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g1.json#267",
+     "to": {
+      "src": "img/media/g0.json#162",
+      "name": "에너지 미터와 스마트싱스 앱 사용량 그래프",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 에너지 미터와 앱 사용량 그래프"
+    }
+   },
+   "6": {
+    "2": {
+     "f": "L_VS_MAP_5",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "/assets/subs/val-hospital.webp",
+      "name": "병원 사진",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 대기 좌석 공간에 공기청정기가 또렷이 보임"
     }
    }
   },
@@ -2016,6 +2637,19 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 교실 한쪽에 놓인 타워형 공기청정기"
+    }
+   },
+   "11": {
+    "2": {
+     "f": "L_PH_SF_B",
+     "from": "img/media/g0.json#482",
+     "to": {
+      "src": "img/media/g0.json#429",
+      "name": "태블릿에서 스마트싱스 프로 앱 조작 · 삼성전자 모듈러 교육시설",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 태블릿에서 스마트싱스 프로 앱으로 냉난방 기기 원격 제어"
     }
    }
   },
@@ -2137,6 +2771,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 삼성 시스템에어컨·TV를 갖춘 호텔 객실 (통합 오퍼링)"
+    },
+    "0": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/media/g0.json#887",
+     "to": {
+      "src": "img/media/g0.json#889",
+      "name": "객실 창가 침대 옆 스탠드형 TV · 롯데 시그니엘 서울",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "PRODUCT · 밝은 호텔 객실과 TV — 비즈니스 호텔 대표 장면"
     }
    }
   },
@@ -2352,6 +2997,41 @@
      },
      "why": "MISMATCH · 천장 에어컨이 있는 공공 도서관 열람 공간 (간판 없음)"
     }
+   },
+   "1": {
+    "4": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/media/g1.json#797",
+     "to": {
+      "src": "img/fill/public.json#1",
+      "name": "학원 교무실 · 복합기와 노트북 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "INDUSTRY · 깔끔한 사무 공간 — 청사 사무실 장면"
+    },
+    "3": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/media/g0.json#179",
+     "to": {
+      "src": "img/media/g1.json#265",
+      "name": "관제실 책상 앞 CCTV 영상 비디오월 · 인천대교 고속도로 교통서비스센터",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · CCTV 비디오월 관제실 장면, 큰 간판 없음"
+    },
+    "6": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/ph/ad-waterfall-led.jpg",
+      "name": "공항 · 몰 대형 LED 연출 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 삼성 대형 LED 연출 — Why Samsung 기술 장면"
+    }
    }
   },
   "bs_sub_std_md_clinic": {
@@ -2366,6 +3046,17 @@
       "pos": "50% 50%"
      },
      "why": "MISMATCH · 노트북 템플릿 편집기로 병원 안내 콘텐츠를 만드는 화면"
+    },
+    "0": {
+     "f": "L_VS_CORE_1",
+     "from": "img/media/g0.json#354",
+     "to": {
+      "src": "img/media/g0.json#1152",
+      "name": "진료 정보와 홍보 영상이 나오는 대기실 모니터 · 인천 더드림병원",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 대기 순서를 보여주는 대기실 모니터"
     }
    },
    "13": {
@@ -2431,6 +3122,39 @@
       "pos": "50% 50%"
      },
      "why": "KIND · 의원에서 태블릿 전자 동의서에 서명하는 현장 장면"
+    },
+    "0": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/media/g0.json#1121",
+     "to": {
+      "src": "img/media/g0.json#1160",
+      "name": "대기 의자와 원형 탁자가 있는 공간 · 인천 더드림병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "INDUSTRY · 의원 대기 의자와 탁자 — 클리닉 대표 장면"
+    },
+    "1": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/media/g0.json#1123",
+     "to": {
+      "src": "img/media/g0.json#1163",
+      "name": "화분과 대기 의자가 있는 복도 · 인천 더드림병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · TV가 있는 의원 대기 공간"
+    },
+    "6": {
+     "f": "L_TOC_INDEX7",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/lib/p00.json#306",
+      "name": "스페이셜 사이니지 · 병원 탈의실 벽 스페이셜 사이니지에 의사 모습이 입체로 보이는 장면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 병원 스페이셜 사이니지 — 삼성 기술 장면"
     }
    },
    "11": {
@@ -2457,6 +3181,32 @@
       "pos": "50% 50%"
      },
      "why": "INDUSTRY · 진료실 모니터에 X-ray를 띄워 보는 의원 진료 장면"
+    }
+   },
+   "2": {
+    "0": {
+     "f": "L_VS_DIV_R1",
+     "from": "img/media/g0.json#1121",
+     "to": {
+      "src": "img/fill/r4-mdmf.json#6",
+      "name": "병원 대기 공간과 벽걸이 사이니지 (인천 더드림병원)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "INDUSTRY · 병원 대기 공간과 벽걸이 사이니지"
+    }
+   },
+   "28": {
+    "0": {
+     "f": "L_VS_DIV_R2",
+     "from": "img/media/g0.json#1121",
+     "to": {
+      "src": "img/media/g0.json#1149",
+      "name": "진료실 모니터를 가리키며 설명하는 의사 · 인천 더드림병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "INDUSTRY · 진료실 모니터로 설명하는 의사, 브랜드 없음 (지금 사진은 동물병원)"
     }
    }
   },
@@ -2492,12 +3242,12 @@
      "f": "L_VS_SPACE",
      "from": "img/media/g0.json#428",
      "to": {
-      "src": "img/media/g0.json#492",
-      "name": "서가와 열람석이 있는 도서관 복층 공간 · [카드뉴스] 삼성 시스템에어컨 360",
+      "src": "img/media/g0.json#13",
+      "name": "학교 중앙현관 체육행사 안내 사이니지",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "SPACE · 서가와 소파가 있는 라운지형 열람 공간"
+     "why": "SPACE · 학교 로비 대형 화면에 행사 안내 송출 장면"
     }
    },
    "25": {
@@ -2585,6 +3335,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 대구 삼성 창조 캠퍼스 표지석(삼성 시설)"
+    },
+    "0": {
+     "f": "L_TOC_INDEX8",
+     "from": "img/media/g0.json#440",
+     "to": {
+      "src": "img/media/g1.json#180",
+      "name": "캠퍼스 조감 일러스트와 시설 안내 · 대구 삼성 창조 캠퍼스",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 캠퍼스 전체 조감 일러스트 — 개요 카드에 맞음"
     }
    },
    "14": {
@@ -2651,6 +3412,32 @@
      },
      "why": "REPEAT · 천장 에어컨 내부를 점검하는 작업자"
     }
+   },
+   "33": {
+    "0": {
+     "f": "L_VS_CASE",
+     "from": "img/media/g0.json#433",
+     "to": {
+      "src": "img/fill/r9-bs03.json#4",
+      "name": "천장 360 카세트와 전자칠판이 있는 대형 강의실 (국민대학교)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 국민대 강의실 LED·360 카세트 전경"
+    }
+   },
+   "17": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g0.json#500",
+     "to": {
+      "src": "img/lib/p01.json#185",
+      "name": "갤럭시 북6 울트라 (40.6cm) Core™ Ultra 7 / 1 TB NVMe SSD, Copilot+ PC · 강의실에서 학생들이 갤럭시 북6 울트라로 수업 자료를 보며 강의를 듣는 모습",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 노트북(갤럭시 북)을 쓰는 소규모 세미나 장면"
+    }
    }
   },
   "bs_sub_ht_large": {
@@ -2715,6 +3502,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 호텔 연회장 입구 디스플레이(도입 현장)"
+    },
+    "7": {
+     "f": "L_TOC_INDEX8",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/ph/ad-waterfall-led.jpg",
+      "name": "공항 · 몰 대형 LED 연출 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 삼성 대형 LED 연출 — Why Samsung 기술 장면"
     }
    },
    "15": {
@@ -2774,12 +3572,38 @@
      "f": "L_VS_DIV_R2",
      "from": "img/media/g0.json#855",
      "to": {
-      "src": "img/ph/ht-twin.jpg",
-      "name": "트윈 객실 (크라운 파크 호텔 서울)",
+      "src": "img/media/g0.json#843",
+      "name": "선베드 맞은편 수영장 옆 야외 TV · 서울신라호텔",
       "fit": "cover",
       "pos": "50% 50%"
      },
-     "why": "REPEAT · TV가 있는 호텔 트윈 객실(선명)"
+     "why": "CUSTOMER · 브랜드 없는 호텔 수영장 옆 TV 장면 (지금 사진은 다른 호텔 로고)"
+    }
+   },
+   "13": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g0.json#882",
+     "to": {
+      "src": "img/bs/bs02-1-t0.jpg",
+      "name": "C 빌딩 로비 · The Wall 미디어월 조감 이미지",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · 로비 대형 LED 월 장면"
+    }
+   },
+   "23": {
+    "2": {
+     "f": "L_VS_MAP_10",
+     "from": "img/prod/g00.json#144",
+     "to": {
+      "src": "img/fill/ais-a.json#10",
+      "name": "호텔 TV HU7000F 시리즈 정면 제품 컷",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 흰 배경 호텔 TV 제품 컷 — 다른 칸과 같은 종류"
     }
    }
   },
@@ -2840,6 +3664,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 사례 병원(인천 더드림병원) 대기 공간"
+    },
+    "7": {
+     "f": "L_TOC_INDEX8",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/fill/r4-mdmf.json#1",
+      "name": "요양병원 실외기 (성심요양병원)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 병원 외부의 삼성 실외기 — Why Samsung"
     }
    },
    "8": {
@@ -3007,6 +3842,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 외벽 LED를 단 도심 빌딩(LED 도입 현장)"
+    },
+    "7": {
+     "f": "L_TOC_INDEX8",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/lib/p00.json#585",
+      "name": "The Wall 올인원 · 오피스 복도 입구 벽면에 매립된 The Wall 올인원과 회사 소개 화면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 오피스 복도에 매립된 삼성 The Wall — Why Samsung 대표 장면"
     }
    },
    "32": {
@@ -3073,6 +3919,45 @@
      },
      "why": "REPEAT · 전자칠판으로 발표하는 전문가"
     }
+   },
+   "8": {
+    "0": {
+     "f": "L_VS_DIV_R2",
+     "from": "img/media/g1.json#127",
+     "to": {
+      "src": "img/media/g1.json#137",
+      "name": "파티션과 천장 에어컨이 있는 개방형 사무실 · 팩토리얼 성수",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 깔끔한 개방형 사무 공간 — 오피스 간지에 맞음"
+    }
+   },
+   "9": {
+    "1": {
+     "f": "L_SUB_PKG4",
+     "from": "img/prod/g07.json#38",
+     "to": {
+      "src": "img/lib/p00.json#279",
+      "name": "비스포크 에어드레서 · 라운지 창가에 나란히 설치된 비스포크 에어드레서 2대",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 에어드레서 2대가 정면으로 또렷이 보임"
+    }
+   },
+   "34": {
+    "3": {
+     "f": "L_VS_CASE",
+     "from": "img/media/g1.json#132",
+     "to": {
+      "src": "img/media/g1.json#131",
+      "name": "플래그십 스토어 안내 이페이퍼 포스터 · KT 광화문빌딩 웨스트",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · KT 광화문빌딩 웨스트 벽에 걸린 컬러 이페이퍼"
+    }
    }
   },
   "bs_sub_fn_bank": {
@@ -3137,6 +4022,28 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 모니터·태블릿 금융 상담(PB 상담)"
+    },
+    "2": {
+     "f": "L_TOC_INDEX4",
+     "from": "img/ph/fn-tab-customer.jpg",
+     "to": {
+      "src": "img/media/g1.json#109",
+      "name": "스마트폰 금융 앱 화면을 조작하는 손 · KB금융그룹",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 스마트폰 금융 앱 결제 화면 — 구독 조건·결제"
+    },
+    "3": {
+     "f": "L_TOC_INDEX4",
+     "from": "img/fill/ais-a.json#6",
+     "to": {
+      "src": "img/fill/mobile.json#5",
+      "name": "DeX 모니터 · 키보드 · 갤럭시 (samsung.com)",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 갤럭시 DeX·모니터 업무 구성 — 삼성 제품 생태계"
     }
    },
    "11": {
@@ -3224,6 +4131,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 행사 안내·지원 CMS·게시 스케줄 → VXT 콘텐츠 주간 스케줄 화면"
+    },
+    "3": {
+     "f": "L_PH_SS_HT_A",
+     "from": "img/media/g0.json#806",
+     "to": {
+      "src": "img/lib/p00.json#80",
+      "name": "컬러 이페이퍼 EM32DX · 삼성 VXT CMS에서 E-Paper EM32DX 여름 음료 프로모션 콘텐츠를 관리하는 화면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 다이닝 콘텐츠 운영 — VXT 음료 프로모션 콘텐츠 화면"
     }
    },
    "10": {
@@ -3359,6 +4277,17 @@
       "pos": "50% 50%"
      },
      "why": "CUSTOMER · 매장 기기와 에너지 관리 → 스마트싱스 연결 매장 기기 구성"
+    },
+    "1": {
+     "f": "L_TOC_UAPAIN",
+     "from": "img/media/g0.json#684",
+     "to": {
+      "src": "img/media/g0.json#17",
+      "name": "VXT CMS 그룹 관리 대시보드 화면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 매장 형태별 화면 그룹 관리 — VXT CMS 그룹 화면"
     }
    },
    "5": {
@@ -3467,6 +4396,19 @@
      },
      "why": "CUSTOMER · 공기청정기·AI 쾌적 제어 → 폰 에너지 절약 모드와 공기청정기(작은 홍보 말풍선 있음)"
     }
+   },
+   "14": {
+    "1": {
+     "f": "L_TOC_JOURNEY2",
+     "from": "img/media/g0.json#719",
+     "to": {
+      "src": "img/lib/p00.json#80",
+      "name": "컬러 이페이퍼 EM32DX · 삼성 VXT CMS에서 E-Paper EM32DX 여름 음료 프로모션 콘텐츠를 관리하는 화면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SPACE · 진열대 옆 E-Paper 시즌 메뉴 — E-Paper VXT 콘텐츠 화면"
+    }
    }
   },
   "bs_account_episode": {
@@ -3549,6 +4491,17 @@
       "pos": "50% 50%"
      },
      "why": "REPEAT · 기기 목록과 상태·설치 모델 확인 → 설치 점검·진단 앱 화면"
+    },
+    "6": {
+     "f": "L_PH_SS_RS_A",
+     "from": "/assets/account-cases/episode-3-R.webp",
+     "to": {
+      "src": "img/prod/g07.json#2",
+      "name": "상업용 세탁 · 건조기 · WF18A9100KV 정면",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "REPEAT · 공용 세탁 기기 — 상업용 세탁기 컷"
     }
    },
    "10": {
@@ -3627,6 +4580,107 @@
      "why": "REPEAT · 접근 권한 분리·운영/개인 데이터 구분 → Knox 보안 업무 태블릿"
     }
    }
+  },
+  "bs14": {
+   "10": {
+    "2": {
+     "f": "L_PH_IG_B",
+     "from": "img/fill/r9-bs14.json#7",
+     "to": {
+      "src": "img/lib/p00.json#213",
+      "name": "갤럭시 엑스커버7 프로 · 갤럭시 엑스커버7 프로 화면에 사진 편집 인터페이스와 건설 중인 건물 사진이 표시됩니다. 사진 중앙에 있는 건설 작업자의 윤곽이 흰색으로 표시되어 있어 객체 지우개로 편집되고 있음을 나타냅니다.",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · 엑스커버7 프로 제품이 칸 안에서 알아볼 수 있게 보임"
+    }
+   }
+  },
+  "bs_v_smart_factory_2": {
+   "6": {
+    "2": {
+     "f": "L_VS_MAP_5",
+     "from": "img/prod/g07.json#56",
+     "to": {
+      "src": "img/lib/p01.json#1460",
+      "name": "Infinite AI 공기청정기 (100㎡, 리유저블 필터) · 원목 카페 테이블 공간 입구에 놓인 Infinite AI 공기청정기",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "KIND · Infinite AI 공기청정기 본체가 또렷한 라운지형 와이드 컷"
+    }
+   }
+  },
+  "bs_v_smart_public_1": {
+   "10": {
+    "0": {
+     "f": "L_PH_VP_C",
+     "from": "img/ph/pb-traffic-room.jpg",
+     "to": {
+      "src": "img/media/g0.json#1200",
+      "name": "옥상에 설치된 실외기 군 · 아이센스 송도2공장",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "SOLUTION · 옥상 실외기 군 — 청사 공조 설비 통합관리 배경으로 맞음"
+    }
+   },
+   "11": {
+    "3": {
+     "f": "L_PH_SOL_S",
+     "from": "img/ph/of-rooftop-odu.jpg",
+     "to": {
+      "src": "img/media/g0.json#105",
+      "name": "에너지 미터와 앱의 전기 사용량 그래프",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "MISMATCH · 에너지 미터와 앱 전기 사용량 그래프"
+    }
+   }
+  },
+  "bs_v_smart_hospital_1": {
+   "2": {
+    "1": {
+     "f": "L_PH_CH_A",
+     "from": "img/media/g0.json#1104",
+     "to": {
+      "src": "img/media/g0.json#1141",
+      "name": "동의서 화면에 S펜 서명하는 손 · 한림대학교동탄성심병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 동의서 화면에 S펜 서명 — 동의서 설명 카드에 맞음, 타 병원 간판 없음"
+    }
+   },
+   "8": {
+    "1": {
+     "f": "L_VS_SPACE",
+     "from": "img/media/g0.json#1150",
+     "to": {
+      "src": "img/media/g0.json#1140",
+      "name": "환자가 갤럭시북에 S펜으로 서명 · 한림대학교동탄성심병원",
+      "fit": "cover",
+      "pos": "50% 50%"
+     },
+     "why": "CUSTOMER · 원무 창구에서 환자가 태블릿에 전자 서명하는 장면"
+    }
+   }
+  },
+  "bs_v_smart_university_1": {
+   "5": {
+    "1": {
+     "f": "L_VS_CORE_2",
+     "from": "img/ac360.jpg",
+     "to": {
+      "src": "img/media/g0.json#522",
+      "name": "캠퍼스 맵 사이니지 화면 · 청주대학교 중앙도서관",
+      "fit": "contain",
+      "pos": "50% 50%"
+     },
+     "why": "PRODUCT · 도서관 안내 사이니지 화면(캠퍼스 맵) — 정보 전달 화면"
+    }
+   }
   }
  },
  "replace": {
@@ -3667,16 +4721,20 @@
    "name": "갤럭시 XR · 정면"
   },
   "img/prod/g00.json#24": {
-   "src": "img/prod/g00.json#27",
-   "name": "컬러 이페이퍼 EM32DX · 정면"
+   "src": "img/prod/g00.json#28",
+   "name": "컬러 이페이퍼 EM32DX · 45도"
   },
   "img/prod/g00.json#25": {
    "src": "img/prod/g00.json#28",
    "name": "컬러 이페이퍼 EM32DX · 45도"
   },
   "img/prod/g00.json#26": {
-   "src": "img/prod/g00.json#27",
-   "name": "컬러 이페이퍼 EM32DX · 정면"
+   "src": "img/prod/g00.json#28",
+   "name": "컬러 이페이퍼 EM32DX · 45도"
+  },
+  "img/prod/g00.json#27": {
+   "src": "img/prod/g00.json#28",
+   "name": "컬러 이페이퍼 EM32DX · 45도"
   }
  }
 }
