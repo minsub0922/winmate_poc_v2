@@ -65,13 +65,16 @@
    "status": 200,
    "final": "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EA%B5%90%EC%82%AC-500%EB%AA%85-%EB%85%B8%ED%95%98%EC%9A%B0-%EB%B0%98%EC%98%81%ED%95%9C-%EA%B5%90%EC%9C%A1-%EC%86%94%EB%A3%A8%EC%85%98",
    "title": "삼성전자, 교사 500명 노하우 반영한 교육 솔루션 ‘갤럭시 클래스룸’ 출시 – 삼성전자 뉴스룸",
-   "hash": "5775705993a1d52cad473360fe213a8349cc5b4683195d77c71b8b04060d914f"
+   "hash": "5775705993a1d52cad473360fe213a8349cc5b4683195d77c71b8b04060d914f",
+   "seen": "f1cca12b07a6bd2066add52dfe7439e5e45363c6b7c86227570052df40580c74"
   },
   "https://news.samsung.com/us/samsung-new-vxt-release-introduces-enhanced-content-screen-management-tools": {
    "status": 200,
    "final": "https://news.samsung.com/us/samsung-new-vxt-release-introduces-enhanced-content-screen-management-tools/",
    "title": "Samsung’s New VXT Release Introduces Enhanced Content and Screen Management Tools",
-   "hash": "65fd34dcc47fbfbc16bffb604ea82a9a02b5efccdaa07b44d2f06314bbcf51c8"
+   "hash": "65fd34dcc47fbfbc16bffb604ea82a9a02b5efccdaa07b44d2f06314bbcf51c8",
+   "seen": "70238cf6608a6b459f88ae6ea9dc7bde42a0a7a4bc9023009cedea867bb2d7e4",
+   "volatile": true
   },
   "https://org-sec-b2b.samsung.com/sec/business/insights/case-study/appnote_handly": {
    "status": 200,
@@ -96,13 +99,15 @@
    "final": "https://vxt.samsung.com/",
    "title": "Digital Signage Cloud Software | FREE Trial - Samsung VXT",
    "hash": "602eba0e059c11044a60465610dd056a54e647cc545f1e6eaaa5a94c65bf47e2",
-   "seen": "0cd62ad510b324d2f49e8872cdd60eeb2c31ceee2713f91400bb57fcef5c1b2f"
+   "seen": "0cd62ad510b324d2f49e8872cdd60eeb2c31ceee2713f91400bb57fcef5c1b2f",
+   "volatile": true
   },
   "https://vxt.samsung.com/features": {
    "status": 200,
    "final": "https://vxt.samsung.com/features",
    "title": "Powerful Digital Signage Features | Samsung VXT Content Management",
-   "hash": "c65fe4306a8508cb9fb3626f1e46a31e010d4529af10d25d1abf1738fab75a08"
+   "hash": "c65fe4306a8508cb9fb3626f1e46a31e010d4529af10d25d1abf1738fab75a08",
+   "seen": "8ca0b9f532c23c0f53ca06f8da1b60321c67c36e5d83eae885fddda4765d72ba"
   },
   "https://www.inthenews.co.kr/news/article.html?no=77608": {
    "status": 200,
@@ -115,13 +120,16 @@
    "final": "https://www.samsung.com/sec/business/",
    "title": "Samsung Business 대한민국",
    "hash": "e32cce2d4efb650129b86daed367cd4749ef6d01d22d83d83ec56c0642d24afe",
-   "seen": "7e45aca96b82ba8e2904415f7c7745503536d311d0829dea703e7eecd6e24bdd"
+   "seen": "7e45aca96b82ba8e2904415f7c7745503536d311d0829dea703e7eecd6e24bdd",
+   "volatile": true
   },
   "https://www.samsung.com/in/business/mobile-solutions/samsung-dex/": {
    "status": 200,
    "final": "https://www.samsung.com/in/business/mobile-solutions/samsung-dex/",
    "title": "Samsung DeX for Business | Samsung Business India",
-   "hash": "51cd624fad7f25ec0d54546ad6663d83ef00b9f1db21b796fd5d6d8ecddc3b90"
+   "hash": "51cd624fad7f25ec0d54546ad6663d83ef00b9f1db21b796fd5d6d8ecddc3b90",
+   "seen": "34f1da94967b7c8b0e48c89b6db1cd5d081863bf49c637c5eb19ac1f6e54ea02",
+   "volatile": true
   },
   "https://www.samsung.com/sec/apps/samsung-dex/": {
    "status": 200,
@@ -134,7 +142,8 @@
    "final": "https://www.samsung.com/sec/business/",
    "title": "Samsung Business 대한민국",
    "hash": "e32cce2d4efb650129b86daed367cd4749ef6d01d22d83d83ec56c0642d24afe",
-   "seen": "7e45aca96b82ba8e2904415f7c7745503536d311d0829dea703e7eecd6e24bdd"
+   "seen": "7e45aca96b82ba8e2904415f7c7745503536d311d0829dea703e7eecd6e24bdd",
+   "volatile": true
   },
   "https://www.samsung.com/sec/business/Cold_Chain_System/all-Cold_Chain_System/": {
    "status": 200,
@@ -398,7 +407,8 @@
    "status": 200,
    "final": "https://www.samsung.com/sec/business/mobile/",
    "title": "모바일 | Samsung Business 대한민국",
-   "hash": "73ecace453308dc1fd0588e03b7d8222b63dab036cac70dc36d05aa116d02bbe"
+   "hash": "73ecace453308dc1fd0588e03b7d8222b63dab036cac70dc36d05aa116d02bbe",
+   "seen": "71b8ccedb19c01cdd5bc600410cf7a91847133241134af4d2bbcda0895cc2e40"
   },
   "https://www.samsung.com/sec/business/monitors/all-monitors/": {
    "status": 200,
@@ -615,19 +625,24 @@
    "final": "https://www.samsung.com/uk/business/display-solutions/lynk-cloud/",
    "title": "LYNK Cloud | Hospitality Management Solution | Samsung Business UK",
    "hash": "dab8e4e8e870f3dafa3f603f95bb24a22e3504ea78e0f4455d89f199a0bd4cf7",
-   "seen": "994f5b51ff18e2dc46192a8cceed81d3da16e3495553d43e5d956928833723af"
+   "seen": "994f5b51ff18e2dc46192a8cceed81d3da16e3495553d43e5d956928833723af",
+   "volatile": true
   },
   "https://www.samsung.com/us/business/displays/magicinfo/": {
    "status": 200,
    "final": "https://www.samsung.com/us/business/displays/",
    "title": "Digital Signage Commercial Displays | Samsung Business US",
-   "hash": "8213f6eb3bcdcb6387ef3af50fb680dc89a7e676a320c3b2384bc9cb8d1a1b4a"
+   "hash": "8213f6eb3bcdcb6387ef3af50fb680dc89a7e676a320c3b2384bc9cb8d1a1b4a",
+   "seen": "c3ed18aba52bf35f898e7c64cc04ff9fb2d2c38a231e6c50fa57159139382c30",
+   "volatile": true
   },
   "https://www.samsung.com/us/business/displays/vxt/": {
    "status": 200,
    "final": "https://www.samsung.com/us/business/displays/",
    "title": "Digital Signage Commercial Displays | Samsung Business US",
-   "hash": "8213f6eb3bcdcb6387ef3af50fb680dc89a7e676a320c3b2384bc9cb8d1a1b4a"
+   "hash": "8213f6eb3bcdcb6387ef3af50fb680dc89a7e676a320c3b2384bc9cb8d1a1b4a",
+   "seen": "c3ed18aba52bf35f898e7c64cc04ff9fb2d2c38a231e6c50fa57159139382c30",
+   "volatile": true
   },
   "https://www.samsung.com/us/business/smartthings-pro/": {
    "status": 200,
@@ -641,7 +656,9 @@
    "status": 200,
    "final": "https://www.samsung.com/us/business/display-solutions/samsung-vxt/",
    "title": "Samsung VXT - Digital Signage Solution | Samsung Business US",
-   "hash": "41a422747886e3f801b4eb4ef65d5ddbe160701563969acebdb7dd24828205c5"
+   "hash": "41a422747886e3f801b4eb4ef65d5ddbe160701563969acebdb7dd24828205c5",
+   "seen": "2d3f628067e87ee3bebcafa9cffab05be0662c6c0b1029b7f4cb49c1c8ccdf06",
+   "volatile": true
   },
   "https://www.samsung.com/us/business/solutions/samsung-dex/": {
    "status": 200,
