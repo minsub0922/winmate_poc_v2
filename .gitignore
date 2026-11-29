@@ -43,6 +43,10 @@ docs/migration/evidence/live-page-assets.json
 /app/api/llm/inhouse/*
 !/app/api/llm/inhouse/README.md
 
+# 환경마다 바꿔 끼우는 파일 파서(계약 app/web/src/services/file-parser/contract.js) — 이 폴더에서는 안내(README.md)만 올라간다.
+/app/web/src/services/file-parser/custom/*
+!/app/web/src/services/file-parser/custom/README.md
+
 # Local application generated state
 app/data/runtime/
 # Ops stack (ops/): generated secrets live in the single root .env (covered above); snapshots and logs stay local

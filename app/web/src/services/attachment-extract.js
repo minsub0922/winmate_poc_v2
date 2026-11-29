@@ -27,7 +27,7 @@ function resolvePath(base, target) {
 }
 async function openZip(buffer) {
   const zip = await JSZip.loadAsync(buffer);
-  const text = async file => { const entry = zip.file(file); return entry ? entry.async('string') : ''; };
+  const text = async file => { const entry = zip.file(file); return entry ? (await entry.async('string')).replace(/^\uFEFF/, '') : ''; };   // BOM 이 붙은 XML 은 WebKit 에서 파서 오류
   const rels = async file => {
     const out = {};
     for (const r of all(xml(await text(relsPath(file))), 'Relationship')) {

@@ -39,14 +39,14 @@ class Pkg {
     if (this.cache.has(path)) return this.cache.get(path);
     const p = (async () => {
       const f = this.zip.file(path); if (!f) return null;
-      const txt = await f.async('string');
+      const txt = (await f.async('string')).replace(/^\uFEFF/, '');   // BOM 이 붙은 XML 은 WebKit 에서 파서 오류
       const doc = new DOMParser().parseFromString(txt, 'application/xml');
       if (doc.getElementsByTagName('parsererror').length) return null;
       const rels = {};
       const rp = path.replace(/([^/]+)$/, '_rels/$1.rels');
       const rf = this.zip.file(rp);
       if (rf) {
-        const rd = new DOMParser().parseFromString(await rf.async('string'), 'application/xml');
+        const rd = new DOMParser().parseFromString((await rf.async('string')).replace(/^\uFEFF/, ''), 'application/xml');
         for (const r of rd.getElementsByTagName('Relationship')) {
           const mode = r.getAttribute('TargetMode');
           rels[r.getAttribute('Id')] = { type: r.getAttribute('Type') || '', target: mode === 'External' ? r.getAttribute('Target') : normPath(path, r.getAttribute('Target') || ''), ext: mode === 'External' };
@@ -216,16 +216,25 @@ const WEIGHT_WORDS = [[/\b(black|heavy)\b/i, 900], [/\b(extra ?bold|ultra ?bold)
 function fontWeightOf(name) { for (const [re, w] of WEIGHT_WORDS) if (re.test(name || '')) return w; return 0; }
 const baseFamily = (name) => String(name || '').replace(/\s+(black|heavy|extra ?bold|ultra ?bold|semi ?bold|demi ?bold|bold|medium|extra ?light|ultra ?light|light|thin|regular|normal)$/i, '').trim();
 const FONT_ALIAS = { '맑은 고딕': 'Malgun Gothic', '나눔고딕': 'NanumGothic', '나눔스퀘어': 'NanumSquare', '굴림': 'Gulim', '돋움': 'Dotum', '바탕': 'Batang', '본고딕': 'Noto Sans KR', 'Noto Sans CJK KR': 'Noto Sans KR', '나눔바른고딕': 'NanumBarunGothic', '나눔명조': 'NanumMyeongjo' };
-function fontStack(names) {
+// 고정폭 · 명조 계열 글꼴 — 이 PC 에 그 글꼴이 없어도 같은 계열로 보이게 한다(코드 상자의 Consolas 가 고딕으로 바뀌면 글자 자리가 달라진다)
+const MONO_FONT = /(consolas|courier|menlo|monaco|\bmono\b|monospace|d2 ?coding|source code|fira code|jetbrains|cascadia|lucida console|andale|coding|inconsolata|\bhack\b)/i;
+const SERIF_FONT = /(times|georgia|cambria|garamond|palatino|book antiqua|bodoni|didot|century(?! gothic)|batang|gungsuh|myeongjo|myungjo|바탕|명조|궁서|\bserif\b)/i;
+const fontKind = (name) => (MONO_FONT.test(name || '') ? 'mono' : SERIF_FONT.test(name || '') && !/sans/i.test(name || '') ? 'serif' : 'sans');
+const KIND_FALLBACK = { mono: ['Menlo', 'Consolas', 'Monaco', 'Courier New'], serif: ['Noto Serif KR', 'AppleMyungjo', 'NanumMyeongjo', 'Batang'], sans: [] };
+export function fontStack(names) {
   const out = [];
   const add = (n) => { if (n && !out.includes(n)) out.push(n); };
+  let kind = '';
   for (const n0 of names) {
     if (!n0) continue;
     add(n0); const b = baseFamily(n0); if (b !== n0) add(b);
     if (FONT_ALIAS[n0]) add(FONT_ALIAS[n0]); if (FONT_ALIAS[b]) add(FONT_ALIAS[b]);
+    const k = fontKind(n0);
+    for (const f of KIND_FALLBACK[k]) add(f);
+    if (!kind) kind = k; // 맨 앞(라틴) 글꼴의 계열이 마지막 대체 글꼴을 정한다
   }
   add('Noto Sans KR');
-  return out.map((n) => (/^[\w-]+$/.test(n) && !/^(serif|sans-serif|monospace)$/.test(n) ? n : "'" + n.replace(/'/g, '') + "'")).join(', ') + ', sans-serif';
+  return out.map((n) => (/^[\w-]+$/.test(n) && !/^(serif|sans-serif|monospace)$/.test(n) ? n : "'" + n.replace(/'/g, '') + "'")).join(', ') + ', ' + (kind === 'mono' ? 'monospace' : kind === 'serif' ? 'serif' : 'sans-serif');
 }
 /** single line spacing of a font in PowerPoint (ascent + descent + gap), as a multiple of its size */
 function lineFactor(name) {
@@ -333,7 +342,10 @@ function renderParas(txBody, env, o) {
     // merged paragraph props: defaults → masters → shape → paragraph
     let P = { r: { ...(o.baseR || {}) } };
     for (const src of o.lsts) P = mergeP(P, lvlOf(src, lvl + 1, env));
-    P = mergeP(P, readPPr(pPrEl, env));
+    // 표 스타일이 정한 글(굵기 · 색 — 머리 행의 흰 글씨)은 프레젠테이션의 기본 글 스타일보다 앞선다(직접 준 서식만 그 위에 온다)
+    if (o.styleR) P = { ...P, r: { ...P.r, ...o.styleR } };
+    // 문단 서식이 런마다 되풀이되어 적힌 파일이 많다(PptxGenJS 가 만든 덱) — 적힌 순서대로 겹쳐서 뒤의 것이 앞의 것을 덮는다(문단 뒤 간격이 마지막 것에만 적힌다)
+    for (const el of chs(p, 'pPr')) P = mergeP(P, readPPr(el, env));
     // runs
     const runs = [];
     for (const c of p.children) {
@@ -956,7 +968,7 @@ export async function convertPptx(input, { prefix = 'm' + Math.random().toString
           const tb = ch(tc, 'txBody');
           let body = '';
           if (tb) {
-            const r0 = renderParas(tb, env, { lsts: [defText, ch(tb, 'lstStyle')].filter(Boolean), baseR: { sz: 18, ...txs }, fontScale: 1 });
+            const r0 = renderParas(tb, env, { lsts: [defText, ch(tb, 'lstStyle')].filter(Boolean), baseR: { sz: 18 }, styleR: txs, fontScale: 1 });
             body = r0.anyText ? r0.html : '';
           }
           html += '<td' + (span > 1 ? ' colspan="' + span + '"' : '') + (rspan > 1 ? ' rowspan="' + rspan + '"' : '') + ' style="padding:' + px(mar('marT', 45720)) + ' ' + px(mar('marR', 91440)) + ' ' + px(mar('marB', 45720)) + ' ' + px(mar('marL', 91440)) + ';vertical-align:' + (anchor === 'ctr' ? 'middle' : anchor === 'b' ? 'bottom' : 'top') + bg + bcss + ';overflow:hidden">' + body + '</td>';

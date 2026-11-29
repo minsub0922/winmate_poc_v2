@@ -13,7 +13,8 @@ const desc = (el, ln) => (el ? Array.from(el.getElementsByTagNameNS('*', ln)) : 
 const xml = (s) => new DOMParser().parseFromString(s, 'application/xml');
 const num = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 
-async function zipText(zip, path) { const f = zip.file(path); return f ? f.async('string') : null; }
+// 맨 앞의 BOM 은 뗀다 — 관계 파일(.rels)에 BOM 을 붙여 내보내는 도구가 있고, WebKit(Safari)의 DOMParser 는 BOM 이 붙은 XML 을 오류로 본다(Chrome 은 받아 준다)
+async function zipText(zip, path) { const f = zip.file(path); return f ? (await f.async('string')).replace(/^\uFEFF/, '') : null; }
 function relsOf(doc, base) {
   const out = {};
   if (!doc) return out;
@@ -298,7 +299,7 @@ function canvasThumb(canvas, w = 360) {
   return c.toDataURL('image/jpeg', 0.72);
 }
 
-async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true } = {}) {
+async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true, pageWidth = 1100, pageQuality = 0.82 } = {}) {
   const lib = await loadPdfjs();
   const task = lib.getDocument({ data: new Uint8Array(buf), CMapReaderFactory: CMapFactory, cMapPacked: true, useWorkerFetch: false, isEvalSupported: false, disableFontFace: false });
   let pdf;try{pdf=await task.promise;}catch(error){await task.destroy().catch(()=>{});throw error;}
@@ -351,7 +352,7 @@ async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true } = {
     };
     if (renders) {
       try {
-        const { blob, canvas } = await renderPage(page, 1100);
+        const { blob, canvas } = await renderPage(page, pageWidth, pageQuality);
         u.thumb = canvasThumb(canvas, 360);
         images.push({ n: i, blob });
       } catch (e) {}
@@ -437,7 +438,8 @@ function alignByText(slides, pages) {
 }
 
 /** Parse one or more files. A PPTX + PDF pair: PPTX structure, PDF page images. */
-export async function parseFiles(files, onStep, { textOnly = false } = {}) {
+// pageWidth · pageQuality: PDF 의 쪽 그림 크기 — 검토 화면은 1100px 이면 되고, 쪽 그림이 곧 장이 되는 제안서 복원(services/deck-restore)은 더 크게 그린다
+export async function parseFiles(files, onStep, { textOnly = false, pageWidth, pageQuality } = {}) {
   const list = Array.from(files);
   const by = (k) => list.find((f) => fileKind(f.name) === k);
   const primary = by('pptx') || by('pdf') || by('docx') || by('txt');
@@ -449,7 +451,7 @@ export async function parseFiles(files, onStep, { textOnly = false } = {}) {
   const buf = kind === 'txt' ? null : await primary.arrayBuffer();
   let doc;
   if (kind === 'pptx') doc = await parsePptx(buf, (i, n) => onStep && onStep(`${i}/${n}장 구조를 읽는 중`));
-  else if (kind === 'pdf') doc = await parsePdf(buf, (i, n) => onStep && onStep(`${i}/${n}쪽 ${textOnly?'본문을 읽는 중':'화면을 그리는 중'}`), {renders:!textOnly,maxPages:textOnly?1000:Infinity});
+  else if (kind === 'pdf') doc = await parsePdf(buf, (i, n) => onStep && onStep(`${i}/${n}쪽 ${textOnly?'본문을 읽는 중':'화면을 그리는 중'}`), {renders:!textOnly,maxPages:textOnly?1000:Infinity,...(pageWidth?{pageWidth}:{}),...(pageQuality?{pageQuality}:{})});
   else if (kind === 'docx') doc = await parseDocx(buf);
   else doc = parseText(await primary.text());
   doc.files = [{ name: primary.name, size: primary.size, kind }];

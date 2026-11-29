@@ -174,7 +174,9 @@ export function renderChart(cp, H) {
   const span = hi - lo;
   const step0 = span / Math.max(4, Math.min(10, (horiz ? (right - left) : (bottom - top)) * 0.85 / 40)); // about one major unit per 40px, like Office
   const mag = Math.pow(10, Math.floor(Math.log10(step0)));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0) || mag * 10;
+  // 파일이 눈금 간격을 정해 두었으면(c:majorUnit) 그 간격으로 — 눈금이 지나치게 많아지는 값(100개 초과)은 쓰지 않는다
+  const unit = valAx ? num(ch(valAx, 'majorUnit'), 'val', 0) : 0;
+  const step = unit > 0 && span / unit <= 100 ? unit : [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0) || mag * 10;
   const vmin = scl && ch(scl, 'min') ? lo : Math.floor(lo / step) * step, vmax = scl && ch(scl, 'max') ? hi : Math.ceil(hi / step) * step;
   const axSz = valAx ? txSz(valAx, baseSz) : pt2px(baseSz);
   const catSz = catAx ? txSz(catAx, baseSz) : pt2px(baseSz);

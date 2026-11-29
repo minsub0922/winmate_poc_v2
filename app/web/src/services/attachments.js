@@ -1,8 +1,9 @@
 import { uid } from '../repositories/proposals.js';
-import { parseFiles, fileKind } from '../domain/review/parse.js';
+import { fileKind } from '../domain/review/parse.js';
+import { takes, readUnits, readBlocks } from './file-parser/index.js';
 import { saveAttachmentSource } from './attachment-sources.js';
 import { sourceDigest } from '../domain/proposals/requirement-summary.js';
-import { extractBlocks, blocksToSegs, splitBlocks, readsHere, extensionOf } from './attachment-extract.js';
+import { blocksToSegs, splitBlocks, extensionOf } from './attachment-extract.js';
 import { sourceSeg, segsText } from '../domain/proposals/table-seg.js';
 const TEXTY = /\.(txt|md|csv|eml|json|html?)$/i;
 const RICH = new Set(['pdf', 'pptx', 'docx']); // read with the review parser (domain/review/parse.js) — the same full-text reader the app already ships
@@ -33,7 +34,7 @@ export async function readAttachments(files, { full = false, rich = false } = {}
     if (TEXTY.test(file.name) || (file.type || '').startsWith('text/')) {
       try { all = await file.text(); } catch {}
     } else if (rich && RICH.has(fileKind(file.name)) && file.size <= RICH_MAX) {
-      try { all = unitsText(await parseFiles([file],undefined,{textOnly:true})); } catch (e) { all = ''; readError=e.message||'파일 본문을 읽지 못했습니다.'; }
+      try { all = unitsText(await readUnits(file)); } catch (e) { all = ''; readError=e.message||'파일 본문을 읽지 못했습니다.'; }
     }
     if(rich&&!all&&!readError&&!TEXTY.test(file.name)&&!(file.type||'').startsWith('text/'))readError='이 형식의 본문 추출은 지원하지 않습니다. PDF · PPTX · DOCX · TXT로 변환하거나 핵심 메모를 입력하세요.';
     text = all.slice(0, KEEP);
@@ -63,9 +64,10 @@ export async function extractAttachments(files, { room = INLINE_MAX } = {}) {
     let blocks = [], notes = [];
     try {
       if (file.size > RICH_MAX) throw new Error('60MB를 넘는 파일은 나누어 첨부하세요.');
-      if (readsHere(file)) ({ blocks, notes } = await extractBlocks(file));
-      else if (fileKind(file.name) === 'pdf') {
-        const doc = await parseFiles([file], undefined, { textOnly: true });
+      const can = takes(file);   // 파일은 파일 파서(services/file-parser)로만 읽는다
+      if (can.blocks) ({ blocks, notes } = await readBlocks(file));
+      else if (can.units && fileKind(file.name) === 'pdf') {
+        const doc = await readUnits(file);
         blocks = doc.units.filter(u => !u.hidden && String(u.text || '').trim()).flatMap(u => [{ k: 'h', n: 2, t: u.n + '쪽' }, { k: 'p', t: String(u.text).trim() }]);
       } else throw new Error(UNREADABLE);
       if (!blocks.length) throw new Error('파일에서 읽을 글자를 찾지 못했어요.');
