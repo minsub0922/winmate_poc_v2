@@ -43,7 +43,7 @@ import secrets
 import stat
 import threading
 import time
-from collections import defaultdict, deque
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,11 +67,12 @@ COOKIE_NAME = 'winmate_session'
 MAX_USERNAME = 128
 MAX_PASSWORD = 1024
 MIN_PASSWORD = 12
+MIN_CHANGED_PASSWORD = 8
 DEFAULT_ADMIN_USERNAME = 'admin'
 ADMIN_PASSWORD_ENV = 'WINMATE_ADMIN_PASSWORD'
 MIN_ADMIN_ENV_PASSWORD = 8             # floor for the operator-chosen default admin password in .env
 MAX_LOGIN_BODY = 8192
-LOCKOUT_STEPS = ((10, 30), (15, 300))  # 10 failures → 30 s block, 15 failures → 5 min block (from the last failure)
+LOCKOUT_STEPS = ((5, 30), (10, 60), (20, 300))
 SAFE_METHODS = frozenset({'GET', 'HEAD', 'OPTIONS'})
 LOOPBACK = frozenset({'127.0.0.1', 'localhost', '::1'})
 PUBLIC_PATHS = frozenset({'/login.html', '/api/auth/login', '/api/auth/logout', '/api/auth/status', '/api/health', '/favicon.ico', '/tokens.css'})
@@ -93,7 +94,7 @@ class AuthConfig:
     cookie_name: str = COOKIE_NAME
     iterations: int = DEFAULT_ITERATIONS
     lockout_steps: Tuple[Tuple[int, int], ...] = LOCKOUT_STEPS   # (failures, block seconds) per address+username
-    failure_window: int = 600          # failures older than this are forgotten
+    failure_window: int = 600          # global rolling window and per-key inactivity timeout
     global_failures: int = 30          # all addresses together (127.0.0.1 / ::1 / LAN alternate) inside failure_window
     public_paths: frozenset = PUBLIC_PATHS
     public_prefixes: Tuple[str, ...] = PUBLIC_PREFIXES
@@ -231,8 +232,8 @@ def default_admin_password(environ: Optional[Mapping[str, str]] = None) -> Optio
 # ---------------------------------------------------------------- failure guard
 class LoginRateLimiter:
     """Blocks a key by ``steps`` — ``(failures, seconds)`` pairs: once a key has at least ``failures`` failures
-    inside ``window`` seconds, it waits ``seconds`` counted from its latest failure (the highest step reached
-    wins; with the defaults 10 failures → 30 s, 15 → 5 min). Everyone is blocked after ``global_limit``
+    in a streak, it waits ``seconds`` counted from its latest failure (the highest step reached
+    wins). A success or a full window without a failure clears the streak. The global guard counts
     failures inside ``window``.
 
     All local browsers share 127.0.0.1, so the per-address limit is effectively a global brute-force brake on
@@ -243,7 +244,7 @@ class LoginRateLimiter:
                  clock: Callable[[], float] = time.time) -> None:
         self.steps = tuple(sorted((int(n), int(sec)) for n, sec in steps))
         self.window, self.global_limit, self.clock = window, global_limit, clock
-        self._fails: Dict[str, Deque[float]] = defaultdict(deque)
+        self._fails: Dict[str, Tuple[int, float]] = {}
         self._all: Deque[float] = deque()
         self._lock = threading.Lock()
 
@@ -256,15 +257,13 @@ class LoginRateLimiter:
         with self._lock:
             now = self.clock()
             waits = []
-            q = self._fails.get(key)
-            if q is not None:
-                self._prune(q, now)
-                if not q:
-                    self._fails.pop(key, None)
-                else:
-                    block = max((sec for n, sec in self.steps if len(q) >= n), default=0)
-                    if block and now - q[-1] < block:
-                        waits.append(block - (now - q[-1]))
+            count, last = self._fails.get(key, (0, now))
+            if now - last >= self.window:
+                self._fails.pop(key, None)
+            else:
+                block = max((sec for n, sec in self.steps if count >= n), default=0)
+                if block > now - last:
+                    waits.append(block - (now - last))
             self._prune(self._all, now)
             if len(self._all) >= self.global_limit:
                 waits.append(self.window - (now - self._all[-self.global_limit]))
@@ -273,7 +272,8 @@ class LoginRateLimiter:
     def failure(self, key: str) -> None:
         with self._lock:
             now = self.clock()
-            self._fails[key].append(now)
+            count, last = self._fails.get(key, (0, now))
+            self._fails[key] = (1 if now - last >= self.window else count + 1, now)
             self._all.append(now)
 
     def success(self, key: str) -> None:
@@ -723,13 +723,18 @@ def build_router(auth: Auth):
                  'identifier_fingerprint':hmac.new(auth.secret(),username.encode(),hashlib.sha256).hexdigest()[:16]})
         exempt = auth.lockout_exempt(username)       # admin accounts: no block, failures not counted
         wait = 0 if exempt else auth.limiter.retry_after(key)
+        def blocked(seconds):
+            return _error(429, 'too_many_attempts', f'로그인 실패가 많아 {seconds}초 동안 막았습니다.', {'Retry-After': str(seconds)})
         if wait:
             audit_attempt('too_many_attempts')
-            return _error(429, 'too_many_attempts', f'로그인 실패가 많아 {wait}초 동안 막았습니다.', {'Retry-After': str(wait)})
+            return blocked(wait)
         if not await run_in_threadpool(auth.verify_password, username, password):
+            audit_attempt('invalid_credentials')
             if not exempt:
                 auth.limiter.failure(key)
-            audit_attempt('invalid_credentials')
+                wait = auth.limiter.retry_after(key)
+                if wait:
+                    return blocked(wait)
             return _error(401, 'invalid_credentials', '아이디 또는 비밀번호가 맞지 않습니다.')
         auth.limiter.success(key)
         token, _ = auth.issue_token(username)

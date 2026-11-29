@@ -6,7 +6,7 @@ import re
 import secrets
 import time
 
-from app.api.auth import Credentials, DEFAULT_ITERATIONS, generate_password, hash_password, validate_password, validate_username
+from app.api.auth import Credentials, MIN_CHANGED_PASSWORD, MIN_PASSWORD, DEFAULT_ITERATIONS, generate_password, hash_password, validate_password, validate_username
 from .engine import EngineError
 
 
@@ -67,9 +67,9 @@ class Accounts:
         return names
 
     @staticmethod
-    def password(value=None):
+    def password(value=None, min_length=MIN_PASSWORD):
         value=generate_password() if value is None else value
-        try: validate_password(value)
+        try: validate_password(value,min_length)
         except ValueError as exc: raise EngineError(str(exc)) from None
         return value
 
@@ -117,7 +117,7 @@ class Accounts:
 
     def reset(self, raw, password=None, actor='admin'):
         names=self.names(raw)
-        password=self.password(password)
+        password=self.password(password,MIN_CHANGED_PASSWORD)
         if self.legacy_username in names and len(names)>1:
             raise EngineError('기존 기본 관리자의 비밀번호는 해당 계정만 선택해 재설정해 주세요.')
         with self.ops.db(immediate=True) as db:
@@ -125,7 +125,7 @@ class Accounts:
                 if not db.execute('SELECT 1 FROM users WHERE username=?',(name,)).fetchone():
                     raise EngineError('사용자를 찾지 못했습니다: '+name)
             if self.legacy_username in names:
-                self.auth.set_credentials(self.legacy_username,password)
+                self.auth.set_credentials(self.legacy_username,password,min_length=MIN_CHANGED_PASSWORD)
             else:
                 for name in names:
                     salt=os.urandom(16)

@@ -72,10 +72,10 @@ def _password_from_sources(args: argparse.Namespace, environ: Mapping[str, str],
     return None
 
 
-def _prompt_password(stdin: TextIO) -> str:
+def _prompt_password(stdin: TextIO, min_length: int) -> str:
     if not stdin.isatty():
         raise UsageError('터미널이 아니라 비밀번호를 물어볼 수 없습니다. --password-file / --password-env / --password-stdin 을 쓰세요.')
-    first = getpass.getpass(f'새 비밀번호 ({A.MIN_PASSWORD}자 이상): ')
+    first = getpass.getpass(f'새 비밀번호 ({min_length}자 이상): ')
     if first != getpass.getpass('한 번 더: '):
         raise UsageError('두 비밀번호가 다릅니다.')
     return first
@@ -190,9 +190,10 @@ def main(argv: Optional[list] = None, environ: Optional[Mapping[str, str]] = Non
         current = auth.credentials()
         username = args.username or (current.username if current else 'admin')
         password = _password_from_sources(args, environ, stdin)
+        min_length = A.MIN_CHANGED_PASSWORD if current and username == current.username else A.MIN_PASSWORD
         if password is None:
-            password = _prompt_password(stdin)
-        auth.set_credentials(username, password, args.iterations)
+            password = _prompt_password(stdin, min_length)
+        auth.set_credentials(username, password, args.iterations, min_length=min_length)
         say(f'비밀번호를 저장했습니다: {username} — 기존 세션은 모두 끝났습니다.')
         return 0
     except (UsageError, ValueError, A.AuthError) as exc:

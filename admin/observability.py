@@ -13,7 +13,7 @@ from starlette.requests import HTTPConnection
 from starlette.concurrency import run_in_threadpool
 
 from app.api import telemetry
-from app.api.auth import validate_password
+from app.api.auth import MIN_CHANGED_PASSWORD
 from .operations import clean
 from .users import Accounts, PUBLIC
 from .engine import EngineError
@@ -21,7 +21,7 @@ from .engine import EngineError
 
 class PasswordChange(BaseModel):
     current_password:str=Field(min_length=1,max_length=1024)
-    new_password:str=Field(min_length=12,max_length=1024)
+    new_password:str=Field(min_length=MIN_CHANGED_PASSWORD,max_length=1024)
 
 
 class AddUsers(BaseModel):

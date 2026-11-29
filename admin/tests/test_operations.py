@@ -296,6 +296,20 @@ def test_client_actor_cannot_be_spoofed_and_ids_do_not_collide(api_client):
     assert c.post('/api/activity/events',headers={'X-Winmate-User':'bob'},json={'events':[event]}).status_code==409
 
 
+def test_changed_password_accepts_eight_characters(api_client):
+    client, _, auth = api_client
+    for username in ('member', 'admin'):
+        current = 'Existing-admin-2026!'
+        if username == 'member':
+            client.post('/admin/api/users',json={'usernames':username,'password':current}).raise_for_status()
+        client.post('/api/auth/login',json={'username':username,'password':current}).raise_for_status()
+        body = {'current_password':current,'new_password':'abcdef7'}
+        assert client.post('/api/activity/password',json=body).status_code == 422
+        body['new_password'] = 'abcdef78'
+        client.post('/api/activity/password',json=body).raise_for_status()
+        assert auth.verify_password(username,'abcdef78')
+
+
 def test_self_reset_rotates_session_without_losing_generated_password(api_client):
     c,ops,auth=api_client
     old=c.cookies.get(auth.config.cookie_name)

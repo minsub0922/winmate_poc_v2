@@ -296,28 +296,22 @@ class SessionTests(AuthCase):
         self.auth.set_credentials('member', PASSWORD)
         login = lambda password=PASSWORD: self.login(username='member', password=password)
         wrong = 'wrong password!!'
-        for _ in range(9):
-            self.assertEqual(login(password=wrong).status_code, 401)
-        self.assertEqual(login(password=wrong).status_code, 401)                # 10th failure → 30 s block
-        blocked = login(password=wrong)
-        self.assertEqual(blocked.status_code, 429)
-        self.assertEqual(blocked.json()['code'], 'too_many_attempts')
-        self.assertEqual(int(blocked.headers['retry-after']), 30)
-        self.assertEqual(login().status_code, 429)                               # even the right password waits
-        self.clock.t += 30
-        for _ in range(4):                                                            # 11th–14th: 30 s each
-            self.assertEqual(login(password=wrong).status_code, 401)
-            self.assertEqual(int(login(password=wrong).headers['retry-after']), 30)
-            self.clock.t += 30
-        self.assertEqual(login(password=wrong).status_code, 401)                # 15th failure → 5 min block
-        self.assertEqual(int(login().headers['retry-after']), 300)
-        self.clock.t += 299
-        self.assertEqual(login().status_code, 429)
-        self.clock.t += 1
+        for count in range(1, 21):
+            response = login(password=wrong)
+            if count < 5:
+                self.assertEqual(response.status_code, 401)
+                continue
+            seconds = 300 if count >= 20 else 60 if count >= 10 else 30
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.json()['code'], 'too_many_attempts')
+            self.assertEqual(int(response.headers['retry-after']), seconds)
+            self.clock.t += seconds - 1
+            self.assertEqual(login().headers['retry-after'], '1')
+            self.clock.t += 1
         self.assertEqual(login().status_code, 200)
-        for _ in range(9):
-            login(password=wrong)
-        self.assertEqual(login().status_code, 200)                               # success clears the address
+        for _ in range(4):
+            self.assertEqual(login(password=wrong).status_code, 401)
+        self.assertEqual(login().status_code, 200)
 
     def test_admin_account_is_never_blocked(self):
         self.configure()
@@ -342,16 +336,16 @@ class SessionTests(AuthCase):
     def test_lockout_steps_and_window(self):
         clock = Clock()
         limiter = A.LoginRateLimiter(window=600, global_limit=100, clock=clock)
-        for _ in range(9):
+        for _ in range(4):
             limiter.failure('k')
-        self.assertEqual(limiter.retry_after('k'), 0)                                 # 9 failures: no block
+        self.assertEqual(limiter.retry_after('k'), 0)                                 # 4 failures: no block
         limiter.failure('k')
         self.assertEqual(limiter.retry_after('k'), 30)
         clock.t += 10
         self.assertEqual(limiter.retry_after('k'), 20)
         for _ in range(5):
             limiter.failure('k')
-        self.assertEqual(limiter.retry_after('k'), 300)
+        self.assertEqual(limiter.retry_after('k'), 60)
         clock.t += 600                                                                # all failures forgotten
         self.assertEqual(limiter.retry_after('k'), 0)
         limiter.failure('k')
@@ -574,7 +568,7 @@ class ManageAuthTests(unittest.TestCase):
                                       environ={'NEW_PW': PASSWORD, 'WINMATE_ADMIN_PASSWORD': 'short.pass1'})
         self.assertEqual(code, 0, err)
         self.assertTrue(self.auth().verify_password('admin', PASSWORD))
-        self.assertEqual(self.run_cli('--set', '--password-env', 'PW', environ={'PW': 'short.pass1'})[0], 2)   # --set keeps 12
+        self.assertEqual(self.run_cli('--set', '--password-env', 'PW', environ={'PW': 'short.p1'})[0], 0)   # reset an existing account with eight characters
 
     def test_rejections_and_status(self):
         self.assertEqual(self.run_cli('--set', '--password-env', 'PW', environ={'PW': 'short'})[0], 2)
