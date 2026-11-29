@@ -462,7 +462,8 @@ function SheetBrowser({ s, slides, pages, index, onIndex, onZoom, active = true 
    The same bubbles as a proposal's Storyboard screen (storyboard.jsx StoryCanvas readOnly): 고객 요구사항 → 제품 · 솔루션 매칭 → 목차,
    every part with its layouts already filled. Bubbles open view-only popups beside them, a layout card opens that sheet big
    (prev / next through the deck). Nothing can be edited or inserted here — 활용하기 copies it into the history as my proposal. */
-export function ScenarioStoryboard({ s, go, onClose, ownId = null }) {
+// onUse: 대화형 제안서의 미리 보기 — 함수면 '선택'(이 샘플을 고르고 닫는다 — 샘플을 복사하지 않는다. 활용은 대화의 「선택한 샘플 활용하기」), false 면 보기만(버튼 없음)
+export function ScenarioStoryboard({ s, go, onClose, ownId = null, onUse = null }) {
   const p = useMemo(() => scenarioStoryboard(s.id), [s.id]);
   const slides = useMemo(() => slidesOfScenario(s), [s.id]);
   const pages = useMemo(() => Object.fromEntries(flatSlides(p).map((z) => [z.x.uid, z.n])), [p]);
@@ -500,6 +501,8 @@ export function ScenarioStoryboard({ s, go, onClose, ownId = null }) {
         {/* opened from a [샘플] history card (ownId): that copy is already in the history — open it instead of adding another */}
         {ownId
           ? <button className="btn btn-primary" onClick={() => { onClose(); go({ name: 'proposal', id: ownId }); }}><Icon name="route" size={15} />내 제안서 열기</button>
+          : onUse ? <button className="btn btn-primary" data-use-sample={s.id} onClick={() => { onClose(); onUse(s); }}><Icon name="check" size={15} stroke={2.4} />선택</button>
+          : onUse === false ? null
           : <button className="btn btn-primary" onClick={() => setAsk(true)}><Icon name="plus" size={15} stroke={2.4} />활용하기</button>}
       </>}>
       <div className="sbv-bar">

@@ -26,6 +26,7 @@ test:
 	node app/tests/review-criteria.mjs
 	node app/tests/simulation-skills.mjs
 	node app/tests/space-sheet-migration.mjs
+	node app/tests/proposal-chat.mjs
 	node --test app/tests/account-sync.mjs
 	app/.venv/bin/python -B app/tests/strict_contracts.py
 test-browser:
@@ -34,6 +35,7 @@ test-browser:
 	node app/tests/input_readers.mjs
 	node app/tests/explorers.mjs
 	node app/tests/account-data-e2e.mjs
+	node app/tests/proposal-chat-ui.mjs
 test-live:
 	app/.venv/bin/python -B app/tests/run_live_suite.py
 smoke:

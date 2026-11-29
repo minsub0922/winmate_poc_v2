@@ -9,6 +9,9 @@ import { Sidebar } from './components/shell.jsx';
 import Home from './pages/HomePage.jsx';
 import { Toasts, Icon } from './components/common.jsx';
 import { getReview } from './repositories/reviews.js';
+import { NewProposalStart } from './components/new-proposal-start.jsx';
+import { newChat, nextGreeting } from './domain/proposals/chat.js';
+import { loadChatLogic } from './services/proposal-chat/logic.js';
 import { getSim } from './repositories/simulations.js';
 import { loadMy } from './repositories/templates.js';
 import { historyId, historyPath, routePath, sharedIdentity, sharedToken, spatialId } from './services/shared-path.js';
@@ -88,12 +91,25 @@ export default function App() {
     window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop);
   }, []);
   useEffect(()=>recordScreen(route),[route.name,route.id,route.token]);
-  const onNew = async (mode = 'free') => {
+  // 새 제안서 시작 → 먼저 방식(대화 | 스토리보드)을 고른다(components/new-proposal-start.jsx). 고르면 그때 제안서를 만든다.
+  const [starting, setStarting] = useState(null); // { mode } — 방식 고르기 팝업이 떠 있다
+  const onNew = (mode = 'free') => { if (requireLogin()) setStarting({ mode }); };
+  const startProposal = async (kind) => {
+    const mode = (starting && starting.mode) || 'free';
+    setStarting(null);
     if (!requireLogin()) return;
     if (!accountSyncSettled()) await accountSyncReady();
     const id = createProposal();
     if (!id) return;
     update(id, (d) => { d.reqTab = mode; }, { touch: false });
+    if (kind === 'chat') {
+      // 대화: 정해진 인사(새 대화마다 돌아가며)와 입력 예시로 시작한다 — 화면은 pages/ProposalChatPage.jsx
+      // 인사는 관리자 「채팅 로직 관리」가 정한 것 가운데 하나다(받지 못하면 기본 인사)
+      const { greetings } = await loadChatLogic({ force: true });   // 시작할 때 다시 받는다 — 관리자가 방금 바꾼 인사도 쓴다
+      const ui = loadUi(); const greet = nextGreeting(ui.chatGreet, greetings.length);
+      saveUi({ ...ui, chatGreet: greet });
+      update(id, (d) => { d.mode = 'chat'; d.chat = newChat(greet, Date.now(), greetings); }, { touch: false });
+    }
     const previous = historyId();
     go({ name: 'proposal', id }, { replace: !!previous && !getProposal(previous) });
   };
@@ -129,6 +145,7 @@ export default function App() {
               : route.name === 'sim' ? <SimPage go={go} id={route.id} />
               : <Home go={go} onNew={onNew} />}</Suspense>
       </main>
+      {starting && <NewProposalStart onPick={startProposal} onClose={() => setStarting(null)} />}
       <LoginPrompt home={route.name === 'home'} />
       <InspectBar />
       <Toasts />

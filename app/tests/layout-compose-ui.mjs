@@ -83,7 +83,7 @@ try {
   const page = await context.newPage(); page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('http://127.0.0.1:' + server.httpServer.address().port);
   await page.locator('.home').waitFor();
-  await page.locator('.home-actions .start').click();
+  await page.locator('.home-actions .start').click(); await page.locator('[data-start-mode="storyboard"]').click();
   await page.locator('.start-node').waitFor();
 
   // ---- 요구사항 저장(저장소에 직접): 요약은 아직 진행 중

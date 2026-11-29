@@ -177,7 +177,7 @@ export function sharedProposal(snapshot, preferredId) {
 }
 // IDs, timestamps and editor preferences are assigned even to never-edited records.
 // Check every other field for content, including fields added by newer editors.
-const draftMetadata = new Set(['id', 'endPath', 'createdAt', 'updatedAt', 'reqTab', 'title', 'stage', '_share', 'req']);
+const draftMetadata = new Set(['id', 'endPath', 'createdAt', 'updatedAt', 'reqTab', 'title', 'stage', '_share', 'req', 'mode', 'chat']);
 function hasInput(value) {
   if (typeof value === 'string') return value.trim() !== '';
   if (value && typeof value === 'object') return Object.values(value).some(hasInput);
@@ -190,6 +190,8 @@ function isEmptyDraft(p) {
   const share = p._share;
   if (share && !(share.isOwner === true && share.permission === 'view' && share.revision === 1)) return false;
   if (Object.entries(p).some(([key, value]) => !draftMetadata.has(key) && hasInput(value))) return false;
+  // 대화로 시작한 제안서: 사람이 한 번이라도 말했으면 빈 제안서가 아니다(인사 · 입력 예시만 있으면 빈 제안서)
+  if (p.chat && (!Array.isArray(p.chat.msgs) || p.chat.msgs.some(message => !message || message.role !== 'assistant') || p.chat.stage !== 'intake')) return false;
 
   const { form, files, ...requirements } = p.req || {};
   const { keymen, ...fields } = form || {};

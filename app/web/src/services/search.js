@@ -243,14 +243,15 @@ function refLabel(ref) {
   return '';
 }
 
-export function inferIndustry(text) {
+// min: 업종으로 볼 점수 — 요구사항처럼 긴 글은 1.5(긴 낱말 하나 · 짧은 낱말 둘), 한 줄 질문은 1(낱말 하나: 「병원 대기실에 맞는 제품」)
+export function inferIndustry(text, min = 1.5) {
   const s = String(text || '');
   let best = null, bs = 0;
   for (const [k, ws] of Object.entries(IND_KW)) {
     let n = 0; for (const w of ws) if (s.includes(w)) n += w.length > 2 ? 1.5 : 1;
     if (n > bs) { bs = n; best = k; }
   }
-  return bs >= 1.5 ? best : null;
+  return bs >= min ? best : null;
 }
 
 export function recommendContext(pr, ind, kind, limit = 6) {

@@ -30,10 +30,10 @@ try {
   });
   const start = async () => {
     await page.locator('.sidebar').hover({ position: { x: 20, y: 20 } });
-    await page.locator('.sb-new').click(); await page.locator('#free-ed').waitFor();
+    await page.locator('.sb-new').click(); await page.locator('[data-start-mode="storyboard"]').click(); await page.locator('#free-ed').waitFor();
     await page.mouse.move(1480, 2);
   };
-  await page.locator('.home-actions .start').click(); await page.locator('#free-ed').waitFor();
+  await page.locator('.home-actions .start').click(); await page.locator('[data-start-mode="storyboard"]').click(); await page.locator('#free-ed').waitFor();
   const first = await snapshot(); assert.equal(first.proposals.length, 1);
   const ids = new Set([first.route.id]);
   const browserEntries = await page.evaluate(() => history.length);
@@ -50,7 +50,7 @@ try {
 
   await page.locator('.sidebar').hover({ position: { x: 20, y: 20 } });
   await page.locator('.sb-brand').click(); await page.locator('.home').waitFor();
-  await page.locator('.home-actions .start').click(); await page.locator('#free-ed').waitFor();
+  await page.locator('.home-actions .start').click(); await page.locator('[data-start-mode="storyboard"]').click(); await page.locator('#free-ed').waitFor();
   const fromHome = await snapshot();
   assert(!ids.has(fromHome.route.id)); assert.equal(fromHome.proposals.length, 1);
   await page.reload(); await page.locator('#free-ed').waitFor();

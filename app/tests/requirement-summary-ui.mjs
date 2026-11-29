@@ -94,7 +94,7 @@ try {
   assert.deepEqual(await service((s, repo) => { const p = repo.getProposal('entry-missing'); return [s.requirementSummaryBusy(p), s.requirementSummaryDone(p)]; }), [false, false]);
   console.log('PASS opening and reloading saved Storyboards with missing/stale summaries submits no AI jobs.');
 
-  await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click(); await editor.waitFor();
+  await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click(); await page.locator('[data-start-mode="storyboard"]').click(); await editor.waitFor();
   assert.equal(await card.count(), 0, 'A new proposal has no summary card before its first save');
   assert.equal(await popup.locator('[role=tab], .req-saved, #f-project').count(), 0, 'free-form only: no tabs, form or saved-state label');
   assert.deepEqual(await popup.locator('.bp-h').evaluate(h => [...h.children].slice(-2).map(c => c.className.split(' ')[0])), ['bp-actions', 'btn'], '이전 불러오기 sits immediately left of ×');

@@ -1,5 +1,5 @@
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {spawn} from 'node:child_process';
-import {launch,settle,nav,root,output,assert} from './helpers.mjs';
+import {launch,settle,nav,newStoryboard,root,output,assert} from './helpers.mjs';
 const folder=path.join(output,'deployment');fs.mkdirSync(folder,{recursive:true});
 const authDir=fs.mkdtempSync(path.join(folder,'auth-'));const port=process.env.WINMATE_DEPLOY_TEST_PORT||'8791';const base='http://127.0.0.1:'+port;
 const password=crypto.randomBytes(24).toString('base64url');
@@ -24,7 +24,7 @@ try{
  await step('실제 로그인 화면 → 앱 → 제안서 저장',async()=>{
   await page.goto(base+'/');await page.locator('#username').fill('admin');await page.locator('#password').fill(password);await page.getByRole('button',{name:/로그인/}).click();await settle(page);
   const cookies=await context.cookies();const cookie=cookies.find(x=>x.name==='winmate_session');assert(cookie?.httpOnly&&cookie.sameSite==='Strict','cookie flags');
-  await nav(page,'.sb-new');await page.getByRole('textbox',{name:'자유형식 요구사항',exact:true}).fill('로그인 후 로컬 제안서 저장을 검증합니다. 카페 메뉴보드를 도입하고 운영 시간을 줄입니다.');
+  await newStoryboard(page);await page.getByRole('textbox',{name:'자유형식 요구사항',exact:true}).fill('로그인 후 로컬 제안서 저장을 검증합니다. 카페 메뉴보드를 도입하고 운영 시간을 줄입니다.');
   await page.waitForTimeout(500);await page.screenshot({path:path.join(folder,'authenticated-app.png')});
  });
  await step('인증한 백그라운드 작업·SSE',async()=>{

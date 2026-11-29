@@ -40,11 +40,21 @@ function VoicePopup({ slot, anchor, text, onText, busy, error, onClose, onSend }
   </section>, document.body);
 }
 
+// 다른 화면이 이 창을 연다(대화의 「기능 요청하기」) — 글을 채워 열고, 보내면 onSent 를 부른다. kind 는 보낸 맥락에 함께 남는다(context.kind — 예: 'feature_request').
+const openers = new Set();
+/** → 창을 열었으면 true(사이드바가 없는 화면에서는 false) */
+export function openCustomerVoice(request = {}) { for (const open of openers) open(request); return openers.size > 0; }
+
 export function CustomerVoiceButton({ route }) {
-  const slot = useRef(null), anchor = useRef(null), opened = useRef(null), pending = useRef(null), working = useRef(false);
+  const slot = useRef(null), anchor = useRef(null), opened = useRef(null), pending = useRef(null), working = useRef(false), asked = useRef(null);
   const [open, setOpen] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [lift, setLift] = useState(false), [rect, setRect] = useState(null);
   useEffect(watchWorkFocus, []);
+  useEffect(() => {
+    const open = (request) => { asked.current = request; opened.current = snapshot(route); pending.current = null; setText(String(request.text || '').slice(0, 5000)); setError(''); setOpen(true); };
+    openers.add(open);
+    return () => { openers.delete(open); };
+  }, [route]);
   // Keep the same sidebar button reachable while a full-screen work/editor dialog is open.
   useLayoutEffect(() => {
     let frame;
@@ -75,16 +85,17 @@ export function CustomerVoiceButton({ route }) {
     if (!requireLogin()) { setOpen(false); return; }
     working.current = true; setBusy(true); setError('');
     if (!pending.current) pending.current = { submission_id: crypto.randomUUID?.() || 'voice_' + Date.now().toString(36) + Math.random().toString(36).slice(2), message: text.trim(),
-      context: { version: 1, opened: opened.current, current: snapshot(route) } };
+      context: { version: 1, opened: opened.current, current: snapshot(route), ...(asked.current && asked.current.kind ? { kind: String(asked.current.kind).slice(0, 40) } : {}) } };
     try {
       await postJson('/api/customer-voice', pending.current);
       pending.current = null; setText(''); setOpen(false); toast('의견을 전달했어요. 감사합니다.');
+      const request = asked.current; asked.current = null; if (request && request.onSent) request.onSent();
     } catch (failure) { setError(failure.message || '의견을 보내지 못했어요. 다시 시도해 주세요.'); if (failure.status === 401) setOpen(false); }
     finally { working.current = false; setBusy(false); }
   };
   const button = <button ref={anchor} type="button" data-customer-voice className={'sb-voice' + (lift ? ' lifted' : '') + (lift && rect?.width < 150 ? ' compact' : '')} style={lift ? rect : undefined}
     aria-label="사용자님의 목소리" title="사용자님의 목소리" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'customer-voice-popup' : undefined}
-    onClick={() => { if (open) close(false); else { opened.current = snapshot(route); setOpen(true); } }}>
+    onClick={() => { if (open) close(false); else { asked.current = null; opened.current = snapshot(route); setOpen(true); } }}>
     <Icon name="chat" size={18}/><span className="sb-tx">사용자님의 목소리</span>
   </button>;
   return <><div ref={slot} className="sb-voice-slot" data-customer-voice data-open={open}>{lift ? createPortal(button, document.body) : button}</div>

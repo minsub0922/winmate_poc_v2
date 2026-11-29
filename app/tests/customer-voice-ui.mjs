@@ -54,7 +54,7 @@ try {
   await popup().getByRole('button', { name: '의견 창 닫기', exact: true }).click();
   pass('button sits immediately above profile; right-side popup focuses input, rejects empty send, and preserves drafts on Escape');
 
-  await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click();
+  await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click(); await page.locator('[data-start-mode="storyboard"]').click();
   const requirements = page.getByRole('textbox', { name: '자유형식 요구사항', exact: true }); await requirements.waitFor();
   const requirement = '저장 전 고객 요구사항 · 회의실 디스플레이와 키오스크를 제안합니다.\n'.repeat(100);
   await requirements.fill(requirement);

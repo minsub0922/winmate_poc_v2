@@ -28,6 +28,7 @@ import { boardPictures } from './layout-context.js';
 import { spaceUses } from './space-uses.js';
 import { isScenarioSheet } from '../domain/templates/scenario_plan.js';
 import { readUnits } from '../domain/slides/evidence.js';
+import { isChatProposal } from '../domain/proposals/chat.js';
 
 export const PURPOSE = 'layout-auto';
 registerVariants(); // 운영 값(직접 만든 구성 포함)을 덮은 뒤의 구성으로 변형을 다시 올린다
@@ -547,8 +548,9 @@ registerJobHandler(PURPOSE, {
       if (t.thesis) x.thesis = t.thesis;
       const a = agentOf(d); a.jobs[rec.id] = { ...(a.jobs[rec.id] || { purpose: PURPOSE }), status: 'done', applied: true, appliedAt: Date.now(), final: true, parts: nDone, layouts: nLay };
     });
-    if (nDone) toast(`목차 ${nDone}개 · 장표 ${nLay}장을 구성했어요` + (nFail ? ` · ${nFail}개는 다시 시도할 수 있어요` : ''), nFail ? 'warn' : undefined);
-    else toast('레이아웃을 구성하지 못했어요 · 목차에서 다시 시도할 수 있어요', 'warn');
+    // 대화로 만드는 제안서는 다 끝나면 대화가 「장표 보기」로 답한다(services/proposal-chat/engine.js finishCompose) — 같은 소식을 위쪽 알림으로 또 띄우지 않는다
+    if (!nDone) toast('레이아웃을 구성하지 못했어요 · 목차에서 다시 시도할 수 있어요', 'warn');
+    else if (nFail || !isChatProposal(p)) toast(`목차 ${nDone}개 · 장표 ${nLay}장을 구성했어요` + (nFail ? ` · ${nFail}개는 다시 시도할 수 있어요` : ''), nFail ? 'warn' : undefined);
     return { outcome: nDone ? 'applied' : 'failed', note: `${nDone} parts · ${nLay} layouts` + (nFail ? ` · ${nFail} failed` : '') };
   },
   async onFail(rec) {

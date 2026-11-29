@@ -109,13 +109,13 @@ const notifyDraft = (id) => { for (const f of draftSubs) f(id); };
 const blankForm = () => ({ project: '', customer: '', target: '', keymen: [{ id: uid('k'), name: '', weight: 100, reqs: [[]] }], note: '' });
 const filled = (v) => (Array.isArray(v) ? v.some((s) => (s.t && s.t.trim()) || s.ref) : !!String(v || '').trim());
 /** Merge neighbouring text and drop empty text — the shape MentionEditor reads back. */
-const tidySegs = (segs) => {
+export const tidySegs = (segs) => {
   const out = [];
   for (const s of segs || []) { if (!isTextSeg(s)) out.push(s); else if (s.t) { const l = out[out.length - 1]; if (isTextSeg(l)) out[out.length - 1] = { t: l.t + s.t }; else out.push({ t: s.t }); } }
   return out;
 };
 /** b under a, one empty line between them. */
-const joinSegs = (a, b) => {
+export const joinSegs = (a, b) => {
   const text = segsText(a);
   return tidySegs([...a, ...(!text.trim() || !b.length ? [] : [{ t: text.endsWith('\n\n') ? '' : text.endsWith('\n') ? '\n' : '\n\n' }]), ...b]);
 };
@@ -166,7 +166,7 @@ function useDraft(p) {
 }
 /** Tags written in the requirements: @제품 · @솔루션 · @유관사례, and pasted links that matched a catalog item. */
 const taggedRefs = (segs) => [...new Set([...segRefs(segs), ...(segs || []).map((s) => s.link && s.link.ref).filter(Boolean)])].filter((r) => /^(product|solution|case):/.test(r));
-function linkRequirementTags(ctx, segs) {
+export function linkRequirementTags(ctx, segs) {
   for (const ref of taggedRefs(segs)) {
     const [type, id] = ref.split(':');
     const links = ctx[ctxKey(type)];

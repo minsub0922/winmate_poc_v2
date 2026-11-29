@@ -1,5 +1,5 @@
 /** End-to-end business journey with actual Gemini, synthetic requirements and no response substitution. */
-import fs from 'node:fs';import path from 'node:path';import {launch,settle,nav,root,output,assert} from './helpers.mjs';
+import fs from 'node:fs';import path from 'node:path';import {launch,settle,nav,newStoryboard,root,output,assert} from './helpers.mjs';
 const url=process.env.WINMATE_LIVE_WEB||'http://127.0.0.1:5175';const folder=path.join(output,'strict/live-journey');fs.mkdirSync(folder,{recursive:true});
 const browser=await launch();const context=await browser.newContext({viewport:{width:1500,height:900},acceptDownloads:true});const page=await context.newPage();page.setDefaultTimeout(45000);
 let pid,pptx,partId,layoutUid;
@@ -13,7 +13,7 @@ const proposal=()=>page.evaluate(pid=>JSON.parse(localStorage.getItem('winmate.v
 try{
  await page.goto(url+'/');await settle(page);
  if(restored?.backup){await page.evaluate(async backup=>{const repo=await import('/src/repositories/backup.js');await repo.importBackup(backup);},restored.backup);await page.reload();await settle(page);}
- await step('L01','empty production history → new proposal',async()=>{assert(await page.locator('.sb-list .sb-item').count()===0,'no seeded sample history');await nav(page,'.sb-new');await page.getByRole('dialog',{name:'고객 요구사항',exact:true}).waitFor();await page.waitForTimeout(300);pid=await page.evaluate(()=>JSON.parse(localStorage.getItem('winmate.v2.proposals'))[0].id);});
+ await step('L01','empty production history → new proposal',async()=>{assert(await page.locator('.sb-list .sb-item').count()===0,'no seeded sample history');await newStoryboard(page);await page.getByRole('dialog',{name:'고객 요구사항',exact:true}).waitFor();await page.waitForTimeout(300);pid=await page.evaluate(()=>JSON.parse(localStorage.getItem('winmate.v2.proposals'))[0].id);});
  // 고객 요구사항은 자유형식 하나 — 첨부는 모델 없이 본문으로 들어오고, 저장을 눌러야 제안서에 들어가며 그때 요약(실제 모델)이 시작된다.
  const req=()=>page.getByRole('dialog',{name:'고객 요구사항',exact:true});
  const jobOf=purpose=>page.evaluate(({pid,purpose})=>JSON.parse(localStorage.getItem('winmate.v2.jobs')||'[]').find(j=>j.owner?.id===pid&&j.purpose===purpose),{pid,purpose});

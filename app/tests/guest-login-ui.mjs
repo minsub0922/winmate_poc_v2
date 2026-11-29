@@ -68,7 +68,7 @@ try {
   await page.locator('.login-card button[type="submit"]').click();await page.getByRole('alert').filter({hasText:'아이디 또는 비밀번호'}).waitFor();assert.equal(await surface.count(),1);
   await page.locator('#login-password').fill('fixture-password');await page.locator('.login-card button[type="submit"]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-login-mode]'));
-  await page.locator('.home-actions .start').click();await page.locator('#free-ed').waitFor();
+  await page.locator('.home-actions .start').click();await page.locator('[data-start-mode="storyboard"]').click();await page.locator('#free-ed').waitFor();
   pass('failed login stays in one modal; successful login removes it and enables proposal creation');
   const mobile=await browser.newContext({viewport:{width:390,height:844}});signedIn=false;
   await mobile.route(url=>url.pathname.startsWith('/api/'),route=>new URL(route.request().url()).pathname==='/api/bootstrap'?route.fulfill({json:{...bootstrap,user:{guest:true,auth_enabled:true}}}):route.fulfill({json:{items:[]}}));

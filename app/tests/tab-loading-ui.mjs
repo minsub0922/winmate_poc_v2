@@ -57,7 +57,7 @@ try {
   assert(requests.some(p => /SimulationPage-/.test(p))); assert(requests.some(p => /ReviewPage-/.test(p)));
   assert.equal(requests.some(p => /sample-review-data|parse-document-|pptx2html-|pptxgen\.es-/.test(p)), false);
   pass('tabs load their screen chunks while unused parsers/exporters and admin data remain deferred');
-  await page.locator('.sb-new').click(); await page.locator('.pr-title input').waitFor();
+  await page.locator('.sb-new').click(); await page.locator('[data-start-mode="storyboard"]').click(); await page.locator('.pr-title input').waitFor();
   await page.locator('.pr-title input').fill('탭 정합성 확인'); await page.locator('.pr-title input').blur();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('winmate.v2.proposals') || '[]').some(p => p.title === '탭 정합성 확인'));
   await page.reload(); await page.locator('.pr-title input').waitFor();

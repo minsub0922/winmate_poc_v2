@@ -1,6 +1,7 @@
 import {isSpatialLayoutSelection} from '../spatial/storyboard-layout.js';
 import { isFixedSheet, isFixedPart, partToc } from '../templates/fixed_content.js';
 import { layoutLibraryEntry } from '../templates/layout_library.js';
+import { isRestoredLayout } from '../proposals/deck-restore.js';
 // Serializable lifecycle shared by every path that inserts or changes a proposal layout.
 const digest = value => {
   const text = JSON.stringify(value); let h = 2166136261;
@@ -46,6 +47,8 @@ export const hasSavedLayoutContent = x => !!(Object.keys(x?.ov?.t || {}).length 
  * 고정은 'AI가 채우지 않는다'는 뜻 — 사람은 편집기에서 고칠 수 있고, 고친 내용도 그대로 둔다(사용자 지시 2026-11-17). part: 그 장이 놓인 목차(있으면 파트 고정도 본다)
  */
 export const isFixedContentLayout = (x, part = null) => {
+  // 대화에 올린 제안서를 우리 레이아웃으로 복원한 장 — 실제 PPT 의 내용 그대로가 이 제안서의 값이다(AI 가 다시 쓰지 않는다 · 사용자 지시 2026-11-27)
+  if (isRestoredLayout(x?.f)) return true;
   const rule = layoutLibraryEntry(x?.f).fill;
   if (rule === 'fixed') return true;
   if (rule === 'slots') return false;
@@ -107,8 +110,10 @@ export function markLayoutChanges(draft, original, { untouched = new Set() } = {
     if (briefRunning(x) || briefWaiting(x)) continue;
     // 레이아웃 자동 구성(서버가 덱 전체 계획에 따라 목차별로 쓴 장)은 이미 이 제안서에 맞춰 채워져 들어온다 — 장마다 따로 다시 쓰지 않는다
     // (다시 쓰면 목차 사이에 나눠 둔 내용 · 제품 · 사진이 겹친다). 나중에 요구사항 · 연결 항목이 바뀌면 다른 장과 똑같이 다시 맞춘다.
-    if (!old && x.adaptation?.origin === 'compose' && x.adaptation.phase === 'ready') {
-      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'compose', phase: 'ready', key, appliedKey: key, checkedAt: x.adaptation.checkedAt || Date.now() };
+    //   대화형 제안서가 샘플 버티컬 시나리오를 활용해 그대로 두기로 한 장(origin 'sample' — services/proposal-chat/sample-adapt.js)도 같다:
+    //   고칠 장만 따로 골라 넘기고 나머지는 샘플 그대로 둔다.
+    if (!old && ['compose', 'sample'].includes(x.adaptation?.origin) && x.adaptation.phase === 'ready') {
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: x.adaptation.origin, phase: 'ready', key, appliedKey: key, checkedAt: x.adaptation.checkedAt || Date.now() };
       continue;
     }
     // 자동 구성이 시장 근거로 채웠지만 사람이 원문에서 확인할 것이 남은 장(기준 연도가 인용에 없음 · 업계 사이트 출처): 다시 쓰지 않고 '확인 필요'로 둔다

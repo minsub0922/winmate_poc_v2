@@ -76,9 +76,14 @@ export const tplOf = (id) => (id ? TPL[id] || registerVariant(id) : null) || nul
 /** 관리자 구성 t 에서 lacking(없는 DSS 종류 Set)에 해당하는 파트를 뺀 구성 — 뺄 것이 없거나 만들 수 없으면 t 그대로 */
 export function dssVariant(t, lacking) {
   if (!t || t.dss) return t;
+  const drop = dssDrops(t, lacking);
+  return (drop.length && registerVariant(variantId(t.id, drop))) || t;
+}
+/** 관리자 구성 t 에서 lacking(없는 DSS 종류 Set) 때문에 빠지는 것 — 파트 key 와 서비스 제안 갈래('svc-<갈래>') */
+export function dssDrops(t, lacking) {
   const drop = t.tocs.filter((k) => DSS_PARTS[k] && lacking.has(DSS_PARTS[k]));
   if (t.tocs.includes('svc')) for (const b of BRANCH_IDS) if (lacking.has(BRANCH + b)) drop.push(BRANCH + b); // 서비스 제안 — 고르지 않은 갈래
-  return (drop.length && registerVariant(variantId(t.id, drop))) || t;
+  return drop;
 }
 /** 지금 구성마다 가능한 변형을 모두 올린다 — 이미 그 변형으로 만든 제안서가 다시 열릴 때 TPL[layoutPlan.tpl] 로 바로 찾게 */
 export function registerVariants() {

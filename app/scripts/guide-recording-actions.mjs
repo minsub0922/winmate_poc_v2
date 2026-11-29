@@ -37,7 +37,7 @@ export async function recordGuideStep(session,guide,step,index,capture){
   await proposal(draft());await shot('requirements');await click(page.getByRole('button',{name:'이전 히스토리에서 불러오기',exact:true}));await page.locator('.history-reuse').waitFor();await shot('requirement-history-reuse');await click(page.locator('.reuse-item').first());await shot('requirement-history-preview');
  }else if(step.view==='new-proposal'){
   await reset({name:'home'},{draft:draft('req',false)});await page.locator('.home-actions .start').waitFor();await shot('home');
-  await click(page.getByRole('button',{name:'새 제안서 시작',exact:true}));await page.locator('#free-ed').waitFor();await shot('empty-requirements');
+  await click(page.getByRole('button',{name:'새 제안서 시작',exact:true}));await click(page.locator('[data-start-mode="storyboard"]'));await page.locator('#free-ed').waitFor();await shot('empty-requirements');
   await fill(page.locator('#free-ed'),requirement);await shot('requirements-input');
  }else if(step.view==='home'){
   if(step.focus==='login')await session.context.request.post(base+'/api/auth/logout');

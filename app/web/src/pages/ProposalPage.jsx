@@ -20,8 +20,15 @@ import { ensureLayoutContext } from '../services/layout-context.js';
 import { resumeRequirementSummaryJob } from '../services/requirement-summary.js';
 import { useWorkContext } from '../services/customer-voice-context.js';
 import { StatusSlot } from '../components/feedback-popup.jsx';
+import { ProposalChat, isChatScreen } from './ProposalChatPage.jsx';
 
+/** 제안서 화면 — 대화로 시작한 제안서(p.mode 'chat')는 대화 화면이다. 대화에서는 장표 · Storyboard 를 팝업으로만 본다(화면 전환 없음 — 사용자 지시 2026-11-26). */
 export function ProposalScreen({ p, go }) {
+  if (isChatScreen(p)) return <ProposalChat p={p} go={go} />;
+  return <StoryboardScreen p={p} go={go} />;
+}
+
+function StoryboardScreen({ p, go }) {
   const sharing = useStoryboardSharing(p);
   useEffect(() => { ensureLayoutContext(p); }, [p.id]);
   const readOnly = !!p._share && !(sharing.snapshot?.canEdit ?? p._share.canEdit);

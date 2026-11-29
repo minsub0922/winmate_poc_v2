@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {launch,freeze,settle,nav,sampleProposal,origin,output,root} from './helpers.mjs';
+import {launch,freeze,settle,nav,newStoryboard,sampleProposal,origin,output,root} from './helpers.mjs';
 const require=createRequire(new URL('../web/package.json',import.meta.url));
 const sharp=require('sharp');
 const folder=path.join(output,'visual');fs.mkdirSync(folder,{recursive:true});
@@ -19,7 +19,7 @@ const best=async page=>{await scenarios(page);await page.locator('.bsg-card[data
 const cases=[
   ['home',async()=>{}],
   ['sidebar',async page=>{await page.locator('.sidebar').hover({position:{x:20,y:20}});},{hover:true,desktop:true}],
-  ['requirements-new',async page=>{await nav(page,'.sb-new');await page.getByRole('dialog',{name:'고객 요구사항',exact:true}).waitFor();}],
+  ['requirements-new',async page=>{await newStoryboard(page);await page.getByRole('dialog',{name:'고객 요구사항',exact:true}).waitFor();}],
   ['requirements-form',req],
   ['matching',match,{media:true}],
   ['products',match],

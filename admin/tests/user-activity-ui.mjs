@@ -23,7 +23,7 @@ try {
   await login(work, member, password);
   const app = await work.newPage(); app.on('pageerror', e => errors.push('member:' + e.message));
   await app.goto(base + '/'); await app.waitForSelector('[data-app-ready="true"]', { timeout: 60000 });
-  await app.locator('.sb-new').click();
+  await app.locator('.sb-new').click(); await app.locator('[data-start-mode="storyboard"]').click();
   const proposal = await eventually(async () => { const m = await (await work.request.get(base + '/api/account-data/proposals')).json(); return m.items.find(i => !i.deleted)?.id; });
   results.push('A member proposal reaches the account store');
 

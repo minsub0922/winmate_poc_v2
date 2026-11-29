@@ -48,6 +48,15 @@ export async function nav(page,selector) {
   await settle(page);
 }
 
+/** 새 제안서 시작 → 방식 팝업(대화 · 스토리보드)에서 「스토리보드」 — 지금까지의 시작 방식(고객 요구사항 팝업이 열린다) */
+export async function newStoryboard(page) {
+  await showSidebar(page);
+  await page.locator('.sidebar .sb-new').click();
+  await page.locator('[data-start-mode="storyboard"]').click();
+  await page.mouse.move(page.viewportSize().width-3,2);
+  await settle(page);
+}
+
 export async function sampleProposal(page) {
   await showSidebar(page);
   await page.locator('.sb-list .sb-item').filter({hasText:'A 커피 · 전국 매장 디지털 메뉴보드 전환'}).click();

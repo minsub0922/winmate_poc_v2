@@ -14,7 +14,7 @@
 // Report: app/tests/output/strict/ui.json (+ screenshots of failures in app/tests/output/strict/ui/).
 import fs from 'node:fs';
 import path from 'node:path';
-import { showSidebar, nav, settle } from './helpers.mjs';
+import { showSidebar, nav, newStoryboard, settle } from './helpers.mjs';
 import {
   launch, startVite, isolatedContext, openApp, waitApp, suite, ok, eq, CheckFailed, fixtures, inspectPptx, runsOf,
   readIdb, localJson, outDir, sleep,
@@ -86,7 +86,7 @@ async function openProposal(page, title) {
 }
 
 async function newProposal(page) {
-  await nav(page, '.sb-new');
+  await newStoryboard(page);
   await page.locator('#pr-title').waitFor();
   return page.evaluate(() => JSON.parse(localStorage.getItem('winmate.v2.ui') || '{}').route?.id);
 }

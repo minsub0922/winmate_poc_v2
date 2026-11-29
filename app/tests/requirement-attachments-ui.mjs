@@ -102,7 +102,7 @@ try {
   console.log('PASS 이전 불러오기 applies the requirements at once and starts the missing summary.');
 
   // ---- every main format: structure and tables survive
-  await page.goto(base + '/'); await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click(); await editor.waitFor();
+  await page.goto(base + '/'); await page.getByRole('button', { name: '새 제안서 시작', exact: true }).click(); await page.locator('[data-start-mode="storyboard"]').click(); await editor.waitFor();
   assert((await popup.locator('.req-drop').boundingBox()).height >= 64, 'a taller drop area');
   await editor.click(); await page.keyboard.type('직접 적은 요구사항.');
   const text = { name: '회의록.txt', mimeType: 'text/plain', buffer: Buffer.from('회의록 (2026-11-02)\n\n- 참석: 운영본부장, 구매팀장\n\n| 항목 | 담당 | 기한 |\n| --- | --- | --- |\n| 현장 조사 | 김팀장 | 11/10 |\n| 견적 제출 | 박과장 | 11/17 |\n\n후속: 본사 승인 후 발주.\n') };
