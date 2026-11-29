@@ -258,7 +258,7 @@ class RequestTracing:
             feature='admin.'+(parts[2] if len(parts)>2 else 'page') if path.startswith('/admin') else (parts[1] if len(parts)>1 and parts[0]=='api' else parts[0] if parts[0] else 'home')
         page=conn.headers.get('x-winmate-page','')[:150]
         safe_path=re.sub(r'(/api/storyboards/|/s/)[^/]+',r'\1[shared]',path)
-        routine=(path.startswith(('/assets/','/fonts/','/img/','/lib/','/admin/static/','/api/activity/','/admin/api/tracing/')) or path in ('/api/health','/favicon.ico','/tokens.css') or method=='GET' and (path.startswith('/api/jobs/') or path=='/admin/api/overview'))
+        routine=(path.startswith(('/assets/','/fonts/','/img/','/lib/','/admin/static/','/api/activity/','/admin/api/tracing/')) or path in ('/api/health','/favicon.ico','/tokens.css') or method=='GET' and (path.startswith('/api/jobs/') or path in ('/admin/api/overview','/api/proposal-chat/logic')))
         status=500;error_body=bytearray();size=0
         async def traced_send(message):
             nonlocal status,size

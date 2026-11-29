@@ -37,6 +37,7 @@ from .dss import dss_router
 from .origins import origin_router
 from .layout_presets import layout_presets_router
 from .layout_library import layout_library_router
+from .chat_logic import chat_logic_router
 from .source_browser import SPATIAL_KIND, source_browser_router
 from app.api import resource_switches
 from app.api import telemetry
@@ -87,6 +88,7 @@ api.include_router(dss_router(lambda: service.dss, lambda: telemetry.current().g
 api.include_router(origin_router(lambda: service.origins, lambda: telemetry.current().get('username') or 'admin'))
 api.include_router(layout_presets_router(lambda: store, lambda: telemetry.current().get('username') or 'admin'))
 api.include_router(layout_library_router(lambda: store, lambda: telemetry.current().get('username') or 'admin'))
+api.include_router(chat_logic_router(lambda: store, lambda: telemetry.current().get('username') or 'admin'))
 api.include_router(source_browser_router(lambda: store, lambda: telemetry.current().get('username') or 'admin',
                                          spatial_store=lambda: winmate.state.spatial_store))
 

@@ -283,3 +283,30 @@ WINMATE_ADMIN_TEST_URL=http://127.0.0.1:8796 node admin/tests/resources-ui.mjs
 ```
 
 브라우저 검사는 위 경로를 `WINMATE_ADMIN_DATA`로 지정한 별도 서버와 합성 관리자 계정을 사용한다. 결과와 데스크톱·모바일 화면은 `runtime/evidence/resources/`에 보관한다.
+
+## 채팅 로직 관리 (`/admin/chat-logic`, 2026-11-29)
+
+앱의 대화형 제안서(새 제안서 시작 → 「대화」)가 무엇으로 동작하는지를 한곳에서 정한다 — **라우팅 종류**(제안서 제작 요청 · 요구사항 추가/수정 · DSS 추천 질문 · 첨부 파일 확인 · 제안서 활용 방법 묻기 · 장표를 그대로 활용 · 내용만 참고 · others)마다의 판단 기준과 답, **others 대응**(답 문장 · 버튼 · 버튼 이름 · 요청 글 머리말), **프롬프트**(공통 지시 · 추천 · 지식 베이스 · 장 나누기 · 샘플 활용)와 **문턱**, 시작 화면의 **인사 · 추천 질문**. 종류를 **더할** 수도 있다(「종류 추가」 — 정해진 문장이나 LLM 이 쓴 한두 문장으로 바로 답하는 종류).
+
+- 화면(`web/src/chat-logic.jsx`): 왼쪽은 종류 목록(레이아웃 관리의 레이아웃 목록처럼 — **라우팅 종류마다 스위치**, 기본값과 다른 종류에는 점), 오른쪽은 고른 종류의 **흐름**(단계마다 누가 하는가: Decision · LLM / LLM / 정해진 문장 / 검색 / 앱)과 고른 단계가 쓰는 값. 값마다 「기본값」으로 돌릴 수 있고, 아래 막대에 「전체 기본값」 · 「되돌리기」(저장 전 버리기) · 「저장」. 설명 글은 두지 않는다.
+- **스위치는 누르는 즉시 저장된다**(2026-11-29 사용자 지시 — 「모든 라우팅은 on/off 가능하게 하고 변경 즉시 webapp 에도 반영」): 라우팅 종류 8개(제작 요청 · 추가/수정 · DSS 추천 · 첨부 파일 확인 · 활용 방법 묻기 · 장표 그대로 · 내용만 참고 · others)와 더한 종류, 단계의 Decision 분기, 그 밖의 켜기 · 끄기 값(요구서 받기 · 버튼 …)은 `POST /admin/api/chat-logic/switch` `{path, on, rev, confirmed}` 로 **그 값만** 저장한다 — 화면에 적어 둔 다른 초안은 저장되지 않고 그대로 남는다. 글 · 숫자는 「저장」을 눌러야 저장된다. 변경 이력 `chat-logic.switch`.
+  - 끈 종류는 그 턴의 보기에서 빠진다(Decision 의 보기 · LLM 의 목록 둘 다). **others 를 끄면** 아무 말도 돌려보내지 않는다 — 모델은 켜 둔 종류 가운데 가장 가까운 것을 고르고, 파일은 요구서 · 제안서 가운데 가까운 쪽으로 확인받는다. 보기가 하나 남으면 모델 없이 그 종류로 가고(`branch.route = rule`), **하나도 없으면** 그 턴은 처리할 수 없다 — others 문장으로 답한다. 「첨부 파일 확인」을 끄면 웹앱은 첨부 버튼 · 끌어 놓기 · 파일이 필요한 추천 질문을 두지 않는다. 「활용 방법 묻기」를 끄면 묻지 않고 그 턴의 말로 두 쓰임 가운데 하나를 고른다.
+- **두 분기(Decision · LLM)가 있는 단계는 분기마다 탭**(판단 · 파일 종류 · 확인에 대한 답 · 고르기 · 장 → 파트 · 장의 갈래 · 뺄 장 고르기): 두 분기가 함께 쓰는 값(판단 기준 …)은 탭 위에, 탭 안에는 **그 분기만 쓰는 값**(Decision: 「Decision 사용」 스위치 `branch.<단계>` · 문턱 · 맞는 정도의 단계 … / LLM: 공통 지시 · 고르는 기준 …), **「입력」**, **「결과」**. Decision 분기를 끄면 그 단계는 LLM 분기만 탄다(흐름의 표식도 `LLM` 으로 바뀐다). 분기가 하나인 모델 단계(답 · 이유 쓰기 · 사실 읽기 · 장 고쳐 쓰기)는 탭 없이 「입력」 · 「결과」만 놓인다.
+  - **「입력」** — 그 호출이 모델에게 실제로 보내는 것. Decision: 질문마다 **question_type**(choice · score · noul)과 그 뜻 · 지시 · 보기(choice 의 보기마다 설명 / score 의 단계) · state · 부르는 곳(`POST {base}/systemone — {model, state, questions}`). LLM: 지시 · 프롬프트 · 형식 · 호출 값(모델 · temperature · max_tokens). 실제 코드가 예시 입력으로 조립하고(`app/api/chat_preview.py` `calls` — 모델은 부르지 않는다), **저장하지 않은 값(초안)**으로 만든다 — 값을 고치면 잠깐 뒤 입력이 따라 바뀐다(`POST /admin/api/chat-logic/preview`).
+  - **「결과」** — 「실행」을 누르면 그 호출 하나를 **실제 모델**로 돌린다(`POST /admin/api/chat-logic/run` `{logic, entry, preview, index}`): 모델의 답 그대로(Decision: 질문마다 고른 보기 · confidence · 보기마다 확률 / score 의 단계마다 확률 / noul 의 확률, LLM: JSON)와 **반영** — 실제 코드가 그 답에서 읽어 낸 것(`route_read` · `picks_read` · `kinds_read` · `deck_read` · `sample_read` 와 각 검증). Decision 의 답이 문턱에 못 미치면 「LLM 분기로」, 형식이 어긋난 LLM 답은 거절한 이유가 보인다. 초안으로 돌고 대화 · 세션에 남지 않는다. 자동으로 부르지 않는다(누를 때만 — 외부 호출).
+- **「시험」**: 발화 하나와 상황(처음 · 요구사항을 받은 뒤 · 장표를 만든 뒤 · 파일 확인을 기다리는 중 · 활용 방법을 기다리는 중)을 골라 실제 모델로 돌린다 — 어느 종류로 가는지, 누가 판단했는지(Decision · LLM · 규칙), 종류마다 Decision 의 확률과 확신 · 문턱, 무슨 답이 나오는지(`POST /admin/api/chat-logic/try` — 초안으로 돌고 대화 · 세션에 남지 않는다). LLM 을 쓸 수 없으면 Decision 의 판단까지만 보인다.
+- 값의 목록 · 규칙 · 종류 · 흐름은 서버가 준다(`app/api/chat_logic.py` `FIELDS` · `outline()` → `GET /admin/api/chat-logic`). 화면은 그 목록대로 입력칸을 그리므로, 값을 더하려면 서버의 목록에만 더하면 된다. 단계의 `branches` = `{decision: {switch, fields}, llm: {fields}}` 가 탭이 된다.
+- 저장(`PUT /admin/api/chat-logic` — `{logic, rev, confirmed: true}`): 값마다 규칙으로 검증하고(자리표시 `{name}` · `{kind}`, 글자 수, 수의 범위, 추천 문턱의 순서 …) 어긋난 값이 있으면 저장하지 않고 그 칸에 이유를 보여 준다. 다른 창이 먼저 저장했으면(`rev`) 409. 변경 이력은 `chat-logic.update` · `chat-logic.reset`.
+- **싱크**: 기본값과 다른 값만 `app/data/runtime/chat_logic.json`(`WINMATE_CHAT_LOGIC`)에 남고, 앱은 요청마다 그 파일을 읽는다(바뀌었을 때만 다시 읽는다) — 서버를 다시 띄우지 않는다. 웹앱은 `GET /api/proposal-chat/logic` 으로 화면이 쓰는 값(인사 · 추천 질문 · 버튼 · 활용 질문 · 더한 종류)을 받고, 턴 결과가 알려 주는 지문(`logic`)이 달라지면 다시 받는다. 열려 있는 대화 화면은 보이는 동안 2초마다 가진 지문을 되묻는다(`?have=<지문>` — 같으면 `{stamp, same}` 만 온다) — 관리자가 스위치를 누르거나 저장하면 턴을 보내지 않아도 **바로**(2초 안에) 따라온다. 서버의 라우팅은 요청마다 읽으므로 다음 턴부터 곧바로 바뀐다.
+
+```sh
+app/.venv/bin/python -B -m pytest app/tests/test_chat_logic.py admin/tests/test_chat_logic_api.py -q
+# 격리 서버(임시 WINMATE_CHAT_LOGIC · WINMATE_ADMIN_DATA · WINMATE_AUTH_DIR — 모델 키 없음: Decision 은 연결되지 않고 LLM 자리는 모든 요청을 거절한다)에서:
+#   탭 · 입력 · 결과 · 스위치의 즉시 저장 · 값을 바꿔 저장하고 같은 서버의 앱이 그 값으로 답하는지
+WINMATE_API_PORT=8814 app/.venv/bin/python -B admin/tests/fixtures/chat_logic_server.py &
+WINMATE_ADMIN_TEST_URL=http://127.0.0.1:8814 node admin/tests/chat-logic-ui.mjs      # BROWSER=webkit 이면 Safari 엔진
+# 「결과」 · 「시험」을 실제 모델로 보려면 서버와 검사 둘 다 WINMATE_CHAT_LOGIC_REAL_MODELS=1 (루트 .env 의 모델을 쓴다 — 실제 호출)
+# 웹앱이 그 값을 읽어 쓰는지(모델 · 서버 없이): 서버가 주는 모양 → 화면의 값 / 인사 · 추천 질문 · others 버튼 · 더한 종류 · 바뀐 값 따라오기
+node app/tests/proposal-chat.mjs
+node app/tests/proposal-chat-ui.mjs
+```
