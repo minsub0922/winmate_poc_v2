@@ -6,6 +6,7 @@ custom adapter at startup. Neither changes the application-facing provider API.
 from __future__ import annotations
 
 import json
+import threading
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable, Protocol
@@ -182,6 +183,19 @@ class OpenRouterAdapter(OpenAIAdapter):
     REASONING = {'off': {'enabled': False}, 'on': {'enabled': True},
                  'low': {'effort': 'low'}, 'medium': {'effort': 'medium'}, 'high': {'effort': 'high'}}
 
+    # Upstreams that ignore ``reasoning: off``. OpenRouter serves one model from several upstream providers and picks one per
+    # call. Measured 2026-11-27 (qwen/qwen3.6-35b-a3b): one of them, on streamed requests only, kept streaming its thinking
+    # until the output cap — no answer text at all — so a short streamed answer (the proposal chat turn, 700 tokens) failed with
+    # max_tokens whenever the call was routed there (2 to 9 calls in 12, by the hour). ``provider.require_parameters`` did not
+    # steer away from it; ``provider.ignore`` did (8 of 8). So, with reasoning off, an upstream seen thinking is left out of the
+    # next calls of that (model, streamed?) — learned from the answers, no names in code:
+    #   · left out only where it was seen (it obeys on non-streamed calls, and other models are other deployments);
+    #   · never at the price of a model without upstreams: leaving out is tried once, and continues only while some upstream of
+    #     that model is known to obey. Otherwise every upstream stays allowed, as before.
+    # Process-wide (shared by every adapter instance); the first call after a start can still land on such an upstream.
+    _routes: dict = {}  # (model, streamed) → {'thinks': set of upstream names, 'obeys': set, 'tried': bool}
+    _routes_lock = threading.Lock()
+
     def __init__(self, settings):
         super().__init__(settings)
         self.base = (settings.base_url or 'https://openrouter.ai/api/v1').rstrip('/')
@@ -194,7 +208,54 @@ class OpenRouterAdapter(OpenAIAdapter):
         body = super().body(value, stream=stream)
         if self.reasoning in self.REASONING:
             body['reasoning'] = dict(self.REASONING[self.reasoning])
+        if self.reasoning == 'off':
+            left_out = self._left_out(value.model, stream)
+            if left_out:
+                body['provider'] = {'ignore': left_out}
         return body
+
+    @classmethod
+    def forget_routes(cls):
+        """Drop what was learned about upstreams (tests; a fresh look after a routing change)."""
+        with cls._routes_lock:
+            cls._routes.clear()
+
+    @classmethod
+    def _left_out(cls, model, stream):
+        with cls._routes_lock:
+            seen = cls._routes.get((model, bool(stream)))
+            if not seen or not seen['thinks']:
+                return []
+            if not seen['obeys']:
+                if seen['tried']:
+                    return []  # nobody is known to obey: keep every upstream rather than risk "no endpoints"
+                seen['tried'] = True  # one call without them — an answer shows that some other upstream obeys
+            return sorted(seen['thinks'])
+
+    @classmethod
+    def _observe(cls, value, stream):
+        """Remember whether this answer's upstream thought despite ``reasoning: off``."""
+        upstream, model = value.get('provider'), value.get('model')
+        if not (isinstance(upstream, str) and upstream and isinstance(model, str) and model):
+            return
+        choice = (value.get('choices') or [{}])[0] or {}
+        message = choice.get('delta' if stream else 'message') or {}
+        thinks = isinstance(message.get('reasoning') or message.get('reasoning_content'), str) and bool(
+            (message.get('reasoning') or message.get('reasoning_content')).strip())
+        if not thinks and not message.get('content'):
+            return
+        with cls._routes_lock:
+            seen = cls._routes.setdefault((model, bool(stream)), {'thinks': set(), 'obeys': set(), 'tried': False})
+            if thinks:
+                seen['thinks'].add(upstream)
+                seen['obeys'].discard(upstream)
+            elif upstream not in seen['thinks']:
+                seen['obeys'].add(upstream)
+
+    def _normalize(self, value, stream):
+        if self.reasoning == 'off' and isinstance(value, dict):
+            self._observe(value, stream)
+        return super()._normalize(value, stream)
 
 
 class InternalAdapter(OpenAIAdapter):

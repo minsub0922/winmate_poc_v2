@@ -392,3 +392,97 @@ def test_http_and_sse_shapes_are_unchanged_when_switching_models(tmp_path, monke
         assert response.status_code == 200 and [f['type'] for f in frames] == ['text', 'result']
         assert frames[0] == {'type': 'text', 'text': '{"ok":true}'}
         assert frames[-1]['data'] == {'ok': True}
+
+
+def _openrouter_stream(model, provider_name, *, thinks):
+    """An OpenRouter SSE answer served by ``provider_name``: its thinking only (until the cap), or the answer text."""
+    def chunk(delta, finish=None):
+        return {'model': model, 'provider': provider_name, 'choices': [{'delta': {'role': 'assistant', **delta}, 'finish_reason': finish}]}
+    parts = ([chunk({'reasoning': "Here's a thinking process:"}), chunk({'reasoning': ' 1. Analyze'}, 'length')] if thinks
+             else [chunk({'content': '{"ok":'}), chunk({'content': 'true}'}, 'stop')])
+    return io.BytesIO(('\n\n'.join('data: ' + json.dumps(p) for p in parts) + '\n\ndata: [DONE]\n\n').encode())
+
+
+def test_openrouter_leaves_out_an_upstream_that_ignores_reasoning_off(tmp_path):
+    """reasoning=off: an upstream provider that streams its thinking anyway (no answer before the cap) is left out of that
+    model's next streamed calls — measured 2026-11-27, one upstream of qwen/qwen3.6-35b-a3b did so on streamed requests only."""
+    from app.api.llm.adapters import ModelRequest, OpenRouterAdapter
+    OpenRouterAdapter.forget_routes()
+    settings = load_settings({'OPENROUTER_API_KEY': 'k'}, [])
+    assert settings.reasoning == 'off'
+    model, sent, plan = settings.model, [], []
+    def fetch(request, **kwargs):
+        sent.append(json.loads(request.data))
+        name, thinks = plan.pop(0)
+        return _openrouter_stream(sent[-1]['model'], name, thinks=thinks)
+    provider = make_provider(tmp_path, fetch=fetch, settings=settings)
+    def stream(m=None):
+        return list(provider.stream_text(stage='s', user='q', model=m or model, max_output_tokens=50, max_attempts=1))
+    # the first streamed call lands on the upstream that thinks anyway: the cap, no text — nothing was left out yet
+    plan.append(('Thinker', True))
+    with pytest.raises(ProviderError, match='max_tokens'):
+        stream()
+    assert 'provider' not in sent[0] and sent[0]['reasoning'] == {'enabled': False}
+    # the next streamed call of that model leaves it out, and keeps doing so once another upstream answered without thinking
+    plan.extend([('Obeys', False), ('Obeys', False)])
+    assert stream()[-1] == '{"ok":true}' and stream()[-1] == '{"ok":true}'
+    assert sent[1]['provider'] == {'ignore': ['Thinker']} and sent[2]['provider'] == {'ignore': ['Thinker']}
+    # only where it was seen: another model, and that model's non-streamed calls (the upstream obeys there), keep every upstream
+    plan.append(('Thinker', False))
+    stream('other/model')
+    assert 'provider' not in sent[3]
+    text = [{'role': 'user', 'content': [{'type': 'text', 'text': 'hi'}]}]
+    assert 'provider' not in json.loads(provider.adapter.request(ModelRequest(model, '', text, .2, 10)).data)
+    assert json.loads(provider.adapter.request(ModelRequest(model, '', text, .2, 10), stream=True).data)['provider'] == {'ignore': ['Thinker']}
+    OpenRouterAdapter.forget_routes()
+
+
+def test_openrouter_never_leaves_a_model_without_an_upstream(tmp_path):
+    """Leaving an upstream out is tried once; unless some upstream is then seen to obey, every upstream stays allowed
+    (a model whose only upstream thinks must keep working as before, not fail with "no endpoints")."""
+    from app.api.llm.adapters import OpenRouterAdapter
+    OpenRouterAdapter.forget_routes()
+    settings = load_settings({'OPENROUTER_API_KEY': 'k'}, [])
+    sent, plan = [], []
+    def fetch(request, **kwargs):
+        sent.append(json.loads(request.data))
+        step = plan.pop(0)
+        if step == 'none':
+            raise urllib.error.HTTPError(request.full_url, 404, 'no endpoints', {}, io.BytesIO(b'No allowed providers are available'))
+        return _openrouter_stream(sent[-1]['model'], step[0], thinks=step[1])
+    provider = make_provider(tmp_path, fetch=fetch, settings=settings)
+    def stream():
+        return list(provider.stream_text(stage='s', user='q', max_output_tokens=50, max_attempts=1))
+    plan.extend([('Only', True), 'none', ('Only', True), ('Only', True)])
+    with pytest.raises(ProviderError, match='max_tokens'):
+        stream()
+    with pytest.raises(ProviderError):  # the one try without it: nobody else serves this model
+        stream()
+    assert sent[1]['provider'] == {'ignore': ['Only']}
+    for _ in range(2):  # from then on it is allowed again — as slow as before, but served
+        with pytest.raises(ProviderError, match='max_tokens'):
+            stream()
+    assert 'provider' not in sent[2] and 'provider' not in sent[3]
+    # a second thinking upstream does not change that; one that obeys does
+    plan.extend([('Other', True), ('Obeys', False), ('Obeys', False)])
+    with pytest.raises(ProviderError, match='max_tokens'):
+        stream()
+    assert 'provider' not in sent[4]
+    assert stream()[-1] == '{"ok":true}' and 'provider' not in sent[5]
+    assert stream()[-1] == '{"ok":true}' and sent[6]['provider'] == {'ignore': ['Only', 'Other']}
+    OpenRouterAdapter.forget_routes()
+
+
+def test_openrouter_keeps_every_upstream_when_thinking_is_wanted(tmp_path):
+    from app.api.llm.adapters import OpenRouterAdapter
+    OpenRouterAdapter.forget_routes()
+    settings = load_settings({'OPENROUTER_API_KEY': 'k', 'OPENROUTER_REASONING': 'high'}, [])
+    sent = []
+    def fetch(request, **kwargs):
+        sent.append(json.loads(request.data))
+        return _openrouter_stream(sent[-1]['model'], 'Thinker', thinks=True)
+    provider = make_provider(tmp_path, fetch=fetch, settings=settings)
+    for _ in range(3):
+        with pytest.raises(ProviderError, match='max_tokens'):
+            list(provider.stream_text(stage='s', user='q', max_output_tokens=50, max_attempts=1))
+    assert all('provider' not in body for body in sent)
