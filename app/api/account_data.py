@@ -1,7 +1,8 @@
 """Account-owned work records and binary assets — the server copy of what used to live only in a browser.
 
 Collections (``COLLECTIONS``) hold JSON records keyed by the record's own ID: proposals, reviews, simulations, customer
-personas, favourites, history preferences, the 건물 조감도 buildings, parsed review documents and full attachment text.
+personas, favourites, history preferences, the 건물 조감도 buildings, parsed review documents, full attachment text and
+the proposal decks restored in the chat (``chat-decks``).
 Blobs hold uploaded images and building thumbnails. The browser keeps localStorage/IndexedDB only as a cache for
 instant rendering (``app/web/src/repositories/account-sync.js``).
 
@@ -33,6 +34,7 @@ MB = 1024 * 1024
 COLLECTIONS: Dict[str, int] = {
     'proposals': 32 * MB, 'reviews': 16 * MB, 'simulations': 8 * MB, 'personas': 1 * MB, 'favorites': 4 * MB,
     'preferences': 1 * MB, 'buildings': 4 * MB, 'review-docs': 48 * MB, 'attachment-sources': 16 * MB,
+    'chat-decks': 48 * MB,   # 대화에 올린 제안서를 우리 레이아웃으로 복원한 것(장마다의 HTML · 글 — 그림은 blobs) — 데이터로만 보관한다
 }
 MAX_BODY = 96 * MB
 MAX_BLOB = 24 * MB

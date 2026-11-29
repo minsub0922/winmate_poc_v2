@@ -20,6 +20,7 @@ from .spatial_previews import SpatialPreviews, load_renderer_config, build_route
 from .image_cache import build_cache
 from .account_data import AccountDataStore, build_router as account_data_router
 from .guide_agent import router as guide_router
+from .proposal_chat import router as proposal_chat_router
 from .auth import bootstrap_default_admin, integrate_app
 from .inspect import InspectMiddleware, current as inspected
 from .my_templates import TemplateStore, build_router as my_templates_router
@@ -79,6 +80,7 @@ app = FastAPI(title='Winmate v2',lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 app.include_router(poc_router)
 app.include_router(guide_router)
+app.include_router(proposal_chat_router)  # 새 제안서 「대화」 방식 — 턴 라우팅 · 샘플 활용 · 제안서 옮기기 (proposal_chat.py)
 app.include_router(storyboards_router())
 app.include_router(spatial_router())
 app.include_router(spatial_previews_router())

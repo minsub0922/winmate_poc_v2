@@ -83,7 +83,9 @@ REASONING = ('off', 'on', 'low', 'medium', 'high')
 # layout.cells · layout.verify · layout.pictures · layout.review: the decision-capable steps inside a layout's flow (app/api/poc/layout_decide.py)
 # layout.final: the last step of every flow — the ReAct final check's reading of the sheet (app/api/poc/layout_final.py)
 DECISION_TASKS = ('search.rerank', 'catalog.rank', 'review.route', 'layout.pick', 'layout.best_pick', 'spatial.command',
-                  'layout.cells', 'layout.verify', 'layout.pictures', 'layout.review', 'layout.final')
+                  'layout.cells', 'layout.verify', 'layout.pictures', 'layout.review', 'layout.final',
+                  'chat.route', 'chat.sample_plan', 'chat.deck_plan',   # chat.*: 새 제안서 「대화」 방식 (app/api/proposal_chat.py)
+                  'chat.recommend', 'chat.deck_knowledge')                # DSS 추천에서 고르기 · 올린 제안서의 장이 말하는 갈래
 DEFAULT_DECISION_MODEL = 'jev-1.14.0'
 DEFAULT_DECISION_BASE_URL = 'https://api.typesafe.ai/v1'
 DECISION_SLOTS = ('main', 'clef', 'inhouse')
