@@ -38,7 +38,7 @@ test('팔레트 · 아이콘 에셋 — 54색 모두 흰 아이콘과 3:1 이상
   assert.deepEqual(M.LOOK.lookStyle({ color: '#0f7a72' }), { '--hc': '#0f7a72', '--hb': M.LOOK.tint('#0f7a72', 0.88) });
 });
 
-test('구성 규칙 — Spec 맨 끝 · 4개 이상 · 7개까지(구독 솔루션이 있으면 8) · 같은 파트 두 번 없음 · 모르는 파트 없음', () => {
+test('구성 규칙 — Spec 맨 끝 · 4개 이상 · 7개까지 · 같은 파트 두 번 없음 · 모르는 파트 없음', () => {
   const P = (t) => M.CC.compositionProblems(t, (k) => !!M.TOCS[k]).map((x) => x.code);
   assert.deepEqual(P(['overview', 'needs', 'why', 'pspec']), []);
   assert.deepEqual(P(['overview', 'needs', 'pspec']), ['min']);
@@ -47,7 +47,9 @@ test('구성 규칙 — Spec 맨 끝 · 4개 이상 · 7개까지(구독 솔루�
   assert.deepEqual(P(['overview', 'needs', 'needs', 'pspec']), ['dup']);
   assert.deepEqual(P(['overview', 'nope', 'why', 'pspec']), ['unknown']);
   assert.deepEqual(P(['overview', 'ua', 'needs', 'space', 'value', 'sol', 'case', 'pspec']), ['max']);
-  assert.deepEqual(P(['overview', 'ua', 'needs', 'space', 'subx', 'sol', 'case', 'pspec']), []);
+  assert.deepEqual(P(['overview', 'ua', 'needs', 'space', 'svc', 'sol', 'case', 'pspec']), ['max'], '서비스 제안(구독 갈래)이 있어도 7개까지');
+  assert.deepEqual(P(['overview', 'ua', 'needs', 'effect', 'plan', 'case', 'pspec']), ['unknown'], '기대 효과 · 실행 계획은 파트가 아니다(2026-12-02)');
+  assert.deepEqual(P(['overview', 'subx', 'why', 'pspec']), ['unknown'], '없어진 목차(구독 상품 제안)');
   assert.equal(M.CC.deckWord('매장 운영형 제안서'), '매장 운영형 제안');
   assert.equal(M.CC.deckWord('공간 집중형'), '공간 집중형 제안');
 });
@@ -56,8 +58,7 @@ test('직접 만든 구성 — 추천 목록에 올라가고(코드 구성 뒤) 
   try {
     M.applyTocPresets(presets());
     const ids = M.TOC_TEMPLATES.map((t) => t.id);
-    assert.equal(ids[ids.length - 1], 'stdsub'); // 자동 변형은 늘 맨 뒤
-    assert.equal(ids[ids.length - 2], 'ct_mine01'); // 순서를 정하지 않으면 코드 구성 뒤
+    assert.equal(ids[ids.length - 1], 'ct_mine01'); // 순서를 정하지 않으면 코드 구성 뒤
     const T = M.TPL.ct_mine01;
     assert.equal(T.custom, true); assert.equal(T.name, '매장 운영형 제안서'); assert.equal(T.deck, '매장 운영형 제안');
     assert.equal(M.templateHint(T), '매장 운영 파트를 앞에 둔 구성'); // 맞는 상황을 쓰지 않으면 설명
@@ -103,10 +104,8 @@ test('직접 만든 구성의 덱 — 표지 · 목차 + 파트마다 간지 · 
     const s2 = M.ensureTocScenario('ct_mine01', V);
     assert.notEqual(s2, s);
     assert.deepEqual(s2.flow.filter((g) => !g.deck)[1].slides.map((x) => x.f).slice(1), ['L_PH_MS_A']);
-    // 요구사항에 구독이 있으면 구독 솔루션이 더해진다(Spec 앞)
-    const sub = M.ensureTocScenario('ct_mine01', V, { addons: ['sub'] });
-    assert.deepEqual(sub.flow.filter((g) => !g.deck).map((g) => g.name.replace(/^\d{2} /, '')).slice(-2), ['Why Samsung', 'Spec']);
-    assert.ok(sub.flow.some((g) => /구독 솔루션/.test(g.name)));
+    // 요구사항에 따라 파트를 더하지 않는다(2026-12-01) — 구성은 관리자가 정한 파트 그대로
+    assert.deepEqual(s2.flow.filter((g) => !g.deck).map((g) => g.toc), ['overview', 'cp_store01', 'space', 'why', 'pspec']);
   } finally { M.applyTocPresets(null); }
 });
 

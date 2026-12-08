@@ -2,7 +2,7 @@
 //   파트마다 제안 이야기에서 맡는 자리(기 · 승 · 전 · 결)가 있고, 파트마다 서로 다른 색을 준다. 색은 자리를 따라 흐른다:
 //     기  여는 이야기 — 배경 · 고객 이해      차분한 회색 · 옅은 보라(아직 색이 오르기 전)  Overview · 고객사의 이해
 //     승  전개 — 무엇을 제안하는가            파랑 → 청록 → 초록으로 쌓아 올린다        3 Value Props · 공간별 제안 · 공간별 가치 제안 · 솔루션 · Spec
-//     전  전환 — 도입 방식을 바꾸고 증명한다   따뜻한 색으로 넘어간다(금색 → 주황 → 빨강)  구독 솔루션 · 서비스 · 도입사례 · 유관사례
+//     전  전환 — 도입 방식을 바꾸고 증명한다   따뜻한 색으로 넘어간다(주황 → 빨강)  서비스 제안 · 유관 사례
 //     결  결론 — 왜 삼성인가                 짙은 삼성 남색으로 맺는다                  Why Samsung
 //   자리는 앱이 목차를 Storyboard 단계에 놓는 자리와 같다(toc_templates.js STAGE_KEY: context → 기, value · space · build → 승, proof · plan → 전, close → 결).
 //   화면 없이 계산만 한다(node 테스트도 그대로 부른다). 카드에 입히는 것은 part-arc.jsx · part-arc.css.
@@ -18,12 +18,11 @@ export const ARC_STAGES = [
 const PART_ARC = {
   overview: ['gi', C.overview], ua: ['gi', C.ua],
   needs: ['seung', C.needs], space: ['seung', C.space], value: ['seung', C.value], sol: ['seung', C.sol], pspec: ['seung', C.pspec],
-  subscription: ['jeon', C.subx], svc: ['jeon', C.svc], case: ['jeon', C.case], pcase: ['jeon', C.pcase], // svc: 서비스(2026-11-16) — 구독 다음
+  svc: ['jeon', C.svc], case: ['jeon', C.case],
   why: ['gyeol', C.why],
 };
-// 목록에서 뺀 목차 · 나중에 더해질 목차의 자리(색은 그 자리의 기본 색) — 목록에 올릴 때는 PART_ARC 에 제 색을 정한다
-const STAGE_OF = { summary: 'gi', subone: 'gi', tech: 'seung', vp: 'seung', vpd: 'seung', rfp: 'seung', bom: 'seung', spec: 'seung', subs: 'seung', subpkg: 'seung', subcare: 'seung',
-  effect: 'jeon', cost: 'jeon', pilot: 'jeon', plan: 'jeon', subterm: 'jeon', subsol: 'jeon' };
+// 목록에 없는 목차(관리자가 직접 만든 파트 · 예전 제안서에 남은 옛 목차)의 자리 — 색은 그 자리의 기본 색. 옛 구독 상품 제안은 전환 자리
+const STAGE_OF = { subscription: 'jeon', subx: 'jeon' };
 const stage = id => ARC_STAGES.find(s => s.id === id);
 const channels = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 /** 흰색을 섞은 옅은 색 — t: 흰색 비율 */

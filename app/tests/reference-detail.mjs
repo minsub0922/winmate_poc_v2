@@ -26,7 +26,8 @@ try{
  await context.addInitScript(()=>{if(!localStorage.getItem('winmate.v2.ui'))localStorage.setItem('winmate.v2.ui',JSON.stringify({route:{name:'scenarios'}}));});
  page=await context.newPage();page.setDefaultTimeout(20000);page.on('pageerror',error=>errors.push(error.message));
  await page.goto('http://127.0.0.1:'+server.httpServer.address().port);await page.locator('#tl-q').waitFor({timeout:60000});
- const scenario=await page.evaluate(async()=>{const {SC}=await import('/src/domain/templates/scenarios.js');return {title:SC.bs01.title};});
+ // 카드에 이 제품 표식이 보이는 샘플 — 카드는 제품을 앞에서 둘까지만 보인다(샘플의 제품 순서는 업종 표준 덱을 따른다)
+ const scenario=await page.evaluate(async()=>{const {SCENARIOS}=await import('/src/domain/templates/scenarios.js');const s=SCENARIOS.find(x=>!x.std&&x.products.slice(0,2).includes('qm55c'));if(!s)throw new Error('No sample shows qm55c on its card');return {title:s.title};});
  const dialog=()=>page.locator('.modal.reference-detail');
  const hoverCheck=async(target,label)=>{
   await target.hover();await page.locator('.dpk .dpk-spec-section').waitFor();

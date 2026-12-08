@@ -1,41 +1,24 @@
-// 「전체 파트」 팝업 — 업종 묶음마다 항목 · 장이 다른 파트 (당사의 이해)
-//   파트 이름 오른쪽 드롭다운으로 업종 묶음을 고르면 그 묶음의 이해 항목(간지 + 항목마다 새 장)으로 카드가 통째로 바뀐다.
-//   자료 · 규칙은 ua-sectors.js, 장은 ua-catalog.json(build/toc/gen_ua_catalog.py) — 화면 번들에 함께 실려 있어 서버에 다시 묻지 않는다.
+// 「전체 파트」 팝업 — 시장 분석(MI) 파트: 정해진 흐름 없이 골라 쓰는 장 + 흐름 셋 (사용자 지시 2026-12-02)
+//   파트 이름 오른쪽 드롭다운으로 업종 묶음을 고르면 그 묶음 대표 업종의 내용으로 MI 장 미리보기가 바뀐다(장의 틀은 모든 업종이 같다).
+//   자료 · 규칙은 ua-sectors.js — 장은 앱이 실제 덱에 넣는 MI 장(toc_templates.js tocUaSheets), 흐름 셋은 UA_SETS.
 //   드롭다운 · 묶음 한 줄의 모양은 Overview 의 업종 드롭다운(overview-industry.css .lpx-ind)과 같다 — 클래스는 따로 둔다(.lpx-sector · .lpx-sector-note): 두 파트의 규칙 · 검사가 서로 얽히지 않게.
-import React, { useEffect, useMemo, useState } from 'react';
-import { addLocalPreviews } from './local-previews.js';
-import { sectorBook, withSector } from './ua-sectors.js';
+import React, { useMemo, useState } from 'react';
+import { sectorBook, withSector, fillPreview } from './ua-sectors.js';
+import VENUES from '../../../app/scripts/vertical_standard/venue_photos.json' with { type: 'json' };
 import './ua-industry.css';
 
-export { withSector };
-
-let book = null; let pending = null;
-export function loadSectorBook() {
-  if (!pending) {
-    pending = import('./ua-catalog.json', { with: { type: 'json' } }).then(m => { book = sectorBook(m.default || m); return book; });
-    pending.catch(() => { pending = null; });
-  }
-  return pending;
-}
-// 새 장(L_TOC_UA_*)의 미리보기는 서버가 아니라 여기서 준다 — 장표 틀(LayoutFrame) · 크게 보기 · 사진 겹침 점검이 그대로 쓴다
-addLocalPreviews(f => (book ? book.preview(f) : null));
+export { withSector, fillPreview };
 
 /**
- * 업종 묶음마다 항목이 다른 파트(part.sector)의 상태 — { book, id, pick(id), names } · 그런 파트가 아니면 null (자료를 받는 중이면 book 이 null)
+ * MI 파트(part.sector)의 상태 — { book, id, pick(id), names } · 그런 파트가 아니면 null
  *   names: 업종 id → 이름(묶음에 든 세부 업종을 보여 줄 때)
  */
 export function useSector(K, part) {
   const on = !!(part && part.sector);
-  const [data, setData] = useState(book);
   const [id, setId] = useState('');
-  useEffect(() => {
-    if (!on || data) return undefined;
-    let alive = true;
-    loadSectorBook().then(b => alive && setData(b), () => {});
-    return () => { alive = false; };
-  }, [on, data]);
+  const book = useMemo(() => (on ? sectorBook(K.toc, VENUES) : null), [K, on]);
   const names = useMemo(() => (on ? Object.fromEntries(K.toc.tocVerticals().map(v => [v.id, v.nm])) : {}), [K, on]);
-  return useMemo(() => (on ? { book: data, id: (data && (data.byId[id] ? id : data.clusters[0] && data.clusters[0].id)) || '', pick: setId, names } : null), [on, data, id, names]);
+  return useMemo(() => (on ? { book, id: (book.byId[id] ? id : book.clusters[0] && book.clusters[0].id) || '', pick: setId, names } : null), [on, book, id, names]);
 }
 
 /** 파트 이름 오른쪽 — 업종 묶음 드롭다운 */
@@ -48,13 +31,25 @@ export function SectorSelect({ state, partName }) {
     </select>
   </label>;
 }
-/** 고른 묶음 한 줄 — 그 묶음에 드는 세부 업종 이름과 장 수(이해 항목 · 경쟁 우위)만(설명 글은 두지 않는다 — 사용자 지시 2026-11-16 "불필요한 부연설명 다 지워") */
+/** 고른 묶음 한 줄 — 그 묶음에 드는 세부 업종 이름과 묶음별 장 수만(설명 글은 두지 않는다 — 사용자 지시 2026-11-16 "불필요한 부연설명 다 지워") */
 export function SectorNote({ part }) {
   const c = part.cluster;
   if (!c) return null;
+  const groups = [...new Set(part.slots.filter(x => x.sector).map(x => x.group))];
   return <p className="lpx-sector-note" data-sector={c.id}>
     <b>{c.name}</b>
     <span>{c.verticals.map(v => v.nm).join(' · ')}</span>
-    <i>이해 항목 {part.slots.filter(x => x.sector && x.group !== 'compete').length} · 경쟁 우위 {part.slots.filter(x => x.group === 'compete').length}</i>
+    <i>{groups.map(g => `${g} ${part.slots.filter(x => x.group === g).length}`).join(' · ')}</i>
   </p>;
+}
+/** 흐름 셋 — 이름과 장 순서만(쓰는 경우는 마우스를 대면) */
+export function FlowSets({ part }) {
+  if (!part.sets || !part.sets.length) return null;
+  return <div className="lpx-sets" aria-label="흐름 셋">
+    <b className="lpx-sets-h">흐름 셋 <em>{part.sets.length}</em></b>
+    <ul>{part.sets.map(s => <li key={s.id} data-set={s.id} title={s.when}>
+      <strong>{s.name}</strong>
+      <ol>{s.steps.map((x, i) => <li key={x.kind + i} data-kind={x.kind}>{x.label}</li>)}</ol>
+    </li>)}</ul>
+  </div>;
 }

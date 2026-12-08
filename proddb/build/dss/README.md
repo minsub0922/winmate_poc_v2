@@ -33,7 +33,7 @@
 | S4 | 전체 run: `ledger.py`(같은 규칙 `subs_ledger.py`) · 구독만: `python3 proddb/build/subs/ledger_run.py $V` | 원장 `subscription:<id>` + run 기록(`scope: ["subscriptions"]`, 종류 판정 규칙이 바뀐 행 `reclassified`) |
 | S5 | `python3 proddb/build/subs_db.py` · `python3 proddb/build/dss_db.py` (`build_db.py` 가 빌드 끝에 둘 다 부름) | SQLite `subscription` · `subscription_item` · `subscription_message` · `subscription_category` · `subscription_vertical`, `dss_item` · `dss_run.scope_json` |
 | S6 | `python3 build/subs/gen_module.py` → `python3 build/toc/build_content.py` → `node build/subs/compose.mjs check --render <목록>` → `python3 build/subs/render_check.py <목록> <out>` → `node build/subs/compose.mjs samples` → `node app/scripts/export_agent_data.mjs` | 구독 장 L_SUB_* 21(글자 역할을 구운 `build/toc/typed.py`) · 목차 내용(v.sub · subs) · 구독 목차 조립 88덱 렌더 확인 · 구독 샘플 시나리오 5 · 에이전트 KB |
-| S7 | `node app/tests/subscriptions.mjs` · `node app/tests/toc-templates.mjs` · `PROPOSAL_ONLY=bs_sub_ node app/tests/vertical-proposals.mjs` | 레지스트리 · 원장 · SQLite · 장 · 파트 · 목차 · 샘플 계약, 샘플 렌더(clipped 0) |
+| S7 | `node app/tests/subscriptions.mjs` · `node app/tests/toc-templates.mjs` · `node app/tests/sample-scenarios.mjs` · `PROPOSAL_ONLY=bs_sub_ node app/tests/vertical-proposals.mjs` | 레지스트리 · 원장 · SQLite · 장 · 파트 · 목차 · 샘플 계약, 샘플 렌더(clipped 0) |
 
 결제 방법은 원문에 있는 것만 official(월 구독료). 원문에 없는 B2B 결제안은 `proddb/subs/inferred.json` 에 basis inferred 로 두고 장에는 '협의안' 칩 + 확인할 것으로만 쓴다(금액 · 할인율은 `[00]`).
 

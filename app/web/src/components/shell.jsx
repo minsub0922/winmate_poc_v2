@@ -108,7 +108,7 @@ export function Sidebar({ route, go, onNew, open, setOpen }) {
 function firstLayout(p) { for (const s of p.parts) if (s.layouts.length) return s.layouts[0]; return null; }
 
 // Cover all requirement types and strategies across a range of industries.
-const HOME_SCENARIOS = [...new Set([...FEATURED,'bs_std_ht_large','bs_std_of_cowork','bs01','bs03','bs06','bs08','bs11','bs12','bs13','bs14','bs17','bs19'])].slice(0,12).map(id=>SC[id]).filter(Boolean);
+const HOME_SCENARIOS = [...new Set([...FEATURED,'bs_std_ht_large','bs_std_of_cowork','bs01','bs03','bs06','bs08','bs10','bs12','bs13','bs14','bs17','bs19'])].slice(0,12).map(id=>SC[id]).filter(Boolean);
 
 /** a [샘플] history card (sample-history.js seeds the curated 샘플 버티컬 시나리오 into the history) → that scenario.
  *  Copies made with 활용하기 are the user's own proposals and are not samples. */

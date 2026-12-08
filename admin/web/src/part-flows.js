@@ -4,8 +4,8 @@
 //     fixed     완전 고정: 장 · 순서 · 장 수 · 내용이 모든 덱에서 같다(꼬리말 · 쪽 번호 · 장 번호만 바뀐다) — Why Samsung
 //     flow      순서 고정: 장 · 순서 · 장 수가 같고 업종마다 내용만 바뀐다 — AI {업종}(니즈 → 가치 제안 1 · 2 · 3) …
 //     repeat    순서 고정 · 장 수만 달라짐: 같은 장이 무엇의 수만큼 이어진다 — 공간별 제안(제품 수) · 솔루션(솔루션 수) …
-//     template  구성마다 다름: 구성마다 고른 장을 쓰고, 같은 구성 안에서는 늘 같다 — 당사의 이해(잰 값. 목록에서는 업종 묶음마다 항목 · 장을 따로 정했다 — sector)
-//     free      정해진 흐름 없음: 같은 구성 안에서도 업종(가치 구성)에 따라 장이 달라진다 — Value Prop 상세
+//     template  구성마다 다름: 구성마다 고른 장을 쓰고, 같은 구성 안에서는 늘 같다 — 시장 분석(MI)의 잰 값(목록에서는 '골라 쓰는 장 + 흐름 셋'으로 보인다 — sector)
+//     free      정해진 흐름 없음: 같은 구성 안에서도 업종에 따라 장이 달라진다
 // 같은 자리에서 칸 수만 다른 장(간지 R1–R6 · 조감도 S3–B10 · Map 3–10 …)은 한 장으로 묶어 '모양 n종'으로 센다.
 import { SPACE_SHEET, SPACE_MAP, spaceSheetId, spaceMapId, spaceSheetPlan, spaceMapPlan, spaceMapRows, spaceMapLabel, spacePartSheets, spaceSplitLabel, spaceSheetUsedFor } from '../../../app/web/src/domain/templates/space_sheet_plan.js';
 import { mapCardCapacity } from '../../../app/web/src/domain/templates/space_map_sheet.js';
@@ -16,26 +16,24 @@ import { SCN, scnSetId, scnMapId, scenarioRouteTables } from '../../../app/web/s
 const FAMILY = [
   [/^L_VS_SPACE(_\d)?$/, 'L_VS_SPACE'], // 공간별 대표 제품 — 제품 1 · 2 · 3 · 4개 장(space_sheets.py)도 같은 자리
   [/^L_VS_DIV_R\d$/, 'L_VS_DIV'], [/^L_VS_BIRD_[SB]\d+$/, 'L_VS_BIRD'], [/^L_VS_MAP_\d+(_[0-9x-]+)?$/, 'L_VS_MAP'], [/^L_VS_SOL_[A-Z0-9]+$/, 'L_VS_SOL'],
-  [/^L_TOC_TECH\d$/, 'L_TOC_TECH'], [/^L_TOC_BOM\d$/, 'L_TOC_BOM'], [/^L_TOC_JOURNEY\dS?$/, 'L_TOC_JOURNEY'], [/^L_SUB_PKG\d$/, 'L_SUB_PKG'],
+  [/^L_SUB_PKG\d$/, 'L_SUB_PKG'],
   [/^L_TOC_SCN_S\d$/, 'L_TOC_SCN_S'], [/^L_TOC_SCN_MAP\d+$/, 'L_TOC_SCN_MAP'], // 고객/공간 시나리오 — 공간별 시나리오(공간 3 · 2곳) · 활용 맵(공간 2–10곳)
 ];
 export const familyOf = f => (FAMILY.find(([re]) => re.test(f)) || [null, f])[1];
 /** 같은 묶음 안 장 순서 — 칸 수 차례(S3 · S4 … B10) */
 const byShape = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 /** 같은 장이 이어질 때 — 무엇의 수만큼 */
-export const REPEAT_BY = { L_VS_SPACE: '제품 수', L_VS_SOL: '솔루션 수', L_TOC_JOURNEY: '여정 수', L_VS_CASE: '사례 수', L_TOC_SCN_S: '공간 묶음 수' };
-// 파트마다 다른 경우 — Value Prop 상세의 공간별 제품 장은 제품 하나가 놓이는 대표 공간마다 한 장
-const PART_REPEAT_BY = { vpd: { L_VS_SPACE: '대표 공간 수' } };
-const repeatBy = (key, fam) => (PART_REPEAT_BY[key] && PART_REPEAT_BY[key][fam]) || REPEAT_BY[fam] || '';
+export const REPEAT_BY = { L_VS_SPACE: '제품 수', L_VS_SOL: '솔루션 수', L_VS_CASE: '사례 수', L_TOC_SCN_S: '공간 묶음 수' };
+const repeatBy = (key, fam) => REPEAT_BY[fam] || '';
 /** 같은 자리에서 모양(칸 수)만 바뀌는 장 — 무엇에 맞춰 고르나 */
-export const SHAPE_BY = { L_VS_DIV: '다루는 항목 수(목록 줄 수)', L_VS_BIRD: '공간 수 · 공간 조감도 / 건물 조감도', L_VS_MAP: '공간 수', L_TOC_TECH: '솔루션 수', L_TOC_BOM: '공간 수',
-  L_TOC_JOURNEY: '여정이 지나는 공간 수 · 솔루션 수', L_SUB_PKG: '패키지 품목 수', L_VS_SOL: '솔루션마다 정해진 장', L_TOC_SCN_S: '묶음의 공간 수(3 · 2)', L_TOC_SCN_MAP: '공간 수' };
+export const SHAPE_BY = { L_VS_DIV: '다루는 항목 수(목록 줄 수)', L_VS_BIRD: '공간 수 · 공간 조감도 / 건물 조감도', L_VS_MAP: '공간 수',
+  L_SUB_PKG: '패키지 품목 수', L_VS_SOL: '솔루션마다 정해진 장', L_TOC_SCN_S: '묶음의 공간 수(3 · 2)', L_TOC_SCN_MAP: '공간 수' };
 export const KIND = {
   fixed: { label: '완전 고정', note: '장 · 순서 · 내용까지 모든 업종에서 같아요. 꼬리말 · 쪽 번호만 바뀝니다.' },
   // 잰 값이 아니라 파트 목록 정의(PART_CATALOG.industry)가 정한다 — 업종 묶음마다 레이아웃 · 내용이 정해진 고정 시트(Overview)
   industry: { label: '업종별 고정', note: '업종마다 정해 둔 시트를 그대로 써요. 레이아웃 · 내용은 업종마다 다르고, 내용을 채우거나 고치지 않습니다.' },
-  // 파트 목록 정의(PART_CATALOG.sector)가 정한다 — 업종 묶음마다 다루는 항목과 장이 통째로 다른 파트(당사의 이해)
-  sector: { label: '업종마다 다름', note: '업종 묶음마다 다루는 항목과 장이 달라요. 같은 묶음 안에서는 장과 순서가 정해져 있고, 내용은 고객사마다 채웁니다.' },
+  // 파트 목록 정의(PART_CATALOG.sector)가 정한다 — 정해진 흐름 없이 장을 골라 쓰는 파트(시장 분석 MI): 장의 틀은 같고 내용은 업종마다 다르다. 흐름이 필요하면 흐름 셋
+  sector: { label: '골라 쓰는 장', note: '정해진 흐름이 없어요. 구성 · 고객에 따라 장을 골라 쓰고, 흐름이 필요하면 흐름 셋을 씁니다. 내용은 업종마다 달라요.' },
   flow: { label: '순서 고정', note: '장과 순서가 정해져 있어요. 업종마다 내용만 바뀝니다.' },
   repeat: { label: '순서 고정 · 장 수만 달라짐', note: '' },
   template: { label: '구성마다 다름', note: '구성마다 고른 장을 이 순서로 써요. 같은 구성 안에서는 늘 같습니다.' },
@@ -45,7 +43,7 @@ export const KIND = {
 };
 export const KIND_ORDER = ['fixed', 'industry', 'sector', 'branch', 'flow', 'repeat', 'template', 'free'];
 /** 장과 순서가 정해진 흐름 — 장에 차례 번호를 붙인다 */
-export const ORDERED = new Set(['fixed', 'industry', 'sector', 'branch', 'flow', 'repeat']);
+export const ORDERED = new Set(['fixed', 'industry', 'branch', 'flow', 'repeat']);
 
 /** 사진 겹침 방지로 바꾼 사진(scenario_image_swaps.json) → 원래 사진 — '레이아웃|칸|바꾼 주소' → 원래 주소 */
 function swapBack(SWAPS) {
@@ -170,8 +168,9 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
 
 /* ---------------- 전체 파트 목록(카탈로그) — 잰 흐름 위에 얹는 정의 (사용자 지시 2026-11-16) ----------------
    '전체 파트 확인하기' 팝업은 잰 흐름(partFlows) 그대로가 아니라 이 정의를 거친 목록을 보여 준다.
-   지금은 **목록만** 정리한다 — 추천 구성 · 실제 덱 · 장 내용은 그대로다(목록에서 뺀 목차도 추천 구성에서는 아직 쓰인다).
-     1) hidden     목록에서 뺀 목차
+   2026-12-01(사용자 지시 "모든 파트는 앞으로 admin 에서 관리 · 관리되지 않는 파트는 다 삭제"): 목록에서 빼 두기만 했던 옛 목차(제안 요약 · 비용 · 파일럿 · 요구사항 대응 …)는
+   목차(toc_templates.js TOCS)에서 삭제했다 — 이제 목차 = 이 목록의 파트다(10개).
+     1) hidden     목록에서 뺀 목차 — 지금은 없다
      2) names      목록에서 쓰는 이름(사용자 지시 2026-11-16) — Overview → 제안 개요 · 당사의 이해 → 시장 분석 (MI) · AI {업종} → 가치 제안 (VP) · 공간별 가치 제안 → 고객/공간 시나리오
                    · {업종} 솔루션 → 솔루션 제안 · 도입사례 → 유관 사례 · Spec → 제품 스펙 · 구독 솔루션 → 구독 상품 제안. 관리자 화면(이 목록 · 추천 구성 버블 · 구성 만들기)은 이 이름을 쓴다.
                    목록에만 있는 새 장의 눈썹 글도 같은 이름(build/toc/ua/kit.py · build/toc/gen_spec_sheets.py). 앱의 목차 이름(toc_templates.js TOCS)과 실제 덱은 아직 옛 이름이다
@@ -187,35 +186,31 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
      6) industry   업종별 고정 시트를 쓰는 파트 — Overview: 업종마다 쓰는 제품 · 솔루션이 크게 달라, 업종 묶음(외식 · 의료 · 교육 · 오피스 … 세부 업종은 한 묶음)마다
                    레이아웃(같은 계열 · 칸 수가 다름)과 내용이 정해진 시트 한 장을 그대로 쓴다. fam: 그 시트가 놓이는 장. 시트는 overview-sheets.json
                    (app/scripts/vertical_standard/overview_industry.py), 화면은 overview-industry.jsx — 파트 이름 오른쪽 드롭다운으로 업종을 고른다
-     7) sector     업종 묶음마다 다루는 항목 · 장이 다른 파트 — 당사의 이해: 파트는 하나지만 업종에 따라 짚어야 할 것이 크게 달라, 업종을 크게 묶어
-                   (병의원은 대형 · 중소형 · 의원 · 요양이 한 묶음, 학교와 오피스는 다른 묶음) 묶음마다 이해 항목을 따로 정하고 항목마다 새 장을 그렸다.
-                   기존 당사의 이해 장(L_TOC_UAPROF …)은 쓰지 않는다. 항목 · 장은 ua-catalog.json(build/toc/gen_ua_catalog.py), 규칙은 ua-sectors.js,
-                   화면은 ua-industry.jsx — 파트 이름 오른쪽 드롭다운으로 업종 묶음을 고르면 간지 + 그 묶음의 항목 장으로 카드가 통째로 바뀐다
+     7) sector     정해진 흐름 없이 장을 골라 쓰는 파트 — 시장 분석(MI, 사용자 지시 2026-12-02): 장은 실제 덱이 쓰는 MI 장 그대로(고객사 분석 3 · 업종 트렌드 4 · 경쟁사 비교 3 —
+                   toc_templates.js tocUaSheets). 장의 틀은 모든 업종이 같고 내용은 업종마다 달라, 파트 이름 오른쪽 드롭다운에서 업종 묶음을 고르면 그 묶음 대표 업종의 내용으로
+                   미리보기를 채운다. 샘플 시나리오처럼 흐름이 필요한 경우의 흐름 셋(UA_SETS)을 카드 아래에 보인다. 규칙 ua-sectors.js · 화면 ua-industry.jsx
      8) branched   고른 서비스에 따라 갈래가 나뉘는 파트 — 서비스 제안(사용자 지시 2026-11-17: "구독 상품 제안은 서비스 하위로 … 구독 상품 선택시 구독 상품 제안의 흐름이 나오도록"):
                    삼성케어플러스 SAC(케어 서비스 + 공조 제품) · 비즈니스(케어 서비스 + 갤럭시 모바일) · 구독 상품(구독 — 고민 → … → 결제). 실제 덱도 이 갈래로 조립한다
-                   (toc_templates.js B.svc · part_catalog.js 변형). 구독 상품 제안(subx)은 목록에서 빠졌다(hidden — 구독 제안서는 아직 쓴다)
+                   (toc_templates.js B.svc · part_catalog.js 변형). 구독 상품 제안은 따로 목차가 아니다(2026-12-01 삭제 — 구독 제안서도 서비스 제안의 구독 갈래를 쓴다)
      9) scenario   공간 구성으로 시트를 고르는 파트 — 고객/공간 시나리오(사용자 지시 2026-11-17 · 2차): 조감도 → 활용 맵(솔루션 · 서비스 × 공간, 공간 2–10곳 시트) →
                    공간별 시나리오(공간 3곳씩 한 장 · 한 곳만 남지 않게 — 3곳 · 2곳 시트: 사진 + 제품 겹쳐 보기 · 통합 시나리오 · 아래 솔루션 · 서비스 고정 줄 + 기능 on/off).
                    규칙 scenario_plan.js · 실제 덱도 이 장으로 조립한다 */
-// 구독 상품 제안의 장 — 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제(숫자 00 장은 내용도 고정). 2026-11-17 부터 서비스 제안의 구독 갈래
+// 서비스 제안 구독 갈래의 장 — 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제(숫자 00 장은 내용도 고정)
 const SUB_SHEETS = [{ fam: 'L_SUB_PAIN', role: '고민' }, { fam: 'L_SUB_VALUE3', role: '효과', photos: { 1: { from: 'L_SUB_IND4', index: 3 } } }, { fam: 'L_SUB_COMPARE', role: '비교', fixed: true },
   { fam: 'L_SUB_PKG', role: '제품 묶음', photos: { 0: { from: 'L_SUB_IND4', index: 2 } } },
   { fam: 'L_SUB_CARE4', role: '케어 1' }, { fam: 'L_SUB_BLUEPASS', role: '케어 2', zero: true }, { fam: 'L_SUB_TERMS', role: '구독 조건', zero: true }, { fam: 'L_SUB_PAY3', role: '결제', zero: true }];
 export const PART_CATALOG = {
-  hidden: ['summary', 'effect', 'pilot', 'plan', 'rfp', 'spec', 'bom', 'vp', 'vpd', 'subone', 'subsol', 'tech', 'cost', 'subx'], // subx: 서비스 제안의 갈래로(2026-11-17)
+  hidden: [], // 2026-12-01: 목록에서 빼 두던 옛 목차는 목차에서 삭제했다
   // 2026-11-17: 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안
-  names: { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', subx: '구독 상품 제안', svc: '서비스 제안' },
-  // 목록에서 쓰는 파트 키 — 구독 솔루션은 목차 키가 subx 지만 목록에서는 처음 정한 이름(subscription)을 그대로 쓴다(파트 색 part-arc.js · 화면 검사가 이 키로 찾는다)
-  keys: { subx: 'subscription' },
-  unlimited: { case: ['L_VS_CASE'], pcase: ['L_VS_CASE'] },
-  // 구독 솔루션 — 이제 실제 덱에서도 한 파트다(toc_templates.js subx: 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제, 숫자 00). 목록 정의는 장마다 구실 이름과 표식만 얹는다.
-  merged: [], // 여러 목차를 한 파트로 보여 주던 정의 — 구독을 실제로 한 파트로 합친 뒤로는 비어 있다
+  names: { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' },
+  keys: {}, // 목록에서 목차 키와 다른 키를 쓰는 파트 — 지금은 없다
+  unlimited: { case: ['L_VS_CASE'] },
+  merged: [], // 여러 목차를 한 파트로 보여 주던 정의 — 지금은 없다
   // sheets: 파트 → 장마다 { fam, role(구실 이름), zero(숫자 00 — 미리보기도 00 으로), fixed(내용 고정으로 정한 장), photos(예시 사진이 겹치는 자리에 쓸 사진) }
   //   photos: 장의 n번째 사진(0부터)을 다른 구독 장(from)의 index번째 사진으로 — 미리보기는 레이아웃 기본 사진이라 한 카드에 모으면 겹친다(한 카드에 같은 사진을 두 번 쓰지 않는다).
   //   효과의 '점검' 사진은 케어 1 '성능 점검'과 같은 사진 → 관리되는 사무 공간 사진, 제품 묶음의 공간 사진은 고민의 현장 사진과 같은 사진 → 객실 사진
   sheets: {
-    subx: SUB_SHEETS,
-    // 서비스 제안 — 삼성케어플러스 두 장 + 구독 상품 갈래(구독 상품 제안의 장 그대로)
+    // 서비스 제안 — 삼성케어플러스 두 장 + 구독 상품 갈래
     svc: [{ fam: 'L_TOC_SVC_SAC', role: '삼성케어플러스 SAC' }, { fam: 'L_TOC_SVC_MOBILE', role: '삼성케어플러스 비즈니스' }, ...SUB_SHEETS],
   },
   branched: { svc: SERVICE_BRANCHES },
@@ -364,7 +359,7 @@ export function catalogSize(toc, catalog = PART_CATALOG) {
  *   장에 더해지는 값: role(정의한 구실 이름) · zero(숫자 00 고정) · fixed/fixedBy(내용 고정 — measured 잰 값 · defined 목록 정의) · photos(정해 둔 예시 사진) · n.max === null(장 수 제한 없음)
  *   제품 수에 따라 시트를 골라 쓰는 파트: 파트에 routed · route(나눔 표), 그 장에 routed · variants(시트 n종) — 실제 덱에는 아직 반영 전
  *   업종별 고정 시트를 쓰는 파트: kind 'industry' · 파트에 industry({ fam }), 그 장에 industry: true — 실제 덱에는 아직 반영 전
- *   업종 묶음마다 항목 · 장이 다른 파트: kind 'sector' · 파트에 sector — 장은 화면이 고른 묶음의 것으로 바꾼다(ua-sectors.js withSector). 실제 덱에는 아직 반영 전
+ *   정해진 흐름 없이 골라 쓰는 파트(시장 분석 MI): kind 'sector' · 파트에 sector — 장은 화면이 고른 업종 묶음의 내용으로 채우고 흐름 셋을 붙인다(ua-sectors.js withSector)
  */
 export function curateParts(flows, catalog = PART_CATALOG) {
   const by = Object.fromEntries(flows.map(p => [p.key, p]));
@@ -407,7 +402,7 @@ export function curateParts(flows, catalog = PART_CATALOG) {
     const I = catalog.industry && catalog.industry[p.key]; // 업종별 고정 시트 — 그 장(fam)이 있는 파트만
     if (I && q.slots.some(x => x.fam === I.fam)) q = { ...q, kind: 'industry', industry: I, slots: q.slots.map(x => (x.fam === I.fam ? { ...x, industry: true } : x)) };
     if (catalog.spec && catalog.spec[p.key]) q = specPart(q, catalog.spec[p.key]); // 제품 스펙 — 제품마다 한 장 · 사양 줄 수에 맞는 시트
-    if (catalog.sector && catalog.sector[p.key]) q = { ...q, kind: 'sector', sector: catalog.sector[p.key] }; // 업종 묶음마다 항목 · 장이 다른 파트(당사의 이해)
+    if (catalog.sector && catalog.sector[p.key]) q = { ...q, kind: 'sector', sector: catalog.sector[p.key] }; // 정해진 흐름 없이 골라 쓰는 파트(시장 분석 MI) — 업종 내용 · 흐름 셋은 화면이 붙인다
     if (catalog.branched && catalog.branched[p.key]) q = branchPart(q, catalog.branched[p.key]); // 고른 서비스에 따라 갈래(서비스 제안)
     if (catalog.scenario && catalog.scenario[p.key]) q = scenarioPart(q, catalog.scenario[p.key]); // 공간 구성으로 시트를 고르는 장(고객/공간 시나리오)
     parts.push(q);

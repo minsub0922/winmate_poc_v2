@@ -29,9 +29,11 @@ def pill(s, x, y, n, label, name, dark=True):
     s.raw(f'<div style="position: absolute; left: {f(x)}px; top: {f(y)}px"><div style="display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 14px 0 5px; border-radius: 999px; background: {CAP if dark else "#ffffff"}">'
           + s.tb(nst, str(n), name=name + 'n') + s.tb(f'font-size: 15px; font-weight: 800; color: {"#ffffff" if dark else INK}; white-space: nowrap', label, 'span', name=name) + '</div></div>')
 
-def numunit(s, x, y, w, val, unit, size=64, usize=22, color=BLUE, ucolor=GRAY, vname=None, uname=None):
-    """big number + unit on one baseline (two text slots inside one flex row)"""
-    s.raw(f'<div style="position: absolute; left: {f(x)}px; top: {f(y)}px; width: {f(w)}px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden">'
+def numunit(s, x, y, w, val, unit, size=64, usize=22, color=BLUE, ucolor=GRAY, vname=None, uname=None, clip=True):
+    """big number + unit on one baseline (two text slots inside one flex row).
+    clip=False: 줄 상자를 자르지 않는다 — 줄 높이 1.0 인 큰 숫자는 글자 상자가 줄보다 커서, 자르는 상자 안에서는 글자 위아래가 잘린 것으로 잡힌다
+    (샘플 시나리오가 쓰는 장: app/tests/vertical-proposals.mjs 의 부모 잘림 검사)."""
+    s.raw(f'<div style="position: absolute; left: {f(x)}px; top: {f(y)}px; width: {f(w)}px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap{"; overflow: hidden" if clip else ""}">'
           + s.tb(f'font-family: {NUMF}; font-size: {size}px; font-weight: 800; line-height: 1.0; letter-spacing: -0.03em; color: {color}', val, 'span', name=vname)
           + s.tb(f'font-size: {usize}px; font-weight: 800; line-height: 1.0; color: {ucolor}', unit, 'span', name=uname) + '</div>')
 
@@ -184,8 +186,10 @@ def scn_set(m):
             tx = x + 16 + j * (T_ + GAP); ty = by + 6
             cut, pname = cuts[j] if j < len(cuts) else (BLANK, '')
             s.pic(tx, ty, T_, T_, cut, '이 공간의 제품 컷', kind='cut', r=8, bg='transparent', pad=4, name=f'pc{i}_{j}')
-            s.t(tx, ty + T_ - 18, T_, pname, 12, 800, INK, 1.35, name=f'pn{i}_{j}', nowrap=True, align='center',
-                extra='padding: 0 4px; box-sizing: border-box; text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 2px #ffffff')
+            # 제품 이름 — 컷 아래쪽에 겹쳐, 긴 이름은 두 줄로(잘리지 않게: 'Infinite AI 공기청정기' · '상업용 세탁 · 건조기'). 아래에 붙여 놓아 한 줄 이름은 예전 자리 그대로다
+            s.raw(s.tb(f'position: absolute; left: {f(tx)}px; top: {f(ty + T_ - 36)}px; width: {f(T_)}px; height: 34px; padding: 0 4px; box-sizing: border-box; '
+                       f'display: flex; align-items: flex-end; justify-content: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.35; color: {INK}; overflow: hidden; '
+                       'text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 2px #ffffff', pname, name=f'pn{i}_{j}'))
         s.t(x, Y + PH + 10, W, line, 16, 600, INK2, 1.4, name=f'sc{i}', clamp=3)
         if i < m - 1: round_arrow(s, x + W + (G - 36) / 2, Y + PH / 2 - 18)  # 공간 → 다음 공간
     # 고른 솔루션 · 서비스(구분 없이) — 두 칸씩 3줄, 모든 장이 같은 줄 · 이 장의 공간에서 쓰는 기능만 켬
@@ -238,33 +242,85 @@ def scn_map(n):
                'scenario', 'solution', ['spaces', 'solutions'], g='목차 템플릿 · 고객/공간 시나리오')
 
 # ------------------------------------------------------------------ 당사의 이해 · 고객사 분석
+# 시장 분석(MI) — 고객사 분석 세 장(2026-12-02 다시 그림. 사용자 지시: "mi 는 좀더 fancy … 핵심 이미지랑 요소로 … 요소를 많이 하라는게 아니야.
+#   핵심적인 숫자나 고객, 지표, 사업장 지역 분석 등이 중요해"). 장마다 핵심 그림 하나(사진 · 지도) + 큰 숫자 몇 개만 둔다.
+#   이미 만든 제안서의 값(ov.t · ov.img 는 칸 번호로 저장된다)이 그대로 맞도록, 기존 장(UAPROF · UAPAIN)은 칸을 만드는 순서를 바꾸지 않는다 — 새 칸은 꼬리말 뒤에 더한다.
+NAVY = 'linear-gradient(155deg, #1c36c4 0%, #14269a 46%, #0c1868 100%)'   # 짙은 남색 판(삼성 블루에서 한 단계 깊게)
+W78 = 'rgba(255,255,255,0.78)'; W16 = 'rgba(255,255,255,0.16)'
+LB = '#9db4ff'   # 남색 판 위의 옅은 파랑(단위 글)
+SCRIM = 'linear-gradient(180deg, rgba(8,12,34,0) 34%, rgba(8,12,34,0.82) 64%, rgba(8,12,34,0.94) 100%)'
+
 def ua_profile():
-    s = T('L_TOC_UAPROF'); s.head2('01 · 당사의 이해 · 고객사 분석', '외식 프랜차이즈, 지금 이런 규모로 움직입니다')
-    s.pic(64, 128, 512, 520, P['store'], '고객 사업장 대표 사진', r=18, name='ph')
+    """고객사 한눈에 — 대표 사진 + 남색 판 위의 큰 숫자 넷"""
+    s = TT('L_TOC_UAPROF'); s.head2('01 · 당사의 이해 · 고객사 분석', '외식 프랜차이즈, 지금 이런 규모로 움직입니다')
+    s.pic(64, 128, 600, 520, P['store'], '고객 사업장 대표 사진', r=20, name='ph')
+    s.box(688, 128, 528, 520, r=20, extra=f'background: {NAVY}')
     tiles = [('전국 매장', '[00]', '개'), ('일 평균 주문', '[00]', '건'), ('피크 대기 시간', '[00]', '분'), ('매장당 화면 수', '[00]', '대')]
     for i, (lb, vl, un) in enumerate(tiles):
-        x = 600 + (i % 2) * 316; y = 128 + (i // 2) * 268
-        s.box(x, y, 300, 252, bg=SURF, r=18)
-        s.t(x + 28, y + 28, 244, lb, 19, 800, INK, 1.3, name=f'lb{i}', nowrap=True)
-        s.pic(x + 28, y + 168, 56, 56, '/assets/toc/icons/ui-' + ['store', 'chart2', 'clock', 'monitor'][i] + '.png', '지표 아이콘', kind='icon', r=16, name=f'ic{i}')
-        numunit(s, x + 28, y + 82, 244, vl, un, 64, 22, vname=f'vl{i}', uname=f'un{i}')
+        y = 128 + i * 130
+        if i: s.box(724, y, 456, 1, bg=W16)
+        s.t(724, y + 18, 360, lb, 18, 700, W78, 1.4, name=f'lb{i}', nowrap=True)
+        s.pic(1124, y + 37, 56, 56, '/assets/toc/icons/ui-' + ['store', 'chart2', 'clock', 'monitor'][i] + '.png', '지표 아이콘', kind='icon', r=16, name=f'ic{i}', bg='#ffffff', pad=11)
+        numunit(s, 724, y + 50, 380, vl, un, 56, 20, color='#ffffff', ucolor=LB, vname=f'vl{i}', uname=f'un{i}', clip=False)
     s.foot2(FOOT, 3)
     return reg(s, '고객사 분석 · 현황 지표 4', '고객사의 규모 · 운영 지표를 숫자 네 개로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', None, ['customer', 'kpis', 'images'])
 
 def ua_pain():
-    s = T('L_TOC_UAPAIN'); s.head2('01 · 당사의 이해 · 고객사 분석', '외식 프랜차이즈가 풀어야 할 세 가지 과제')
+    """과제 셋 — 사진이 칸을 가득 채우고, 아래 어두운 띠에 숫자(있을 때) · 과제 · 한 줄"""
+    s = TT('L_TOC_UAPAIN'); s.head2('01 · 당사의 이해 · 고객사 분석', '외식 프랜차이즈가 풀어야 할 세 가지 과제')
     W = 368
     data = [('피크 시간 주문 대기', '점심 피크에 카운터 줄이 길어져 이탈하는 손님이 생깁니다.', P['counter']),
             ('매장마다 다른 메뉴판', '메뉴 · 가격을 바꿀 때마다 인쇄 · 배송 · 교체가 반복됩니다.', P['store']),
             ('객석 쾌적도와 전기료', '붐비는 시간에는 덥고, 한산할 때는 냉방이 낭비됩니다.', P['hall'])]
     for i, (tt, ln, ph) in enumerate(data):
         x = 64 + i * (W + 24)
-        s.pic(x, 128, W, 250, ph, '과제가 드러나는 공간 사진', r=16, name=f'ph{i}')
-        s.t(x, 398, 80, f'{i+1:02d}', 30, 800, BLUE, 1.0, extra=f'font-family: {NUMF}')
-        s.t(x, 444, W, tt, 25, 800, INK, 1.3, name=f'pt{i}', clamp=2)
-        s.t(x, 520, W, ln, 17.5, 500, INK2, 1.55, name=f'pl{i}', clamp=3)
+        s.pic(x, 128, W, 520, ph, '과제가 드러나는 공간 사진', r=20, name=f'ph{i}')
+        s.box(x, 128, W, 520, r=20, extra=f'background: {SCRIM}; pointer-events: none')
+        s.raw(s.tb(f'position: absolute; left: {x + 24}px; top: 152px; height: 32px; padding: 0 14px; box-sizing: border-box; border-radius: 999px; background: rgba(12,16,26,0.55); color: #ffffff; '
+                   f'font-family: {NUMF}; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; display: flex; align-items: center', f'{i+1:02d}'))
+        s.t(x + 28, 500, W - 56, tt, 24, 800, '#ffffff', 1.3, name=f'pt{i}', clamp=2)
+        s.t(x + 28, 568, W - 56, ln, 16, 500, 'rgba(255,255,255,0.86)', 1.5, name=f'pl{i}', clamp=2)
     s.foot2(FOOT, 4)
-    return reg(s, '고객 과제 · 사진 3 + 과제 3', '고객이 지금 겪는 과제 세 가지를 장면과 함께 보여 줄 때', 'challenge', 'customer', ['challenges', 'images'])
+    # 과제를 드러내는 숫자 하나(고객이 준 수치) — 있으면 넣고 없으면 비우는 칸. 새 칸이라 꼬리말 뒤에 만든다.
+    #   장의 기본 글은 빈칸이다: 자리표시([00])를 두면 이 장이 「자리표시가 남은 장」이 되어, 숫자를 못 채운 현황 지표 장을 대신하는 레이아웃으로 쓸 수 없고
+    #   (앱 placeholders.js alternativeLayouts — 자리표시 없는 레이아웃만 고른다) 숫자 없는 과제 장마다 「수치 칸을 비웠어요」 확인 표시가 붙는다
+    for i in range(len(data)):
+        x = 64 + i * (W + 24)
+        s.t(x + 28, 420, W - 56, '', 56, 800, '#ffffff', 1.3, name=f'pv{i}', extra=f'font-family: {NUMF}; letter-spacing: -0.03em; white-space: nowrap')  # 자르지 않는다(한글 단위는 줄 상자보다 크다)
+    return reg(s, '고객 과제 · 사진 3 + 과제 3', '고객이 지금 겪는 과제 세 가지를 장면과 함께 보여 줄 때 (과제마다 숫자 하나를 크게 — 고객이 준 수치가 있을 때)', 'challenge', 'customer', ['challenges', 'images'])
+
+# 사업장 지역 분석 — 점으로 그린 지도(남한 12 × 22칸) 위에 권역 여섯 곳. 왼쪽 열은 서쪽 권역, 오른쪽 열은 동쪽 권역의 이름 · 수.
+KR_MAP = ['.......##...', '...######...', '...######...', '.#########..', '..#########.', '..#########.', '..##########', '.###########', '..##########', '..##########', '..##########',
+          '..##########', '.###########', '.##########.', '.##########.', '.########...', '..####......', '..#.........', '............', '............', '.###........', '............']
+KR_REGIONS = [('수도권', 3.3, 4.5, 'L'), ('강원', 7.3, 3.7, 'R'), ('충청', 4.0, 8.6, 'L'), ('영남', 9.0, 11.8, 'R'), ('호남', 3.2, 13.5, 'L'), ('제주', 1.8, 20.5, 'R')]
+
+def ua_region():
+    """사업장 지역 분석 — 지도 위 권역별 수 + 전국 합계 + 읽을 것 둘 + 대표 사업장 사진"""
+    s = TT('L_TOC_UAREGION'); s.head2('01 · 당사의 이해 · 고객사 분석', '매장의 절반 이상이 수도권에 몰려 있습니다')
+    s.box(64, 128, 640, 520, r=20, extra=f'background: {NAVY}')
+    pitch = 22; ox, oy = 64 + (640 - 12 * pitch) / 2, 128 + (520 - 22 * pitch) / 2
+    dots = ''.join(f'<rect x="{c * pitch + 6}" y="{r * pitch + 6}" width="10" height="10" rx="3" fill="rgba(255,255,255,0.26)"></rect>' for r, row in enumerate(KR_MAP) for c, ch in enumerate(row) if ch == '#')
+    s.raw(f'<svg style="position: absolute; left: {f(ox)}px; top: {f(oy)}px" width="{12 * pitch}" height="{22 * pitch}" viewBox="0 0 {12 * pitch} {22 * pitch}">{dots}</svg>')
+    sample = ['172곳', '14곳', '38곳', '61곳', '29곳', '6곳']
+    for i, (nm, gx, gy, side) in enumerate(KR_REGIONS):
+        cx = ox + (gx + 0.5) * pitch; cy = oy + (gy + 0.5) * pitch
+        s.raw(f'<div style="position: absolute; left: {f(cx - 19)}px; top: {f(cy - 19)}px; width: 38px; height: 38px; border-radius: 50%; background: rgba(157,180,255,0.32)"></div>'
+              f'<div style="position: absolute; left: {f(cx - 9)}px; top: {f(cy - 9)}px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 3px rgba(12,24,104,0.55)"></div>')
+        lx, lw, al = (92, cx - 34 - 92, 'right') if side == 'L' else (cx + 34, 676 - (cx + 34), 'left')
+        s.t(lx, cy - 31, lw, nm, 16, 700, W78, 1.4, name=f'rn{i}', nowrap=True, align=al)
+        s.t(lx, cy - 8, lw, sample[i], 32, 800, '#ffffff', 1.2, name=f'rv{i}', nowrap=True, align=al, extra=f'font-family: {NUMF}; letter-spacing: -0.02em')
+    s.t(736, 134, 480, '전국 매장', 18, 800, GRAY, 1.4, name='tl', nowrap=True)
+    numunit(s, 736, 168, 480, '320', '곳', 56, 24, vname='tv', uname='tu', clip=False)
+    s.hline(736, 252, 480)
+    rows = [('수도권에 54%가 몰려 있습니다', '직영 매장과 드라이브스루가 이 권역에 집중돼 있습니다'), ('영남 · 충청이 그다음입니다', '두 권역을 더하면 전체의 31% — 2차 확산 대상입니다')]
+    for k, (tt, ln) in enumerate(rows):
+        y = 276 + k * 98
+        s.num2(736, y + 1, k + 1, 30, 14)
+        s.t(782, y, 434, tt, 20, 800, INK, 1.4, name=f'it{k}', nowrap=True)
+        s.t(782, y + 34, 434, ln, 16, 500, INK2, 1.5, name=f'il{k}', clamp=2)
+    s.pic(736, 484, 480, 164, P['counter'], '대표 사업장 사진', r=16, name='ph')
+    s.foot2(FOOT, 4)
+    return reg(s, '고객사 분석 · 사업장 지역 분석', '사업장(매장 · 지점 · 영업점)이 어느 권역에 얼마나 있는지 지도로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', 'market', ['customer', 'kpis', 'images'])
 
 # ------------------------------------------------------------------ 업종 트렌드 (데이터 타입별)
 def tr_line():
@@ -278,10 +334,11 @@ def tr_line():
         s.t(x - 20, base - h - 34, 106, '[00]', 19, 800, BLUE if k == len(hs) - 1 else INK2, 1.2, name=f'v{k}', align='center', extra=f'font-family: {NUMF}')
         s.t(x - 20, base + 12, 106, ['2021', '2022', '2023', '2024', '2025', '2026E'][k], 15, 700, GRAY, 1.2, name=f'y{k}', align='center', extra=f'font-family: {NUMF}')
     s.hline(92, base, 712, color=DASH)
-    s.box(856, 128, 360, 520, bg=TINT, r=18)
-    s.t(882, 160, 310, '연평균 성장률', 18, 800, BLUE, 1.3, name='sl', nowrap=True)
-    s.t(882, 206, 310, '[00]%', 76, 800, BLUE, 1.0, name='sv', extra=f'font-family: {NUMF}; letter-spacing: -0.03em')
-    s.t(882, 330, 310, '주문 단말은 이제 매장의 기본 설비입니다', 24, 800, INK, 1.4, name='sd', clamp=4)
+    s.box(856, 128, 360, 520, r=20, extra=f'background: {NAVY}')
+    s.t(884, 164, 304, '연평균 성장률', 18, 800, W78, 1.3, name='sl', nowrap=True)
+    s.t(884, 206, 304, '[00]%', 76, 800, '#ffffff', 1.0, name='sv', extra=f'font-family: {NUMF}; letter-spacing: -0.03em')
+    s.box(884, 316, 304, 1, bg=W16)
+    s.t(884, 344, 304, '주문 단말은 이제 매장의 기본 설비입니다', 24, 800, '#ffffff', 1.4, name='sd', clamp=4)
     s.foot2(FOOT, 4)
     return reg(s, '업종 트렌드 · 연도별 추이 막대', '업종 지표의 연도별 추이를 막대로 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources'])
 
@@ -322,17 +379,19 @@ def tr_stat():
     return reg(s, '업종 트렌드 · 핵심 지표 3', '업종의 핵심 숫자 세 개를 크게 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources', 'images'])
 
 def tr_key():
-    s = T('L_TOC_TRKEY'); s.head2('01 · 당사의 이해 · 업종 트렌드', '외식 매장을 바꾸는 세 가지 흐름')
+    """키워드 셋 — 사진이 칸을 가득 채우고, 아래 흰 판에 키워드 · 한 줄 (과제 장의 어두운 띠와 짝을 이루는 밝은 판)"""
+    s = TT('L_TOC_TRKEY'); s.head2('01 · 당사의 이해 · 업종 트렌드', '외식 매장을 바꾸는 세 가지 흐름')
     W = 368
     data = [('무인 · 셀프 주문', '주문과 결제는 손님이, 직원은 조리와 서비스에 집중합니다.', P['counter']),
             ('본사 원격 운영', '메뉴 · 가격 · 프로모션을 본사가 한 번에 바꿉니다.', P['store']),
             ('에너지 관리', '전기료가 오르며 매장 냉난방도 데이터로 관리합니다.', P['hall'])]
     for i, (kw, ln, ph) in enumerate(data):
         x = 64 + i * (W + 24)
-        s.pic(x, 128, W, 290, ph, '흐름을 보여 주는 장면 사진', r=16, name=f'ph{i}')
-        s.num2(x + 16, 128 + 16, i + 1, 36, 16)
-        s.t(x, 442, W, kw, 27, 800, INK, 1.3, name=f'kw{i}', nowrap=True)
-        s.t(x, 492, W, ln, 18, 500, INK2, 1.55, name=f'kl{i}', clamp=3)
+        s.pic(x, 128, W, 520, ph, '흐름을 보여 주는 장면 사진', r=20, name=f'ph{i}')
+        s.box(x + 16, 480, W - 32, 152, bg='rgba(255,255,255,0.95)', r=16, extra='box-shadow: 0 10px 28px rgba(8,12,34,0.22)')
+        s.num2(x + 20, 128 + 20, i + 1, 36, 16)
+        s.t(x + 40, 502, W - 80, kw, 24, 800, INK, 1.3, name=f'kw{i}', nowrap=True)
+        s.t(x + 40, 546, W - 80, ln, 16, 500, INK2, 1.5, name=f'kl{i}', clamp=2)
     s.foot2(FOOT, 6)
     return reg(s, '업종 트렌드 · 키워드 3', '업종을 바꾸는 흐름 세 가지를 키워드와 장면으로 보여 줄 때', 'market', 'insight', ['industry', 'images'])
 
@@ -389,7 +448,7 @@ CP_SCORE = lambda col: str(round(sum(r[3][col] for r in CP_ROWS) / (5 * len(CP_R
 GRAYDOT = '#a3aab6'
 
 def cp_score():
-    s = T('L_TOC_CPSCORE'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '같은 기준으로 비교하면, 차이는 운영에서 납니다')
+    s = TT('L_TOC_CPSCORE'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '같은 기준으로 비교하면, 차이는 운영에서 납니다')
     s.box(536, 128, 232, 524, bg=TINT, r=16)                      # 삼성 열 — 머리부터 종합 점수까지 한 띠
     s.box(536, 128, 232, 96, bg=BLUE, r=16)
     s.pic(550, 142, 68, 68, CUT['sig'], '삼성 제안 대표 제품 컷', kind='cut', r=14, name='pc', bg='#ffffff', pad=6)
@@ -415,9 +474,9 @@ def cp_score():
             s.t(x, y + 35, 180, note, 14.5, 600, GRAY, 1.35, name=f'{nm}{r}', nowrap=True)
     s.hline(64, 596, 456); s.hline(784, 596, 432)
     s.t(64, 616, 300, '종합 점수', 19, 800, INK, 1.3, name='tl', nowrap=True)
-    numunit(s, 556, 606, 196, CP_SCORE(0), '점', size=36, usize=16, vname='st', uname='stu')
-    numunit(s, 804, 606, 180, CP_SCORE(1), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='at', uname='atu')
-    numunit(s, 1028, 606, 180, CP_SCORE(2), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='bt', uname='btu')
+    numunit(s, 556, 606, 196, CP_SCORE(0), '점', size=36, usize=16, vname='st', uname='stu', clip=False)
+    numunit(s, 804, 606, 180, CP_SCORE(1), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='at', uname='atu', clip=False)
+    numunit(s, 1028, 606, 180, CP_SCORE(2), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='bt', uname='btu', clip=False)
     s.foot2(FOOT, 7)
     return reg(s, '경쟁사 비교 · 기준별 점수표 (기준 5 × 공급사 3)', '고객이 보는 기준 다섯 가지로 삼성과 경쟁사 둘을 점수로 나란히 비교할 때', 'competition', 'why', ['competitors', 'products'])
 
@@ -426,13 +485,13 @@ CP_WIN = [('5', '개 솔루션 · 한 공급사', '메뉴판 · 공조 · 주문
           ('500', 'nit', '스마트 사이니지 QMC 밝기', CUT['sig'], 'cut', (5, 4, 3))]
 
 def cp_win():
-    s = T('L_TOC_CPWIN'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '외식 프랜차이즈가 삼성을 고르는 세 가지 이유')
+    s = TT('L_TOC_CPWIN'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '외식 프랜차이즈가 삼성을 고르는 세 가지 이유')
     W = 352
     for i, (v, u, tt, ph, kind, (a, b, c)) in enumerate(CP_WIN):
         x = 64 + i * 400
         s.pic(x, 128, W, 196, ph, '이 차별점이 보이는 장면 사진' if kind == 'space' else '근거 제품 컷', kind=kind, r=16, name=f'ph{i}',
               bg=SURF if kind == 'cut' else None, pad=14 if kind == 'cut' else 0)
-        numunit(s, x, 346, W, v, u, size=52, usize=19, vname=f'v{i}', uname=f'u{i}')
+        numunit(s, x, 346, W, v, u, size=52, usize=19, vname=f'v{i}', uname=f'u{i}', clip=False)
         s.t(x, 414, W, tt, 21, 800, INK, 1.4, name=f'tt{i}', clamp=2)
         s.box(x, 494, W, 158, bg=SURF, r=14)
         for k, (nm, n, col, dc) in enumerate((('삼성', a, BLUE, BLUE), ('경쟁사 A', b, INK2, GRAYDOT), ('경쟁사 B', c, INK2, GRAYDOT))):
@@ -443,7 +502,7 @@ def cp_win():
     return reg(s, '경쟁사 비교 · 차별점 3 (사진 + 숫자 + 비교 점)', '경쟁사와 다른 점 세 가지를 사진 · 숫자와 점수 점으로 보여 줄 때', 'competition', 'why', ['competitors', 'images'])
 
 def cp_pos():
-    s = T('L_TOC_CPPOS'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '통합 관리와 확장성, 두 축에서 삼성의 위치')
+    s = TT('L_TOC_CPPOS'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '통합 관리와 확장성, 두 축에서 삼성의 위치')
     s.box(64, 128, 712, 524, bg='#ffffff', r=18, border=f'1px solid {LINE}')
     s.box(420, 152, 332, 232, bg=TINT, r=12)                        # 앞서는 자리 (오른쪽 위)
     s.raw(f'<div style="position: absolute; left: 420px; top: 152px; width: 0; height: 464px; border-left: 2px dashed {DASH}"></div>')
@@ -656,7 +715,7 @@ def product_value():
     return reg(s, 'Value Prop 상세 · 제품 사진 + 가치 한 줄', '제품이 주는 가치 하나를 큰 제품 사진과 한 문장으로 보여 줄 때', 'products', 'value', ['products', 'images'])
 
 def product_spec():
-    s = T('L_TOC_PSPEC'); s.head2('04 · Spec', '스마트 사이니지 QMC, 핵심 사양')
+    s = TT('L_TOC_PSPEC'); s.head2('04 · Spec', '스마트 사이니지 QMC, 핵심 사양')
     s.pic(64, 128, 440, 420, CUT['sig'], '제품 컷', kind='cut', r=18, name='img', bg=SURF, pad=24)
     s.t(64, 568, 440, '스마트 사이니지 QMC', 26, 800, INK, 1.3, name='nm', nowrap=True)
     s.t(64, 610, 440, 'LH55QMCEBGCXKR', 16, 700, GRAY, 1.3, name='md', nowrap=True, extra=f'font-family: {NUMF}')
@@ -743,6 +802,7 @@ def build():
     service_sac(); service_mobile()
     for m in (2, 3): scn_set(m)  # 고객/공간 시나리오 — 공간별 시나리오(공간 3곳 · 나머지 2곳) · 활용 맵(공간 2–10곳), 2026-11-17
     for n in range(2, 11): scn_map(n)
+    ua_region()  # 사업장 지역 분석 (2026-12-02)
     return META, HTML, SLOTS
 
 if __name__ == '__main__':

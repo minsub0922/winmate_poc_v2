@@ -3,7 +3,7 @@
 //     parts:     { 'cp_…': { name, color, icon, type, sheets: [{ f, label }] } }   직접 만든 파트 — 간지 다음에 고른 레이아웃을 그 순서대로
 //     templates: { 'ct_…': { name, desc, hint, tocs: [목차 키 …], related } }  직접 만든 구성 — 목차 키는 코드 목차(전체 파트) 또는 직접 만든 파트
 //   구성 규칙: Spec(pspec)은 골라 넣는다 — 넣으면 맨 끝에 한 번(사용자 지시 2026-11-16: 고정으로 들어가지 않게) · 파트 4개 이상 · 같은 파트 두 번 없음.
-//     파트는 7개까지(구독 솔루션이 들어 있으면 8개) — 목차 장(L_TOC_INDEX4–8)이 8칸까지이고, 요구사항에 따라 구독 솔루션 파트가 더해질 자리를 남긴다.
+//     파트는 7개까지. (구독 솔루션 파트 subx 가 있으면 8개이던 예외는 2026-12-01 없앴다 — 구독은 서비스 제안 파트의 갈래이고, 요구사항에 따라 파트를 더하지 않는다.)
 //   규칙에 맞지 않거나 모르는 파트를 쓰는 구성은 건너뛴다(서버도 같은 규칙으로 저장 전에 막는다).
 //   이 모듈은 toc_templates.js 를 import 하지 않는다 — 레지스트리(TOCS · TPL · SC …)를 인자로 받는다(순환 import 없이).
 import { isPartColor, isPartIcon, DEFAULT_PART_COLOR, DEFAULT_PART_ICON } from './part_looks.js';
@@ -11,10 +11,10 @@ import { isPartColor, isPartIcon, DEFAULT_PART_COLOR, DEFAULT_PART_ICON } from '
 export const CUSTOM_PART_ID = /^cp_[a-z0-9]{2,24}$/;
 export const CUSTOM_TEMPLATE_ID = /^ct_[a-z0-9]{2,24}$/;
 export const SPEC_KEY = 'pspec';
-export const SUB_KEY = 'subx';
 export const MIN_PARTS = 4;
-/** 파트 수 상한 — 구독 솔루션이 이미 있으면 8, 없으면 7(구독 솔루션이 더해질 자리) */
-export const maxParts = (tocs) => ((tocs || []).includes(SUB_KEY) ? 8 : 7);
+export const MAX_PARTS = 7;
+/** 파트 수 상한 */
+export const maxParts = () => MAX_PARTS;
 export const MAX_PART_SHEETS = 20;
 export const PART_NAME_MAX = 24;
 const text = (v, max = 300) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');

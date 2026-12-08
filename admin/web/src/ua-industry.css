@@ -19,3 +19,13 @@
 .lpx-sector-note b{font-size:10.5px;color:#2a5f8f}
 .lpx-sector-note span{flex:1;min-width:220px}
 .lpx-sector-note i{font-style:normal;font-size:9.5px;font-weight:600;color:#2a5f8f;background:#e2ecf5;border-radius:5px;padding:1px 7px;white-space:nowrap}
+/* 흐름 셋 — 이름 + 장 순서(화살표로 잇는다). 쓰는 경우는 title(마우스를 대면) */
+.lpx-sets{margin-top:12px;padding-top:11px;border-top:1px dashed #d9e0e7}
+.lpx-sets-h{display:block;font-size:10.5px;font-weight:800;color:#4b4fa3;letter-spacing:.2px}
+.lpx-sets-h em{font-style:normal;font-weight:700;color:#8a91a0;margin-left:3px}
+.lpx-sets ul{list-style:none;margin:7px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 10px}
+.lpx-sets ul>li{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 10px;border-radius:9px;background:#f4f4fb}
+.lpx-sets strong{flex:none;font-size:10.5px;font-weight:800;color:#33367a;white-space:nowrap}
+.lpx-sets ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;flex-wrap:wrap;gap:3px 0;min-width:0}
+.lpx-sets ol li{font-size:10px;font-weight:600;color:#3d4452;white-space:nowrap}
+.lpx-sets ol li+li::before{content:'→';margin:0 5px;color:#a3a8b8;font-weight:400}

@@ -2,7 +2,8 @@
 # 샘플 시나리오(scenarios.js SCENARIOS)에 쓰이는 장은 모든 글 칸이 data-type-role 을 갖고 그 역할 크기여야 한다
 # (app/tests/vertical-proposals.mjs). 업종별 표준 제안서 장(L_VS_*, app/scripts/vertical_standard/layouts.py)처럼
 # 루트에 data-proposal-typography="2" 를 달아 앱의 타이포 보정(proposal_typography.js)이 다시 손대지 않게 한다.
-# 쓰는 곳: 구독 장 L_SUB_*(build/subs/layouts.py) · 목차 사진 카드 L_TOC_INDEX4–8(build/toc/layouts.py index).
+# 쓰는 곳: 구독 장 L_SUB_*(build/subs/layouts.py) · 목차 사진 카드 L_TOC_INDEX4–10 · 서비스 · 고객/공간 시나리오 ·
+#   샘플 시나리오가 쓰는 당사의 이해(고객사 분석 — 현황 지표 · 사업장 지역 분석 · 과제 / 키워드 · 경쟁사 비교) · Spec 장(build/toc/layouts.py — 2026-12-01 부터 샘플이 관리자 파트 구성으로 조립된다).
 import re
 from base import T, BLUE, INK, MUTE, LINE, DASH
 
@@ -10,10 +11,10 @@ from base import T, BLUE, INK, MUTE, LINE, DASH
 ROLE = {'fineprint': (10, 1.35), 'utility': (12, 1.35), 'label': (14, 1.35), 'dense': (16, 1.4), 'body': (18, 1.4),
         'heading': (20, 1.3), 'subheading': (24, 1.25), 'title': (32, 1.25), 'metric': (40, 1.2), 'cover': (48, 1.2), 'display': (56, 1.15)}
 # 예전 크기 → 역할. 한 칸 차이(13 · 15 · 17 · 19)는 한 단계 위로, 그보다 큰 크기는 가까운 쪽(같으면 작은 쪽)으로.
-SNAP = {9: 'fineprint', 10: 'fineprint', 11: 'utility', 11.5: 'utility', 12: 'utility', 13: 'label', 14: 'label', 15: 'dense', 16: 'dense',
-        17: 'body', 18: 'body', 19: 'heading', 20: 'heading', 21: 'heading', 22: 'heading', 23: 'subheading', 24: 'subheading', 26: 'subheading',
-        28: 'subheading', 30: 'title', 32: 'title', 34: 'title', 36: 'title', 40: 'metric', 44: 'metric', 48: 'cover', 50: 'cover', 52: 'cover',
-        56: 'display', 60: 'display'}
+SNAP = {9: 'fineprint', 10: 'fineprint', 11: 'utility', 11.5: 'utility', 12: 'utility', 13: 'label', 13.5: 'label', 14: 'label', 14.5: 'label', 15: 'dense', 16: 'dense',
+        17: 'body', 17.5: 'body', 18: 'body', 19: 'heading', 20: 'heading', 21: 'heading', 22: 'heading', 23: 'subheading', 24: 'subheading', 25: 'subheading', 26: 'subheading',
+        27: 'subheading', 28: 'subheading', 30: 'title', 32: 'title', 34: 'title', 36: 'title', 40: 'metric', 44: 'metric', 48: 'cover', 50: 'cover', 52: 'cover',
+        56: 'display', 60: 'display', 64: 'display'}  # 13.5 · 14.5 · 17.5 · 25 · 27 · 64: 당사의 이해 · Spec 장을 역할 크기로 옮기며 더함(2026-12-01)
 FS = re.compile(r'font-size:\s*([\d.]+)px')
 
 

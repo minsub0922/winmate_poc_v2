@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { GREETINGS, EXAMPLES, DECK_USES, CHAT_ACTIONS, FILE_KIND_NAME, exampleRefs, nextGreeting, newChat, isChatProposal, chatStage, hasUserTurn, messageText, historyFor, resolveAction } from '../web/src/domain/proposals/chat.js';
 import { mergeSampleProducts, unionIds, replacer, replaceIn, mentionsProduct, adaptedTitle, endsWithBatchim, josaAfter, customerAliases, renamer, deckFooter, titleWithoutCustomer, twoLines,
-  linesValue, coverPlan, hasFigure, isBigFigure, settleUnknown, withoutUnknown, statedScale, maskUnstatedScale } from '../web/src/domain/proposals/sample-merge.js';
+  linesValue, coverPlan, hasFigure, isBigFigure, settleUnknown, withoutUnknown, statedScale, maskUnstatedScale, statedNumbers, maskUnstatedFigure } from '../web/src/domain/proposals/sample-merge.js';
 import { deckSlides, planRequest, groupPlan, pickComposition, deckBlocks, deckSummary, DECK_MAX_SLIDES } from '../web/src/domain/proposals/deck-plan.js';
 import { knowledgeRequest, buildKnowledge, knowledgeBlocks, knowledgeFacts, KNOWLEDGE_SECTIONS } from '../web/src/domain/proposals/deck-knowledge.js';
 import { groupRestored, swapNames, restoredLayoutId, isRestoredLayout, deckOfLayout } from '../web/src/domain/proposals/deck-restore.js';
@@ -172,10 +172,19 @@ assert.equal(mask('3대 가치와 QM55C 2대를 실시간 대기 곳곳에'), '3
 assert.equal(mask('4~14층 11개 객실층 198실 기준'), '4~14층 [00]개 객실층 [00]실 기준');
 assert.equal(mask('55형 · 500nit · 24시간'), '55형 · 500nit · 24시간'); assert.equal(mask('드라이브스루 · 로드숍 32곳의 사이니지'), '드라이브스루 · 로드숍 [00]곳의 사이니지');
 pass('모르는 수치는 걷어 내고(수치만 있던 칸은 딸린 이름표와 함께 비운다) 요구사항이 말하지 않은 설치 규모는 남지 않는다');
+// 고객 숫자 칸(시장 분석의 현황 지표 값 · 사업장 지역 분석의 권역 수와 합계 · 과제의 숫자) — 숫자만 든 칸이라 단위가 옆 칸에 있다: 요구사항 글에 없는 숫자는 [00](→ 빈칸)
+const numbers = statedNumbers('C 버거가 전국 50개 매장의 메뉴판을 바꾸려 합니다. 메뉴 변경에 4.5일, 연 1,200건.');
+assert.deepEqual([...numbers].sort(), ['1200', '4.5', '50']);
+const figure = (x) => maskUnstatedFigure(x, numbers);
+assert.equal(figure('320'), '[00]', '샘플 고객의 매장 수'); assert.equal(figure('50'), '50'); assert.equal(figure('172곳'), '[00]'); assert.equal(figure('4.5일'), '4.5일'); assert.equal(figure('1,200'), '1,200');
+assert.equal(figure('9일'), '[00]'); assert.equal(figure(''), ''); assert.equal(figure('곳'), '곳'); assert.equal(figure('50곳 가운데 12곳'), '[00]', '하나라도 말하지 않은 숫자면 걷는다');
+assert.deepEqual([...settleUnknown([{ i: 3, text: figure('320') }], [{ i: 2, text: '전국 매장', fs: 18 }, { i: 3, text: '320', fs: 56 }, { i: 4, text: '곳', fs: 20 }])], [[3, ''], [4, '']], '숫자가 걷히면 옆 칸의 단위도 함께 비운다');
+pass('고객 숫자 칸: 요구사항이 말하지 않은 숫자는 남지 않는다(단위가 옆 칸에 있어도)');
 
 // scenario_names.json — 따로 적어 둔 이름은 그 샘플의 글에 실제로 있어야 한다(시나리오를 다시 만들어 이름이 바뀌면 여기서 알려 준다)
 const names = JSON.parse(fs.readFileSync(new URL('../web/src/domain/templates/scenario_names.json', import.meta.url), 'utf8')).names;
-const decks = Object.assign({}, ...['vertical_scenarios.json', 'account_scenarios.json'].map((f) => JSON.parse(fs.readFileSync(new URL('../web/src/domain/templates/' + f, import.meta.url), 'utf8'))).map((d) => Object.fromEntries(d.scenarios.map((x) => [x.id, { s: x, fills: d.fills[x.id], customer: d.customers[x.id] }]))));
+// 고객 맞춤 샘플 = 관리자 구성으로 조립한 샘플 30(sample_scenarios.json — 고객 제안 · 실제 고객 · 구독). 업종 표준 제안서는 고객 이름 대신 업종 이름을 쓴다
+const decks = Object.assign({}, ...['sample_scenarios.json'].map((f) => JSON.parse(fs.readFileSync(new URL('../web/src/domain/templates/' + f, import.meta.url), 'utf8'))).map((d) => Object.fromEntries(d.scenarios.map((x) => [x.id, { s: x, fills: d.fills[x.id], customer: d.customers[x.id] }]))));
 for (const [id, list] of Object.entries(names)) {
   assert(decks[id], '없는 샘플: ' + id);
   const text = JSON.stringify(decks[id].fills) + decks[id].s.title;

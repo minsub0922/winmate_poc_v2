@@ -30,7 +30,7 @@ try {
   // 2026-11-17: 구독 상품 제안은 서비스 제안의 갈래로(목록에서 빠짐) · 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안
   const KEYS = ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'pspec', 'svc', 'case', 'why']; // svc: 서비스(2026-11-16) // 기승전결 순서(admin/web/src/part-arc.js) — 기 2 · 승 5 · 전 3 · 결 1 // 유관사례(pcase)는 쓰는 구성이 없어 목록에서 빠졌다 — 제품 제안서 = 표준 제안서에서 Overview · 업종 솔루션 · 도입사례만 뺀 것(2026-11-16)
 
-  await step('추천 구성 위에 「전체 파트 확인하기」 → 팝업 · 파트 10종 카드(뺀 목차 13개는 목록에도 구성에도 없다 · 구독 상품 제안은 서비스 제안 안으로)', async () => {
+  await step('추천 구성 위에 「전체 파트 확인하기」 → 팝업 · 파트 10종 카드(관리되지 않는 옛 목차는 목록에도 구성에도 없다 · 구독 상품 제안은 서비스 제안 안으로)', async () => {
     const button = page.getByRole('button', { name: '전체 파트 확인하기' });
     const heading = page.getByRole('heading', { name: /^추천 구성/ });
     const [b, h] = [await button.boundingBox(), await heading.boundingBox()];
@@ -41,10 +41,10 @@ try {
     const keys = await dialog.locator('.lpx-card').evaluateAll(els => els.map(e => e.dataset.part));
     assert.deepEqual(keys, KEYS);
     const titles = await dialog.locator('.lpx-card .lpx-title h4').evaluateAll(els => els.map(e => e.firstChild.textContent));
-    for (const gone of ['제안 요약', '기대 효과', '파일럿 · 확산', '실행 계획', '요구사항 대응', '제품 사양', '구성 · 수량', 'Value Props', 'Value Prop 상세', 'B2B 삼성 AI 구독 요약', '구독 솔루션 제안', '업종 핵심 기술', '비용 · 구매']) assert.ok(!titles.includes(gone), gone);
+    for (const gone of ['제안 요약', '기대 효과', '실행 계획', '파일럿 · 확산', '요구사항 대응', '제품 사양', '구성 · 수량', 'Value Props', 'Value Prop 상세', 'B2B 삼성 AI 구독 요약', '구독 솔루션 제안', '구독 상품 제안', '업종 핵심 기술', '비용 · 구매']) assert.ok(!titles.includes(gone), gone);
     assert.equal(await dialog.locator('.lpx-card .lpx-node svg').count(), KEYS.length); // 파트 버블
-    // 목록에서 뺀 목차 중 구성이 아직 쓰는 것은 구독 상품 제안 하나(구독 제안서 · 표준 + 구독 — 추천에서 꺼 둔 구성)
-    assert.match(await dialog.locator('.modal-footer').innerText(), /목록에서 뺀 목차 1개/);
+    // 목록에서 뺀 목차는 없다(2026-12-01 — 구성이 쓰는 파트는 모두 목록에 있다)
+    assert.doesNotMatch(await dialog.locator('.modal-footer').innerText(), /목록에서 뺀 목차/);
     assert.deepEqual(await dialog.locator('.lpx-title h4').evaluateAll(els => els.map(e => e.firstChild.textContent)).then(t => [t[3], t[7]]), ['제품 제안', '서비스 제안']);
   });
 
@@ -461,12 +461,41 @@ try {
     await page.screenshot({ path: path.join(out, 'locks.png') });
   });
 
-  await step('시장 분석 (MI)(목록 이름 — 앱의 목차 이름은 당사의 이해) — 업종마다 다름(업종 묶음을 고르면 간지 + 그 묶음의 항목 장) · 차례 번호 · 구성마다 다른 파트는 목록에 없다', async () => {
-    assert.equal(await card('ua').getAttribute('data-kind'), 'sector');
-    assert.match(await card('ua').locator('.lpx-kind').innerText(), /^업종마다 다름$/);
-    assert.deepEqual(await card('ua').locator('.lpx-step').allInnerTexts(), ['01', '02', '03', '04', '05', '06', '07', '08']); // 간지 + 이해 항목 4 + 경쟁 우위 3
-    assert.equal(await card('ua').locator('.lpx-seq li').count(), 8);
+  await step('시장 분석 (MI)(목록 이름 — 앱의 목차 이름은 당사의 이해) — 골라 쓰는 장: 실제 덱의 MI 장 10종(차례 번호 없음) · 업종 묶음을 고르면 그 업종의 내용 · 흐름 셋 · 실제 덱 반영 전 표식 없음', async () => {
+    const ua = card('ua');
+    assert.equal(await ua.getAttribute('data-kind'), 'sector');
+    assert.match(await ua.locator('.lpx-kind').innerText(), /^골라 쓰는 장$/);
+    assert.equal(await ua.locator('.lpx-step').count(), 0); assert.equal(await ua.locator('.lpx-seq').count(), 0); // 정해진 흐름이 없다
+    assert.doesNotMatch(await ua.locator('.lpx-title h4').innerText(), /실제 덱 반영 전/);
+    assert.deepEqual(await ua.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout)),
+      ['L_VS_DIV_R1', 'L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN', 'L_TOC_TRLINE', 'L_TOC_TRSHARE', 'L_TOC_TRSTAT', 'L_TOC_TRKEY', 'L_TOC_CPSCORE', 'L_TOC_CPWIN', 'L_TOC_CPPOS']);
+    assert.deepEqual(await ua.locator('.lpx-sheet .lpx-cap b').allInnerTexts().then(t => t.slice(1, 4)), ['현황 지표', '사업장 지역 분석', '과제']);
+    assert.match(await ua.locator('.lpx-sector-note').innerText(), /고객사 분석 3 · 업종 트렌드 4 · 경쟁사 비교 3/);
+    // 업종 묶음을 고르면 미리보기가 그 업종의 내용으로 — 틀(장)은 그대로
+    const title = () => ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').frameLocator('iframe').locator('[data-tb="1"]').innerText();
+    const photo = () => ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').frameLocator('iframe').locator('[data-img="0"] img').getAttribute('src');
+    await ua.locator('.lpx-sector select').selectOption('FB');
+    await ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').scrollIntoViewIfNeeded();
+    const [t1, p1] = [await title(), await photo()];
+    assert.match(p1, /\/admin\/api\/layout-library\/L_TOC_UAPROF\/images\/file\?src=/);
+    await ua.locator('.lpx-sector select').selectOption('HT');
+    await page.waitForFunction(old => { const f = document.querySelector('.lpx-card[data-part="ua"] .lpx-sheet[data-layout="L_TOC_UAPROF"] iframe'); const el = f && f.contentDocument && f.contentDocument.querySelector('[data-tb="1"]'); return el && el.textContent !== old; }, t1, { timeout: 30000 });
+    assert.notEqual(await title(), t1); assert.notEqual(await photo(), p1);
+    assert.match(await ua.locator('.lpx-sector-note b').innerText(), /호텔/);
+    // 숫자는 00(자리표시 괄호 없이) · 연도 같은 숫자는 그대로
+    const region = ua.locator('.lpx-sheet[data-layout="L_TOC_UAREGION"]'); await region.scrollIntoViewIfNeeded();
+    assert.match(await region.frameLocator('iframe').locator('body').innerText(), /수도권\s*00곳/);
+    const line = ua.locator('.lpx-sheet[data-layout="L_TOC_TRLINE"]'); await line.scrollIntoViewIfNeeded();
+    const lineText = await line.frameLocator('iframe').locator('body').innerText();
+    assert.match(lineText, /2021/); assert.doesNotMatch(lineText, /\[0+\]/);
+    // 흐름 셋 — 이름 · 장 순서
+    assert.deepEqual(await ua.locator('.lpx-sets li[data-set]').evaluateAll(els => els.map(e => e.dataset.set)), ['site', 'spread', 'one', 'rival', 'brief', 'trend']);
+    assert.deepEqual(await ua.locator('.lpx-sets li[data-set="site"] ol li').allInnerTexts(), ['현황 지표', '사업장 지역 분석', '과제']);
+    assert.match(await ua.locator('.lpx-sets-h').innerText(), /흐름 셋\s*6/);
     assert.equal(await dialog.locator('.lpx-card[data-kind="template"]').count(), 0);
+    await ua.locator('.lpx-sets').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(out, 'ua-sets.png') });
+    await ua.locator('.lpx-sector select').selectOption('FB');
   });
 
   await step('장에 마우스를 대면 상세 — 큰 미리보기 · 자리 · 장 수 · 모양 · 쓰는 구성', async () => {

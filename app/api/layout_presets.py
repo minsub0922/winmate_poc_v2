@@ -13,7 +13,7 @@
 - ``parts``: 관리자가 직접 만든 파트(「구성 추가하기」 → 새 파트) — ``{ "cp_…": { name, color, icon, type, sheets: [{ f, label }] } }``.
   간지 다음에 고른 레이아웃을 그 순서대로 쓴다. 색 · 아이콘은 ``app/web/src/domain/templates/part_looks.js`` 의 팔레트 · 에셋 중 하나.
 - ``templates``: 관리자가 직접 만든 구성 — ``{ "ct_…": { name, desc, hint, tocs: [목차 키 …], related } }``.
-  구성 규칙(Spec ``pspec`` 은 골라 넣는다 — 넣으면 맨 끝에 한 번(사용자 지시 2026-11-16: 고정으로 들어가지 않게) · 파트 4개 이상 · 7개까지 — 구독 솔루션 ``subx`` 가 있으면 8개 · 같은 파트 두 번 없음).
+  구성 규칙(Spec ``pspec`` 은 골라 넣는다 — 넣으면 맨 끝에 한 번(사용자 지시 2026-11-16: 고정으로 들어가지 않게) · 파트 4개 이상 · 7개까지 · 같은 파트 두 번 없음).
   직접 만든 파트(``cp_…``)는 ``parts`` 에 있어야 한다. 코드 목차 키가 실제로 있는지는 앱이 확인한다(모르는 키가 든 구성은 건너뛴다).
   끄기 · 순서 · 기본 구성은 코드 구성과 같이 ``items`` · ``order`` · ``fixed`` 로 정한다.
 
@@ -47,7 +47,7 @@ PART_LIMITS = {'name': 24, 'label': 40}
 MAX_PARTS = 48
 MAX_PART_SHEETS = 20
 MAX_CUSTOM = 32
-SPEC_KEY, SUB_KEY, MIN_TOCS = 'pspec', 'subx', 4
+SPEC_KEY, MIN_TOCS, MAX_TOCS = 'pspec', 4, 7
 _lock = threading.Lock()
 
 
@@ -129,9 +129,8 @@ def _templates(raw, parts: dict) -> dict:
             raise ValueError(f'{name} 구성에 같은 파트가 두 번 있습니다.')
         if SPEC_KEY in tocs and tocs[-1] != SPEC_KEY:
             raise ValueError(f'{name} 구성: Spec 은 구성의 맨 끝에 와야 합니다.')
-        most = 8 if SUB_KEY in tocs else 7
-        if not MIN_TOCS <= len(tocs) <= most:
-            raise ValueError(f'{name} 구성: 파트는 {MIN_TOCS}~{most}개여야 합니다.')
+        if not MIN_TOCS <= len(tocs) <= MAX_TOCS:
+            raise ValueError(f'{name} 구성: 파트는 {MIN_TOCS}~{MAX_TOCS}개여야 합니다.')
         missing = [k for k in tocs if k.startswith('cp_') and k not in parts]
         if missing:
             raise ValueError(f'{name} 구성이 없는 파트를 씁니다: {", ".join(missing)}')

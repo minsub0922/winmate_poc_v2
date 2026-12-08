@@ -12,7 +12,7 @@ from .settings import get_settings
 
 PICTURE_INPUTS = ('vertical', 'requirement_text', 'product_ids', 'solution_ids', 'case_ids', 'space_list', 'used_pictures')
 # Pages of existing proposals. Each supplies both the original sheet and its customer's context.
-PICTURE_SAMPLES = ('bs01:0', 'bs02:0', 'bs_v_ai_office_1:7', 'bs_v_ai_apartment_1:7', 'bs_v_ai_office_1:12')
+PICTURE_SAMPLES = ('bs01:0', 'bs02:0', 'bs02:3', 'bs07:3', 'bs_std_of_hq:7')
 
 
 def picture_samples(f=None, layout_name=None):

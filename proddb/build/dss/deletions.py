@@ -248,7 +248,7 @@ class Backup:
 # cascade.py 가 다시 쓰는 것 — 실패하면 함께 되돌린다
 CASCADE_OUTPUTS = ('app/data/spatial/product-objects.json', 'app/data/spatial/library.json', 'app/data/spatial/scenes.json', 'app/data/spatial/examples.json',
                    'app/data/spatial/versions', 'app/web/public/assets/spatial-current.json', 'app/web/public/assets/spatial-references',
-                   'app/web/public/assets/spatial-objects', 'app/web/src/domain/templates/vertical_scenarios.json',
+                   'app/web/public/assets/spatial-objects', 'app/web/src/domain/templates/sample_scenarios.json',
                    'app/data/runtime/winmate_products.sqlite', 'app/data/runtime/kb', 'proddb/winmate_products.sqlite')
 
 

@@ -6,13 +6,14 @@
   spatial     build_spatial_products.py(조감도 오브젝트) → build_spatial_library.mjs(라이브러리 · 템플릿 · 장면, 지난 버전은 versions/ 에 남아 저장된 장면이 열린다)
               → 없는 썸네일이 있으면 build_spatial_object_previews.mjs(Chrome 필요 · --no-render 로 건너뜀).
               지워진 제품만 쓰던 썸네일은 남긴다 — 저장된 장면이 여는 지난 라이브러리 버전이 그 주소를 쓴다(--prune-thumbnails 로 지울 수 있다)
-  scenarios   rebuild_vertical_best.py 로 샘플 버티컬 시나리오를 다시 만들어 달라졌을 때만 바꿔 쓴다(제품 사진 · 연결 제품이 DB 를 따른다)
+  scenarios   build_sample_scenarios.mjs 로 샘플 버티컬 시나리오(업종 표준 제안서 밖 — 관리자 구성 × 업종 × 고객 자료)를 다시 조립해 달라졌을 때만 바꿔 쓴다
+              (조립기가 업종 표준 제안서의 장 · 제품 사진 · 연결 제품을 옮겨 오므로 그것이 DB 를 따라 바뀌면 샘플도 따라 바뀐다)
   kb          export_agent_data.mjs(에이전트 KB)
 생성기를 그대로 부른다 — 생성 파일을 손으로 고치지 않는다. 진행은 '@@progress <pct> <글>', 결과는 마지막 '@@result <json>'.
 --changed 는 이번에 바뀐 · 지운 제품 id — 결과의 references 에 그 id 를 아직 쓰는 샘플 시나리오 · 레이아웃 파일을 적는다(글을 다시 볼 곳).
 끝난 코드 0 = 모두 다시 만듦, 1 = 실패한 단계가 있음.
 """
-import argparse, filecmp, json, os, shutil, sqlite3, subprocess, sys, tempfile, time
+import argparse, json, os, sqlite3, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL_ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -118,20 +119,14 @@ def spatial(root, py, render=True, prune=False):
 
 
 def scenarios(root, py):
-    gen = os.path.join(root, 'app/scripts/rebuild_vertical_best.py')
-    live = os.path.join(root, 'app/web/src/domain/templates/vertical_scenarios.json')
+    gen = os.path.join(root, 'app/scripts/build_sample_scenarios.mjs')
     if not os.path.isfile(gen):
-        return {'skipped': 'rebuild_vertical_best.py 없음'}
-    tmp = tempfile.mkdtemp(prefix='dss-cascade-')
-    try:
-        out = os.path.join(tmp, 'vertical_scenarios.json')
-        last = run(root, [py, '-B', gen, '--out', out])[0]
-        same = os.path.isfile(live) and filecmp.cmp(out, live, shallow=False)
-        if not same:
-            shutil.copyfile(out, live)
-        return {'vertical_scenarios': 'same' if same else 'rewritten', 'generator': last[-120:]}
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        return {'skipped': 'build_sample_scenarios.mjs 없음'}
+    # --check: 지금 파일이 원본 자료 · 조립기와 같으면 0. 다르면 다시 조립한다(조립 검사에 걸리면 그 오류로 이 단계가 실패한다)
+    same = subprocess.run(['node', gen, '--check'], cwd=root, capture_output=True, text=True, timeout=600).returncode == 0
+    if same:
+        return {'sample_scenarios': 'same'}
+    return {'sample_scenarios': 'rewritten', 'generator': run(root, ['node', gen], timeout=600)[0][-120:]}
 
 
 def kb(root, py):

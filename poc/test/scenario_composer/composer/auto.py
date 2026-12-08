@@ -750,6 +750,26 @@ _FACT = re.compile(r'(?<![A-Za-z\d.,\-])(\d[\d,]*(?:\.\d+)?)\s?(' + '|'.join(re.
 _FACT_STOP = {'이상', '이하', '미만', '내외', '정도', '규모', '기준', '대상', '전체', '경우', '통해', '위해', '합니다', '있습니다', '됩니다'}
 _PLACE_UNITS = {'개', '곳', '개소'}
 PH_CELL = re.compile(r'\[0+\]\s?[^\s\d\[\]]{0,4}')   # a cell that is a number and nothing else: '[00]' · '[0]곳' · '[00]%'
+# 있으면 넣고 없으면 비우는 숫자 칸(칸 이름) — 고객 과제 장의 과제마다 숫자 하나. 견본에서는 빈칸이다(자리표시를 두면 앱이 그 장을 「채우지 못한 장」으로 본다 —
+#   app/web/src/domain/templates/toc_templates.js UA.pain). 빈 견본 칸은 보통 그대로 잠그지만, 이 칸은 고객이 말한 수치가 있을 때 그 수치를 받는다.
+OPTIONAL_FIGURES = {'L_TOC_UAPAIN': re.compile(r'pv\d')}
+# 고객의 숫자만 담는 칸(칸 이름) — 견본이 다른 고객의 숫자여도(샘플 시나리오에서 시작한 제안서: '172곳' · '9일') 숫자 칸으로 본다.
+#   견본이 자리표시일 때만 숫자 칸으로 보면, 숫자가 든 견본의 칸은 문장 칸처럼 검사돼 작은 숫자(12 이하)가 그대로 통과한다.
+CUSTOMER_FIGURES = {'L_TOC_UAPAIN': re.compile(r'pv\d'), 'L_TOC_UAREGION': re.compile(r'rv\d|tv')}
+_REGION = r'(수도권|서울|경기|인천|강원|충청|충북|충남|대전|세종|영남|경북|경남|부산|대구|울산|호남|전북|전남|광주|제주)'
+_SITES = r'\d[\d,]*\s?(?:곳|개소|개점|개|점)'
+_REGION_FIGURE = re.compile(_REGION + r'[^\d\n]{0,8}?' + _SITES + '|' + _SITES + r'[^\d\n]{0,6}?' + _REGION)   # '수도권에 172곳' · '172곳이 수도권'
+
+
+def region_facts(ctx: dict) -> List[str]:
+    """the regions the customer gave a number of sites for ('수도권 172곳 · 영남 61곳') — 사업장 지역 분석 stands on at least two."""
+    seen: List[str] = []
+    for src in (ctxm.requirement_text(ctx['inp'], 100000), ctx.get('summary') or ''):
+        for m in _REGION_FIGURE.finditer(src or ''):
+            name = m.group(1) or m.group(2)
+            if name not in seen:
+                seen.append(name)
+    return seen
 
 
 def _fact_tokens(text: str) -> Set[str]:
@@ -832,10 +852,40 @@ def number_cell(ctx: dict, ref: str, v: str) -> str:
     v = (v or '').strip()
     if not v or re.fullmatch(r'\[[\d,. ]*\].*', v) or not re.search(r'\d', v):
         return ''
-    unit = re.fullmatch(r'\[0+\]\s?(\D{1,4})', ref)
+    unit = re.fullmatch(r'(?:\[0+\]|[\d,.]+)\s?(\D{1,4})', ref)   # ('172곳' — a customer figure cell whose template holds another customer's number)
     if unit and re.fullmatch(r'[\d,.]+', v):
         return v + unit.group(1)
     return v
+
+
+def stated_figure(ctx: dict, v: str, unit: bool = False) -> bool:
+    """every number of a figure cell is one the customer or the catalog stated. The sentence check lets small numbers through
+    ('3단계' · '2곳' — ≤ 12, ``fill.check_value``), but a figure cell is a claim on its own: '5분' as a 도입 후 값 or '2주' as a period
+    nobody set is made up however small it is.
+
+    ``unit``: (customer figure cells) the customer's number in another unit is not this cell's figure either — '12%' left from a
+    sample customer does not stand on '하루 12건'."""
+    allowed = ctx.get('allowed') or set()
+    nums = [n.replace(',', '').rstrip('.') for n in ctxm.NUM.findall(v or '')]
+    if not all(n in allowed for n in nums):
+        return False
+    if not unit:
+        return True
+    # a customer figure cell: the number is one the customer wrote (a catalog number — a size, a count of solutions — is not the
+    # customer's figure), and not the customer's number in another unit
+    said = ctx.get('said_numbers')
+    if said is None:
+        said = ctx['said_numbers'] = {n.replace(',', '').rstrip('.') for src in (ctxm.requirement_text(ctx.get('inp') or {}, 100000), ctx.get('summary') or '')
+                                      for n in ctxm.NUM.findall(src or '')}
+    if not all(n in said for n in nums):
+        return False
+    m = re.fullmatch(r'\s*([\d,.]+)\s?(\D{1,5})\s*', v or '')
+    if m:
+        n, u = m.group(1).replace(',', '').rstrip('.'), m.group(2).replace(' ', '')
+        same = [f for f in ctx.get('facts') or [] if f['n'] == n]
+        if same and not any(f['unit'].replace(' ', '') == u or (u in _PLACE_UNITS and f['unit'] in _PLACE_UNITS) for f in same):
+            return False
+    return True
 
 
 _ZERO_UNIT = re.compile(r'(?<![\d.,\[])0(?=\s?(회|곳|개|명|주|일|건|대|%|시간|분|원|개월|배)(?![가-힣]))')
@@ -1849,8 +1899,9 @@ def _alt_sheet(ctx: dict, part: dict, pp: dict, x: dict, reg: Registry, reserved
             sl.update({'from': None, 'bind_same': False, 'src_x': x, 'alt_of': x['f'], 'row': {'label': '고객 과제', 'lock': True},
                        'notes': {**{str(T[f'pt{k}']): '이 고객이 요구사항에서 말한 과제 하나의 이름(2~5단어)' for k in range(3) if f'pt{k}' in T},
                                  **{str(T[f'pl{k}']): '그 과제가 지금 현장에서 어떻게 나타나는지 한 문장(요구사항에 있는 사실만, 수치 없이)' for k in range(3) if f'pl{k}' in T}},
-                       'adapt': ['현황 수치가 없어 고객 과제 장으로 구성']})
-            part.setdefault('notes', []).append('고객사 현황 지표 장 대신 고객 과제 장 — 요구사항에 현황 수치가 없음')
+                       'adapt': ['현황 수치가 없어 고객 과제 장으로 구성' if x['f'] == 'L_TOC_UAPROF' else '권역별 수치가 없어 고객 과제 장으로 구성']})
+            part.setdefault('notes', []).append('고객사 현황 지표 장 대신 고객 과제 장 — 요구사항에 현황 수치가 없음' if x['f'] == 'L_TOC_UAPROF'
+                                                else '사업장 지역 분석 장 대신 고객 과제 장 — 요구사항에 권역별 수치가 없음')
             return sl
     return None
 
@@ -2137,16 +2188,17 @@ def compose_part(ctx: dict, part: dict, pp: dict, reg: Registry, reserved: Seque
                 sl['row'] = {'label': cust, 'lock': True}
                 out.append(sl)
             continue
-        if f == 'L_TOC_KPI' or (f == 'L_TOC_UAPROF' and len(profile_facts(ctx)) < 2):
-            # before/after figures nobody measured yet · a customer profile the requirement gives no figures for: the sheet that says
-            # the same without numbers (placeholders are never left on a proposal — composer/placeholders.py)
+        if f == 'L_TOC_KPI' or (f == 'L_TOC_UAPROF' and len(profile_facts(ctx)) < 2) or (f == 'L_TOC_UAREGION' and len(region_facts(ctx)) < 2):
+            # before/after figures nobody measured yet · a customer profile the requirement gives no figures for · a map of sites
+            # without the number of sites per region: the sheet that says the same without numbers (placeholders are never left on a
+            # proposal — composer/placeholders.py)
             alt = _alt_sheet(ctx, part, pp, x, reg, reserved, out)
             if alt is not None:
                 out.append(alt)
                 continue
-            if f == 'L_TOC_UAPROF' and any(e is not x and not DIV.match(e['f']) and slide_kind(e['f']) != 'toc' for e in ex):
+            if f in ('L_TOC_UAPROF', 'L_TOC_UAREGION') and any(e is not x and not DIV.match(e['f']) and slide_kind(e['f']) != 'toc' for e in ex):
                 # (the part's other sheets carry it; a part that is this sheet alone keeps it with the figure rows left out)
-                part.setdefault('notes', []).append('고객사 현황 지표 장 제외 — 요구사항에 현황 수치가 없음')
+                part.setdefault('notes', []).append('고객사 현황 지표 장 제외 — 요구사항에 현황 수치가 없음' if f == 'L_TOC_UAPROF' else '사업장 지역 분석 장 제외 — 요구사항에 권역별 수치가 없음')
                 continue
         sl = _mk(x)
         if f == 'L_TOC_UAPROF':
@@ -2783,7 +2835,13 @@ def slot_plan(ctx: dict, s: dict) -> List[dict]:
         ref = edit_ref.get(k) if k in edit_ref else plain(s['ex_t'].get(k)) if k in s['ex_t'] else t['text']
         ref = (ref or '').strip()
         if not ref:
-            if has_ex:
+            optional = OPTIONAL_FIGURES.get(s['f'])
+            if optional and optional.fullmatch(tnames.get(t['i']) or '') and (has_ex or not s.get('from')):
+                # an optional figure cell: empty in the template, it takes a figure the customer stated (checked like every number
+                # cell — a figure nobody stated is dropped, and nothing written leaves it empty)
+                out.append({'i': t['i'], 'r': t.get('role') or 'text', 'ref': '', 'max': 12, 'mode': 'ai', 'sample': False, 'prefix': None, 'num_cell': True, 'optional': True, 'customer': True,
+                            'note': "숫자 칸(비워도 되는 칸) — 바로 아래 과제를 드러내는 수치가 '이 고객이 준 수치'에 있으면 그 숫자와 단위만 씁니다(예: 9일 · 12%). 없으면 빈 문자열을 씁니다. 문장을 쓰지 않습니다."})
+            elif has_ex:
                 out.append({'i': t['i'], 'lock': ''})
             continue
         if phm.has_placeholder(ref) and not phm.number_only(ref):
@@ -2801,7 +2859,9 @@ def slot_plan(ctx: dict, s: dict) -> List[dict]:
         other_label = bool(col_ and col_[1] and (col_[2] == 'value' or ref not in SPEC_LABELS))  # '바람' · '객실' in a column that is now another product
         ucell = re.fullmatch(r'u(\d)', tnames.get(t['i']) or '')
         ucell = bool(ucell and f'v{ucell.group(1)}' in tslots and not s.get('bind_same'))       # the unit · meaning of a headline figure
-        fixed = fixed and not figure and not other_label and not ucell
+        customer_figure = CUSTOMER_FIGURES.get(s['f'])   # a customer figure cell is never a fixed label, however short its template value ('6곳')
+        customer_figure = bool(customer_figure and customer_figure.fullmatch(tnames.get(t['i']) or ''))
+        fixed = fixed and not figure and not other_label and not ucell and not customer_figure
         if s['kind'] == 'divider':
             mode = 'ai'
         if s['kind'] == 'case' and not s['bind_same'] and mode in ('fixed', 'case') and ref != (t['text'] or '').strip():
@@ -2846,7 +2906,9 @@ def slot_plan(ctx: dict, s: dict) -> List[dict]:
                                  f"단위는 칸 {tslots['un' + m.group(1)]} 에 따로 씁니다."))
             if f'lb{m.group(1)}' in tslots:
                 out[-1]['label_of'] = int(tslots[f'lb{m.group(1)}'])
-        if PH_CELL.fullmatch(ref) or phm.number_only(ref):  # a number and nothing else ('[0]곳' · '약 [00]만 원'): a stated figure or nothing
+        if customer_figure:
+            out[-1]['customer'] = True
+        if PH_CELL.fullmatch(ref) or phm.number_only(ref) or customer_figure:  # a number and nothing else ('[0]곳' · '약 [00]만 원'): a stated figure or nothing
             out[-1]['num_cell'] = True
             if out[-1].get('label_of') is None:
                 above = _label_above(L, t)
@@ -4134,6 +4196,8 @@ def _finish_text(ctx: dict, slides: List[dict], got: Dict[int, Dict[int, str]]) 
             if x.get('num_cell'):
                 was = v
                 v = number_cell(ctx, x['ref'], v)
+                if v and not stated_figure(ctx, v, unit=bool(x.get('customer'))):
+                    v = ''  # a figure nobody stated: the cell is empty rather than a guess
                 if sl['f'] in mkt.TREND:
                     # 업종 트렌드 장의 수치 칸은 시장조사가 채운다(검증된 값은 잠겨 이 단계에 오지 않는다). 조사하지 못한 칸에 문구 단계가 쓴 수치
                     # (고객사의 매장 수 같은)는 업계 수치가 아니다 — 자리표시로 남기면 화면이 그 장을 이 업종의 키워드 장으로 바꾼다
@@ -4162,9 +4226,28 @@ def _finish_text(ctx: dict, slides: List[dict], got: Dict[int, Dict[int, str]]) 
                 sl.setdefault('unlinked', {})[k] = bad
             t[k] = v
         _fill_known_numbers(ctx, sl, t)
+        _region_rows(sl, t)
         _no_placeholders(ctx, sl, t)
         sl['t'] = t
     _fix_counts(ctx, slides)
+
+
+def _region_rows(sl: dict, t: Dict[str, Any]) -> None:
+    """사업장 지역 분석 (L_TOC_UAREGION): a region without a number loses its name too, and a total without a number loses its unit and
+    label — a name over nothing reads as a mistake (the builder does the same for a sample: toc_templates.js UA.region)."""
+    if sl['f'] != 'L_TOC_UAREGION':
+        return
+    T = ((load().get('toc_slots') or {}).get(sl['f']) or {}).get('t') or {}
+    empty = lambda name: name in T and not plain(t.get(str(T[name]))).strip()
+    k = 0
+    while f'rv{k}' in T:
+        if empty(f'rv{k}') and f'rn{k}' in T:
+            t[str(T[f'rn{k}'])] = ''
+        k += 1
+    if empty('tv'):
+        for name in ('tu', 'tl'):
+            if name in T:
+                t[str(T[name])] = ''
 
 
 def _no_placeholders(ctx: dict, sl: dict, t: Dict[str, Any]) -> None:

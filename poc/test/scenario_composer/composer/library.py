@@ -10,6 +10,7 @@ Inputs (read-only):
   data/scenarios_full.json                      ← scripts/export_library.mjs (SCENARIOS + FILLS + STORY + BG)
   app/data/runtime/kb/{catalog.json, layout_html.json.gz, parts.json}   ← app/scripts/export_agent_data.mjs
   app/data/{media.json, images.json, products_db.json}, img/lib/index.json,
+  app/data/sample_photo_library.json            ← photos of sample decks that no longer exist (kept as photo material — build_images 6b)
   app/web/src/domain/templates/{proposal_photo_assets.json, account_photo_assets.json}
 """
 from __future__ import annotations
@@ -427,6 +428,11 @@ def build_images(cat: dict, layouts: Dict[str, dict], exemplars: dict, cards: li
             inds = _src_inds(src, cards)
             ic.add(src, names=[v.get('name')], kind=kind or None, products=v.get('products') or [], group=_group_of_src(src), inds=inds,
                    scen=[ex['sid']], usage={'sid': ex['sid'], 'k': ex['k'], 'f': ex['f'], 'slot': slot, 'ind': ind_of.get(ex['sid'])})
+    # 6b) photos written for sample decks that no longer exist (2026-12-01: the samples were re-assembled from the admin parts, so the
+    #     hand-made decks — and with them 244 curated photos — left the scenario export). They stay photo material for real proposals:
+    #     the caption the deck gave them, and the industry of the sample they were made for when that sample is gone too
+    #     (a sample that is still there gives the industry through its file family, as before).
+    add_sample_photos(ic, cards, P)
     # 7) product image library (img/lib/index.json ← proddb/build/pack_imglib.py) — every picture belongs to its products: the product's
     #    own page · its e-카탈로그 page · a case study of it (``s``), so those products are the items it shows (composer.items).
     #    Cuts · details · screens · figures only for the curated products (the ones scenarios use); a scene — the product in its place — for
@@ -463,6 +469,28 @@ def build_images(cat: dict, layouts: Dict[str, dict], exemplars: dict, cards: li
             strong = [i for i, w in it['inds'].items() if w >= 0.85]
             it['ind_primary'] = strong if len(strong) == 1 else []
     return ic.items
+
+
+SAMPLE_PHOTOS = ROOT / 'app' / 'data' / 'sample_photo_library.json'
+
+
+def add_sample_photos(ic: 'ImageCatalog', cards: list, products: dict, path: Path = None) -> int:
+    """the photos of earlier sample decks (app/data/sample_photo_library.json) → the picture catalog, as a deck's fill would add them."""
+    path = path or SAMPLE_PHOTOS
+    if not path.exists():
+        return 0
+    n = 0
+    for v in _load(path).get('photos') or []:
+        src = v.get('src')
+        if not src:
+            continue
+        k = v.get('kind') or ''
+        kind = KIND_LETTER.get(k, {'product': 'product'}.get(k, '')) or ('product' if v.get('fit') == 'contain' else '')
+        inds = _src_inds(src, cards) or ({v['ind']: 1.0} if v.get('ind') in IND_CODES else {})
+        ic.add(src, names=[x for x in (v.get('names') or []) if x], kind=kind or None, products=[x for x in (v.get('products') or []) if x in products],
+               group=_group_of_src(src), inds=inds)
+        n += 1
+    return n
 
 
 def _group_of_src(src: str) -> str:
@@ -509,7 +537,7 @@ def _src_inds(src: str, cards: list) -> Dict[str, float]:
 
 
 # ---------------------------------------------------------------------------------------------------- build
-VERSION = 8  # 8: the vision check's items (image_items.json → images[src]['vi'], items_how 'vision') · 7: exact items of every picture (images[src] items · items_how · shows · item_fams — composer.items) · product image library scenes as scenes · 6: DSS kind of every product row (products_all dssKind · dssSame — proddb/build/dss/classify.py) · 5: picture identity (images[src]['pic'] from app/data/picture_ids.json) · space profiles (spatial library)
+VERSION = 9  # 9: photos of earlier sample decks stay in the picture catalog (app/data/sample_photo_library.json) · 8: the vision check's items (image_items.json → images[src]['vi'], items_how 'vision') · 7: exact items of every picture (images[src] items · items_how · shows · item_fams — composer.items) · product image library scenes as scenes · 6: DSS kind of every product row (products_all dssKind · dssSame — proddb/build/dss/classify.py) · 5: picture identity (images[src]['pic'] from app/data/picture_ids.json) · space profiles (spatial library)
 # L_VS_SOL_<X> (표준 제안서 솔루션 장) → the app catalog solution it presents (None: 표준 구성에만 있는 솔루션 — 카탈로그 솔루션 없음)
 SOL_LAYOUT = {'L_VS_SOL_STP': 'stpro', 'L_VS_SOL_VXT': 'vxt', 'L_VS_SOL_MAGIC': 'magicinfo', 'L_VS_SOL_KNOX': 'knoxsuite', 'L_VS_SOL_BIOT': 'biot',
               'L_VS_SOL_LYNK': 'lynk', 'L_VS_SOL_DEX': 'dex', 'L_VS_SOL_DMS': 'sac', 'L_VS_SOL_TOUCH': 'sac', 'L_VS_SOL_WIFI': 'sac',
@@ -612,6 +640,8 @@ def ensure(max_age_vs_kb: bool = True) -> Path:
         kb_mtime = max(kb_mtime, PICTURE_IDS.stat().st_mtime)
     if IMAGE_ITEMS.exists():  # …and so is a new vision check of the photos' items
         kb_mtime = max(kb_mtime, IMAGE_ITEMS.stat().st_mtime)
+    if SAMPLE_PHOTOS.exists():  # …and a changed list of the earlier sample decks' photos
+        kb_mtime = max(kb_mtime, SAMPLE_PHOTOS.stat().st_mtime)
     if OUT.exists() and (not max_age_vs_kb or OUT.stat().st_mtime >= kb_mtime) and _built_version() >= VERSION:
         return OUT
     if not (DATA / 'scenarios_full.json').exists() or (DATA / 'scenarios_full.json').stat().st_mtime < kb_mtime or _built_version() < VERSION:

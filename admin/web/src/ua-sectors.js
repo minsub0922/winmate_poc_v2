@@ -1,67 +1,136 @@
-// 「전체 파트」 팝업 — 업종 묶음마다 다루는 항목 · 장이 다른 파트(당사의 이해)의 계산 부분. 화면 없이 계산만 하므로 node 테스트도 그대로 부른다.
-//   당사의 이해는 파트는 하나지만 업종에 따라 짚어야 할 것이 크게 다르다(사용자 규칙 2026-11-16) — 업종을 크게 묶어(병의원은 대형 · 중소형 · 의원 · 요양이 한 묶음,
-//   학교와 오피스는 다른 묶음) 묶음마다 이해 항목을 따로 정하고, 항목마다 새 장(L_TOC_UA_<묶음>_<항목>)을 그렸다. 기존 당사의 이해 장(L_TOC_UAPROF …)은 쓰지 않는다.
-//   묶음마다 이해 항목 4장 뒤에 경쟁 우위 3장이 붙는다(사용자 규칙 2026-11-16: 경쟁사보다 나은 점을 보이는 것이 매우 중요 — 근거는 통합 솔루션 · 핵심 스펙 key message · 여러 사례):
-//   경쟁 구도 · 통합 솔루션 → 핵심 스펙 → 같은 업종 사례. 삼성 칸은 앱 자료의 실제 값, 경쟁사 칸은 예시 · 00(build/toc/ua/compete.py · data.py).
-//   자료: ua-catalog.json (build/toc/gen_ua_catalog.py 가 만든다 — 손으로 고치지 않는다). 화면: ua-industry.jsx.
-//   어느 파트가 여기에 해당하는지는 파트 목록 정의(part-flows.js PART_CATALOG.sector)가 정한다. 지금은 목록에만 쓴다(실제 덱 · 앱 레이아웃 목록 반영 전).
+// 「전체 파트」 팝업 — 시장 분석(MI) 파트의 계산 부분. 화면 없이 계산만 하므로 node 테스트도 그대로 부른다.
+//   사용자 지시 2026-12-02: MI 의 레이아웃은 기본적으로 흐름을 갖지 않는다 — 구성 · 고객에 따라 장을 골라 쓰고, 샘플 시나리오처럼 흐름이 필요한 경우에는 흐름 셋을 쓴다.
+//   그리고 목록의 MI 장은 실제 덱이 쓰는 장이어야 한다(목록에만 있고 덱에는 쓰이지 않던 업종 묶음 전용 장 84종은 없앴다).
+//   장: 앱이 덱에 넣는 MI 장 그대로(toc_templates.js tocUaSheets — 고객사 분석: 현황 지표 · 사업장 지역 분석 · 과제 / 업종 트렌드: 추이 · 구성비 · 핵심 지표 · 키워드 /
+//       경쟁사 비교: 기준별 점수 · 차별점 · 포지셔닝). 장의 틀은 모든 업종이 같고, 내용(지표 이름 · 단위 · 사진 · 트렌드 · 경쟁 기준)은 업종마다 다르다 —
+//       파트 이름 오른쪽 드롭다운에서 업종 묶음을 고르면 그 묶음 대표 업종의 내용으로 미리보기를 채운다(fillPreview).
+//   흐름 셋: toc_templates.js UA_SETS — 이름 · 장 순서. 카드 아래에 보인다.
+//   어느 파트가 여기에 해당하는지는 파트 목록 정의(part-flows.js PART_CATALOG.sector)가 정한다.
 
-// 미리보기 문서 — 서버가 주는 레이아웃 미리보기와 같은 틀(스크립트 · 바깥 주소 없음, 그림은 파일에 담긴 data: 만).
-//   data-lpx-numbers="00": 숫자가 처음부터 00 인 장 — '숫자 00' 장의 미리보기 고치기(layout-parts.jsx zeroNumbers)가 손대지 않는다(달 · 시각 · 차례 번호까지 00 이 되지 않게)
-const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'none'; connect-src 'none'";
-const page = body => '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + CSP
-  + '"><style>html,body{margin:0;width:1280px;height:720px;overflow:hidden}*{box-sizing:border-box}</style></head><body data-lpx-numbers="00">' + body + '</body></html>';
-/** 장 HTML 의 그림 주소(사진 묶음 · 파일)를 파일에 담긴 그림(data:)으로 */
-const withPhotos = (html, photos) => html
-  .replace(/src="[^"]*" data-fill="([^"]+)"/g, (m, a) => (photos[a] ? `src="${photos[a]}" data-fill="${a}"` : m))
-  .replace(/src="((?!data:)[^"]+)"/g, (m, a) => (photos[a] ? `src="${photos[a]}"` : m));
+/** 업종 묶음 — 드롭다운 순서. 묶음의 첫 업종이 대표(미리보기 내용) */
+export const MI_CLUSTERS = [
+  { id: 'FB', name: '외식 · 카페', verticals: ['fb_qsr', 'fb_cafe', 'fb_rest'] },
+  { id: 'RT', name: '리테일 · 서비스 매장', verticals: ['rt_mall', 'rt_hyper', 'rt_flag', 'rt_small', 'sv_unmanned', 'sv_screen', 'sv_laundry', 'sv_beauty', 'oe_telco'] },
+  { id: 'HT', name: '호텔 · 숙박', verticals: ['ht_large', 'ht_mid', 'ht_stay'] },
+  { id: 'CU', name: '문화 · 여가 · 집회 시설', verticals: ['tp_park', 'tp_museum', 'vn_stadium', 'vn_cinema', 'sf_fitness', 'rg_church'] },
+  { id: 'OF', name: '오피스', verticals: ['of_hq', 'of_sme', 'of_cowork'] },
+  { id: 'RS', name: '주거', verticals: ['rs_apt', 'rs_officetel', 'rs_senior', 'id_partner'] },
+  { id: 'ED', name: '학교 · 교육', verticals: ['ed_univ', 'ed_k12', 'ed_academy'] },
+  { id: 'PB', name: '공공 · 교통 · 국방', verticals: ['pb_agency', 'pb_transport', 'mi_military'] },
+  { id: 'MD', name: '병의원', verticals: ['md_tertiary', 'md_hospital', 'md_clinic', 'md_ltc'] },
+  { id: 'MF', name: '제조 · 물류', verticals: ['mf_factory', 'mf_logistics'] },
+  { id: 'FN', name: '금융', verticals: ['fn_bank', 'fn_hq'] },
+  { id: 'MA', name: '미디어 · 광고', verticals: ['ad_ooh', 'mb_studio'] },
+];
 
 /** 간지 — 다루는 항목 수만큼 줄이 있는 표준 간지(L_VS_DIV_R1–6) */
 export const dividerOf = n => 'L_VS_DIV_R' + Math.max(1, Math.min(6, n));
 
+const srcOf = v => (v && typeof v === 'object' ? v.src : v) || '';
+/** 칸을 채우는 사진(공간 · 현장) — 아이콘 · 제품 컷은 같은 그림이 되풀이될 수 있어 세지 않는다 */
+const isPhoto = src => !!src && !src.startsWith('/assets/') && !/^img\/(prod|lib)\//.test(src) && !/^img\/bs\/p-/.test(src) && !/\.png$/i.test(src.split('#')[0]);
+const hasZero = t => Object.values(t || {}).some(v => /\[0+\]/.test(typeof v === 'object' && v ? String(v.html || '') : String(v == null ? '' : v)));
+/** 장 종류의 짧은 이름 — '고객사 분석 · 현황 지표' → 묶음 '고객사 분석' · 이름 '현황 지표' */
+const split = label => { const [group, ...rest] = String(label || '').split(' · '); return { group, name: rest.join(' · ') || group }; };
+
 /**
- * 파일 → { clusters, byId, has(f), preview(f), meta(f) }
- *   clusters: [{ id, name, cust, goal, verticals: [업종 id], sheets: [{ f, label, form, zero }] }]
- *   meta(f): 팝업에 보이는 레이아웃 정보 { code, name, when } — name 은 장의 모양(항목 이름은 장 이름으로 따로 보인다)
+ * 앱의 목차 모듈(toc_templates.js — 내용이 실린 뒤) → { clusters, byId, sets, sheets(id) }
+ *   clusters: [{ id, name, vid(대표 업종), verticals }] — 앱에 없는 업종은 뺀다
+ *   sheets(id): 그 묶음 대표 업종의 MI 장 [{ kind, f, label(이름), group(묶음), ov({ t, img } — 그 업종의 내용), zero(자리표시 숫자가 있다) }]
+ *     한 카드에 같은 사진이 두 번 보이지 않게, 뒤에 나온 같은 사진은 그 묶음의 다른 현장 사진으로 바꾼다 — 대표 업종의 승인된 현장 사진(venues: 업종 id → 사진 주소,
+ *     app/scripts/vertical_standard/venue_photos.json) · 공간 사진 먼저, 그다음 같은 묶음 다른 업종의 것. 바꿀 사진이 없으면 그대로 둔다
+ *   sets: [{ id, name, when, kinds }]
  */
-export function sectorBook(data) {
-  const photos = data.photos || {}; const layouts = data.layouts || {};
-  const clusters = (data.clusters || []).map(c => ({ ...c, sheets: c.sheets.map(s => ({ ...s })) }));
-  const forms = Object.fromEntries(clusters.flatMap(c => c.sheets.map(s => [s.f, s.form])));
-  const pages = new Map();
-  return {
-    clusters, byId: Object.fromEntries(clusters.map(c => [c.id, c])),
-    has: f => !!layouts[f],
-    preview(f) {
-      if (!layouts[f]) return null;
-      if (!pages.has(f)) pages.set(f, page(withPhotos(layouts[f].html, photos)));
-      return pages.get(f);
-    },
-    // 가운뎃점 둘레의 빈칸을 뺀다 — 카드가 장 이름을 ' · ' 로 끊어 첫 마디만 쓰기 때문(모양 설명이 중간에서 잘리지 않게)
-    meta: f => (layouts[f] ? { code: layouts[f].code, name: String(forms[f] || layouts[f].name).replace(/ · /g, '·'), when: layouts[f].when } : null),
+export function sectorBook(toc, venues = {}) {
+  const known = new Set(toc.tocVerticals().map(v => v.id));
+  const clusters = MI_CLUSTERS.map(c => ({ ...c, verticals: c.verticals.filter(v => known.has(v)) })).filter(c => c.verticals.length).map(c => ({ ...c, vid: c.verticals[0] }));
+  const byId = Object.fromEntries(clusters.map(c => [c.id, c]));
+  const cache = new Map();
+  const content = toc.tocContent();
+  const sheets = id => {
+    const C = byId[id]; if (!C) return [];
+    if (!cache.has(id)) {
+      const of = vid => { const V = content && content.v[vid]; return [...(venues[vid] || []), ...(V ? [...V.sp.map(x => x.ph), V.cover] : [])]; };
+      const pool = [...new Set(C.verticals.flatMap(of).filter(Boolean))];
+      const used = new Set();
+      const out = toc.tocUaSheets(C.vid).map(x => {
+        const img = {};
+        for (const [i, v] of Object.entries((x.ov && x.ov.img) || {})) {
+          let src = srcOf(v);
+          if (isPhoto(src)) {
+            if (used.has(src)) src = pool.find(p => !used.has(p)) || src;
+            used.add(src);
+          }
+          img[i] = src;
+        }
+        const { group, name } = split(x.label);
+        // 있으면 넣고 없으면 비우는 숫자 칸(과제마다의 숫자)은 앱의 기본 내용에서 빈칸이다 — 목록의 미리보기에서는 그 자리를 보여 준다(00)
+        const t = { ...((x.ov && x.ov.t) || {}) };
+        const rows = x.kind === 'pain' && toc.customerFigureRows ? toc.customerFigureRows(x.f) : null;
+        for (const r of rows ? rows.rows : []) if (!t[r.value]) t[r.value] = '[00]';
+        return { kind: x.kind, f: x.f, label: name, group, ov: { t, img }, zero: hasZero(t) };
+      });
+      cache.set(id, out);
+    }
+    return cache.get(id);
   };
+  return { clusters, byId, sheets, sets: (toc.UA_SETS || []).map(s => ({ ...s })) };
 }
 
 /**
- * 업종 묶음마다 항목 · 장이 다른 파트(part.sector)의 장을 고른 묶음의 것으로 바꾼다 — 간지(항목 수만큼 줄) + 항목마다 한 장, 이 순서로 고정.
+ * MI 파트(part.sector)의 장을 고른 업종 묶음의 것으로 — 간지 + MI 장 전부(정해진 순서 없음 · 묶음별로 모아 보인다) + 흐름 셋.
  *   book 을 아직 못 받았으면 장 없이 돌려준다(pending). names: 업종 id → 이름
- *   파트에 더해지는 값: cluster({ id, name, cust, goal, verticals: [{ id, nm }] }) · goal(묶음의 목표) · sheets
- *   장에 더해지는 값: role(항목 이름) · zero(작성자가 직접 넣는 숫자 00 이 있다) · sector(묶음 id) · group(know 고객 이해 | compete 경쟁 우위) · meta(레이아웃 정보) · content(상세의 '내용' 설명)
+ *   파트에 더해지는 값: cluster({ id, name, vid, verticals: [{ id, nm }] }) · sets([{ id, name, when, steps: [{ kind, label }] }]) · sheets
+ *   장에 더해지는 값: role(장 이름) · group(고객사 분석 | 업종 트렌드 | 경쟁사 비교) · kind · ov(그 업종의 내용 — 미리보기에 얹는다) · zero · sector(묶음 id) · content
+ *     zeroLabel · zeroNote: 미리보기의 00 이 무엇으로 채워지는지 — 고객사 분석은 고객이 준 수치(없으면 비움), 업종 트렌드는 시장 조사로 찾은 값
+ *     (구독 장의 「직접 입력」과 다르다 — 그 장들은 작성자가 넣는다)
+ *     inSets: 이 장이 드는 흐름 셋 이름
  */
+const ZERO = {
+  '고객사 분석': { zeroLabel: '숫자 00 · 고객 수치', zeroNote: '미리보기의 00 은 자리표시 — 고객이 준 수치로 채우고, 없으면 비움' },
+  '업종 트렌드': { zeroLabel: '숫자 00 · 시장 조사', zeroNote: '미리보기의 00 은 자리표시 — 시장 조사로 찾은 값으로 채움' },
+};
 export function withSector(part, book, id, names = {}) {
   if (!part || !part.sector) return part;
   if (!book || !book.clusters.length) return { ...part, slots: [], sheets: { min: 0, max: 0 }, pending: true };
   const C = book.byId[id] || book.clusters[0];
+  const list = book.sheets(C.id);
   const div = part.slots.find(x => x.fam === 'L_VS_DIV');
-  const dv = dividerOf(C.sheets.length);
+  const tplsOf = f => (part.slots.find(x => x.fam === f) || {}).tpls || [];
   const slots = [
-    ...(div ? [{ ...div, f: dv, fs: [dv], n: { min: 1, max: 1 }, repN: 1, shape: '', fixed: false, swapped: 0 }] : []),
-    ...C.sheets.map(sh => ({ fam: sh.f, f: sh.f, fs: [sh.f], n: { min: 1, max: 1 }, repN: 1, tpls: part.tpls, roles: [sh.label], by: '', shape: '', fixed: false, swapped: 0,
-      role: sh.label, zero: !!sh.zero, sector: C.id, group: sh.group || 'know', meta: book.meta(sh.f),
-      // 경쟁 우위 장(group compete): 삼성 칸은 앱 자료의 실제 값(제품 · 솔루션 · 스펙 · 공식 도입사례), 경쟁사 칸은 예시 · 00 — 조사한 내용으로 바꾼다
-      content: sh.group === 'compete' ? '삼성 칸은 실제 제품 · 스펙 · 도입사례 — 경쟁사 칸은 조사한 내용으로 작성자가 채움'
-        : sh.zero ? '고객사마다 바뀜 — 항목 이름은 그대로 두고 숫자(00)와 글을 작성자가 채움' : '고객사마다 바뀜 — 항목 이름은 그대로 두고 표시와 글을 작성자가 채움' })),
+    ...(div ? [{ ...div, n: { min: 1, max: 1 }, repN: 1, fixed: false, swapped: 0 }] : []),
+    ...list.map(sh => ({ fam: sh.f, f: sh.f, fs: [sh.f], n: { min: 1, max: 1 }, repN: 1, tpls: tplsOf(sh.f), roles: [sh.label], by: '', shape: '', fixed: false, swapped: 0,
+      role: sh.label, kind: sh.kind, group: sh.group, ov: sh.ov, zero: sh.zero, sector: C.id,
+      ...(sh.zero ? ZERO[sh.group] || {} : {}),
+      inSets: book.sets.filter(s => s.kinds.includes(sh.kind)).map(s => s.name),
+      content: sh.group === '업종 트렌드' ? '업종마다 바뀜 — 실제 제안서에서는 시장 조사로 찾은 근거로 채움'
+        : sh.group === '경쟁사 비교' ? '삼성 칸은 실제 제품 · 솔루션 — 경쟁사 칸은 조사한 내용으로 채움'
+          : '고객사마다 바뀜' })),
   ].map((x, i) => ({ ...x, step: i + 1 }));
-  return { ...part, goal: C.goal, slots, sheets: { min: slots.length, max: slots.length },
-    cluster: { id: C.id, name: C.name, cust: C.cust, goal: C.goal, verticals: C.verticals.map(v => ({ id: v, nm: names[v] || v })) } };
+  const labelOf = Object.fromEntries(list.map(sh => [sh.kind, sh.label]));
+  const sets = book.sets.map(s => ({ id: s.id, name: s.name, when: s.when, steps: s.kinds.map(k => ({ kind: k, label: labelOf[k] || k })) }));
+  return { ...part, slots, sets, sheets: { min: div ? 2 : 1, max: slots.length },
+    cluster: { id: C.id, name: C.name, vid: C.vid, verticals: C.verticals.map(v => ({ id: v, nm: names[v] || v })) } };
+}
+
+/**
+ * 미리보기 HTML 에 그 업종의 내용(ov)을 얹는다 — 글 칸(data-tb) · 그림 칸(data-img). 자리표시 [00] 은 00 으로 보인다.
+ *   urlOf(주소): 사진 주소 → 화면이 불러올 주소. DOMParser 가 있는 곳(브라우저)에서만 부른다.
+ */
+export function fillPreview(html, ov, urlOf) {
+  if (!ov) return html;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const [i, v] of Object.entries(ov.t || {})) {
+    const el = doc.querySelector(`[data-tb="${i}"]`); if (!el || v == null) continue;
+    el.textContent = String(typeof v === 'object' ? String(v.html || '').replace(/<[^>]+>/g, '') : v).replace(/\[(0+)\]/g, '$1');
+  }
+  for (const [i, v] of Object.entries(ov.img || {})) {
+    const src = srcOf(v); if (!src) continue;
+    const box = doc.querySelector(`[data-img="${i}"]`); const img = box && (box.tagName === 'IMG' ? box : box.querySelector('img'));
+    if (img) { img.setAttribute('src', urlOf(src)); img.removeAttribute('data-fill'); }
+  }
+  // 장이 처음부터 갖고 있는 자리표시(조립기가 채우지 않는 칸 — 연평균 성장률 [00]% …)도 00 으로
+  for (const el of doc.querySelectorAll('[data-tb]')) if (!el.children.length && /\[0+\]/.test(el.textContent)) el.textContent = el.textContent.replace(/\[(0+)\]/g, '$1');
+  doc.body.setAttribute('data-lpx-numbers', '00'); // 숫자 00 고치기(zeroNumbers)가 다시 손대지 않게 — 연도 · 차례 번호까지 00 이 되지 않는다
+  return '<!doctype html>' + doc.documentElement.outerHTML;
 }

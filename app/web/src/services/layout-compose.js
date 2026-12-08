@@ -53,7 +53,7 @@ export function tocsFor(t, p) {
 // look: 관리자가 직접 만든 파트의 색 · 아이콘, 아니면 파트 색(part_colors.js — 버블마다 다른 색이 흐름 앞에서 뒤로 흐른다)
 export const flowOf = (t, p, short) => tocsFor(t, p).map((k) => ({ key: k, type: TOCS[k].type, name: partLabel(k, short), look: partLook(k, TOCS[k].look) }));
 /** 관리자가 켜 둔 구성 — 전체 구성 보기 · 구성 생성하기가 쓴다(add-on 변형 · 끈 구성 제외) */
-export const allTemplates = () => TOC_TEMPLATES.filter((t) => !t.base && !t.off);
+export const allTemplates = () => TOC_TEMPLATES.filter((t) => !t.off);
 /** 구성 생성하기 — 관리자 구성마다 지금 연결한 DSS 에 맞춰 DSS 파트를 뺀 구성(관리자 순서 그대로) */
 export function generatedTemplates(p) {
   const lack = dssLacking(p);
@@ -335,7 +335,7 @@ export async function useTemplateSlides(pid, partId) {
 /** 그 파트를 담은 구성 — 이 제안서의 구성에 있으면 그 구성, 없으면 켜 둔 관리자 구성 → 끈 구성 순서 */
 export function templateFor(p, key) {
   const cur = p.layoutPlan && tplOf(p.layoutPlan.tpl);
-  const list = [...TOC_TEMPLATES.filter((t) => !t.base && !t.off), ...TOC_TEMPLATES.filter((t) => !t.base && t.off)];
+  const list = [...TOC_TEMPLATES.filter((t) => !t.off), ...TOC_TEMPLATES.filter((t) => t.off)];
   const hit = cur && cur.tocs.includes(key) ? cur : list.find((t) => t.tocs.includes(key));
   if (!hit) return null;
   // 서비스 제안은 갈래(케어 · 구독)가 지금 고른 DSS 를 따른다(2026-11-17) — 그 구성의 관리자 구성에서 지금 DSS 로 다시 고른 변형

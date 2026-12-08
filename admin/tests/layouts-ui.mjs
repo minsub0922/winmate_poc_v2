@@ -32,11 +32,12 @@ try {
   const clickAt = async loc => { await loc.evaluate(el => el.scrollIntoView({ block: 'center' })); const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }; // 카드 글 위를 눌러도(덮은 버튼이 받는다) 열린다
   const save = async () => { await page.getByRole('button', { name: '저장', exact: true }).click(); await page.getByText('레이아웃 구성을 저장했습니다.', { exact: false }).waitFor(); };
 
-  // 추천 구성은 전체 파트 목록의 파트만으로 다시 짰다(2026-11-16) — 8종 + 자동 변형 1종. 투자 효과형 · 경쟁 비교형 · 요구사항 대응형 · 구독 전환은 은퇴(목록에 없다)
+  // 추천 구성은 전체 파트 목록의 파트만으로 짠다(2026-11-16) — 10종. 다른 구성에 구독 파트를 더한 변형 · 은퇴한 구성(투자 효과형 · 경쟁 비교형 · 요구사항 대응형 · 구독 전환)은 없다(2026-12-01 삭제)
   // 기본 제안 · 상세 제안(2026-11-16)이 맨 위 — 코드 기본값에서는 모두 켜져 있고 기본 구성은 표준 제안서(실서버는 운영 값으로 기본 제안 · 상세 제안만 켰다)
-  await step('구성 목록 — 추천 구성 10 · 자동 변형 1 · 코드 기본값의 기본 구성은 표준 제안서', async () => {
+  await step('구성 목록 — 추천 구성 10 · 자동 변형 없음 · 코드 기본값의 기본 구성은 표준 제안서', async () => {
     assert.deepEqual(await ids(), ['basic', 'detail', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
     assert.equal(await page.locator('.lp-row').count(), 11);
+    assert.equal(await page.getByRole('heading', { name: /자동으로 쓰이는 변형/ }).count(), 0);
     assert.deepEqual(await row('detail').locator('.lp-pf-name').allInnerTexts(), ['제안 개요', '시장 분석 (MI)', '가치 제안 (VP)', '고객/공간 시나리오', '유관 사례', 'Why Samsung', '제품 스펙']); // 2026-11-17: 제품 · 솔루션 · 서비스 제안 대신 고객/공간 시나리오
     assert.match(await row('detail').locator('.lp-meta').innerText(), /목차 7/);
     assert.deepEqual(await row('basic').locator('.lp-pf-name').allInnerTexts(), ['제안 개요', '가치 제안 (VP)', '제품 제안', '솔루션 제안', '서비스 제안', '유관 사례', '제품 스펙']); // 구독 상품 제안은 서비스 제안의 갈래
@@ -259,7 +260,7 @@ try {
     await app.goto(base + '/?toc=none');
     await app.locator('.tocc').first().waitFor({ timeout: 60000 });
     const names = await app.locator('.tocc .tocc-nm').allInnerTexts();
-    assert.equal(names.length, 10); // 11(추천 구성 10 + 자동 변형 1) - 꺼진 과제 해결형
+    assert.equal(names.length, 9); // 추천 구성 10 - 꺼진 과제 해결형
     assert.equal(names.includes('과제 해결형 제안서'), false);
     assert.deepEqual(names.slice(5, 7), ['구축형 제안서 (사양)', '공간 가치형 제안서 확장형']);
     for (const gone of ['투자 효과형 제안서', '경쟁 비교형 제안서', '요구사항 대응형 제안서', '구독 전환 제안서']) assert.equal(names.includes(gone), false, gone);

@@ -63,6 +63,7 @@ export const numberOnly = (text) => hasPlaceholder(text) && stripPlaceholders(te
 const BOM = Object.fromEntries([3, 4, 5, 6, 7, 8].map((n) => ['L_TOC_BOM' + n, ['L_TOC_SPEC', 'L_TOC_PFEAT']]));
 export const ALTERNATIVE_LAYOUTS = {
   L_TOC_UAPROF: ['L_TOC_UAPAIN'],   // 고객사 현황 지표 → 고객 과제
+  L_TOC_UAREGION: ['L_TOC_UAPAIN'], // 사업장 지역 분석(권역별 수) → 고객 과제
   L_TOC_KPI: ['L_TOC_VP3'],         // 전후 비교 숫자 → 가치 세 가지
   L_TOC_TRLINE: ['L_TOC_TRKEY'], L_TOC_TRSHARE: ['L_TOC_TRKEY'], L_TOC_TRSTAT: ['L_TOC_TRKEY'],   // 시장 수치 → 키워드
   ...BOM,                           // 수량표 → 제품 사양 · 제품 가치

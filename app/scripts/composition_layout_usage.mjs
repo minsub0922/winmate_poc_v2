@@ -18,8 +18,8 @@ export async function compositionLayoutUsage(root) {
   await M.toc.loadTocContent();
   const refs = new Map();
   const add = (f, source) => { if (f) { if (!refs.has(f)) refs.set(f, new Set()); refs.get(f).add(source); } };
-  for (const t of M.toc.TOC_TEMPLATES) for (const v of M.toc.tocVerticals()) for (const addons of [[], ['sub']]) {
-    const s = M.toc.ensureTocScenario(t.id, v.id, { addons });
+  for (const t of M.toc.TOC_TEMPLATES) for (const v of M.toc.tocVerticals()) {
+    const s = M.toc.ensureTocScenario(t.id, v.id);
     if (!s) throw new Error(`Cannot inspect composition ${t.id}/${v.id}`);
     for (const group of s.flow) for (const sheet of group.slides) add(sheet.f, t.id);
   }
@@ -28,7 +28,8 @@ export async function compositionLayoutUsage(root) {
     for (const variant of slot.variants || []) add(variant.f, 'part:' + p.key);
   }
   for (const s of read('admin/web/src/overview-sheets.json').sheets) add(s.layout, 'part:overview');
-  for (const f of Object.keys(read('admin/web/src/ua-catalog.json').layouts)) add(f, 'part:ua');
+  // 시장 분석(MI)은 정해진 흐름 없이 골라 쓰는 파트 — 어느 구성도 고르지 않은 장(사업장 지역 분석 …)까지 그 파트의 장이다
+  for (const x of M.toc.tocUaSheets(M.toc.tocVerticals()[0].id)) add(x.f, 'part:ua');
   for (const [name, part] of [['space-sheets', 'space'], ['spec-sheets', 'pspec']])
     for (const s of read(`admin/web/src/${name}.json`).sheets) add(s.f, 'part:' + part);
   // Capacity variants are required even when today's example decks don't reach that size.

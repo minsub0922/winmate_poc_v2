@@ -3,12 +3,16 @@
 //   고객 요구사항 버블 = req(자유형식 · 입력 폼: 키맨별 요구) · 제품 · 솔루션 매칭 버블 = ctx · 목차 버블 = flow 의 단계(단계 하나 = 버블 하나)
 //   레이아웃 = 단계의 장 + 채운 값(scenario_fills.js) + 배경 테마(scenario_bg.js). 표지만 든 단계는 숨은 표지 목차(data.js normalizeCovers).
 // 키맨 · 목차 유형 · 내용은 scenario_story.js(STORY). 거기에 없는 시나리오는 flow · audience · criteria 로 만든다.
+// 목차 버블은 관리자 파트다(2026-12-01) — 단계의 toc(관리자 파트 키)가 있으면 이름 · 유형은 관리자 「전체 파트」의 것이고, 활용하기로 만든 제안서의 목차도
+//   그 파트로 놓인다(part.agent.toc — 목차 추가 · 옮기기 · 내용 고정 규칙이 구성으로 만든 제안서와 같게 적용된다).
 import { SC, STRATEGIES } from './scenarios.js';
 import { fillOf, FILL_CUSTOMER } from './scenario_fills.js';
 import { bgOfSlide, bgTheme } from './scenario_bg.js';
 import { STORY } from './scenario_story.js';
 import { PARTS } from '../proposals/parts.js';
 import { L, normalizeCovers } from '../../services/catalog.js';
+import { TOCS } from './toc_templates.js';
+import { partLabel } from './part_catalog.js';
 
 /** a slide's values in this scenario — scenarios with a background theme give every slide its own photo */
 export const ovOf = (id, k, f) => { const ov = fillOf(id, k, f); const bg = k===0&&SC[id]?.coverRevision?null:bgOfSlide(id, k); return bg ? { ...ov, bg } : ov; };
@@ -43,9 +47,13 @@ export function storyboardOf(s, mk) {
   const id = mk || { pid: (i) => s.id + '-p' + i, kid: (i) => s.id + '-k' + i, lid: (k) => s.id + '-l' + k };
   const strat = STRATEGIES[s.strategy];
   const t = (x) => [{ t: x }];
-  let k = 0;
+  let k = 0; let ti = -1;
+  // 관리자 파트로 놓인 단계 — 이름 · 유형은 관리자 목록의 것, agent.toc 로 그 파트임을 남긴다(source 'sample': 구성으로 새로 채우는 목차가 아니라 이미 채운 샘플)
+  const admin = (g) => { if (!g.toc || !TOCS[g.toc]) return null; ti += 1;
+    return { name: partLabel(g.toc), type: TOCS[g.toc].type, goal: TOCS[g.toc].goal || g.goal, agent: { source: 'sample', tpl: s.toc || (s.std ? 'std' : null), vertical: s.tocV || (s.vs && s.vs.id) || null, toc: g.toc, ti } }; };
   const parts = s.flow.map((g, i) => ({
     id: id.pid(i), type: partTypeOf(g, s.id), name: g.name, goal: g.goal, items: itemsOf(g, s.id), form: 'list', text: '', done: true,
+    ...(admin(g) || {}),
     ...(g.deck ? { deck: true, type: 'cover', name: '표지' } : {}), // 표지 + 목차 장 — 숨은 표지 목차(버블 없음)
     layouts: g.slides.map((x) => {
       const ov = ovOf(s.id, k, x.f); const n = Object.keys(ov.t).length + Object.keys(ov.img).length;

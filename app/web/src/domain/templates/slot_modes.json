@@ -853,6 +853,7 @@
 "L_TOC_TRSTAT":{"section":[0],"lock":"ai"},
 "L_TOC_UAPAIN":{"section":[0],"fixed":[2,5,8],"lock":"ai"},
 "L_TOC_UAPROF":{"section":[0],"img":{"fixed":[1,2,3,4]},"lock":"ai"},
+"L_TOC_UAREGION":{"section":[0],"fixed":[2,4,6,8,10,12,17,20],"lock":"ai"},
 "L_TOC_VP3":{"section":[0,3,7,11],"lock":"ai"},
 "L_TO_A":{"section":[0],"fixed":[13,24,25,26,29,33,37,41],"lock":"ai"},
 "L_TO_B":{"section":[0],"fixed":[3,5,15,17,18,27,29,39,41,42,43,44,45,46],"lock":"ai"},

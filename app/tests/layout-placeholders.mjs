@@ -82,4 +82,9 @@ assert.deepEqual(pick('L_UNKNOWN'), []);
 // 값 칸이 모두 비면 함께 비울 이름표 칸(목차 템플릿의 칸 이름)
 assert.deepEqual(VALUE_LABELS.L_TOC_TCO, [{ label: 'tl', values: ['tv0', 'tv1', 'tv2'] }]);
 for (const [from, list] of Object.entries(ALTERNATIVE_LAYOUTS)) { assert(Array.isArray(list)); assert(!list.includes(from)); }
+// 숫자가 본문인 시장 분석 장 둘(현황 지표 · 사업장 지역 분석)은 숫자를 채우지 못하면 과제 장으로 — 서버 구성기의 표(composer/placeholders.py)와 같다
+assert.deepEqual([ALTERNATIVE_LAYOUTS.L_TOC_UAPROF, ALTERNATIVE_LAYOUTS.L_TOC_UAREGION], [['L_TOC_UAPAIN'], ['L_TOC_UAPAIN']]);
+assert.equal(ALTERNATIVE_LAYOUTS.L_TOC_UAPAIN, undefined, '과제 장은 숫자가 없어도 선다 — 바꿀 레이아웃이 없다');
+// 기대 효과 · 실행 계획 파트의 장(2026-12-01 에 더했다가 2026-12-02 에 없앴다)에는 규칙이 남아 있지 않다
+for (const f of ['L_TOC_EFFECT3', 'L_TOC_STEPS4']) { assert.equal(ALTERNATIVE_LAYOUTS[f], undefined, f); assert.equal(VALUE_LABELS[f], undefined, f); }
 console.log('PASS a sheet whose figures cannot be filled is replaced by a sheet that needs none — once per deck, same family, same industry');

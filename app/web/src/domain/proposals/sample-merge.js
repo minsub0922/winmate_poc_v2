@@ -300,3 +300,18 @@ export function maskUnstatedScale(text, stated) {
     return stated.has(scaleClass(unit) + ':' + n.replace(/,/g, '')) ? hit : '[00]' + unit;
   });
 }
+
+// ---------------------------------------------------------------- 고객 숫자 칸: 요구사항이 말하지 않은 숫자는 남기지 않는다
+// 시장 분석(MI)의 현황 지표 · 사업장 지역 분석 · 과제 장은 숫자를 한 칸에 따로 둔다(단위는 옆 칸 — '320' | '곳'). 그 칸의 숫자는 제품 사양이 아니라
+// 그 고객의 사실이라, 샘플 고객의 값이 남으면 틀린 제안서가 된다. 단위가 옆 칸에 있어 위의 규모 수치 안전망이 보지 못하므로 칸을 정해 따로 본다
+// (어느 칸인지는 toc_templates.js customerFigureCells). 서버가 고쳐 쓴 뒤에도 남은 숫자 가운데 요구사항 글에 없는 것은 걷어 낸다.
+/** 요구사항 글에 적힌 숫자들 — Set('320' · '50' · '4.5') */
+export function statedNumbers(requirementText) {
+  return new Set((String(requirementText || '').match(/\d[\d,]*(?:\.\d+)?/g) || []).map((n) => n.replace(/,/g, '')));
+}
+/** 고객 숫자 칸의 글 — 요구사항(numbers)이 말하지 않은 숫자가 들어 있으면 '[00]'(알 수 없음 — settleUnknown 이 비운다), 아니면 같은 글 */
+export function maskUnstatedFigure(text, numbers) {
+  const source = String(text || '');
+  const found = source.match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  return found.length && !found.every((n) => numbers.has(n.replace(/,/g, ''))) ? '[00]' : source;
+}

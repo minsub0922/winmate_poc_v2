@@ -8,7 +8,7 @@
 - `app/web/src/domain/simulation/profile.js`와 `score.js`: preset 생성과 비슷한 시나리오 추천.
 - 제작 이력: `build/sb/{plan,apply,check}.mjs`, `build/bs/{README,GUIDE}.md`, `build/sol/README.md`, `build/v25/README.md` 및 원본 source/명세.
 
-현재 앱은 107개 시나리오·STORY·fills를 갖는다(고객별 bs01~bs20 · 버티컬 bs_v_* · 어카운트 bs_account_* · 업종별 표준 제안서 bs_std_* 44). 표준 제안서는 버티컬마다 하나(`bs_std_<버티컬 id>`)이고 목차 6장(Overview · AI 업종 · 공간별 제안 · 솔루션 · 도입사례 · Why Samsung)과 장 구성이 같으며 업종마다 내용 · 공간 수 · 솔루션 수만 다르다. 생성기는 `app/scripts/vertical_standard/`(README에 순서), 결과는 `standard_vertical_scenarios.json` · `vertical_std_layouts.js` · `public/assets/vertical-std/`. 예전 표준 `bs21`(37장) · `bs22`(15장)와 업종 표준 20종은 지웠다. 이전 v25 생성기/README의 25개 덱 수를 현재 앱 상태로 착각하지 않는다. 과거 스크립트는 루트 src나 dist를 변경할 수 있으므로 app용 출력과 실제 import를 확인한다.
+현재 앱은 74개 시나리오·STORY·fills를 갖는다(업종별 표준 제안서 bs_std_* 44 + 관리자 구성으로 조립한 샘플 30 — 고객 제안 bs01~bs20 가운데 18 · 어카운트 bs_account_* 3 · 구독 bs_sub_* 9). 표준 제안서는 버티컬마다 하나(`bs_std_<버티컬 id>`)이고 목차 6장(Overview · AI 업종 · 공간별 제안 · 솔루션 · 도입사례 · Why Samsung)과 장 구성이 같으며 업종마다 내용 · 공간 수 · 솔루션 수만 다르다. 생성기는 `app/scripts/vertical_standard/`(README에 순서), 결과는 `standard_vertical_scenarios.json` · `vertical_std_layouts.js` · `public/assets/vertical-std/`. 예전 표준 `bs21`(37장) · `bs22`(15장)와 업종 표준 20종은 지웠다. 이전 v25 생성기/README의 25개 덱 수를 현재 앱 상태로 착각하지 않는다. 과거 스크립트는 루트 src나 dist를 변경할 수 있으므로 app용 출력과 실제 import를 확인한다.
 
 ## 두 모드
 
@@ -22,7 +22,7 @@
 | 제품/수치 갱신 | 판본과 원문을 기록. 신모델로 치환하려면 근거와 요청 범위 확인 | 현재 DB 사실과 가상 고객 조건으로 정합성 유지 |
 | 검증 | 원본→복원 장별 전체 대응표와 화면 비교 | 스토리 논리·고객 맞춤·최종 ask 달성 가능성 |
 
-고객별 버티컬 시나리오 `bs_v_*` 40종(업종 20개 × 고객 2곳)도 덱을 손으로 고치지 않는다. 내용은 업종마다 `app/data/vertical_proposals/<업종>.json`(표준 제안서에서 온 업종 공통 내용 + 고객 두 곳의 현황 · 수량 · 일정 · 결정 요청)에 있고, `app/scripts/rebuild_vertical_best.py`가 표준 내용 장은 L_VS_*에, 고객 장은 사진 중심 레이아웃에 채워 `vertical_scenarios.json`을 만든다(`--check <업종>` 점검만 · `--only <업종> --out <파일>` 따로 만들기). 같은 문구 · 장면 사진 · 양식의 반복과 "가상 · 예시 · 샘플" 표현은 생성 단계에서 걸러지며, 고객 사실(규모 · 수량 · 일정)은 덱 전체에서 일치해야 한다.
+표준 제안서가 아닌 샘플은 **관리자 「전체 파트」만으로** 짠다(사용자 지시 2026-12-01 — 파트를 손으로 짓지 않는다). 새 샘플은 `app/data/sample_scenarios.json`에 한 항목을 더한다: 관리자 구성 `tid`(`toc_templates.js` `TOC_TEMPLATES` — 요구 유형마다 맞는 구성이 있고, 내용이 없는 파트는 `<구성>~<파트>` 로 뺀다) × 업종 `vid` × 고객 자료(이야기 `title · situation · thesis · ask …` · 키맨(비중 합 100) · 시장 분석 (MI) 흐름 셋 `ua` · 현황 지표 넷 `prof` · 사업장 지역 분석 `region` · 고객 과제 셋 `pains` · 표지 `cover`). `node app/scripts/build_sample_scenarios.mjs`가 덱을 조립한다 — 덱(`sample_scenarios.json`)은 손으로 고치지 않는다. 지금 파트로 담을 수 없는 이야기라면 파트를 짓지 말고 사용자에게 알린다 — **새 파트는 더하지 않는다**(사용자 지시 2026-12-02: 12-01 의 기대 효과 · 실행 계획 파트는 "너무 별로"라 없앴다). 고객 · 핵심 숫자 · 지표 · 사업장 지역은 시장 분석 (MI) 의 장으로 보여 준다: `ua` 에 흐름 셋 이름(`toc_templates.js` `UA_SETS` — 여러 사업장 `site` = 현황 지표 → 사업장 지역 분석 → 과제 · 확산 `spread` = 현황 지표 → 사업장 지역 분석 · 한 사업장 `one` = 현황 지표 → 과제 → 키워드 · 경쟁 입찰 `rival` = 현황 지표 → 기준별 점수 → 차별점 3 · 한 장 `brief` = 현황 지표)이나 장 종류 목록을 적는다. `prof` = [제목, [[지표 이름, 단위, 아이콘, 숫자] × 4]], `region` = { title, label, total, unit, regions(수도권 · 강원 · 충청 · 영남 · 호남 · 제주 여섯 값 — 합이 total), insights 둘 }, `pains` = [과제, 한 줄, 사진(공간 이름 또는 주소), 숫자(셋 모두 있거나 모두 없거나)] × 3. MI 는 제안 초반에 이목을 끄는 장이다 — 한 장에 핵심 이미지 하나와 핵심 숫자 몇 개만 둔다(요소를 늘리지 않는다). 숫자는 고객 자료의 값만 쓰고 자리표시(`[00]`)를 남기지 않는다. 고객 사실(규모 · 수량 · 일정)은 덱 전체에서 일치해야 한다. 예전 고객별 버티컬 시나리오 `bs_v_*` 40종 · `bs11` · `bs18` 은 삭제했다.
 
 업종별 표준 제안서를 고칠 때는 덱을 손으로 고치지 않고 생성기(내용 `content_*.txt` · 레이아웃 `layouts.py` · `sol_layouts.py` · `why_layouts.py`)를 고쳐 44종을 함께 다시 만든다. 예전 `bs21`의 L_AIS_* · `bs22`의 L_SOL_* 레이아웃은 저장본 호환용으로 남아 있을 뿐 현재 덱에는 쓰지 않는다. 표준이 아닌 시나리오를 표준 형식(37장 · Why Samsung 고정 끝맺음)으로 만들지 않는다.
 
@@ -92,6 +92,7 @@ STORY[id] = {
 3. scenario/fills/story/bg·사진 주소를 검증한 후 현재 앱의 기대 건수·Agent KB·관련 테스트를 함께 갱신한다. PoC `standard_scenarios.json`은 별도 규칙 자료다. 새 샘플 버티컬 시나리오 등록과 그 파일 수정을 혼동하지 않는다.
 4. `PRESETS`는 SCENARIOS에서 생성되어 `s.audience.lead`, `s.criteria`, objections, ask, product/solution/case refs를 사용한다. 새 시나리오로 setup과 buildProfile이 생성되는지 확인한다.
 5. 기존 관리자 sample-history는 기존 시나리오 기반 편집본이다. 원본 갱신이 기존 저장 샘플/사용자 제안서를 덮어쓰거나 삭제한 샘플을 다시 넣지 않도록 유지한다.
+6. 샘플을 지우거나 다시 짜면 그 덱에만 쓰이던 사진이 서버 구성기의 사진 풀에서 함께 빠진다(풀은 「샘플 덱에 쓰인 사진」도 재료로 삼는다 — `composer/library.py` `build_images` 6). 실제 제안서의 사진 후보가 줄지 않게, 빠지는 사진은 설명 · 업종과 함께 `app/data/sample_photo_library.json` 에 남긴다(2026-12-01 에 244장 — `app/tests/test_sample_photo_library.py`). 지우기 전 · 후의 `library.json` `images` 를 견줘 확인한다.
 
 ## 확인할 결과
 

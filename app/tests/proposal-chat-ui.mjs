@@ -64,7 +64,7 @@ function summaryResult(body) {
   const point = (text, kind = 'fact') => ({ text, kind, refs: [{ source_id: source.id, quote, start: 0, end: quote.length }] });
   const summary = { overview: point('전국 매장의 메뉴판을 디지털 메뉴보드로 바꾸고 본사에서 한 번에 운영하려는 제안입니다.'),
     ...Object.fromEntries(['background', 'goals', 'requirements', 'constraints', 'stakeholders', 'decision_criteria', 'risks', 'questions', 'strategy'].map((k) => [k, []])) };
-  summary.requirements = [point('본사에서 메뉴 · 가격을 한 번에 변경'), point('매장 50곳에 메뉴보드 설치'), point('드라이브스루 매장 없음'), point('넷째 요구')];
+  summary.requirements = [point('본사에서 메뉴 · 가격을 한 번에 변경'), point('매장 50곳에 메뉴보드 설치'), point('무인 운영 매장 없음'), point('넷째 요구')];
   summary.goals = [point('메뉴 교체 시간 단축')];
   return { version: 1, source_key: body.source_key, summary, sources: body.sources.map(({ id, label, kind, partial }) => ({ id, label, kind, partial })), coverage: { complete: true }, llm: llmOk };
 }
@@ -172,17 +172,18 @@ async function api(route) {
     return route.fulfill({ json: { mode: 'real', branch: 'decision', model: 'test', data: { order: body.candidates.slice(0, body.count).map((c, i) => ({ id: c.id, reason: i ? '관련도 2.0/3 · 확신 64%' : '메뉴보드 전환 요구와 같은 상황' })) } } });
   }
   if (url.pathname === '/api/proposal-chat/sample-plan') {
-    // 쓸 수 없는 장의 후보 — 드라이브스루를 말하는 장 모두(그 가운데 드라이브스루만 다루는 장인지는 sample-patch 가 확인한다)
+    // 쓸 수 없는 장의 후보 — 무인 운영을 말하는 장 모두(그 가운데 무인 운영만 다루는 장인지는 sample-patch 가 확인한다)
     const body = json(); seen.samplePlan.push(body); await gate('samplePlan');
-    return route.fulfill({ json: { mode: 'real', branch: 'decision', model: 'test', data: { update: body.sheets.filter((s) => /드라이브스루|DT/.test(s.text)).map((s) => ({ id: s.id, reason: '요구사항이 제외한 대상일 가능성 80%' })) } } });
+    return route.fulfill({ json: { mode: 'real', branch: 'decision', model: 'test', data: { update: body.sheets.filter((s) => /무인/.test(s.text)).map((s) => ({ id: s.id, reason: '요구사항이 제외한 대상일 가능성 80%' })) } } });
   }
   if (url.pathname === '/api/proposal-chat/sample-patch') {
-    // 보낸 칸을 모두 판정한다(keep | fix). 세 번째 요청은 실패시킨다 — 화면은 그 묶음을 반으로 나눠 한 번 더 묻는다.
+    // 보낸 칸을 모두 판정한다(keep | fix). 칸이 둘 이상인 첫 묶음은 실패시킨다 — 화면은 그 묶음을 반으로 나눠 한 번 더 묻는다.
+    //   (몇 번째 요청인지로 고르지 않는다 — 샘플 덱의 장 구성이 바뀌면 칸 하나짜리 표지 요청이 걸려 나눠 물을 수 없게 된다)
     const body = json(); seen.samplePatch.push(body);
-    if (seen.samplePatch.length === 3) return route.fulfill({ status: 502, json: { code: 'invalid_output', message: '고칠 내용을 정하지 못했습니다.' } });
+    if (!body.check && !seen.patchFailed && body.cells.length >= 2) { seen.patchFailed = true; return route.fulfill({ status: 502, json: { code: 'invalid_output', message: '고칠 내용을 정하지 못했습니다.' } }); }
     if (body.check) {
-      const only = /DT 매장 앞/.test(body.sheet); // 드라이브스루만 다루는 장
-      return route.fulfill({ json: { mode: 'real', branch: 'llm', model: 'test', data: only ? { cells: [], drop: true, excluded_words: ['드라이브스루', 'DT', '이 장에 없는 말'], unsettled: [] } : { cells: [], drop: false, excluded_words: [], unsettled: [] } } });
+      const only = /무인 운영 존/.test(body.sheet); // 무인 운영만 다루는 장(공간별 제안의 「무인 운영 존」)
+      return route.fulfill({ json: { mode: 'real', branch: 'llm', model: 'test', data: only ? { cells: [], drop: true, excluded_words: ['무인 운영', '무인', '이 장에 없는 말'], unsettled: [] } : { cells: [], drop: false, excluded_words: [], unsettled: [] } } });
     }
     if (patchFree && body.part !== patchFree) await gate('samplePatch');
     const out = body.cells.map((c) => {
@@ -818,7 +819,7 @@ try {
 
   // ---------------------------------------------------------------- 5) 샘플 활용 — 샘플 고객의 것은 남기지 않는다
   await startNew('chat'); await page.locator('.pc').waitFor();
-  await say('C 버거가 전국 50개 매장 메뉴판을 디지털 메뉴보드로 바꾸려 합니다. 드라이브스루 매장은 없습니다. ');
+  await say('C 버거가 전국 50개 매장 메뉴판을 디지털 메뉴보드로 바꾸려 합니다. 무인으로 운영하는 매장은 없습니다. ');
   await page.locator('#pc-ed').pressSequentially('@QM65'); await page.locator('.mmenu .mopt').first().waitFor(); await page.keyboard.press('Enter');
   turnQueue.push({ action: 'brief', reply: '정리할게요.', customer: 'C 버거', title: 'C 버거 디지털 메뉴보드 전환 제안' });
   await send();
@@ -912,28 +913,46 @@ try {
   // 모든 장은 완료 상태로 들어온다 — 다시 채우기로 넘기지 않는다(느리고, 실패하면 샘플 내용이 그대로 남는다)
   assert.deepEqual(p.sampleUse.updated, []);
   assert(drawn.every((x) => x.status === 'done' && ['sample', 'fixed'].includes(x.origin) && ['ready', 'retained'].includes(x.phase)), '모든 장이 완료 상태다: ' + JSON.stringify(drawn.filter((x) => x.status !== 'done').map((x) => x.f)));
-  // 요구사항이 제외한 대상(드라이브스루)만 다루는 장은 빠지고, 다른 장에 남은 그 낱말도 걷어 낸다
-  assert.deepEqual(p.sampleUse.dropped.map((x) => x.f), ['L_PH_SS_FB_D']); assert.equal(drawn.length, sample.sheets - 1); assert.equal(p.sampleUse.total, sample.sheets - 1);
-  assert(!drawn.some((x) => x.f === 'L_PH_SS_FB_D'));
+  // 요구사항이 제외한 대상(무인 운영)만 다루는 장 — 공간별 제안의 「무인 운영 존」 — 은 빠지고, 다른 장에 남은 그 낱말도 걷어 낸다.
+  //   숫자가 본문인 시장 분석 장(사업장 지역 분석 · 현황 지표)은 이 고객의 숫자가 남지 않아 빠진다(요구사항에는 매장 50곳뿐 — 권역별 수 · 지표 넷이 없다).
+  //   과제 장은 숫자 없이도 서므로 남는다
+  assert.deepEqual(p.sampleUse.dropped.map((x) => [x.f, x.reason]), [['L_VS_SPACE', '요구사항이 제외한 대상일 가능성 80%'], ['L_TOC_UAREGION', '고객이 준 숫자가 없음'], ['L_TOC_UAPROF', '고객이 준 숫자가 없음']]);
+  assert.equal(drawn.length, sample.sheets - 3); assert.equal(p.sampleUse.total, sample.sheets - 3);
+  assert.equal(drawn.filter((x) => x.f === 'L_VS_SPACE').length, 4, '공간 장 다섯 가운데 무인 운영 존만 빠진다'); assert(!drawn.some((x) => x.f === 'L_VS_SPACE' && x.cells.some((t) => t === '무인 운영 존')));
   const open = drawn.filter((x) => !x.fixed && !x.cover);
-  assert(!open.some((x) => x.cells.some((t) => /드라이브스루|DT/.test(t))), '제외한 대상의 낱말이 남았다: ' + JSON.stringify(open.flatMap((x) => x.cells.filter((t) => /드라이브스루|DT/.test(t))).slice(0, 4)));
+  assert(!open.some((x) => x.cells.some((t) => /무인/.test(t))), '제외한 대상의 낱말이 남았다: ' + JSON.stringify(open.flatMap((x) => x.cells.filter((t) => /무인/.test(t))).slice(0, 4)));
   // 샘플 고객의 규모 · 수량은 요구사항의 값이 되거나 걷힌다(요구사항이 말하지 않은 대수 · 매장 수는 남지 않는다)
   const scale = open.flatMap((x) => x.cells.flatMap((t) => t.match(/\d[\d,]*\s?(?:개 매장|곳|대)(?![가-힣A-Za-z0-9])/g) || []));
-  assert(scale.length > 0 && scale.every((t) => t === '50개 매장'), '남은 규모 수치: ' + JSON.stringify([...new Set(scale)]));
-  assert(open.some((x) => x.cells.some((t) => t.includes('50개 매장'))));
+  assert(scale.every((t) => t === '50개 매장'), '남은 규모 수치: ' + JSON.stringify([...new Set(scale)]));
+  assert(!allText.includes('320개 매장') && !allText.includes('320곳'), '샘플 고객의 매장 수가 남지 않는다');
+  // 시장 분석(MI)의 고객 숫자 칸 — 값만 든 칸(단위는 옆 칸)에도 샘플 고객(A 커피)의 숫자가 남지 않는다: 현황 지표 320 · 40 · 80 · 14,
+  //   사업장 지역 분석의 권역 수와 합계, 과제의 숫자. 흉내 낸 서버는 「320」 「12%」 같은 칸을 그대로 두라고 답한다 — 화면의 안전망이 걷는다(sample-adapt.js sweep)
+  const SAMPLE_FIGURES = ['320', '40', '80', '14', '172곳', '14곳', '38곳', '61곳', '29곳', '6곳', '9일', '12%', '3.3억 원'];
+  assert(!drawn.some((x) => x.f === 'L_TOC_UAPROF' || x.f === 'L_TOC_UAREGION'), '숫자가 남지 않은 숫자 장은 덱에 없다');
+  const painSheet = drawn.find((x) => x.f === 'L_TOC_UAPAIN'); assert(painSheet, '과제 장은 남는다');
+  assert.deepEqual(painSheet.cells.filter((t) => SAMPLE_FIGURES.includes(t)), [], '과제 장에 남은 샘플 고객의 숫자');
+  assert(drawn.every((x) => !x.cells.some((t) => SAMPLE_FIGURES.slice(0, 4).includes(t) || /^(?:172|38|61|29)곳$/.test(t))), '샘플 고객의 지표 · 권역 수가 어느 장에도 남지 않는다');
+  // 시장 분석 목차에는 (덱의 목차 장 ·) 간지와 과제 장이 남는다 — 본문 장이 하나도 없는 목차를 만들지 않는다
+  assert.deepEqual(p.parts.find((s) => s.layouts.some((x) => x.f === 'L_TOC_UAPAIN')).layouts.map((x) => x.f), ['L_TOC_INDEX7', 'L_VS_DIV_R1', 'L_TOC_UAPAIN']);
   // 바뀐 제품: 이름과 제품 컷
   assert(!open.some((x) => x.cells.some((t) => t.includes(sample.name[overlapping[0]]))), '바뀐 제품의 예전 이름이 남았다');
   const models = await page.evaluate(async ([a, b]) => { const { P } = await import('/src/services/catalog.js'); return [P[a].model, P[b].model]; }, [overlapping[0], mine]);
   assert(!open.some((x) => x.cells.some((t) => t.includes(models[0]))), '바뀐 제품의 예전 모델 코드가 남았다: ' + models[0]);
-  assert(allText.includes(models[1]) || allText.includes(mineName), '새 제품이 글에 나온다');
+  // 조립한 샘플 덱(2026-12-01 부터 관리자 구성으로 조립)은 제품을 제품군 이름으로 적는다(「스마트 사이니지 QMC」) — 바뀐 제품은 제품 컷으로 드러난다:
+  //   그 제품의 컷이 놓인 장(업종 Map)의 사진이 새 제품의 것으로 바뀐다.
+  assert(drawn.some((x) => x.images.includes(mine)), '새 제품의 컷이 놓인 장이 있다');
   assert(!open.some((x) => x.images.includes(overlapping[0])), '예전 제품의 것으로 적힌 사진이 남았다');
+  // 알려진 한계(2026-12-02 확인 · 사용자에게 보고): 제품 스펙 장은 이 흐름에서 다시 만들지 않는다 — 업종 대표 제품의 모델 코드 · 사양이 그대로 남는다.
+  //   고치면(서버의 스펙 파트 조립으로 다시 만들면) 아래 줄을 「새 제품의 모델 코드가 스펙 장에 나온다」로 바꾼다.
+  const specSheet = drawn.find((x) => x.f === 'L_TOC_PSPEC'); assert(specSheet, '제품 스펙 장');
+  assert(!specSheet.cells.some((t) => t.includes(sample.name[overlapping[0]])), '스펙 장에 예전 제품의 이름이 적히지는 않는다(제품군 이름)');
   // 서버에 묻는 방식: 후보를 한 번 고르고(sample-plan), 장마다 칸을 8개 이하로 나눠 묻는다 — 실패한 묶음은 반으로 나눠 다시 묻는다
   const asked = seen.samplePatch.slice(patchesBefore);
   assert.equal(seen.samplePlan.length, 1); assert(seen.samplePlan[0].sample.customer === 'A 커피' && seen.samplePlan[0].requirement.customer === 'C 버거');
   assert(asked.length > 5 && asked.every((b) => ['facts', 'full'].includes(b.scope) && b.requirement.customer === 'C 버거' && b.sample.customer === 'A 커피' && b.sample.names.includes('A 커피')
     && b.cells.length >= 1 && b.cells.length <= 8 && b.cells.every((c) => Number.isInteger(c.i) && c.text && c.max >= [...c.text].length)));
   assert(asked.some((b) => b.scope === 'facts') && asked.some((b) => b.scope === 'full' && b.cells.some((c) => c.must)), '수치는 모든 장에서(facts), 표지의 한 줄은 반드시 다시 쓴다(must)');
-  assert(asked.filter((b) => (b.excluded || []).length).every((b) => JSON.stringify(b.excluded) === '["드라이브스루","DT"]') && asked.some((b) => (b.excluded || []).length), '뺀 장의 낱말은 그 장에 적힌 것만 다른 장에 전한다');
+  assert(asked.filter((b) => (b.excluded || []).length).every((b) => JSON.stringify(b.excluded) === '["무인 운영","무인"]') && asked.some((b) => (b.excluded || []).length), '뺀 장의 낱말은 그 장에 적힌 것만 다른 장에 전한다');
   assert.deepEqual(p.sampleUse.failed, [], '실패한 묶음은 나눠 다시 물어 끝낸다');
   assert(p.sampleUse.patched.length > 3 && p.sampleUse.patched.length < drawn.length);
   // 끝나면: 목차 흐름(모두 완료 — 누르면 그 목차의 장) + 「장표 보기」 답. 바뀐 제품 · 만든 장 같은 다른 요소는 없다

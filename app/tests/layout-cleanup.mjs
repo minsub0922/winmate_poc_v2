@@ -11,12 +11,12 @@ const read = p => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 const plan = read('app/web/src/domain/templates/layout_cleanup_manifest.json');
 const current = await compositionLayoutUsage(root);
 assert.deepEqual(plan.protected, current, 'Composition references changed: audit protection before retiring layouts');
-assert.equal(Object.keys(current).length, 218);
+assert.equal(Object.keys(current).length, 136); // 목록에만 있던 업종 묶음 전용 MI 장 84종을 없애고(2026-12-02) 실제 덱의 MI 장 10종을 지킨다 — 사업장 지역 분석 1 포함
 
 const { configureBootstrap } = await import('../web/src/api/bootstrap.js');
 configureBootstrap({ catalog: read('app/data/catalog.json'), images: read('app/data/images.json'), products: read('app/data/products_db.json'), subscriptions: read('app/data/subscriptions.json') });
 const C = await import('../web/src/services/catalog.js');
-assert.equal(C.LAYOUTS.length, 357);
+assert.equal(C.LAYOUTS.length, 358); // 357 + 사업장 지역 분석 1(2026-12-02)
 for (const [f, item] of Object.entries(plan.removed)) {
   assert.ok(!C.LAYOUTS.some(l => l.f === f), f);
   assert.ok(C.L[f]?.removed, f);
@@ -30,4 +30,5 @@ for (const [canon, group] of Object.entries(C.VARIANTS)) if (active.has(canon))
 const html = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'app/data/runtime/kb/layout_html.json.gz'))));
 const scenarios = read('app/data/runtime/kb/best_scenarios.json').SCENARIOS;
 for (const s of scenarios) for (const g of s.flow) for (const x of g.slides) assert.ok(C.L[x.f] && html[x.f], s.id + ':' + x.f);
-console.log('✓ 218 protected composition sheets, 603 removals, 357 active layouts; all 116 samples retain their original sheets');
+assert.equal(Object.keys(plan.removed).length, 603); assert.equal(scenarios.length, 74);
+console.log('✓ 136 protected composition sheets, 603 removals, 358 active layouts; all 74 samples use sheets the library holds');

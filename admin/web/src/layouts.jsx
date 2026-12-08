@@ -40,7 +40,8 @@ function loadKit() {
     ]).then(async ([toc, scenarios, parts]) => {
       await toc.loadTocContent();
       // 조립한 시나리오(toc_…)가 레지스트리에 올라가기 전에 — 연결할 수 있는 기존 샘플 목록
-      const samples = Object.values(scenarios.SC).filter(s => !s.toc && !/^toc_/.test(s.id));
+      // 연결할 수 있는 샘플 — 샘플 버티컬 시나리오 전부(구성 × 업종으로 조립해 올려 둔 덱 toc_… 은 샘플이 아니다). 조립한 샘플도 구성 id(toc)를 갖는다(2026-12-01)
+      const samples = Object.values(scenarios.SC).filter(s => !/^toc_/.test(s.id));
       return { toc, SC: scenarios.SC, PARTS: parts.PARTS, samples };
     });
     kitPromise.catch(() => { kitPromise = null; });
@@ -67,7 +68,7 @@ function normalize(draft, K) {
   for (const d of defs) {
     const o = draft.items[d.id]; if (!o) continue;
     const T = toc.TPL[d.id]; const out = {};
-    if (o.enabled === false && !T.base) out.enabled = false;
+    if (o.enabled === false) out.enabled = false;
     for (const k of TEXT_FIELDS) { const v = text(o[k]); if (v && v !== d[k]) out[k] = v; }
     const hint = text(o.hint); if (hint && hint !== toc.defaultTemplateHint(T)) out.hint = hint;
     if (Array.isArray(o.related) && !same(o.related, d.related)) out.related = o.related;
@@ -76,7 +77,7 @@ function normalize(draft, K) {
   // 직접 만든 구성 — 글 · 흐름은 구성 정의(templates)에, 끄기만 items 에
   const customIds = Object.keys(draft.templates || {});
   for (const id of customIds) { const o = draft.items[id]; if (o && o.enabled === false) items[id] = { enabled: false }; }
-  const base = [...defs.filter(d => !toc.TPL[d.id].base).map(d => d.id), ...customIds];
+  const base = [...defs.map(d => d.id), ...customIds];
   const listed = (draft.order || []).filter(id => base.includes(id));
   const order = [...listed, ...base.filter(id => !listed.includes(id))];
   const fixed = draft.fixed && draft.fixed !== 'std' && base.includes(draft.fixed) && draft.fixed !== 'prod' && !(items[draft.fixed] && items[draft.fixed].enabled === false) ? draft.fixed : null;
@@ -90,14 +91,14 @@ function buildView(K, draft) {
   const list = toc.TOC_TEMPLATES.map(t => {
     const d = defs[t.id] || { id: t.id, name: t.name, desc: t.desc, related: t.related || [] }; // 직접 만든 구성은 정의가 곧 값
     return { id: t.id, name: t.name, desc: t.desc, hint: toc.templateHint(t), defaultHint: toc.defaultTemplateHint(t), related: [...(t.related || [])],
-      off: !!t.off, base: t.base || null, hue: t.hue || 'slate', tocs: t.tocs, fixed: t.id === state.fixed, canFix: toc.canBeFixedTemplate(t), defaults: d, custom: !!t.custom,
+      off: !!t.off, hue: t.hue || 'slate', tocs: t.tocs, fixed: t.id === state.fixed, canFix: toc.canBeFixedTemplate(t), defaults: d, custom: !!t.custom,
       edited: t.custom ? { name: false, desc: false, hint: false, related: false }
         : { name: t.name !== d.name, desc: t.desc !== d.desc, hint: !!t.hint, related: !same(t.related || [], d.related || []) } };
   });
-  const main = list.filter(x => !x.base);
-  const defaultOrder = [...Object.values(defs).filter(d => !toc.TPL[d.id].base).sort((a, b) => a.index - b.index).map(d => d.id),
+  const main = list;
+  const defaultOrder = [...Object.values(defs).sort((a, b) => a.index - b.index).map(d => d.id),
     ...Object.keys(draft.templates || {}).filter(id => toc.TPL[id] && toc.TPL[id].custom)];
-  return { fixed: state.fixed, list, main, variants: list.filter(x => x.base), orderEdited: !same(main.map(x => x.id), defaultOrder) };
+  return { fixed: state.fixed, list, main, orderEdited: !same(main.map(x => x.id), defaultOrder) };
 }
 const editedCount = x => Object.values(x.edited).filter(Boolean).length;
 
@@ -359,18 +360,17 @@ function SettingsTab({ x, raw, limits, edit, onToggle, onFix }) {
     </div>;
   };
   return <div className="lp-settings">
-    {!x.base && <div className="lp-set-row">
+    <div className="lp-set-row">
       <div><strong>추천에 사용</strong><p>{x.fixed ? '기본 구성은 끌 수 없습니다. 다른 구성을 기본으로 정한 뒤 꺼 주세요.' : '끄면 Storyboard의 추천 구성 · 전체 구성 보기 · 목차 템플릿 목록에서 빠집니다. 이미 이 구성으로 만든 제안서는 그대로입니다.'}</p></div>
       <Toggle checked={!x.off} disabled={x.fixed && !x.off} label={x.name + ' 사용'} onChange={onToggle}/>
-    </div>}
-    {!x.base && <div className="lp-set-row">
+    </div>
+    <div className="lp-set-row">
       <div><strong>기본 구성</strong><p>{x.fixed ? '추천 구성의 첫 칸에 늘 놓이는 구성입니다. (제품만 있고 솔루션이 없는 제안은 제품 제안서가 첫 칸에 놓입니다)' : x.id === 'prod' ? '제품 제안서는 제품만 있고 솔루션이 없는 제안에서만 첫 칸에 놓입니다.' : '추천 구성의 첫 칸에 늘 놓이는 구성으로 정합니다.'}</p></div>
       {x.fixed ? <em className="lp-tag fixed">기본 구성</em> : <Button disabled={!x.canFix} onClick={onFix}>기본으로 정하기</Button>}
-    </div>}
-    {x.base && <p className="lp-note"><Icon name="info" size={14}/>이 구성은 「{x.baseName}」에 ‘구독 상품 제안’ 파트만 더한 변형입니다. 고객 요구에 구독 · 렌탈 · 월 납부가 있으면 자동으로 쓰이므로 따로 끄거나 순서를 바꾸지 않습니다 — 「{x.baseName}」을 끄면 함께 빠집니다.</p>}
+    </div>
     {field('name', '이름', '추천 카드와 전체 구성 보기에 보이는 이름입니다.')}
     {field('desc', '설명', '카드 설명이자, 추천 모델이 구성을 고를 때 읽는 설명입니다.', true)}
-    {!x.base && field('hint', '맞는 상황', '추천 모델에게 주는 문구입니다. 비워 두면 기본 문구를 씁니다.', true)}
+    {field('hint', '맞는 상황', '추천 모델에게 주는 문구입니다. 비워 두면 기본 문구를 씁니다.', true)}
   </div>;
 }
 
@@ -538,7 +538,7 @@ export function LayoutsPage() {
   // 목록의 '레이아웃 n장' — 대표 업종 덱의 장 수(구조는 운영 값과 상관없이 같다)
   const sizes = useMemo(() => { if (!K || !view) return {}; const out = {}; for (const t of K.toc.TOC_TEMPLATES) { const d = deckOf(K, t.id, DEMO_V); out[t.id] = d ? d.total : null; } return out; }, [K, view]); // 직접 만든 구성이 바뀌면 다시
   const pageRef = useRef(null);
-  useEvenSlots(pageRef, view ? Math.max(0, ...[...view.main, ...view.variants].map(x => x.tocs.length)) : 0, view);
+  useEvenSlots(pageRef, view ? Math.max(0, ...view.main.map(x => x.tocs.length)) : 0, view);
   if (error) return <ErrorBox error={error} retry={() => setAttempt(n => n + 1)}/>;
   if (!view) return <Loading/>;
 
@@ -616,12 +616,8 @@ export function LayoutsPage() {
         onMove={dir => move(x.id, dir)} onToggle={on => toggle(x.id, on)} onFix={() => fix(x.id)} onOpen={() => setOpen({ id: x.id })}
         {...(x.custom ? { onEdit: () => setBuilder({ id: x.id }), onDelete: () => deleteTemplate(x.id) } : {})}/>)}</div>
     </section>
-    {view.variants.length > 0 && <section className="section-block">
-      <div className="section-heading"><div><h2>자동으로 쓰이는 변형 <span className="count-label">{view.variants.length}</span></h2><p>다른 구성에 ‘구독 상품 제안’ 파트만 더한 구성입니다. 고객 요구에 구독 · 렌탈 · 월 납부가 있으면 자동으로 쓰이며, 글과 연결 샘플만 바꿀 수 있습니다.</p></div></div>
-      <div className="lp-rows">{view.variants.map((x, i) => <Row key={x.id} K={K} x={x} index={i} count={view.variants.length} layouts={sizes[x.id]} onOpen={() => setOpen({ id: x.id })}/>)}</div>
-    </section>}
     <div className="info-strip"><Icon name="info" size={17}/><p>여기서 바꾼 값은 관리 DB가 아니라 실제 앱에 반영됩니다. 저장한 뒤 사용자가 앱을 새로 열면 적용되고, 이미 받은 추천은 다시 받습니다. 목차 흐름과 장 구조는 코드(목차 템플릿)에서 정해집니다.</p></div>
-    {current && <Detail key={current.id} K={K} x={{ ...current, baseName: current.base ? (view.list.find(o => o.id === current.base) || {}).name : '' }} raw={(current.custom ? draft.templates[current.id] : draft.items[current.id]) || {}} limits={server.limits} dirty={dirty} initialTab={open.tab}
+    {current && <Detail key={current.id} K={K} x={current} raw={(current.custom ? draft.templates[current.id] : draft.items[current.id]) || {}} limits={server.limits} dirty={dirty} initialTab={open.tab}
       edit={patch => (current.custom ? editTemplate(current.id, patch) : edit(current.id, patch))} onToggle={on => toggle(current.id, on)} onFix={() => fix(current.id)} close={() => setOpen(null)}
       unsaved={current.custom && !(saved.templates || {})[current.id]} onEditFlow={current.custom ? () => { setOpen(null); setBuilder({ id: current.id }); } : null}/>}
     {builder && <CompositionBuilder K={K} parts={draft.parts || {}} initial={builder.id ? { id: builder.id, ...draft.templates[builder.id] } : null}

@@ -20,11 +20,7 @@ SPECS = (
     ('app/data/catalog.json', 'solutions[].with[]', 'product'),
     ('app/web/src/domain/templates/*scenarios.json', 'scenarios[].products[]', 'product'),
     ('app/web/src/domain/templates/*scenarios.json', 'scenarios[].solutions[]', 'solution'),
-    ('app/data/vertical_proposals/*.json', 'customers[].products[]', 'product'), ('app/data/vertical_proposals/*.json', 'customers[].spaces.items[].pid', 'product'),
-    ('app/data/vertical_proposals/*.json', 'products[].pid', 'product'), ('app/data/vertical_proposals/*.json', 'customers[].solutions[]', 'solution'),
-    ('app/data/vertical_proposals/*.json', 'solution.sid', 'solution'),
     ('app/data/vertical_proposal_briefs.json', '*.scenarios[].products[]', 'product'), ('app/data/vertical_proposal_briefs.json', '*.scenarios[].solutions[]', 'solution'),
-    ('app/data/account_case_briefs.json', '*.products[]', 'product'), ('app/data/account_case_briefs.json', '*.solutions[]', 'solution'),
     ('app/data/vertical_space_solution.json', 'verticals[].spaces[].solutions[].solution', 'vss'),
     ('app/web/src/domain/templates/toc_content.json', 'v.*.jr[].sol[].s', 'vss'), ('app/web/src/domain/templates/toc_content.json', 'v.*.pp.pid', 'product'),
     ('app/data/subscriptions.json', 'categories[].products[]', 'product'), ('app/data/subscriptions.json', 'categories[].rep.product', 'product'),
@@ -150,10 +146,6 @@ def check(repo):
             bad = sorted({v for v in extract(cache[rel], path) if v not in known[kind]})
             if bad:
                 add('deleted-ref' if any(v in T for v in bad) else 'unknown-ref', rel, f"{path} 가 없는 {'제품' if kind == 'product' else '솔루션'}을 가리킴: {', '.join(bad[:6])}", ids=bad)
-    for rel in [f for f in repo.files() if f.startswith('app/data/vertical_proposals/')]:
-        for kind, ident in re.findall(r'"(product|solution):([A-Za-z0-9_]+)"', repo.text(rel)):
-            if ident not in known[kind]:
-                add('unknown-ref', rel, f'{kind}:{ident} 가 가리키는 항목이 없음', ids=[ident])
 
     # ── 남은 글 · 사진 ──
     if T:

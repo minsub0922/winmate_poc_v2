@@ -1,22 +1,22 @@
-// 목차 템플릿 — 목차(= Storyboard 버블) 흐름이 정해진 제안서 양식과, 업종마다 그 양식으로 조립한 시나리오.
-// 표준 제안서는 업종별 표준 제안서 44종(bs_std_<업종>, standard_vertical_scenarios.json)을 그대로 쓴다.
-// 다른 템플릿도 표준 제안서와 이름이 같은 목차(Overview · AI {업종} · 공간별 제안 · {업종} 솔루션 · 도입사례 · Why Samsung)는
-// 그 업종 표준 제안서의 장(L_VS_*)을 그대로 옮기고 장 번호 · 간지 쪽 · 덱 이름만 바꾼다.
-// 표준에 없는 목차(당사의 이해 · 핵심 기술 · 공간별 가치 제안 · 실행 계획 …)는 L_TOC_* 장이고, 모든 목차는 표준과 같은 간지(L_VS_DIV_R*)로 연다.
-// 같은 템플릿이면 장(레이아웃)은 같고, 업종마다 내용과 같은 장을 쓰는 횟수만 다르다(공간 수 · 여정 수 · 솔루션 수).
-// 추천 구성(TOC_TEMPLATES)은 관리자 「전체 파트」 목록에 있는 파트만 쓴다(사용자 지시 2026-11-16) — Overview · 당사의 이해 · AI {업종}(3 Value Props) · 공간별 제안 ·
-//   공간별 가치 제안 · {업종} 솔루션 · 도입사례 · Why Samsung · 유관사례 · Spec · 구독 솔루션.
-//   Spec 은 모든 구성의 맨 끝에 고정으로 들어간다(사용자 지시 2026-11-16 — 표준 제안서도). 그래서 표준 제안서도 업종 표준 제안서(bs_std_<업종>)를 그대로 쓰지 않고
-//   그 장을 옮겨 조립한다(표지는 그대로 · keepCover). 업종 표준 제안서 44종은 샘플 시나리오로 그대로 남는다.
-//   목록에서 뺀 목차(제안 요약 · 기대 효과 · 비용 · 구매 …)와 그 목차로만 서던 구성(투자 효과형 · 경쟁 비교형 · 요구사항 대응형)은 은퇴 — 이미 만든 제안서가 다시 열릴 때만 쓴다(RETIRED_TEMPLATES · TPL).
-// 내용: toc_content.json (build/toc/build_content.py — 업종별 과제 · 여정 · 핵심 기술 · 사양 · 구성, 업종 묶음별 당사의 이해 데이터)
+// 목차 템플릿 — 목차(= Storyboard 버블 = 파트) 흐름이 정해진 제안서 양식과, 업종마다 그 양식으로 조립한 시나리오.
+// 파트는 관리자 「전체 파트」가 관리하는 것뿐이다(사용자 지시 2026-12-01: "모든 파트는 앞으로 admin 에서 관리 · 관리되지 않는 파트는 다 삭제"):
+//   제안 개요(Overview) · 시장 분석(당사의 이해) · 가치 제안(AI {업종}) · 제품 제안(공간별 제안) · 고객/공간 시나리오(공간별 가치 제안) · 솔루션 제안({업종} 솔루션) ·
+//   서비스 제안(서비스 — 케어 · 구독 갈래) · 유관 사례(도입사례) · Why Samsung · 제품 스펙(Spec).
+//   새 파트는 더하지 않는다(사용자 지시 2026-12-02 — 12-01 에 더했던 기대 효과 · 실행 계획은 없앴다): 고객 · 핵심 숫자 · 지표 · 사업장 지역 분석은 시장 분석(MI)의 장으로 보여 준다.
+//   그 밖의 옛 목차(제안 요약 · 비용 · 구매 · 파일럿 · 확산 · 요구사항 대응 · 제품 사양 · 구성 · 수량 · 핵심 기술 · Value Props · 유관사례 · 구독 목차 여섯 · 구독 솔루션 add-on)와
+//   그 목차로 서던 은퇴 구성은 삭제했다. 그 구성 · 목차로 이미 만든 제안서는 저장된 장 그대로 열린다(구성 이름 · 견본 장만 찾지 못한다).
+// 표준 제안서와 이름이 같은 목차(Overview · AI {업종} · 공간별 제안 · {업종} 솔루션 · 도입사례 · Why Samsung)는 그 업종 표준 제안서(bs_std_<업종>)의 장(L_VS_*)을
+//   그대로 옮기고 장 번호 · 간지 쪽 · 덱 이름만 바꾼다. 표준에 없는 목차는 L_TOC_* · L_SUB_* 장이고, 모든 목차는 표준과 같은 간지(L_VS_DIV_R*)로 연다.
+// 같은 구성이면 장(레이아웃)은 같고, 업종마다 내용과 같은 장을 쓰는 횟수만 다르다(공간 수 · 솔루션 수).
+//   Spec 은 모든 구성의 맨 끝에 고정으로 들어간다(사용자 지시 2026-11-16). 그래서 표준 제안서도 업종 표준 제안서를 그대로 쓰지 않고 그 장을 옮겨 조립한다(표지는 그대로 · keepCover).
+// 샘플 버티컬 시나리오(표준 제안서 44종을 뺀 나머지)도 이 구성으로 조립한다 — composeSample(구성 × 업종 × 고객 자료), 생성 app/scripts/build_sample_scenarios.mjs.
+// 내용: toc_content.json (build/toc/build_content.py — 업종별 과제 · 공간 · 사양, 업종 묶음별 당사의 이해 · KPI · 실행 단계)
 // 장: toc_layouts.js (L_TOC_*) — 칸 이름 → 번호는 TOC_SLOTS. 간지 칸 번호는 L_VS_DIV_R<n> 규칙(아래 divider).
 import { TOC_SLOTS } from './toc_layouts.js';
 import { SUBS_SLOTS, SUBS_HTML } from './subs_layouts.js';
 import { SC } from './scenarios.js';
 import { FILLS, FILL_CUSTOMER } from './scenario_fills.js';
 import { STORY } from './scenario_story.js';
-import { subscriptionNeed, addonIndex } from '../proposals/addons.js';
 import { applyCustomPresets, customTemplateHint } from './custom_compositions.js';
 import { scenarioPlan, SCN } from './scenario_plan.js';
 import FEATURE_LABEL from './feature_labels.json' with { type: 'json' };
@@ -25,76 +25,35 @@ import { SERVICE_BRANCHES } from './service_branches.js';
 // 콘텐츠(toc_content.json, 지연 로딩) — 템플릿 정의(add-on 자리 규칙)보다 먼저 선언
 let CONTENT = null; let LOADING = null;
 
-/* ---------------- 목차 (버블 하나 = 목차 하나) ---------------- */
+/* ---------------- 목차 (버블 하나 = 목차 하나 = 관리자 파트) ---------------- */
 // std: 같은 이름의 표준 제안서 목차 — 그 장을 그대로 옮겨 쓴다.
 export const TOCS = {
   overview: { name: 'Overview', type: 'overview', std: 'overview', goal: '삼성 AI 비즈니스를 Device · Solution · Service 한 장으로' },
+  // 시장 분석(MI) — 정해진 흐름 없이 구성 · 고객에 따라 장을 고른다: 고객사 분석(현황 지표 · 사업장 지역 분석 · 과제) · 업종 트렌드(추이 · 구성비 · 지표 · 키워드) · 경쟁사 비교(점수 · 차별점 · 포지셔닝).
+  //   흐름이 필요한 경우(샘플 시나리오)에는 흐름 셋(UA_SETS)에서 고른다
   ua: { name: '당사의 이해', type: 'customer', goal: '고객사 · 업종 트렌드 · 경쟁 구도를 먼저 짚는다' },
   needs: { name: 'AI {업종}', type: 'value', std: 'needs', goal: '고객 니즈 셋을 삼성 AI 기술과 핵심 제안으로 잇는다' },
-  tech: { name: '{업종} 핵심 기술', type: 'solution', goal: '솔루션마다 핵심 키워드 셋으로 기술을 소개한다' },
   space: { name: '공간별 제안', type: 'products', std: 'space', goal: '조감도로 공간을 펼치고 공간마다 놓일 대표 제품을 보여 준다' },
   // 고객/공간 시나리오(관리자 목록 이름, 2026-11-17 다시 짬) — 조감도 → 활용 맵(솔루션 · 서비스 × 공간) → 공간마다 한 장(그 공간의 제품 + 그 공간에서 쓰는 솔루션 · 서비스). 장 고르기: scenario_plan.js
   value: { name: '공간별 가치 제안', type: 'scenario', goal: '공간마다 놓이는 제품과 그 공간에서 쓰는 솔루션 · 서비스를 보여 주고, 여러 공간이 함께 쓰는 솔루션 · 서비스를 활용 맵으로 묶는다' },
   sol: { name: '{업종} 솔루션', type: 'solution', std: 'sol', goal: '솔루션마다 기능 · 적용 공간 · 대표 장면을 보여 준다' },
-  case: { name: '도입사례', type: 'case', std: 'case', goal: '같은 업종의 삼성 공식 도입사례로 믿음을 더한다' },
-  why: { name: 'Why Samsung', type: 'why', std: 'why', goal: '전문가 · 오퍼링 · 프로세스 · 브랜드로 닫는다' },
-  summary: { name: '제안 요약', type: 'overview', goal: '과제 · 제안 · 효과 · 결정 요청을 한 장으로', sub: '과제 · 제안 · 효과 · 결정 요청을 한 장으로 봅니다' },
-  effect: { name: '기대 효과', type: 'effect', goal: '도입 전후로 달라지는 숫자를 보여 준다', sub: '도입 전후로 달라지는 숫자를 봅니다' },
-  cost: { name: '비용 · 구매', type: 'cost', goal: '구매 방식과 5년 총소유비용을 비교한다', sub: '구매 방식과 5년 총소유비용을 비교합니다' },
-  pilot: { name: '파일럿 · 확산', type: 'execution', goal: '작게 검증하고 같은 기준으로 넓힌다', sub: '작게 검증하고 같은 기준으로 넓힙니다' },
-  plan: { name: '실행 계획', type: 'execution', goal: '실사부터 확산까지 단계와 일정을 보여 준다', sub: '실사부터 확산까지 단계와 일정을 봅니다' },
-  rfp: { name: '요구사항 대응', type: 'requirements', goal: '평가 항목마다 대응과 근거를 붙인다', sub: '평가 항목마다 대응과 근거를 붙입니다' },
-  spec: { name: '제품 사양', type: 'spec', goal: '핵심 제품을 사양으로 나란히 비교한다', sub: '핵심 제품을 사양으로 나란히 비교합니다' },
-  bom: { name: '구성 · 수량', type: 'bom', goal: '공간마다 놓일 제품과 수량을 한 표로', sub: '공간마다 놓일 제품과 수량을 한 표로 봅니다' },
-  vp: { name: 'Value Props', type: 'value', goal: '제품과 함께 쓰는 솔루션이 주는 가치 셋을 먼저 보여 준다', sub: '제품과 솔루션이 함께 만드는 세 가지 가치' },
-  vpd: { name: 'Value Prop 상세', type: 'products', goal: '가치마다 제품 · 솔루션이 쓰이는 장면과 기능을 보여 준다', sub: '가치마다 제품 · 솔루션이 쓰이는 장면' },
-  pcase: { name: '유관사례', type: 'case', goal: '같은 제품 · 제품군을 먼저 도입한 고객 사례로 믿음을 더한다' },
-  pspec: { name: 'Spec', type: 'spec', goal: '제품의 핵심 숫자와 사양을 한 장으로', sub: '핵심 숫자와 사양을 한 장으로' },
-  // 구독(B2B 삼성 AI 구독) — 장은 L_SUB_*(subs_layouts.js), 내용은 구독 레지스트리(app/data/subscriptions.json → toc_content.json v.sub · subs)
-  subs: { name: 'B2B 삼성 AI 구독', type: 'subscription', goal: '현장의 고민에서 출발해 구독의 세 가지 가치와 일시불과의 차이를 보여 준다', sub: '초기 비용은 낮추고, 관리는 삼성이' },
-  subpkg: { name: '{업종} 구독 패키지', type: 'subscription', goal: '이 업종에 맞춘 구독 패키지와 구독할 수 있는 품목을 사진으로 보여 준다' },
-  subcare: { name: '구독 케어 · B2B 블루패스', type: 'subscription', goal: '정기 케어 4단계 · B2B 블루패스 · 관리 옵션으로 관리 부담을 덜어 준다', sub: '정기 케어 4단계와 B2B 블루패스' },
-  subterm: { name: '구독 조건 · 결제', type: 'subscription', goal: '기간 · 방문 주기 · 대상 · 납부 방법을 정하고 문의로 닫는다', sub: '기간 · 방문 주기 · 대상 · 납부 방법' },
-  subone: { name: 'B2B 삼성 AI 구독 요약', type: 'subscription', goal: '구독 가치 · 조건 · 패키지 · 문의처를 한 장으로', sub: '구독 제안을 한 장으로' },
-  // 구독 솔루션 — 구독을 한 파트로(사용자 지시 2026-11-16): 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제. 케어 2 · 구독 조건 · 결제의 숫자는 00(작성자가 직접 입력).
-  //   구독 구성(구독 제안서 · 구독 전환 제안서)의 파트이자, 요구사항에 따라 다른 구성에 더하는 목차(add-on)다. 아래 구독 목차 여섯은 이 파트로 합쳐져 은퇴(이미 만든 제안서에서만).
-  // 서비스(관리자 목록 이름 '서비스 제안') — 솔루션 하위에 있던 서비스 두 가지(삼성케어플러스 SAC · 삼성케어플러스 비즈니스)를 내용이 고정된 장으로(사용자 지시 2026-11-16).
-  //   2026-11-17: 구독 상품 제안도 이 파트의 한 갈래 — 고른 서비스에 따라 갈래가 나뉜다(B.svc · SVC_BRANCHES): 케어 서비스 → 삼성케어플러스 SAC · 비즈니스 장, 구독 → 구독 흐름 8장.
+  // 서비스(관리자 목록 이름 '서비스 제안') — 고른 서비스에 따라 갈래가 나뉜다(B.svc · SVC_BRANCHES): 케어 서비스 → 삼성케어플러스 SAC · 비즈니스 장(내용 고정), 구독 → 구독 흐름 8장.
   //   유형은 솔루션(파트 유형 표를 늘리지 않는다). 이 파트가 있는 구성에서는 {업종} 솔루션 파트에서 서비스 장을 뺀다(composeDeck · solWithoutServices).
   svc: { name: '서비스', type: 'solution', goal: '고른 서비스에 따라 — 삼성케어플러스 SAC · 비즈니스(고정된 내용)와 B2B 삼성 AI 구독(고민 → 효과 → 비교 → 제품 묶음 → 케어 → 구독 조건 · 결제)을 보여 준다', sub: '설치 뒤까지 삼성이 챙기는 서비스' },
-  subx: { name: '구독 솔루션', type: 'subscription', addon: 'sub', goal: '현장의 고민에서 출발해 구독의 효과 · 일시불과의 비교 · 제품 묶음 · 케어 · 구독 조건과 결제까지 한 파트로 보여 준다', sub: '초기 비용은 낮추고, 관리는 삼성이' },
-  // (은퇴) 요구사항에 따라 다른 구성에 더하던 목차 — 구독 가치 · 업종 패키지 · 납부 방법(+ 기간 한정 혜택)
-  subsol: { name: '구독 솔루션 제안', type: 'subscription', goal: '구독 · 렌탈 · 월 납부 요구에 답해 이 고객의 구독 가치 · 업종 패키지 · 납부 방법을 제안한다', sub: '같은 제품을 구독으로 — 가치 · 패키지 · 납부 방법' },
+  case: { name: '도입사례', type: 'case', std: 'case', goal: '같은 업종의 삼성 공식 도입사례로 믿음을 더한다' },
+  why: { name: 'Why Samsung', type: 'why', std: 'why', goal: '전문가 · 오퍼링 · 프로세스 · 브랜드로 닫는다' },
+  pspec: { name: 'Spec', type: 'spec', goal: '제품의 핵심 숫자와 사양을 한 장으로', sub: '핵심 숫자와 사양을 한 장으로' },
 };
-/* ---------------- 요구사항에 따라 더하는 목차 (add-on) ---------------- */
-// 고객 요구에 구독 · 렌탈 · 월 납부(또는 초기 비용 · 관리 부담 둘 이상)가 있으면 어느 템플릿에든 '구독 솔루션' 파트만 더한다.
-// 자리: 마지막 '비용 · 구매' 바로 뒤, 없으면 첫 실행(파일럿 · 실행 계획) · 사례 · Why Samsung 앞(구독 레지스트리 addon.place). Spec 뒤에는 오지 않는다(specLast).
-// 이미 구독 목차가 있는 구성(구독 제안서 · 구독 전환 제안서)에는 더하지 않는다.
-export const ADDONS = { sub: { toc: 'subx', label: '구독 솔루션' } };
 /** Spec(제품 사양) 파트는 구성의 맨 마지막에만 온다 — 뒤에 다른 목차가 있으면 맨 뒤로 옮긴다 */
 export const SPEC_TOC = 'pspec';
 export function specLast(tocs) {
   const i = tocs.indexOf(SPEC_TOC);
   return i < 0 || i === tocs.length - 1 ? tocs : [...tocs.slice(0, i), ...tocs.slice(i + 1), SPEC_TOC];
 }
-const addonRules = () => (CONTENT && CONTENT.subs && CONTENT.subs.addon) || null;
-/** 목차 키 목록에 add-on 목차를 알맞은 자리에 — 같은 유형 목차가 이미 있으면 그대로 */
-export function withAddons(tocs, addons) {
-  const out = [...tocs];
-  for (const a of addons || []) {
-    // 서비스 제안(svc)이 있으면 구독은 그 파트의 갈래로, 고객/공간 시나리오(value)가 있으면 공간마다 쓰는 서비스 줄로 들어간다(2026-11-17) — 구독 솔루션 파트를 따로 더하지 않는다
-    const A = ADDONS[a]; if (!A || out.includes(A.toc) || out.some((k) => TOCS[k].type === TOCS[A.toc].type) || (a === 'sub' && (out.includes('svc') || out.includes('value')))) continue;
-    out.splice(addonIndex(out.map((k) => ({ type: TOCS[k].type })), addonRules()), 0, A.toc);
-  }
-  return specLast(out);
-}
-/** 고객 요구 문장 → 더할 목차 — 구독 요구가 있으면 ['sub'] (판정은 구독 레지스트리 addon 규칙, 서버와 같음) */
-export function addonsForRequirement(text) { return subscriptionNeed(text, addonRules()).need ? ['sub'] : []; }
-const VX_STD = ['bs_v_ai_apartment_1', 'bs_v_ai_office_1', 'bs_v_ai_store_1', 'bs_v_entertainment_1', 'bs_v_knowledge_industry_center_1', 'bs_v_senior_town_1', 'bs_v_smart_academy_1', 'bs_v_smart_barracks_1', 'bs_v_smart_factory_1', 'bs_v_smart_finance_1', 'bs_v_smart_home_1', 'bs_v_smart_hospital_1', 'bs_v_smart_hotel_1', 'bs_v_smart_network_1', 'bs_v_smart_office_1', 'bs_v_smart_public_1', 'bs_v_smart_retail_1', 'bs_v_smart_school_1', 'bs_v_smart_transportation_1', 'bs_v_smart_university_1'];
-const VX_PAIN = VX_STD.map((x) => x.replace(/_1$/, '_2'));
 
 /* ---------------- 템플릿 ---------------- */
-// ua: 당사의 이해에 고르는 장 — 고객사 분석(prof · pain) · 업종 트렌드(line · share · stat · key) · 경쟁 비교(matrix 점수표 · win 차별점 3 · map 포지셔닝)
+// ua: 당사의 이해에 고르는 장 — 고객사 분석(prof 현황 지표 · region 사업장 지역 분석 · pain 과제) · 업종 트렌드(line · share · stat · key) · 경쟁 비교(matrix 점수표 · win 차별점 3 · map 포지셔닝)
+// svc: 서비스 제안에 쓰는 갈래(없으면 세 갈래 모두 — DSS 로 정한 변형은 그 변형의 갈래)
 export const TOC_TEMPLATES = [
   // ── 기본 제안 · 상세 제안 (사용자 지시 2026-11-16) — 추천에 쓰는 구성은 이 둘. 아래 구성들은 운영 값으로 '추천에 사용'을 꺼 두었다(app/data/runtime/layout_presets.json).
   //   when: 추천 모델에게 주는 '맞는 상황' 기본 문구(관리자가 고치면 그 문구)
@@ -112,17 +71,17 @@ export const TOC_TEMPLATES = [
     sub: '업종 표준 구성 그대로', related: [] },
   { id: 'stdx', name: '표준 제안서 확장형', deck: '표준 제안', hue: 'blue', req: 'std', strategy: 'value', ending: 'workshop', keepCover: true,
     desc: '표준 제안서의 Overview 자리에 당사의 이해(고객사 · 트렌드 · 경쟁)를 넣은 양식', tocs: ['ua', 'needs', 'space', 'sol', 'case', 'why', 'pspec'], ua: ['prof', 'line', 'key', 'matrix'],
-    sub: '고객을 먼저 이해하고, 공간마다 답합니다', related: ['bs_account_inspire', 'bs_account_episode'] },
-  // ── 아래 구성은 「전체 파트」 목록의 파트만으로 다시 짰다(사용자 지시 2026-11-16). 표준 제안서 · 확장형은 그대로.
+    sub: '고객을 먼저 이해하고, 공간마다 답합니다', related: ['bs_account_inspire', 'bs_account_episode', 'bs01', 'bs02', 'bs03', 'bs04', 'bs05', 'bs10', 'bs12'] }, // 연결 샘플 = 이 구성 그대로 조립한 샘플(app/data/sample_scenarios.json)
+  // ── 아래 구성은 「전체 파트」 목록의 파트만으로 짰다(사용자 지시 2026-11-16).
   { id: 'space', name: '공간 가치형 제안서', deck: '공간 가치 제안', hue: 'teal', req: 'std', strategy: 'space', ending: 'workshop',
     desc: '공간을 이용자 여정으로 엮어 장면마다 쓰이는 솔루션 기능을 보여 주고, 이어서 그 솔루션을 하나씩 풀어 주는 양식', tocs: ['overview', 'value', 'sol', 'case', 'why', 'pspec'],
     sub: '공간마다 이어지는 이용자의 하루', related: [] },
   { id: 'spacex', name: '공간 가치형 제안서 확장형', deck: '공간 가치 제안', hue: 'teal', req: 'std', strategy: 'space', ending: 'workshop',
     desc: '공간 가치형 제안서의 Overview 자리에 당사의 이해를 넣은 양식', tocs: ['ua', 'value', 'sol', 'case', 'why', 'pspec'], ua: ['pain', 'share', 'key', 'map'],
-    sub: '업종의 흐름에서 출발한 공간 경험', related: [] },
+    sub: '업종의 흐름에서 출발한 공간 경험', related: ['bs_account_paulbassett', 'bs17'] },
   { id: 'pain', name: '과제 해결형 제안서', deck: '과제 해결 제안', hue: 'violet', req: 'renew', strategy: 'pain', ending: 'pilot',
     desc: '고객 과제에서 출발해 세 가지 핵심 제안으로 답하고, 그 제안이 공간에서 이어지는 장면으로 보여 주는 양식', tocs: ['ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['pain', 'prof'],
-    sub: '현장의 과제에서 출발한 해법', related: [] },
+    sub: '현장의 과제에서 출발한 해법', related: ['bs06', 'bs07', 'bs08', 'bs09'] },
   { id: 'build', name: '구축형 제안서', deck: '구축 제안', hue: 'teal', req: 'new', strategy: 'space', ending: 'scope',
     desc: '공간마다 놓일 대표 제품과 함께 쓰는 솔루션으로 구축 범위를 보여 주고, 제품 사양으로 닫는 양식', tocs: ['space', 'sol', 'case', 'why', 'pspec'],
     sub: '공간별 구성부터 제품 사양까지', related: [] },
@@ -130,42 +89,20 @@ export const TOC_TEMPLATES = [
   { id: 'prod', name: '제품 제안서', deck: '제품 제안', hue: 'blue', req: 'new', strategy: 'value', ending: 'pilot',
     desc: '솔루션 없이 제품만 제안할 때 — 표준 제안서에서 Overview · 업종 솔루션 · 도입사례를 뺀 양식(세 가지 핵심 제안 · 공간별 제안 · Why Samsung · 제품 사양)', tocs: ['needs', 'space', 'why', 'pspec'],
     sub: '솔루션 없이, 제품으로 시작하는 변화', related: [] },
+  // 서비스 제안(구독) — 구독 상품 제안은 서비스 제안의 갈래다(2026-11-17). 이 구성은 서비스 제안을 앞에 두고 공간별 제품 · 사례로 잇는다
   { id: 'subs', name: '구독 제안서', deck: '구독 제안', hue: 'green', req: 'subs', strategy: 'roi', ending: 'budget', kind: 'subs',
-    desc: '초기 비용 부담 없이 B2B 삼성 AI 구독으로 도입하자는 양식 — 구독 솔루션(고민 · 효과 · 비교 · 제품 묶음 · 케어 · 조건 · 결제)을 먼저 보여 주고 공간별 제안 · 도입사례로 잇는 양식',
-    tocs: ['overview', 'subx', 'space', 'case', 'why', 'pspec'], sub: '초기 비용은 낮추고, 관리는 삼성이', related: [] },
-  // 구독 솔루션이 포함된 구성 — 다른 양식에 '구독 솔루션' 파트만 더한 것(base + addons). 요구사항에 따라 어느 양식에든 같은 방식으로 더한다.
-  { id: 'stdsub', base: 'std', addons: ['sub'], name: '표준 제안서 + 구독 솔루션', deck: '표준 제안', hue: 'green', req: 'subs', strategy: 'value', ending: 'budget',
-    desc: '표준 제안서 순서는 그대로 두고 도입사례 앞에 구독 솔루션 파트를 더한 양식 — 고객이 구독 · 렌탈 · 월 납부를 원하거나 초기 비용 · 관리 부담을 말할 때',
-    tocs: withAddons(['overview', 'needs', 'space', 'sol', 'case', 'why', 'pspec'], ['sub']), sub: '업종 표준 구성 + 구독 솔루션', related: [] },
+    desc: '초기 비용 부담 없이 B2B 삼성 AI 구독으로 도입하자는 양식 — 서비스 제안(구독: 고민 · 효과 · 비교 · 제품 묶음 · 케어 · 조건 · 결제)을 먼저 보여 주고 제품 제안 · 유관 사례로 잇는 양식',
+    tocs: ['overview', 'svc', 'space', 'case', 'why', 'pspec'], sub: '초기 비용은 낮추고, 관리는 삼성이', related: ['bs_sub_ed_univ', 'bs_sub_ht_large', 'bs_sub_md_hospital', 'bs_sub_of_hq', 'bs_sub_fn_bank'] },
 ];
-// 은퇴한 구성 — 목록에서 뺀 목차(제안 요약 · 기대 효과 · 비용 · 구매 · 파일럿 · 확산 · 요구사항 대응 · 제품 사양 · 구성 · 수량 · 실행 계획 · 구독 한 장 요약)가 뼈대여서 지금 파트로는 나타낼 수 없다.
-//   구독 전환 제안서는 한 장 요약이 빠지면 구독 솔루션 + Why Samsung 두 파트뿐이라(목차 장은 4칸부터) 구독 제안서 · 요구사항에 따라 더하는 구독 솔루션 파트로 갈음한다.
-//   추천 · 전체 구성 보기 · 목차 템플릿 목록 · 관리자 화면에는 나오지 않는다(TOC_TEMPLATES 에 없다). 이 구성으로 이미 만든 제안서가 구성 이름 · 견본 장을 찾을 때만 쓴다(TPL).
-export const RETIRED_TEMPLATES = [
-  { id: 'roi', name: '투자 효과형 제안서', deck: '투자 효과 제안', hue: 'green', req: 'ops', strategy: 'roi', ending: 'pilot',
-    desc: '현황 숫자 → 핵심 기술 → 기대 효과 → 비용 · 파일럿으로 결정을 쉽게 하는 양식', tocs: ['summary', 'ua', 'tech', 'effect', 'cost', 'pilot', 'why'], ua: ['prof', 'stat'],
-    sub: '숫자로 확인하는 도입 효과', related: ['bs01', 'bs13', 'bs16', 'bs17', 'bs19', 'bs20'] },
-  { id: 'compete', name: '경쟁 비교형 제안서', deck: '경쟁 비교 제안', hue: 'amber', req: 'compete', strategy: 'compete', ending: 'shortlist',
-    desc: '같은 기준으로 공급사를 비교하고 사양 · 비용으로 선택을 굳히는 양식', tocs: ['summary', 'ua', 'needs', 'spec', 'cost', 'case', 'why'], ua: ['matrix', 'win', 'map'],
-    sub: '같은 기준으로 비교한 선택', related: ['bs10', 'bs12'] },
-  { id: 'rfp', name: '요구사항 대응형 제안서', deck: '요구사항 대응 제안', hue: 'blue', req: 'new', strategy: 'rfp', ending: 'shortlist',
-    desc: '평가 항목 순서대로 대응 · 사양 · 수량 · 일정을 빠짐없이 답하는 양식', tocs: ['ua', 'rfp', 'spec', 'bom', 'plan', 'case', 'why'], ua: ['prof', 'key'],
-    sub: '요구사항마다 빠짐없이 답합니다', related: ['bs11'] },
-  { id: 'roisub', base: 'roi', addons: ['sub'], name: '투자 효과형 + 구독 솔루션', deck: '투자 효과 제안', hue: 'green', req: 'ops', strategy: 'roi', ending: 'budget',
-    desc: '기대 효과 · 비용(5년 총소유비용) 다음에 같은 제품을 구독으로 들이는 길(구독 가치 · 업종 패키지 · 납부 방법)을 더한 양식 — 일시불과 구독을 함께 저울질하는 고객',
-    tocs: ['summary', 'ua', 'tech', 'effect', 'cost', 'subsol', 'pilot', 'why'], ua: ['prof', 'stat'], sub: '숫자로 확인하는 도입 효과 + 구독 솔루션', related: [] },
-  { id: 'subsl', name: '구독 전환 제안서', deck: '구독 전환 제안', hue: 'green', req: 'subs', strategy: 'roi', ending: 'budget', kind: 'subs',
-    desc: '제품을 정한 고객에게 같은 제품을 구독으로 들이자고 짧게 제안하는 양식 — 한 장 요약 · 업종 패키지 · 조건 · 결제',
-    tocs: ['subone', 'subpkg', 'subterm', 'why'], sub: '같은 제품, 구독으로 가볍게', related: ['bs_sub_fn_bank'] },
-].map((t) => ({ ...t, retired: true, off: true, related: [] }));
-/** 구성 id → 구성 — 은퇴한 구성도 들어 있다(이미 만든 제안서용). 목록은 TOC_TEMPLATES 를 쓴다 */
-export const TPL = Object.fromEntries([...TOC_TEMPLATES, ...RETIRED_TEMPLATES].map((t) => [t.id, t]));
+/** 구성 id → 구성 — 목록은 TOC_TEMPLATES 를 쓴다. 관리자가 직접 만든 구성(ct_…)과 DSS 변형(part_catalog.js)도 여기에 올라온다 */
+export const TPL = Object.fromEntries(TOC_TEMPLATES.map((t) => [t.id, t]));
 // 다시 짠 구성의 옛 목차 — 예전에 그 구성으로 만든 제안서의 목차(agent.toc)가 지금 구성에 없으면 견본 장을 자리(ti)로 찾지 않는다(services/layout-compose.js)
 export const tocInTemplate = (tid, key) => !!(TPL[tid] && key && TPL[tid].tocs.includes(key));
 // 구성 규칙 — Spec 은 맨 마지막에만(모듈을 읽을 때 한 번 확인한다: 어기는 구성을 올리면 바로 드러나게)
-//   파트는 4–10개(목차 장 L_TOC_INDEX4–10 — 3개 이하면 빈 칸이 남고, 11개부터는 목차 장에 다 실리지 않는다)
+//   파트는 4–10개(목차 장 L_TOC_INDEX4–10 — 3개 이하면 빈 칸이 남고, 11개부터는 목차 장에 다 실리지 않는다) · 모르는 파트(관리자 「전체 파트」에 없는 목차)는 쓸 수 없다
 //   모든 구성의 끝은 Spec(고정) — 사용자 지시 2026-11-16 "모든 템플릿에 spec 파트는 고정으로 끝에 넣어"
 for (const t of TOC_TEMPLATES) {
+  for (const k of t.tocs) if (!TOCS[k]) throw new Error(`목차 템플릿 ${t.id}: 관리자 파트가 아닌 목차 ${k}`);
   if (specLast(t.tocs) !== t.tocs) throw new Error(`목차 템플릿 ${t.id}: Spec 은 구성의 맨 마지막에만 올 수 있습니다 — ${t.tocs.join(' → ')}`);
   if (t.tocs[t.tocs.length - 1] !== SPEC_TOC) throw new Error(`목차 템플릿 ${t.id}: 모든 구성은 Spec 으로 끝납니다 — ${t.tocs.join(' → ')}`);
   if (t.tocs.length < 4) throw new Error(`목차 템플릿 ${t.id}: 파트가 4개보다 적습니다 — ${t.tocs.join(' → ')}`);
@@ -177,9 +114,9 @@ for (const t of TOC_TEMPLATES) {
 //   { rev, fixed, order: [id …], items: { id: { enabled, name, desc, hint, related } } }
 //   enabled:false → t.off (Storyboard 추천 · 전체 구성 · 목차 템플릿 목록에서 빠진다. 이미 그 구성으로 만든 제안서는 그대로 — TPL 에는 남는다)
 //   hint → 추천 모델에게 주는 '맞는 상황' 문구(없으면 req · strategy 로 만든 기본 문구) · fixed → 추천 첫 칸(기본 구성)
-// 다른 구성에 add-on 만 더한 변형(base)은 요구사항에 따라 자동으로 쓰이므로 끄거나 순서를 바꾸지 않는다(글 · 샘플만 바꾼다).
-const REQ_HINT = { std: '업종 표준 소개 · 폭넓은 제안', renew: '기존 설비 교체 · 현장 과제 해결', new: '신규 구축 · 범위 확정', ops: '운영 효율 · 투자 효과(ROI) 입증', compete: '경쟁사 비교 · 공급사 선정', subs: '구독 · 렌탈 · 월 납부 · 초기 비용 부담' };
-const STRATEGY_HINT = { value: '가치 제안', space: '공간 · 동선 중심', pain: '과제 해결', roi: '숫자 · 효과', compete: '비교 우위', rfp: '평가 항목 대응' };
+const REQ_HINT = { std: '업종 표준 소개 · 폭넓은 제안', renew: '기존 설비 교체 · 현장 과제 해결', new: '신규 구축 · 범위 확정', ops: '운영 효율 · 투자 효과(ROI) 입증', compete: '경쟁사 비교 · 공급사 선정', subs: '구독 · 렌탈 · 월 납부 · 초기 비용 부담',
+  scale: '파일럿 성과 · 확산 단계', brief: '첫 미팅 · 경영진 보고 · 투자 심의' };
+const STRATEGY_HINT = { value: '가치 제안', space: '공간 · 동선 중심', pain: '과제 해결', roi: '숫자 · 효과', compete: '비교 우위', land: '단계 확산' };
 /** 추천 모델에게 주는 '맞는 상황' — 코드 기본값(req · strategy) */
 export const defaultTemplateHint = (t) => (t.custom ? customTemplateHint(t) : t.when || [REQ_HINT[t.req], STRATEGY_HINT[t.strategy]].filter(Boolean).join(' · '));
 /** 추천 모델에게 주는 '맞는 상황' — 관리자가 쓴 문구가 있으면 그 문구 */
@@ -187,8 +124,8 @@ export const templateHint = (t) => t.hint || defaultTemplateHint(t);
 const PRESET_DEFAULTS = TOC_TEMPLATES.map((t, index) => ({ t, index, name: t.name, desc: t.desc, related: t.related }));
 const presetText = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 let PRESET = { rev: 0, fixed: 'std' };
-/** 기본 구성으로 쓸 수 있는가 — 켜져 있고, add-on 변형 · 제품 제안서(제품이 있고 솔루션이 없을 때만 첫 칸)가 아니다 */
-export const canBeFixedTemplate = (t) => !!t && !t.base && !t.off && t.id !== 'prod';
+/** 기본 구성으로 쓸 수 있는가 — 켜져 있고, 제품 제안서(제품이 있고 솔루션이 없을 때만 첫 칸)가 아니다 */
+export const canBeFixedTemplate = (t) => !!t && !t.off && t.id !== 'prod';
 /** 운영 값을 템플릿에 덮는다(다시 부르면 코드 기본값에서 새로 덮는다). → { rev, fixed } */
 export function applyTocPresets(presets) {
   const P = presets && typeof presets === 'object' ? presets : {};
@@ -198,15 +135,13 @@ export function applyTocPresets(presets) {
     t.name = presetText(o.name) || d.name; t.desc = presetText(o.desc) || d.desc;
     t.related = Array.isArray(o.related) ? o.related.filter((x) => typeof x === 'string') : d.related;
     if (presetText(o.hint)) t.hint = presetText(o.hint); else delete t.hint;
-    if (!t.base && o.enabled === false) t.off = true; else delete t.off;
+    if (o.enabled === false) t.off = true; else delete t.off;
   }
-  // 다른 구성에 add-on 만 더한 변형은 따로 끄지 않고 그 구성을 따른다 — 그 구성이 꺼지면 변형도 목록에서 빠진다(2026-11-16: 이전 구성을 모두 끄자 변형만 남았다)
-  for (const { t } of PRESET_DEFAULTS) if (t.base && TPL[t.base] && TPL[t.base].off) t.off = true;
   // 직접 만든 파트 · 구성(관리자 「구성 추가하기」 — custom_compositions.js) — 파트는 TOCS 에, 구성은 TPL 에 올리고 코드 구성 뒤(순서를 정했으면 그 자리)에 놓는다
   const custom = applyCustomPresets(P, { TOCS, TPL, SC, FILLS, STORY, FILL_CUSTOMER });
   for (const { t } of custom) { const o = items[t.id]; if (o && typeof o === 'object' && o.enabled === false) t.off = true; else delete t.off; }
   const rank = new Map((Array.isArray(P.order) ? P.order : []).map((id, i) => [id, i]));
-  const key = (d) => (d.t.base ? 2e6 + d.index : rank.has(d.t.id) ? rank.get(d.t.id) : 1e6 + d.index);
+  const key = (d) => (rank.has(d.t.id) ? rank.get(d.t.id) : 1e6 + d.index);
   TOC_TEMPLATES.splice(0, TOC_TEMPLATES.length, ...[...PRESET_DEFAULTS, ...custom].sort((a, b) => key(a) - key(b)).map((d) => d.t));
   // 기본 구성 — 정한 구성이 없거나 쓸 수 없으면 표준 제안서, 그것도 꺼져 있으면 켜진 첫 구성. 하나도 없으면 표준 제안서를 다시 켠다.
   const fixed = [TPL[P.fixed], TPL.std, ...TOC_TEMPLATES].find(canBeFixedTemplate) || TPL.std;
@@ -265,7 +200,6 @@ export function stdDeck(vid) {
 }
 
 /* ---------------- 장 조립 도구 ---------------- */
-const ICO = (fid, on = true) => (fid ? `/assets/toc/icons/${fid}.${on ? 'on' : 'off'}.png` : '/assets/toc/icons/blank.png');
 const BLANK = '/assets/toc/icons/blank.png';
 /** 선 아이콘 + 밑줄(배경 없음 — 공간별 시나리오 기능 칸, build/toc/icons/make_line_icons.mjs) */
 const LICO = (fid, on = true) => (fid ? `/assets/toc/icons/${fid}.line-${on ? 'on' : 'off'}.png` : BLANK);
@@ -284,9 +218,10 @@ function sheet(f, role, row) {
   return api;
 }
 const pad = (n) => String(n).padStart(2, '0');
-const hasBatchim = (w) => { const c = (w || '').trim().slice(-1); const code = c.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
+// 받침 — 한글, 그리고 숫자로 끝나는 이름('에피소드 용산241' — 일: 영 · 일 · 삼 · 육 · 칠 · 팔은 받침이 있고 일 · 칠 · 팔은 ㄹ 받침)
+const hasBatchim = (w) => { const c = (w || '').trim().slice(-1); if (/[0-9]/.test(c)) return '013678'.includes(c); const code = c.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
 const josa = (w, a, b) => (hasBatchim(w) ? a : b);
-const ro = (w) => { const c = (w || '').trim().slice(-1); const code = c.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 && code % 28 && code % 28 !== 8 ? '으로' : '로'; };
+const ro = (w) => { const c = (w || '').trim().slice(-1); if (/[0-9]/.test(c)) return '036'.includes(c) ? '으로' : '로'; const code = c.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 && code % 28 && code % 28 !== 8 ? '으로' : '로'; };
 const vName = (V) => V.nm.split(' (')[0];
 const pageRange = (a, b) => (a === b ? String(a) : `${a}–${b}`);
 /** 표준 장을 이 덱 자리로 — 장 번호(눈썹 · 간지) · 간지 쪽 · 덱 이름 · 쪽 번호만 바꾼다 */
@@ -316,39 +251,10 @@ function divider({ no, total, title, sub, rows, photo, page }) {
 /* ---------------- 표준에 없는 목차의 장 ---------------- */
 // 각 장: { o, role, row } — row는 간지 '이 장에서 다루는 것' 항목(같은 row가 이어지면 한 줄로 묶음). std: 표준 장을 옮겨 쓰는 경우.
 const B = {};
-B.tech = (V, G, T, c, D) => {
-  const n = V.tech.length; const f = 'L_TOC_TECH' + n;
-  const s = sheet(f, '핵심 솔루션 · 키워드 3', `핵심 기술 ${n}가지`).t('eb', c.eb())
-    .t('title', n > 1 ? `${D.ai}${josa(D.ai, '을', '를')} 움직이는 핵심 기술 ${n}가지` : `${D.ai}${josa(D.ai, '을', '를')} 움직이는 핵심 기술, ${V.tech[0].nm}`);
-  V.tech.forEach((x, i) => {
-    s.t('nm' + i, x.nm).t('in' + i, x.intro);
-    x.kw.forEach(([fid, kw, ln], k) => s.t(`kw${i}_${k}`, kw).t(`kl${i}_${k}`, ln).img(`ki${i}_${k}`, ICO(fid), 'icon'));
-  });
-  return [s];
-};
-const jrLabel = (t) => (t.length > 16 && t.includes(', ') ? t.split(', ').pop() : t);
 /* 고객/공간 시나리오 (목록 이름 · 사용자 지시 2026-11-17) — 조감도 → 활용 맵 → 공간별 시나리오(공간 3곳씩 한 장).
    2차 지시(같은 날): 공간 3곳마다 한 장 — 공간 사진에 그 공간 제품을 겹쳐 보이고 · 세 공간을 잇는 통합 시나리오 · 아래 왼쪽 솔루션 · 오른쪽 서비스를 고정으로 두고
    이 장의 공간에서 쓰는 기능만 켠다(on/off). 한 공간만 쓰는 장은 없다(3곳씩 나누고 한 곳만 남지 않게 — 4 → 2 + 2).
-   시트는 공간 · 솔루션 수로 고른다(scenario_plan.js). 예시 자료는 업종 공간 자료(toc_content.json 공간마다 pr · us(기능 포함) · ss, 이름 표 sx, 업종 기능 fx).
-   이용자 여정 장(L_TOC_JOURNEY*)은 이 파트에서 쓰지 않는다 — 공간별 시나리오가 같은 공간 사진을 쓴다(한 제안서에 같은 사진 한 번). journeySheets 는 남겨 둔다. */
-function journeySheets(V, c) {
-  return V.jr.map((j) => {
-    const m = Math.min(3, j.sp.length); const ns = Math.min(2, j.sol.length) || 1;
-    const s = sheet(`L_TOC_JOURNEY${m}${ns === 2 ? '' : 'S'}`, j.t, jrLabel(j.t)).t('eb', c.eb()).t('title', j.t);
-    j.sp.slice(0, m).forEach((si, i) => { s.t('st' + i, V.sp[si].n).t('st' + i + 'n', String(si + 1)).t('sc' + i, j.scenes[i]).img('ph' + i, V.sp[si].ph); });
-    const per = ns === 2 ? 8 : 10;
-    j.sol.slice(0, ns).forEach((b, k) => {
-      s.t('sn' + k, b.nm).t('sa' + k, b.act);
-      const on = new Set(b.on); const pick = [...b.on];
-      for (const f of b.all) { if (pick.length >= per) break; if (!on.has(f)) pick.push(f); }
-      const order = new Map(b.all.map((f, i) => [f, i]));
-      pick.sort((x, y) => (order.get(x) ?? 99) - (order.get(y) ?? 99));
-      for (let i = 0; i < per; i++) s.img(`fi${k}_${i}`, pick[i] ? ICO(pick[i], on.has(pick[i])) : null, 'icon');
-    });
-    return s;
-  });
-}
+   시트는 공간 · 솔루션 수로 고른다(scenario_plan.js). 예시 자료는 업종 공간 자료(toc_content.json 공간마다 pr · us(기능 포함) · ss, 이름 표 sx, 업종 기능 fx). */
 /** 업종 예시 자료 → 시나리오 공간 [{ name, photo, short, products: [{ name, cut, line }], uses: [{ id, scene, features }] }] */
 const scnSpaces = (V) => V.sp.map((s) => ({ name: s.n, photo: s.ph, short: s.ss || '', products: (s.pr || []).map(([name, cut, line]) => ({ name, cut, line })),
   uses: (s.us || []).map(([id, scene, features]) => ({ id, scene, features: features || [] })) }));
@@ -391,10 +297,22 @@ B.value = (V, G, T, c, D) => {
   return out;
 };
 const UA = {
-  prof: (V, G, c, D) => { const [, items] = G.pf; const s = sheet('L_TOC_UAPROF', '고객사 분석 · 현황 지표').t('eb', c.eb('고객사 분석')).t('title', `${D.cust}, 지금 이런 규모로 움직입니다`).img('ph', V.cover);
-    items.forEach(([lb, un, ic], i) => s.t('lb' + i, lb).t('vl' + i, '[00]').t('un' + i, un).img('ic' + i, `/assets/toc/icons/ui-${ic}.png`, 'icon')); return s; },
-  pain: (V, G, c, D) => { const s = sheet('L_TOC_UAPAIN', '고객사 분석 · 과제 3').t('eb', c.eb('고객사 분석')).t('title', `${D.cust}${josa(D.cust, '이', '가')} 풀어야 할 세 가지 과제`);
-    V.pains.forEach(([t, l, ph], i) => s.t('pt' + i, t).t('pl' + i, l).img('ph' + i, ph)); return s; },
+  // 현황 지표 — 값은 고객 자료(V.prof: [제목, [[이름, 단위, 아이콘, 값] × 4], 사진])가 있으면 그 값, 없으면 자리표시 [00](제안 때 채운다)
+  prof: (V, G, c, D) => { const [title, items, photo] = V.prof || G.pf; const s = sheet('L_TOC_UAPROF', '고객사 분석 · 현황 지표').t('eb', c.eb('고객사 분석')).t('title', V.prof && title ? title : `${D.cust}, 지금 이런 규모로 움직입니다`).img('ph', photo || V.cover);
+    items.forEach(([lb, un, ic, vl], i) => s.t('lb' + i, lb).t('vl' + i, vl || '[00]').t('un' + i, un).img('ic' + i, `/assets/toc/icons/ui-${ic}.png`, 'icon')); return s; },
+  // 사업장 지역 분석 — 권역 여섯 곳(지도 위 자리는 장에 고정 — build/toc/layouts.py KR_REGIONS 와 같은 순서) · 전국 합계 · 읽을 것 둘.
+  //   값은 고객 자료(V.region: { title, label, total, unit, regions: [수 × 6 — 없는 권역은 null], insights: [[제목, 한 줄] × 2], photo })가 있으면 그 값, 없으면 자리표시 [00]
+  //   고객 자료가 없을 때의 이름 · 제목 · 읽을 것은 그 업종이 사업장을 부르는 말로(siteWord — 매장 · 영업점 · 단지 · 병원 …)
+  region: (V, G, c, D) => { const R = V.region || {}; const unit = R.unit || '곳'; const site = siteWord(V);
+    const s = sheet('L_TOC_UAREGION', '고객사 분석 · 사업장 지역 분석').t('eb', c.eb('고객사 분석')).t('title', R.title || `전국 ${site}${josa(site, '이', '가')} 어디에 얼마나 있는지 봅니다`).img('ph', R.photo || (V.sp[0] && V.sp[0].ph) || V.cover);
+    UA_REGIONS.forEach((nm, i) => { const v = R.regions ? R.regions[i] : undefined; const on = !R.regions || (v != null && v !== ''); s.t('rn' + i, on ? nm : '').t('rv' + i, !R.regions ? `[00]${unit}` : on ? `${v}${unit}` : ''); });
+    s.t('tl', R.label || `전국 ${site}`).t('tv', R.total != null ? String(R.total) : '[00]').t('tu', unit);
+    (R.insights || regionRead(site)).slice(0, 2).forEach(([t, l], k) => s.t('it' + k, t).t('il' + k, l)); return s; },
+  pain: (V, G, c, D) => { const s = sheet('L_TOC_UAPAIN', '고객사 분석 · 과제 3').t('eb', c.eb('고객사 분석')).t('title', V.painTitle || `${D.cust}${josa(D.cust, '이', '가')} 풀어야 할 세 가지 과제`);
+    // 과제마다 숫자 하나(pv) — 있으면 넣고 없으면 비우는 칸: 고객 자료(샘플 시나리오)의 과제는 준 숫자 그대로, 그 밖에는 빈칸.
+    //   자리표시([00])를 두지 않는다 — 숫자가 없어도 서는 장이라, 자리표시가 있으면 화면이 「채우지 못한 장」으로 보고 확인 표시를 붙이거나 다른 레이아웃으로 바꾸려 한다.
+    //   실제 제안서에서는 서버 구성기가 고객이 말한 수치가 있을 때만 이 칸에 넣는다(composer/auto.py OPTIONAL_FIGURES)
+    V.pains.forEach(([t, l, ph, fig], i) => s.t('pt' + i, t).t('pl' + i, l).img('ph' + i, ph).t('pv' + i, fig || '')); return s; },
   line: (V, G, c) => { const [title, chart, sd] = G.tl; const s = sheet('L_TOC_TRLINE', '업종 트렌드 · 연도별 추이').t('eb', c.eb('업종 트렌드')).t('title', title).t('ct', chart).t('sd', sd);
     for (let k = 0; k < 6; k++) s.t('v' + k, '[00]'); return s; },
   share: (V, G, c) => { const [title, center, labels] = G.ts; const s = sheet('L_TOC_TRSHARE', '업종 트렌드 · 구성비').t('eb', c.eb('업종 트렌드')).t('title', title).t('cl', center);
@@ -433,100 +351,44 @@ function specKey(P) {
   for (const [v, lb] of P.keys || []) { if (/[x×]/.test(v)) continue; const m = /^([\d.,/:]+)\s*(.*)$/.exec(v); if (m && m[1].length <= 6) return { v: m[1], u: m[2], lb }; }
   const k = (P.keys || [])[0]; return k ? { v: k[0], u: '', lb: k[1] } : null;
 }
-export const UA_KINDS = { prof: '고객사 분석 · 현황 지표', pain: '고객사 분석 · 과제', line: '업종 트렌드 · 연도별 추이', share: '업종 트렌드 · 구성비', stat: '업종 트렌드 · 핵심 지표', key: '업종 트렌드 · 키워드', matrix: '경쟁사 비교 · 기준별 점수', win: '경쟁사 비교 · 차별점 3', map: '경쟁사 비교 · 포지셔닝' };
-const UA_GROUP = { prof: '고객사 분석', pain: '고객사 분석', line: '업종 트렌드', share: '업종 트렌드', stat: '업종 트렌드', key: '업종 트렌드', matrix: '경쟁사 비교', win: '경쟁사 비교', map: '경쟁사 비교' };
+/** 사업장 지역 분석의 권역 — 지도 위 여섯 자리(장에 고정) */
+export const UA_REGIONS = ['수도권', '강원', '충청', '영남', '호남', '제주'];
+// 사업장을 부르는 말 — 업종 묶음마다, 세부 업종이 다르게 부르면 그 업종의 것. 사업장 지역 분석의 합계 이름('전국 매장') · 제목 · 읽을 것에 쓴다
+const SITE_BY_GROUP = { FB: '매장', RT: '매장', SV: '매장', OE: '매장', HT: '호텔', TP: '시설', VN: '시설', SF: '지점', AD: '매체', OF: '사업장', RS: '단지', ID: '쇼룸', ED: '캠퍼스', PB: '시설', MI: '부대', MD: '병원', MF: '사업장', FN: '영업점', RG: '시설', MB: '스튜디오' };
+const SITE_BY_VERTICAL = { ht_stay: '지점', vn_stadium: '경기장', vn_cinema: '극장', tp_museum: '전시관', of_cowork: '지점', ed_k12: '학교', ed_academy: '학원', pb_agency: '청사', md_clinic: '의원', md_ltc: '요양 시설', mf_factory: '공장', mf_logistics: '물류센터' };
+export const siteWord = (V) => (V && (SITE_BY_VERTICAL[V.id] || SITE_BY_GROUP[V.g])) || '사업장';
+const regionRead = (site) => [[`${site}${josa(site, '이', '가')} 몰린 권역부터 시작합니다`, '가장 많은 권역에서 먼저 검증하고 같은 절차로 넓힙니다'], ['권역마다 같은 기준으로 운영합니다', '본사가 전 권역의 화면과 설비를 한곳에서 봅니다']];
+export const UA_KINDS = { prof: '고객사 분석 · 현황 지표', region: '고객사 분석 · 사업장 지역 분석', pain: '고객사 분석 · 과제', line: '업종 트렌드 · 연도별 추이', share: '업종 트렌드 · 구성비', stat: '업종 트렌드 · 핵심 지표', key: '업종 트렌드 · 키워드', matrix: '경쟁사 비교 · 기준별 점수', win: '경쟁사 비교 · 차별점 3', map: '경쟁사 비교 · 포지셔닝' };
+const UA_GROUP = { prof: '고객사 분석', region: '고객사 분석', pain: '고객사 분석', line: '업종 트렌드', share: '업종 트렌드', stat: '업종 트렌드', key: '업종 트렌드', matrix: '경쟁사 비교', win: '경쟁사 비교', map: '경쟁사 비교' };
+/** 시장 분석(MI) 흐름 셋 — MI 의 장은 정해진 흐름이 없다(구성 · 고객에 따라 고른다 — 구성의 ua). 샘플 시나리오처럼 흐름이 필요할 때 골라 쓰는 묶음(사용자 지시 2026-12-02).
+ *  kinds: 장 종류의 순서 · when: 쓰는 경우. 관리자 「전체 파트」의 시장 분석 (MI) 카드가 이 목록을 보여 준다 */
+export const UA_SETS = [
+  { id: 'site', name: '여러 사업장', kinds: ['prof', 'region', 'pain'], when: '매장 · 지점이 여러 곳인 고객' },
+  { id: 'spread', name: '확산', kinds: ['prof', 'region'], when: '시범에서 확인한 숫자와 넓힐 권역' },
+  { id: 'one', name: '한 사업장', kinds: ['prof', 'pain', 'key'], when: '사업장이 한 곳인 고객' },
+  { id: 'rival', name: '경쟁 입찰', kinds: ['prof', 'matrix', 'win'], when: '공급사를 나란히 비교할 때' },
+  { id: 'brief', name: '한 장', kinds: ['prof'], when: '첫 미팅 · 심의' },
+  { id: 'trend', name: '업종 트렌드', kinds: ['line', 'share', 'stat', 'key'], when: '시장 자료로 열 때' },
+];
+/** ua 값(흐름 셋 id | 장 종류 목록) → 장 종류 목록 */
+// 고객의 숫자만 담는 칸(단위는 옆 칸)과 그 숫자에 딸린 칸 — 현황 지표의 값(+ 단위 · 이름 · 아이콘), 사업장 지역 분석의 권역 수(+ 권역 이름)와 합계(+ 단위 · 이름), 과제의 숫자.
+//   샘플을 다른 고객의 제안서로 옮길 때(services/proposal-chat/sample-adapt.js) 요구사항이 말하지 않은 숫자를 줄째 걷는다.
+//   need: 숫자가 본문인 장에 남아야 하는 줄 수(core 줄만 센다) — 그보다 적게 남으면 그 장을 뺀다(숫자 없는 지표 판 · 지도는 전할 것이 없다.
+//   서버 구성기도 고객이 말한 지표가 둘보다 적으면 현황 지표 장을 쓰지 않는다 — composer/auto.py). 과제 장은 숫자가 없어도 선다(need 0)
+const FIGURE_ROWS = {
+  L_TOC_UAPROF: { need: 2, rows: [0, 1, 2, 3].map((i) => ({ value: 'vl' + i, text: ['un' + i, 'lb' + i], img: ['ic' + i], core: true })) },
+  L_TOC_UAREGION: { need: 2, rows: [...UA_REGIONS.map((_, i) => ({ value: 'rv' + i, text: ['rn' + i], img: [], core: true })), { value: 'tv', text: ['tu', 'tl'], img: [], core: false }] },
+  L_TOC_UAPAIN: { need: 0, rows: [0, 1, 2].map((i) => ({ value: 'pv' + i, text: [], img: [], core: true })) },
+};
+/** 그 장의 고객 숫자 줄 — { need, rows: [{ value: 숫자 칸, text: [함께 비우는 글 칸], img: [함께 숨기는 그림 칸], core }] } · 그런 장이 아니면 null */
+export function customerFigureRows(f) {
+  const spec = FIGURE_ROWS[f]; const S = spec && TOC_SLOTS[f]; if (!S) return null;
+  const T = S.t || {}; const I = S.img || {};
+  return { need: spec.need, rows: spec.rows.filter((r) => T[r.value] != null).map((r) => ({ value: T[r.value], text: r.text.filter((k) => T[k] != null).map((k) => T[k]), img: r.img.filter((k) => I[k] != null).map((k) => I[k]), core: r.core })) };
+}
+export const customerFigureCells = (f) => { const spec = customerFigureRows(f); return spec ? spec.rows.map((r) => r.value) : []; };
+export const uaKinds = (ua) => (typeof ua === 'string' ? (UA_SETS.find((x) => x.id === ua) || {}).kinds : ua) || null;
 B.ua = (V, G, T, c, D) => (T.ua || ['prof']).map((k) => { const s = UA[k](V, G, c, D); s.role = UA_KINDS[k]; s.row = UA_GROUP[k]; return s; });
-B.summary = (V, G, T, c, D) => {
-  const s = sheet('L_TOC_SUMMARY', '과제 → 제안 → 효과 → 결정 요청', '과제 · 제안 · 효과 · 결정 요청').t('eb', c.eb()).t('title', '과제 · 제안 · 효과 · 결정 요청을 한 장으로');
-  V.pains.forEach(([t], j) => s.t('b0_' + j, t));
-  D.needs.forEach((n, j) => s.t('b1_' + j, n.v));
-  G.kp[1].slice(0, 3).forEach(([lb], j) => s.t('b2_' + j, `${lb} [00]% 개선`));
-  s.t('b3_0', G.ask);
-  return [s];
-};
-B.effect = (V, G, T, c) => {
-  const s = sheet('L_TOC_KPI', '도입 전후 KPI 4', '도입 전후 KPI').t('eb', c.eb()).t('title', G.kp[0]);
-  G.kp[1].forEach(([lb, un], i) => s.t('lb' + i, lb).t('un' + i, '도입 후 · ' + un));
-  return [s];
-};
-B.cost = (V, G, T, c) => {
-  const s = sheet('L_TOC_TCO', '구매 방식 3 + 5년 총소유비용', '구매 방식 · 5년 TCO').t('eb', c.eb());
-  G.tc.forEach((x, i) => s.t('oc' + i, x));
-  return [s];
-};
-B.pilot = (V, G, T, c) => {
-  const [title, steps] = G.pl;
-  const s = sheet('L_TOC_PILOT', '파일럿 → 확산 3단계', '파일럿 → 확산 3단계').t('eb', c.eb()).t('title', title);
-  steps.forEach(([nm, sc, cr], i) => { s.t('pn' + i, nm).t('ps' + i, sc); cr.forEach((x, j) => s.t(`pc${i}_${j}`, x)); });
-  return [s];
-};
-B.plan = (V, G, T, c) => {
-  const [title, stages] = G.rd;
-  const s = sheet('L_TOC_ROADMAP', '4단계 실행 일정', '4단계 실행 일정').t('eb', c.eb()).t('title', title);
-  stages.forEach(([nm, lines], i) => { s.t('pn' + i, nm); lines.forEach((x, j) => s.t(`pl${i}_${j}`, x)); });
-  return [s];
-};
-B.rfp = (V, G, T, c) => {
-  const [title, rows] = G.rf;
-  const s = sheet('L_TOC_RFP', '평가 항목 5 대응', '평가 항목별 대응').t('eb', c.eb()).t('title', title);
-  rows.forEach(([rq, rs, ev], r) => s.t('rq' + r, rq).t('rs' + r, rs).t('ev' + r, ev));
-  return [s];
-};
-B.spec = (V, G, T, c) => {
-  const s = sheet('L_TOC_SPEC', '핵심 제품 3 사양 비교', `핵심 제품 ${V.spec.length}종 사양`).t('eb', c.eb()).t('title', `핵심 제품 ${V.spec.length}가지, 사양으로 비교합니다`);
-  V.spec.forEach((x, i) => { s.t('nm' + i, x.nm).t('md' + i, x.md).img('img' + i, x.cut, 'cut'); x.rows.forEach(([lb, vl], j) => s.t(`sl${i}_${j}`, lb).t(`sv${i}_${j}`, vl)); });
-  return [s];
-};
-B.bom = (V, G, T, c) => {
-  const n = Math.min(8, Math.max(3, V.bom.rows.length));
-  const s = sheet('L_TOC_BOM' + n, `공간 ${n} × 제품 5`, '공간별 구성 · 수량').t('eb', c.eb()).t('title', '공간마다 무엇을 몇 대 놓는지 한 표로 봅니다');
-  V.bom.cols.forEach(([nm, cut], j) => s.t('cn' + j, nm).img('ci' + j, cut, 'cut'));
-  for (let j = V.bom.cols.length; j < 5; j++) s.t('cn' + j, '').img('ci' + j, null, 'cut');
-  V.bom.rows.slice(0, n).forEach(([nm, q], i) => { s.t('rn' + i, nm); for (let j = 0; j < 5; j++) s.t(`q${i}_${j}`, q[j] ?? ''); });
-  for (let i = V.bom.rows.length; i < n; i++) { s.t('rn' + i, ''); for (let j = 0; j < 5; j++) s.t(`q${i}_${j}`, ''); }
-  return [s];
-};
-/* 제품 제안서 — 대표 제품 하나(V.pp) + 함께 쓰는 솔루션. Value Props 3: 제품 + 솔루션이 셋이면 하나씩, 적으면 제품에서 여럿, 많으면 둘로 추림(build/toc/product.py) */
-const VPN = (P) => P.vps.map((x) => (x.k === 'p' ? P.nm : x.nm));
-B.vp = (V, G, T, c) => {
-  const P = V.pp;
-  const s = sheet('L_TOC_VP3', 'Value Props · 제품 · 솔루션 가치 3', '세 가지 가치').t('eb', c.eb()).t('title', `${P.nm}${josa(P.nm, '이', '가')} 주는 세 가지 가치`);
-  P.vps.forEach((x, i) => s.t('src' + i, (x.k === 'p' ? '제품 · ' : '솔루션 · ') + VPN(P)[i]).t('no' + i, pad(i + 1)).t('tt' + i, x.t).t('ln' + i, x.l)
-    .img('img' + i, x.img || P.cut, x.k === 'p' ? 'cut' : 'space'));
-  return [s];
-};
-B.vpd = (V, G, T, c, D) => {
-  const P = V.pp; const out = []; const spaces = D.st.space.items.filter((x) => x.f === 'L_VS_SPACE');
-  let firstP = true;
-  P.vps.forEach((x, i) => {
-    const row = `${pad(i + 1)} ${x.t}`; const eb = c.eb(pad(i + 1));
-    if (x.k === 'p') {
-      if (firstP) P.rep.forEach((si) => spaces[si] && out.push({ std: spaces[si], eb, role: `${x.t} — ${V.sp[si] ? V.sp[si].n : '공간'}`, row }));
-      else {
-        out.push(sheet('L_TOC_PFEAT', `${x.t} — 제품 사진 + 가치 한 줄`, row).t('eb', eb).t('title', x.t).t('no', pad(i + 1)).t('kick', 'Value Prop')
-          .t('ln', x.l).t('src', '제품 · ' + P.nm).img('img', P.gal[i] || P.gal[0] || P.cut, 'cut'));
-      }
-      firstP = false;
-      return;
-    }
-    const it = D.st.sol && D.st.sol.items.find((y) => y.f === x.f);
-    if (it) out.push({ std: it, eb, role: `${x.nm} — 기능 · 적용 공간 · 대표 장면`, row });
-    if (x.sp.length) {
-      const m = Math.min(3, x.sp.length);
-      const s = sheet(`L_TOC_JOURNEY${m}S`, `${x.nm} — ${P.nm}${josa(P.nm, '과', '와')} 함께 쓰는 장면`, row).t('eb', eb).t('title', x.l);
-      x.sp.slice(0, m).forEach((si, k) => s.t('st' + k, V.sp[si].n).t('st' + k + 'n', String(si + 1)).t('sc' + k, x.scenes[k]).img('ph' + k, V.sp[si].ph));
-      s.t('sn0', x.nm).t('sa0', x.t);
-      const on = new Set(x.on); const pick = [...x.on];
-      for (const f of x.all) { if (pick.length >= 10) break; if (!on.has(f)) pick.push(f); }
-      const order = new Map(x.all.map((f, k) => [f, k]));
-      pick.sort((a, b) => (order.get(a) ?? 99) - (order.get(b) ?? 99));
-      for (let k = 0; k < 10; k++) s.img(`fi0_${k}`, pick[k] ? ICO(pick[k], on.has(pick[k])) : null, 'icon');
-      out.push(s);
-    }
-  });
-  return out;
-};
-B.pcase = (V) => V.pp.cases.map((x) => ({ raw: x.o, role: '유관사례 · ' + x.cust, row: x.row || x.cust }));
 B.pspec = (V, G, T, c) => {
   const P = V.pp;
   const s = sheet('L_TOC_PSPEC', 'Spec · 핵심 숫자 3 + 사양 8', '핵심 사양').t('eb', c.eb()).t('title', `${P.nm}, 핵심 사양`).t('nm', P.nm).t('md', P.model || '').img('img', P.cut, 'cut');
@@ -536,13 +398,6 @@ B.pspec = (V, G, T, c) => {
 };
 /* 구독(B2B 삼성 AI 구독) — 기본 글은 원문 확인 사실(장 기본값), 업종마다 바꾸는 것은 패키지 · 사진 · 제목 · 납부안 순서뿐. 추론 결제안은 '협의안'. */
 const SUBC = () => (CONTENT && CONTENT.subs) || { pay: {}, promo: null };
-const subPhoto = (V) => (V.sub && V.sub.ph) || V.cover;
-B.subs = (V, G, T, c, D) => [
-  sheet('L_SUB_PAIN', '현장의 고민 4 → 전문 케어로 해결', '현장의 고민').t('eb', c.eb('현장의 고민')).img('img', subPhoto(V)),
-  sheet('L_SUB_VALUE3', '구독 가치 3 · 비용 · 관리 · 만족', '구독 가치 3').t('eb', c.eb('구독 가치'))
-    .t('title', `${D.cust}에 B2B 삼성 AI 구독이 맞는 세 가지 이유`).img('img2', V.cover),
-  sheet('L_SUB_COMPARE', '일시불 구매 vs 구독 5', '일시불 vs 구독').t('eb', c.eb('구매 방식 비교')),
-];
 const pkgSheet = (V, c) => {
   const S = V.sub; const n = S.items.length >= 4 ? 4 : 3;
   const title = S.match === 'derived' ? S.title : `${S.title}, ${S.name}${ro(S.name)}`;
@@ -551,12 +406,6 @@ const pkgSheet = (V, c) => {
   S.items.slice(0, n).forEach(([lb, img, md], k) => s.t('pn' + k, lb).t('pm' + k, md || '').img('p' + k, img, 'cut'));
   return s;
 };
-B.subpkg = (V, G, T, c) => [pkgSheet(V, c), sheet('L_SUB_ITEMS', '구독 품목 8 · 제품 컷', '구독 품목').t('eb', c.eb('구독 품목'))];
-B.subcare = (V, G, T, c) => [
-  sheet('L_SUB_CARE4', '전문 케어 4단계', '전문 케어 4단계').t('eb', c.eb('전문 케어')),
-  sheet('L_SUB_BLUEPASS', 'B2B 블루패스 · 숫자 3 + 서비스 4', 'B2B 블루패스').t('eb', c.eb()),
-  sheet('L_SUB_CAREOPT', '관리 옵션 · 무상수리 vs 방문케어', '관리 옵션').t('eb', c.eb('관리 옵션')),
-];
 /** 이 고객 납부안 3 — 업종 묶음별 순서(공식 월 구독료 + 추론 협의안). 셋이 안 되면 null */
 const pay3Sheet = (V, c, D) => {
   const C0 = SUBC(); const pick = (V.sub.pay || []).map((id) => C0.pay[id]).filter(Boolean).slice(0, 3);
@@ -568,26 +417,13 @@ const pay3Sheet = (V, c, D) => {
   });
   return s;
 };
-const promoSheet = (c) => { const C0 = SUBC(); return C0.promo && C0.promo.active ? sheet('L_SUB_PROMO', '도입 혜택 · 기간 한정', '도입 혜택').t('eb', c.eb('도입 혜택')) : null; };
-B.subterm = (V, G, T, c, D) => [
-  sheet('L_SUB_TERMS', '구독 조건 · 숫자 4 + 대상 · 조건 · 제한', '구독 조건').t('eb', c.eb()).img('img', subPhoto(V)),
-  pay3Sheet(V, c, D), promoSheet(c),
-  sheet('L_SUB_FLOW', '도입 절차 6 · 문의', '도입 절차 · 문의').t('eb', c.eb('도입 절차')).img('img', V.sp[0] ? V.sp[0].ph : V.cover),
-].filter(Boolean);
-/** 구독 솔루션 제안(add-on) — 구독 가치 3(이 고객 제목) · 업종 패키지 · 이 고객 납부안 3 (+ 기간 한정 혜택) */
-B.subsol = (V, G, T, c, D) => [
-  sheet('L_SUB_VALUE3', '구독 가치 3 · 비용 · 관리 · 만족', '구독 가치 3').t('eb', c.eb('구독 가치'))
-    .t('title', `${D.cust}에 B2B 삼성 AI 구독이 맞는 세 가지 이유`).img('img2', V.cover),
-  pkgSheet(V, c), pay3Sheet(V, c, D), promoSheet(c),
-].filter(Boolean);
-B.subone = (V, G, T, c) => [sheet('L_SUB_ONE', '구독 한 장 요약', '구독 한 장 요약').t('eb', c.eb())];
 /* 서비스 제안 — 고른 서비스에 따라 갈래가 나뉜다(사용자 지시 2026-11-17: "구독 상품 제안은 서비스 하위로 넣기. 서비스 2개가 선택에 따라 분류되듯,
    구독 상품 선택시 구독 상품 제안의 흐름이 나오도록").
      sac    삼성케어플러스 SAC — 내용 고정 한 장(build/toc/layouts.py service_sac)
      mobile 삼성케어플러스 비즈니스 — 내용 고정 한 장(service_mobile)
-     sub    구독 상품 — 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제(B.subx 그대로, 숫자 00)
+     sub    구독 상품 — 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제(subSheets, 숫자 00)
    어느 갈래를 쓸지는 DSS 로 정한 구성 변형이 갖고 있다(part_catalog.js SERVICE_BRANCHES · T.dss.svc — 고르는 규칙은 services/dss.js serviceBranches).
-   변형이 아니면(관리자 목록 · 샘플 · 코드 구성) 세 갈래 모두. 케어 갈래가 함께 있으면 구독 장 여덟은 간지에서 한 줄('구독 상품')로 묶는다. */
+   변형이 아니면(관리자 목록 · 코드 구성) 세 갈래 모두. 케어 갈래가 함께 있으면 구독 장 여덟은 간지에서 한 줄('구독 상품')로 묶는다. */
 export const SVC_BRANCHES = SERVICE_BRANCHES.map((b) => b.id);
 B.svc = (V, G, T, c, D) => {
   const on = (T.dss && Array.isArray(T.dss.svc) && T.dss.svc.length && T.dss.svc) || SVC_BRANCHES;
@@ -595,7 +431,7 @@ B.svc = (V, G, T, c, D) => {
   if (on.includes('sac')) out.push(sheet('L_TOC_SVC_SAC', '삼성케어플러스 SAC — 유지보수 · 전문세척 · 스마트 케어', '삼성케어플러스 SAC').t('eb', c.eb('삼성케어플러스 SAC')));
   if (on.includes('mobile')) out.push(sheet('L_TOC_SVC_MOBILE', '삼성케어플러스 비즈니스 — 보증 · 수리 · 관리', '삼성케어플러스 비즈니스').t('eb', c.eb('삼성케어플러스 비즈니스')));
   if (on.includes('sub')) {
-    const sub = B.subx(V, G, T, c, D);
+    const sub = subSheets(V, G, T, c, D);
     if (out.length) for (const x of sub) x.row = '구독 상품';
     out.push(...sub);
   }
@@ -615,7 +451,7 @@ function solWithoutServices(D, c) {
   return { sheets, divSub: sub0.replace(/\d+개 솔루션/, `${keep.length}개 솔루션`), divPhoto: (div && div.o.img && div.o.img[0] && div.o.img[0].src) || null };
 }
 
-/* 구독 솔루션(subx) — 구독을 한 파트로 (사용자 지시 2026-11-16)
+/* 구독 상품(서비스 제안의 구독 갈래) — 구독을 한 흐름으로 (사용자 지시 2026-11-16 · 2026-11-17 서비스 제안 아래로)
    고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제. 그 밖의 구독 장(구독 품목 · 관리 옵션 · 도입 혜택 · 도입 절차 · 한 장 요약)은 쓰지 않는다.
    케어 2 · 구독 조건 · 결제의 숫자는 00 — 계약마다 다른 값이라 제안서 작성자가 직접 넣는다(대괄호 자리표시 [00] 이 아니므로 자리표시 걷어 내기에 걸리지 않는다 — slides/placeholders.js).
    한 파트에 같은 사진을 두 번 쓰지 않는다 — 패키지 사진은 제품 묶음에만, 나머지 사진 칸은 이 업종의 서로 다른 공간 사진(모자라면 구독 기본 사진)으로. */
@@ -650,7 +486,7 @@ export function zeroSheet(s) {
 // 구독 장이 기본으로 쓰는 사진 — 이 파트 안에서 겹치지 않게 고를 때 견준다
 const SUB_PIC = { grid: '/assets/subs/kv-grid.webp', care: ['/assets/subs/care-1.webp', '/assets/subs/care-2.webp', '/assets/subs/care-3.webp', '/assets/subs/care-4.webp'], engineer: '/assets/subs/val-dorm.webp',
   spare: ['/assets/subs/pkg-office.webp', '/assets/subs/pkg-stay.webp', '/assets/subs/pkg-public.webp', '/assets/subs/pkg-medical.webp'] };
-B.subx = (V, G, T, c, D) => {
+function subSheets(V, G, T, c, D) {
   // 이 파트에 이미 있는 사진(구독 가치의 품목 사진 · 케어 4단계 · 블루패스 엔지니어 · 패키지 사진)을 뺀, 이 업종의 공간 사진부터(간지가 앞쪽 사진을 먼저 쓰므로 뒤에서부터) → 모자라면 구독 기본 사진
   const used = new Set([SUB_PIC.grid, ...SUB_PIC.care, SUB_PIC.engineer, V.sub.ph]);
   const pool = [...new Set([...V.sp.map((x) => x.ph).reverse(), V.cover, ...SUB_PIC.spare].filter(Boolean))];
@@ -670,14 +506,10 @@ B.subx = (V, G, T, c, D) => {
     zeroSheet(sheet('L_SUB_BLUEPASS', '케어 2 · B2B 블루패스 · 숫자 00(작성자가 직접 입력)', '전문 케어').t('eb', c.eb('B2B 블루패스'))),
     zeroSheet(terms), zeroSheet(pay),
   ];
-};
+}
 const divSub = (key, V, T, D) => {
-  if (key === 'pcase') { const n = V.pp.cmatch ? V.pp.nm : V.pp.cfam || '같은 제품군'; return `${n}${josa(n, '을', '를')} 먼저 도입한 고객`; }
   if (key === 'ua') { const g = [...new Set((T.ua || ['prof']).map((k) => UA_GROUP[k]))]; const w = g.join(' · '); return `${w}${ro(w)} 먼저 이해합니다`; }
-  if (key === 'tech') return `${V.tech.length}개 솔루션, 키워드 셋으로 보는 ${D.ai}`;
   if (key === 'value') return `${V.sp.length}개 공간 — 공간마다 제품과 솔루션 · 서비스`;
-  if (key === 'subpkg') return `${V.sub.place} · ${V.sub.items.map((x) => x[0]).join(' · ')}`;
-  if (key === 'subsol') return `${V.sub.name} · 케어 포함 · 납부 방법`;
   return TOCS[key].sub || TOCS[key].goal;
 };
 
@@ -689,7 +521,6 @@ function ctxOf(key, no, D) {
 /** 역할 이름 속 장 번호를 이 덱의 번호로 — '간지 · 05 도입사례' → '간지 · 04 도입사례' */
 const renum = (role, no) => String(role || '').replace(/(^|· |— )\d{2}(?= )/, (m, p) => p + pad(no));
 /** 덱 한 벌: 표지 · 목차(숨은 목차) + 목차마다 [간지, 장 …] — 쪽 번호를 매긴 뒤 간지 행 · 표준 장 번호를 맞춘다 */
-const CASE_SLOT = { eb: 0, foot: 12, page: 13 }; // L_VS_CASE
 const deckName = (T, V, D) => `${D.ai} ${T.deck}서`;
 function composeDeck(T, V, G, D) {
   const total = T.tocs.length; const foot = `${D.cust} · ${deckName(T, V, D)}`;
@@ -707,12 +538,12 @@ function composeDeck(T, V, G, D) {
   plan.forEach((p, i) => { if (p.std) { const d = p.std.find((x) => isDiv(x.f)); if (d && d.o.img && d.o.img[0]) used.add(d.o.img[0].src); const ti = D.tocImg(T.tocs[i]); if (ti) used.add(ti); } });
   const pool = [V.cover, ...V.sp.map((x) => x.ph)].filter(Boolean);
   // spare: 공간 사진이 다 쓰였을 때 pool[0](표지 사진)으로 되돌아가기 전에 쓰는 사진 — 목차 장에 같은 사진이 두 번 나오지 않게
-  // avoid: 그 파트의 장이 이미 쓰는 사진 — 간지가 제 파트의 사진을 되풀이하지 않게(구독 솔루션)
+  // avoid: 그 파트의 장이 이미 쓰는 사진 — 간지가 제 파트의 사진을 되풀이하지 않게(서비스 제안의 구독 갈래 · 고객/공간 시나리오)
   const pickPhoto = (pref, spare = [], avoid = null) => {
     const all = [...pref, ...pool, ...spare].filter(Boolean); const free = (x) => !(avoid && avoid.has(x));
     const hit = all.find((x) => !used.has(x) && free(x)) || all.find(free) || pool[0]; used.add(hit); return hit;
   };
-  // 새 목차가 남은 공간 사진보다 많으면 구독 솔루션 제안은 처음부터 패키지 사진 · 구독 품목 대표 이미지를 써서 공간 사진을 다른 목차에 남긴다
+  // 새 목차가 남은 공간 사진보다 많으면 서비스 제안(구독 갈래)은 처음부터 패키지 사진 · 구독 품목 대표 이미지를 써서 공간 사진을 다른 목차에 남긴다
   const subSpare = [V.sub && !pool.includes(V.sub.ph) ? V.sub.ph : null, '/assets/subs/kv-grid.webp']; // 패키지 사진이 공간 사진이면(업종 공간 기준 구성) 대표 이미지
   const tight = plan.filter((p) => !p.std).length > new Set(pool.filter((x) => !used.has(x))).size;
   let page = 3; // 1 표지 · 2 목차
@@ -731,25 +562,19 @@ function composeDeck(T, V, G, D) {
     while (rows.length > 6) { const b = rows.pop(); rows[rows.length - 1].to = b.to; }
     const P = V.pp; const sp = (i) => (V.sp[i] ? V.sp[i].ph : null);
     // 고객/공간 시나리오 — 공간 사진은 공간마다 한 장이 모두 쓰므로 간지는 표준 제안서 공간별 제안 간지 사진(이 구성에 그 파트가 없을 때)부터
-    const pref = c.key === 'value' ? [TOCS.space.std && !T.tocs.includes('space') ? D.divImg('space') : null] : c.key === 'ua' ? [V.cover] : c.key === 'subsol' || c.key === 'subx' ? [] // 구독 솔루션 제안 — 안 쓴 공간 사진, 다 쓰였으면 패키지 사진 · 구독 품목 대표 이미지(spare)
-      : c.key === 'vp' ? [sp(P.rep[0]), sp(P.where[0])] : c.key === 'vpd' ? P.where.slice(1).map(sp)
-        : c.key === 'pcase' && P.cases[0] ? [P.cases[0].o.img[0] && P.cases[0].o.img[0].src] : c.key === 'pspec' ? P.where.map(sp) : [];
-    // 구독 솔루션 — 간지 사진은 이 파트의 장이 쓰는 사진(채운 사진 + 장에 구워 둔 기본 사진: 품목 · 케어 4단계 · 엔지니어)과 겹치지 않게.
-    //   서비스 제안에 구독 갈래가 들어 있으면(2026-11-17) 같은 규칙. 고객/공간 시나리오도 제 장이 쓰는 공간 사진을 피한다.
+    const pref = c.key === 'value' ? [TOCS.space.std && !T.tocs.includes('space') ? D.divImg('space') : null] : c.key === 'ua' ? [V.cover] : c.key === 'pspec' ? P.where.map(sp) : [];
+    // 서비스 제안에 구독 갈래가 들어 있으면 — 간지 사진은 이 파트의 장이 쓰는 사진(채운 사진 + 장에 구워 둔 기본 사진: 품목 · 케어 4단계 · 엔지니어)과 겹치지 않게.
+    //   고객/공간 시나리오 · 당사의 이해도 제 장이 쓰는 공간 사진을 피한다.
     const sheetPics = () => sheets.flatMap((x) => Object.values((x.o && x.o.img) || {}).map((im) => im && im.src).filter(Boolean));
-    const subLike = c.key === 'subx' || (c.key === 'svc' && sheets.some((x) => x.o && /^L_SUB_/.test(x.o.f)));
-    const own = subLike ? new Set([SUB_PIC.grid, ...SUB_PIC.care, SUB_PIC.engineer, ...sheetPics()]) : c.key === 'value' ? new Set(sheetPics()) : null;
-    const photo = p.divPhoto ? p.divPhoto : subLike ? pickPhoto(tight ? subSpare : [], [...subSpare, ...SUB_PIC.spare], own) : c.key === 'subsol' ? pickPhoto(tight ? subSpare : [], subSpare) : pickPhoto(pref, [], own);
+    const subLike = c.key === 'svc' && sheets.some((x) => x.o && /^L_SUB_/.test(x.o.f));
+    const own = subLike ? new Set([SUB_PIC.grid, ...SUB_PIC.care, SUB_PIC.engineer, ...sheetPics()]) : c.key === 'value' || c.key === 'ua' ? new Set(sheetPics()) : null;
+    const photo = p.divPhoto ? p.divPhoto : subLike ? pickPhoto(tight ? subSpare : [], [...subSpare, ...SUB_PIC.spare], own) : pickPhoto(pref, [], own);
     const items = [divider({ no: c.no, total, title: c.name, sub: p.divSub || divSub(c.key, V, T, D), rows, photo, page: divPage })];
     for (const s of sheets) {
       if (s.std) {
         const o = retag(s.std.o, { no: c.no, total, off: 0, foot0: D.foot, foot, page: s.pg, rename: s.rename });
         if (s.patch) Object.assign(o.t, s.patch);
         if (s.eb) o.t[0] = s.eb;
-        items.push({ o, role: s.role });
-      } else if (s.raw) {
-        const o = structuredClone(s.raw);
-        o.t = { ...o.t, [CASE_SLOT.eb]: c.eb(), [CASE_SLOT.foot]: foot, [CASE_SLOT.page]: 'CONFIDENTIAL · ' + s.pg };
         items.push({ o, role: s.role });
       } else {
         s.t('foot', foot).t('conf', 'CONFIDENTIAL · ' + s.pg);
@@ -772,63 +597,66 @@ function composeDeck(T, V, G, D) {
   return { foot, deck: [{ o: cover, role: '표지' }, { o: idx.o, role: idx.role }], stages };
 }
 
-export function tocScenarioId(tid, vid, addons = []) {
-  const a = (addons || []).filter((x) => ADDONS[x]);
-  return `toc_${tid}${a.map((x) => '+' + x).join('')}__${vid}`; // 표준 제안서도 조립한다(Spec 이 붙어 업종 표준 제안서와 같은 덱이 아니다)
+export const tocScenarioId = (tid, vid) => `toc_${tid}__${vid}`; // 표준 제안서도 조립한다(Spec 이 붙어 업종 표준 제안서와 같은 덱이 아니다)
+// 목차 → Storyboard 단계(색)
+const STAGE_KEY = { overview: 'context', ua: 'context', needs: 'value', space: 'space', value: 'space', sol: 'build', svc: 'build', case: 'proof', why: 'close', pspec: 'build' };
+/** 조립한 덱 → 시나리오의 흐름 · 채운 값 · 목차 내용 — { flow, fills, parts, names } (목차 단계에는 toc: 목차 키) */
+function flowOfDeck(deck, stages) {
+  const flow = []; const fills = []; const parts = {};
+  const push = (key, name, goal, list, extra) => { flow.push({ key, name, goal, slides: list.map((x) => ({ f: x.o.f, role: x.role })), ...extra }); list.forEach((x) => fills.push(x.o)); };
+  push('open', '표지', '제안 전체를 먼저 보여 준다', deck, { deck: true });
+  stages.forEach(({ c, items }) => {
+    const name = `${pad(c.no)} ${c.name}`;
+    push(STAGE_KEY[c.key] || TOCS[c.key].stage || 'value', name, TOCS[c.key].goal, items, { toc: c.key });
+    parts[name] = { type: TOCS[c.key].type, items: items.map((x) => x.role) };
+  });
+  return { flow, fills, parts, names: stages.map((x) => x.c.name) };
 }
 /** 템플릿 × 업종 시나리오 — 조립해 시나리오 레지스트리(SC · FILLS · FILL_CUSTOMER · STORY)에 올린다(표준 제안서도 — 표준 장을 옮기고 끝에 Spec).
- *  opts.addons: 더할 목차(['sub'] = 구독 솔루션 제안) — 템플릿에 이미 있거나 같은 유형 목차가 있으면 그 템플릿 그대로.
  *  콘텐츠(loadTocContent)가 먼저 로드돼 있어야 함 */
-export function ensureTocScenario(tid, vid, opts = {}) {
-  const T0 = TPL[tid]; if (!T0) return null;
-  const extra = (opts.addons || []).filter((a) => ADDONS[a] && !(T0.addons || []).includes(a));
-  const tocs = extra.length ? withAddons(T0.tocs, extra) : T0.tocs;
-  if (extra.length && tocs.length === T0.tocs.length) return ensureTocScenario(tid, vid); // 더할 자리가 없음(이미 구독 목차)
-  const named = extra.length && TOC_TEMPLATES.find((t) => t.base === tid && (t.addons || []).join() === [...(T0.addons || []), ...extra].join());
-  if (named) return ensureTocScenario(named.id, vid); // 같은 구성의 템플릿이 있으면 그 덱(예: 표준 제안서 + 구독 → 표준 제안서 + 구독 솔루션)
-  const id = tocScenarioId(tid, vid, extra);
+export function ensureTocScenario(tid, vid) {
+  const T = TPL[tid]; if (!T) return null;
+  const id = tocScenarioId(tid, vid);
   if (SC[id]) return SC[id];
-  const T = extra.length ? { ...T0, tocs, addons: [...(T0.addons || []), ...extra], sub: `${T0.sub} + 구독 솔루션 제안` } : T0;
   const C = CONTENT; const V = C && C.v[vid]; const D = stdDeck(vid);
   if (!C || !V || !D) return null;
   const G = C.g[V.g];
   const { deck, stages } = composeDeck(T, V, G, D);
-  const flow = []; const fills = []; const parts = {};
-  const push = (key, name, goal, list, extra) => { flow.push({ key, name, goal, slides: list.map((x) => ({ f: x.o.f, role: x.role })), ...extra }); list.forEach((x) => fills.push(x.o)); };
-  push('open', '표지', '제안 전체를 먼저 보여 준다', deck, { deck: true });
-  const STAGE_KEY = { overview: 'context', ua: 'context', summary: 'context', needs: 'value', tech: 'value', space: 'space', value: 'space', sol: 'build', bom: 'build', spec: 'build', rfp: 'value', effect: 'proof', cost: 'plan', pilot: 'plan', plan: 'plan', case: 'proof', why: 'close',
-    vp: 'value', vpd: 'value', pcase: 'proof', pspec: 'build', subs: 'value', subpkg: 'build', subcare: 'build', subterm: 'plan', subone: 'context', subsol: 'plan', subx: 'value', svc: 'build' };
-  stages.forEach(({ c, items }) => {
-    const name = `${pad(c.no)} ${c.name}`;
-    push(STAGE_KEY[c.key] || TOCS[c.key].stage || 'value', name, TOCS[c.key].goal, items);
-    parts[name] = { type: TOCS[c.key].type, items: items.map((x) => x.role) };
-  });
-  const s0 = D.s; const names = stages.map((x) => x.c.name);
+  const { flow, fills, parts, names } = flowOfDeck(deck, stages);
+  const s0 = D.s;
   const needs = D.needs.map((n) => n.v);
-  const P = V.pp; const prod = tid === 'prod'; const vpt = P.vps.map((x) => x.t); const sub = T.kind === 'subs';
-  const withSub = (T.addons || []).includes('sub') && (T.tocs.includes('subx') || T.tocs.includes('subsol'));
-  const subLine = withSub ? ` 고객 요구에 구독 · 렌탈 · 월 납부(초기 비용 · 관리 부담)가 있어, 같은 제품을 B2B 삼성 AI 구독(${V.sub.name})으로 들이는 길을 '구독 솔루션' 파트로 함께 보여 줍니다.` : '';
+  const prod = tid === 'prod'; const sub = T.kind === 'subs';
   const s = {
     ...s0, id, std: false, toc: tid, tocV: vid, req: T.req, strategy: T.strategy, ending: T.ending,
-    title: `${D.cust} · ${deckName(T, V, D)}${withSub ? ' · 구독 솔루션 포함' : ''}`, short: names.join(' → '),
+    title: `${D.cust} · ${deckName(T, V, D)}`, short: names.join(' → '),
     situation: prod ? `${D.cust}에 솔루션 없이 제품을 제안하는 자리입니다. 세 가지 핵심 제안을 먼저 보여 주고, 공간마다 놓일 제품 · Why Samsung · 제품 사양으로 답합니다.`
       : sub ? `${D.cust}에 제품을 일시불 대신 B2B 삼성 AI 구독으로 도입하자고 제안하는 자리입니다. 초기 비용 · 시설 관리 부담을 먼저 짚고, ${V.sub.name}(${V.sub.items.map((x) => x[0]).join(' · ')}) · 케어 · 조건 · 납부 방법으로 답합니다.`
-        : `${D.cust}에 ${T.name} 양식으로 제안하는 자리입니다. ${V.pains.map((p) => p[0]).join(' · ')}을(를) 함께 짚고, ${names.slice(1, -1).join(' · ')} 순서로 답합니다.${subLine}`,
+        : `${D.cust}에 ${T.name} 양식으로 제안하는 자리입니다. ${V.pains.map((p) => p[0]).join(' · ')}을(를) 함께 짚고, ${names.slice(1, -1).join(' · ')} 순서로 답합니다.`,
     thesis: sub ? `초기 비용은 낮추고, 관리는 삼성이 — ${V.sub.name}` : `${needs.join(' · ')} — ${T.sub}`, logic: names, tone: '한 줄 메시지 · 사진과 아이콘 중심',
-    messages: sub ? [T.sub, '월 분할 납부 · 최대 6년 무상 AS · B2B 블루패스', `${V.sub.name} — ${V.sub.title}`]
-      : [T.sub, needs.join(' · '), ...(s0.messages || []).slice(2, withSub ? 3 : undefined), ...(withSub ? [`구독 솔루션 — ${V.sub.name} · 월 구독료 + 예산에 맞춘 납부 협의안`] : [])],
+    messages: sub ? [T.sub, '월 분할 납부 · 최대 6년 무상 AS · B2B 블루패스', `${V.sub.name} — ${V.sub.title}`] : [T.sub, needs.join(' · '), ...(s0.messages || []).slice(2)],
     flow, ask: G.ask || s0.ask, kpis: G.kp[1].map((x) => x[0]), fit: T.desc, avoid: s0.avoid || '',
     minutes: Math.max(10, Math.round((fills.length * 1.2) / 5) * 5),
   };
   delete s.preview;
-  if (T.addons) s.addons = [...T.addons];
   SC[id] = s; FILLS[id] = fills; FILL_CUSTOMER[id] = D.cust;
   const st0 = STORY[s0.id] || {};
   STORY[id] = { keymen: st0.keymen || [], note: T.desc, parts };
   return s;
 }
-/** 요구사항에 따라 조립 — 고객 요구 문장에 구독 요구가 있으면 그 템플릿에 '구독 솔루션 제안'만 더한 덱, 없으면 템플릿 그대로 */
-export function ensureTocScenarioFor(tid, vid, requirementText) { return ensureTocScenario(tid, vid, { addons: addonsForRequirement(requirementText) }); }
+/** 샘플 버티컬 시나리오 조립 — 구성 × 업종 × 고객 자료 (app/scripts/build_sample_scenarios.mjs 가 부른다. 레지스트리에 올리지 않고 덱만 돌려준다)
+ *  spec: { tid(구성 id — 파트를 뺀 변형 id 도), vid(업종), cust(고객 이름), ua([당사의 이해 장 종류] — 없으면 구성의 것),
+ *          V(업종 내용 덮어쓰기: pains · painTitle · prof · region), G(업종 묶음 내용 덮어쓰기: tk …), cover({ f, t, img } — 없으면 조립한 표지) }
+ *  → { T, D, V, G, foot, deckName, flow, fills, parts, names } · 구성 · 업종을 찾지 못하면 null */
+export function composeSample(spec) {
+  const T0 = TPL[spec.tid]; const C = CONTENT; const V0 = C && C.v[spec.vid]; const D0 = stdDeck(spec.vid);
+  if (!T0 || !V0 || !D0) return null;
+  const kinds = spec.ua ? uaKinds(spec.ua) : null; if (spec.ua && !kinds) return null; // 없는 흐름 셋
+  const T = kinds ? Object.create(T0, { ua: { value: [...kinds], enumerable: true } }) : T0;
+  const V = { ...V0, ...(spec.V || {}) }; const G = { ...C.g[V0.g], ...(spec.G || {}) }; const D = spec.cust ? { ...D0, cust: spec.cust } : D0;
+  const { deck, stages, foot } = composeDeck(T, V, G, D);
+  if (spec.cover) deck[0] = { o: structuredClone(spec.cover), role: '표지 · 제안서와 프로젝트 소개' };
+  return { T, D, V, G, foot, deckName: deckName(T, V, D), ...flowOfDeck(deck, stages) };
+}
 /** 업종 목록 (콘텐츠 순서) — [{ id, nm, g, gn, cust, ai, short, cover, nSp }] */
 export function tocVerticals() {
   const C = CONTENT; if (!C) return [];

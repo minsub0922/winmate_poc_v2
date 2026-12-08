@@ -76,18 +76,29 @@ test('묶음 — 칸 수만 다른 장은 한 자리(간지 R1–R6 · 조감도
 const C = M.curateParts(flows);
 const Q = Object.fromEntries(C.parts.map(p => [p.key, p]));
 
-test('목록 1 — 뺀 목차 13개는 목록에도, 추천 구성에도 없다(구성을 목록의 파트만으로 다시 짰다)', () => {
-  const gone = ['summary', 'effect', 'pilot', 'plan', 'rfp', 'spec', 'bom', 'vp', 'vpd', 'subone', 'subsol', 'tech', 'cost']; // tech(업종 핵심 기술) · cost(비용 · 구매)는 뒤이어 뺐다
-  assert.deepEqual([...M.PART_CATALOG.hidden].sort(), [...gone, 'subx'].sort()); // subx: 구독 상품 제안은 서비스 제안의 갈래로(2026-11-17)
-  for (const k of gone) { assert.equal(Q[k], undefined, k); assert.equal(P[k], undefined, k + ' 구성에서 쓰지 않는다'); }
-  // 구성이 쓰는데 목록에 없는 목차 — 구독 상품 제안(구독 제안서 · 표준 + 구독 변형이 아직 쓴다 — 둘 다 추천에서 꺼 둔 구성)
-  assert.deepEqual(C.hidden.map(x => [x.key, x.tpls]), [['subx', ['subs', 'stdsub']]]);
-  for (const t of M.toc.TOC_TEMPLATES) for (const k of t.tocs) assert.ok(!gone.includes(k), `${t.id} uses ${k}`);
-  // 목록 = 구성이 쓰는 파트(10종)
-  assert.deepEqual(C.parts.map(p => p.key), ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'case', 'why', 'pspec', 'svc']); // 유관사례(pcase)는 쓰는 구성이 없어 목록에서 빠졌다 — 제품 제안서 = 표준 제안서에서 Overview · 업종 솔루션 · 도입사례만 뺀 것(2026-11-16)
-  assert.equal(P.pcase, undefined);
-  assert.deepEqual(C.parts.map(p => p.toc), flows.map(p => p.key).filter(k => k !== 'subx'));
-  assert.equal(M.catalogSize(M.toc), C.parts.length);
+test('목록 1 — 목차 템플릿의 파트 10개가 그대로 목록 · 목록에서 빼 둔 목차도, 관리되지 않는 옛 목차도 없다(2026-12-01 · 12-02)', () => {
+  // 사용자 지시 2026-12-01: "모든 파트는 앞으로 admin 에서 관리 · 관리되고 있지 않은 파트는 다 삭제" — 옛 목차는 목차 템플릿에서 지웠다
+  //   2026-12-02: 새 파트(기대 효과 · 실행 계획)는 더하지 않는다 — 고객 · 핵심 숫자 · 사업장 지역 분석은 시장 분석(MI)으로 보여 준다
+  const gone = ['summary', 'pilot', 'rfp', 'spec', 'bom', 'vp', 'vpd', 'pcase', 'tech', 'cost', 'subs', 'subpkg', 'subcare', 'subterm', 'subone', 'subsol', 'subx', 'effect', 'plan'];
+  for (const k of gone) { assert.equal(M.toc.TOCS[k], undefined, k); assert.equal(Q[k], undefined, k); assert.equal(P[k], undefined, k); }
+  assert.deepEqual(M.PART_CATALOG.hidden, []); assert.deepEqual(C.hidden, []);
+  assert.deepEqual(C.parts.map(p => p.key), ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'svc', 'case', 'why', 'pspec']);
+  assert.deepEqual(C.parts.map(p => p.key), Object.keys(M.toc.TOCS), '목록 = 목차 템플릿의 파트 전부');
+  assert.deepEqual(C.parts.map(p => p.toc), flows.map(p => p.key));
+  for (const t of M.toc.TOC_TEMPLATES) for (const k of t.tocs) assert.ok(Q[k], `${t.id} uses ${k}`);
+  assert.equal(M.catalogSize(M.toc), 10);
+});
+
+test('목록 7 — 시장 분석(MI, 2026-12-02): 정해진 흐름 없이 골라 쓰는 파트(sector) · 잰 장은 구성이 고른 MI 장 · 칸 수만 다른 장을 묶는 정의는 없다', () => {
+  const q = Q.ua;
+  assert.equal(q.kind, 'sector'); assert.deepEqual(q.sector, {}); assert.equal(q.title, '시장 분석 (MI)');
+  assert.equal(M.ORDERED.has('sector'), false, '차례 번호를 붙이지 않는다');
+  assert.equal(M.KIND.sector.label, '골라 쓰는 장');
+  // 잰 값 — 구성마다 고른 장(간지 + 고객사 분석 · 업종 트렌드 · 경쟁사 비교). 어느 구성도 고르지 않은 장(사업장 지역 분석)은 화면이 앱의 MI 장 목록에서 채운다(ua-sectors.js)
+  assert.ok(P.ua.slots.some(x => x.fam === 'L_VS_DIV')); assert.ok(P.ua.slots.some(x => x.fam === 'L_TOC_UAPROF'));
+  assert.equal(P.ua.slots.some(x => /^L_TOC_UA_/.test(x.fam)), false, '목록에만 있던 업종 묶음 전용 장은 없다');
+  assert.deepEqual(q.tpls, ['detail', 'stdx', 'spacex', 'pain']);
+  assert.equal(M.PART_CATALOG.shapes, undefined);
 });
 
 test('목록 — 파트 이름(사용자 지시 2026-11-16 · 11-17): 제안 개요 · 시장 분석 (MI) · 가치 제안 (VP) · 제품 제안 · 고객/공간 시나리오 · 솔루션 제안 · 제품 스펙 · 서비스 제안 · 유관 사례', () => {
@@ -119,7 +130,7 @@ test('목록 4 — 서비스 제안(2026-11-17): 고른 서비스에 따라 갈�
   const s = Q.svc;
   for (const k of ['subs', 'subpkg', 'subcare', 'subterm', 'subx', 'subscription']) assert.equal(Q[k], undefined, k);
   assert.equal(s.toc, 'svc'); assert.equal(s.title, '서비스 제안'); assert.equal(s.kind, 'branch');
-  assert.deepEqual(s.tpls, ['basic']); // 상세 제안은 서비스 제안 대신 고객/공간 시나리오
+  assert.deepEqual(s.tpls, ['basic', 'subs']); // 기본 제안 · 구독 제안서(상세 제안은 서비스 제안 대신 고객/공간 시나리오)
   assert.deepEqual(s.slots.map(x => x.fam), ['L_VS_DIV', 'L_TOC_SVC_SAC', 'L_TOC_SVC_MOBILE', 'L_SUB_PAIN', 'L_SUB_VALUE3', 'L_SUB_COMPARE', 'L_SUB_PKG', 'L_SUB_CARE4', 'L_SUB_BLUEPASS', 'L_SUB_TERMS', 'L_SUB_PAY3']);
   assert.deepEqual(s.slots.slice(1).map(x => x.role), ['삼성케어플러스 SAC', '삼성케어플러스 비즈니스', '고민', '효과', '비교', '제품 묶음', '케어 1', '케어 2', '구독 조건', '결제']);
   assert.deepEqual(s.slots.map(x => x.branch), [null, 'sac', 'mobile', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub']);
@@ -205,9 +216,9 @@ test('목록 5 — 공간별 대표 제품: 시트 4종 · 제품 수 → 장 �
 test('내용 고정은 장마다 — 파트가 완전 고정이 아니어도 내용이 같은 장은 고정으로 잰다', () => {
   // 잰 값: Why Samsung 의 장 전부(간지 제외), 구독의 비교 · 케어 1 · 케어 2 …
   assert.deepEqual(P.why.slots.map(x => x.fixed), [false, true, true, true, true, true, true]);
-  assert.equal(P.subx.kind, 'flow');
-  // 구독 솔루션 — 비교 · 케어 1 · 케어 2(숫자를 00 으로 둔 뒤로 모든 업종이 같다)는 잰 값으로 고정. 구독 조건은 사진, 결제는 납부안 순서가 업종마다 달라 잰 값으로는 고정이 아니다
-  assert.deepEqual(P.subx.slots.map(x => [x.fam, x.fixed]), [['L_VS_DIV', false], ['L_SUB_PAIN', false], ['L_SUB_VALUE3', false], ['L_SUB_COMPARE', true], ['L_SUB_PKG', false],
+  assert.equal(P.svc.kind, 'flow');
+  // 서비스 제안 — 삼성케어플러스 두 장, 구독 갈래의 비교 · 케어 1 · 케어 2(숫자를 00 으로 둔 뒤로 모든 업종이 같다)는 잰 값으로 고정. 구독 조건은 사진, 결제는 납부안 순서가 업종마다 달라 잰 값으로는 고정이 아니다
+  assert.deepEqual(P.svc.slots.map(x => [x.fam, x.fixed]), [['L_VS_DIV', false], ['L_TOC_SVC_SAC', true], ['L_TOC_SVC_MOBILE', true], ['L_SUB_PAIN', false], ['L_SUB_VALUE3', false], ['L_SUB_COMPARE', true], ['L_SUB_PKG', false],
     ['L_SUB_CARE4', true], ['L_SUB_BLUEPASS', true], ['L_SUB_TERMS', false], ['L_SUB_PAY3', false]]);
   for (const k of ['needs', 'space', 'sol', 'case', 'overview', 'ua', 'pspec']) assert.ok(P[k].slots.every(x => !x.fixed), k);
   // 완전 고정 = 간지를 뺀 모든 장이 고정이고 장 수가 같다
@@ -220,9 +231,9 @@ test('목록 — 서비스 제안의 구독 갈래: 비교 · 케어 1 · 케어
   assert.deepEqual(s.slots.filter(x => x.fixed).map(x => [x.role, x.fixedBy]), [['삼성케어플러스 SAC', 'measured'], ['삼성케어플러스 비즈니스', 'measured'], ['비교', 'measured'], ['케어 1', 'measured'], ['케어 2', 'measured'], ['구독 조건', 'defined'], ['결제', 'defined']]);
   assert.ok(s.slots.filter(x => x.zero).every(x => x.fixed), '숫자 00 인 장은 내용 고정');
   assert.deepEqual(s.slots.filter(x => !x.fixed).map(x => x.role || x.fam), ['L_VS_DIV', '고민', '효과', '제품 묶음']);
-  assert.equal(M.PART_CATALOG.sheets.subx.find(x => x.role === '비교').fixed, true);
+  assert.equal(M.PART_CATALOG.sheets.svc.find(x => x.role === '비교').fixed, true);
   // 지금 목록에서 고정 장이 있는 파트는 Why Samsung(전부)과 서비스 제안(삼성케어플러스 두 장 + 구독 갈래의 일부)
-  assert.deepEqual(C.parts.filter(p => p.slots.some(x => x.fixed)).map(p => p.key), ['why', 'svc']);
+  assert.deepEqual(C.parts.filter(p => p.slots.some(x => x.fixed)).map(p => p.key), ['svc', 'why']);
   assert.deepEqual(Q.svc.slots.map(x => [x.fam, !!x.fixed]), [['L_VS_DIV', false], ['L_TOC_SVC_SAC', true], ['L_TOC_SVC_MOBILE', true], ['L_SUB_PAIN', false], ['L_SUB_VALUE3', false], ['L_SUB_COMPARE', true],
     ['L_SUB_PKG', false], ['L_SUB_CARE4', true], ['L_SUB_BLUEPASS', true], ['L_SUB_TERMS', true], ['L_SUB_PAY3', true]]);
 });

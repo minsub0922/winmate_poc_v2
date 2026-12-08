@@ -40,7 +40,8 @@ def test_every_composition_sheet_is_listed_and_protected(client):
     assert protected <= rows.keys()
     assert all(rows[f]['protected'] and not rows[f].get('removed') for f in protected)
     extra = {f for f, m in rows.items() if m.get('compositionOnly')}
-    assert len(extra) == 111
+    assert len(extra) == 27  # 업종별 개요 시트 · 공간별 제품 시트 · Spec 시트 — 시장 분석(MI)은 앱 레이아웃 목록의 장을 쓴다(목록에만 있던 L_TOC_UA_* 84종은 2026-12-02 에 없앴다)
+    assert not any(f.startswith('L_TOC_UA_') for f in rows)
     assert all(not rows[f].get('hidden') for f in extra)
     for f in ('L_VS_CORE_1', 'L_TOC_INDEX10', next(iter(extra))):
         assert delete(client, f).status_code == 409
@@ -75,7 +76,7 @@ def test_unreadable_composition_references_stop_deletion(client):
 def test_supplemental_sheets_preview_without_changing_saved_ids(client):
     extras, _ = supplemental(live.ROOT)
     base_ids = set(live.base()[1])
-    for prefix in ('L_VS_DSS_', 'L_TOC_UA_', 'L_VS_SPACE_', 'L_TOC_PSPEC_'):
+    for prefix in ('L_VS_DSS_', 'L_VS_SPACE_', 'L_TOC_PSPEC_'):
         f = next(f for f in extras if f.startswith(prefix) and f not in base_ids)
         response = client.get('/api/layout-library/' + f)
         assert response.status_code == 200, response.text[:300]
@@ -101,7 +102,7 @@ def test_cleanup_preserves_original_html_and_protected_geometry(client):
         assert hashlib.sha256(html[f].encode()).hexdigest() == item['htmlSha256'], f
         if item.get('replacement'):
             assert not layouts[item['replacement']].get('retired')
-    assert len(html) == 1113  # all 1,002 prior sheets + the missing 111 composition sheets
+    assert len(html) == 1030  # all 1,002 prior sheets + the 27 composition-only sheets + 사업장 지역 분석 1 (2026-12-02)
     assert all(f in layouts for f in plan['protected'])
 
 
@@ -109,6 +110,6 @@ def test_agent_inventory_counts_structures_and_accepts_archived_aliases(client):
     from app.api.poc import knowledge
     result = knowledge.verify_bundle(knowledge.bundle())
     assert result['counts_ok']
-    assert result['counts']['layouts_active'] == 357
+    assert result['counts']['layouts_active'] == 358
     assert result['errors'] == []
     assert result['warnings'] == []

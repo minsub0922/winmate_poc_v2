@@ -52,7 +52,8 @@ try {
     const target = storyboardOf(SC.bs01); target.title = 'Owner board';
     const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0fkAAAAASUVORK5CYII=';
     const upload = await repo.putImage(pixel);
-    target.parts.flatMap(p => p.layouts).find(x => x.f === 'L_PH_ES_A').ov.img[0] = { src: upload, fit: 'contain', name: 'Shared upload' };
+    // 올린 그림을 넣을 장 — bs01 은 관리자 구성으로 조립한 덱이다(2026-12-01): 시장 분석의 현황 지표 장(사진 칸 0)
+    target.parts.flatMap(p => p.layouts).find(x => x.f === 'L_TOC_UAPROF').ov.img[0] = { src: upload, fit: 'contain', name: 'Shared upload' };
     const templates = await import('/src/repositories/templates.js');
     const image = await templates.storeImage(pixel);
     const f = templates.newF();
@@ -109,7 +110,7 @@ try {
   await guest.locator('.modal.sheet .mfoot').getByRole('button', { name: '닫기', exact: true }).click();
   const assets = await (await ownerContext.request.get(vite.url + '/api/storyboards/' + token)).json();
   assert.ok(assets.document.sharedTemplates.find(t => t.meta.f === seeded.custom).html.includes('data:image/png'));
-  assert.ok(assets.document.parts.flatMap(p => p.layouts).find(x => x.f === 'L_PH_ES_A').ov.img[0].src.startsWith('data:image/png'));
+  assert.ok(assets.document.parts.flatMap(p => p.layouts).find(x => x.f === 'L_TOC_UAPROF').ov.img[0].src.startsWith('data:image/png'));
   checks.push('uploaded images and My layouts render in another browser');
 
   await owner.getByRole('button', { name: '공유', exact: true }).click();

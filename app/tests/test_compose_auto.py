@@ -969,6 +969,11 @@ def prompt_rows(user):
     return out
 
 
+def prompt_sheets(user):
+    """[(slide no, layout id)] of a text prompt — for sheets registered under their id as the name (with_mi_sheets)."""
+    return [(int(n), f) for n, f in re.findall(r'^\[s=(\d+)\] (L_[A-Z0-9_]+)', user, re.M)]
+
+
 class FigureCellTest(unittest.TestCase):
     """number · unit pairs, spec columns, 간지 rows — the cells the layout gives a fixed job."""
 
@@ -1042,6 +1047,14 @@ class FigureCellTest(unittest.TestCase):
         effect = next(p for p in out['app_parts'] if any(x['f'] == 'L_TOC_VP3' for x in p['layouts']))
         self.assertTrue([n for n in effect['notes'] if '가치 세 가지' in n])
         self.assertTrue(any(x['f'] == 'L_TOC_UAPAIN' for p in out['app_parts'] for x in p['layouts']))
+        # 대신 선 과제 장 — 과제마다의 숫자 칸(pv, 2026-12-02)은 견본이 없는 장이라도 비어 있다: 장이 갖고 있는 예시 숫자 · 자리표시가 남지 않는다
+        pain = next(x for p in out['app_parts'] for x in p['layouts'] if x['f'] == 'L_TOC_UAPAIN')
+        L = _STATE['data']['library']['layouts']['L_TOC_UAPAIN']
+        P = TS['L_TOC_UAPAIN']['t']
+        if 'pv0' in P:   # the library on disk is from the current layouts
+            shown = {x['i']: auto_plain(pain['ov']['t'][str(x['i'])]) if str(x['i']) in pain['ov']['t'] else (x.get('text') or '') for x in L['texts'] if not x.get('img')}
+            self.assertEqual([shown[P[f'pv{k}']] for k in range(3)], [''] * 3)
+            self.assertFalse([v for v in shown.values() if _STATE['auto'].phm.has_placeholder(v)])
         ask = next(u for st, u in prov.prompts if st == 'auto_text' and 'Value Props' in u)
         self.assertIn('이 고객의 요구에 주는 효과 한 가지', ask)
 
@@ -1239,6 +1252,167 @@ class FigureCellTest(unittest.TestCase):
         div['t']['6'] = '회의실 전자칠판'                                       # a name: left alone
         auto._align_names(ctx, [div, sheet])
         self.assertEqual(div['t']['6'], '회의실 전자칠판')
+
+
+def toc_module():
+    """the app's TOC layout module (toc_layouts.js) — sheet HTML and named slots, read without node."""
+    src = (ROOT / 'app' / 'web' / 'src' / 'domain' / 'templates' / 'toc_layouts.js').read_text(encoding='utf-8')
+    return tuple(json.loads(re.search(r'^export const ' + name + r' = (\{.*\});$', src, re.M).group(1)) for name in ('TOC_HTML', 'TOC_SLOTS'))
+
+
+MI_SHEETS = {'L_TOC_UAREGION': '고객사 분석 · 사업장 지역 분석', 'L_TOC_UAPAIN': '고객사 분석 · 과제 3'}
+
+
+def with_mi_sheets(lib):
+    """시장 분석(MI)의 장 — 사업장 지역 분석(2026-12-02 새 장) · 과제(숫자 칸을 더한 장)를 라이브러리가 만드는 모양 그대로: 앱의 레이아웃 모듈 · 칸 구분에서 읽는다."""
+    from composer import htmlslots
+    library = _STATE['library']
+    html, slots = toc_module()
+    modes = library.slot_modes()
+    for f in MI_SHEETS:
+        got = htmlslots.parse(html[f])
+        code = f[2:].replace('_', '-')
+        lib['layouts'][f] = {'f': f, 'code': code, 'name': f, 'p': 'customer', 'p2': None, 'ind': None, 'sol': None, 'retired': None,
+                             'cover': False, 'fam': library.family_key(code), 'pc': 0, 'modes': modes[f], 'when': '', 'g': '', 'static': [],
+                             'texts': got['texts'], 'images': got['images']}
+        lib['toc_slots'][f] = slots[f]
+
+
+def mi_request(free, keep=(), sample=False):
+    """표지 + 시장 분석(사업장 지역 분석 · 과제) — 견본은 업종 기본 내용(지역 분석의 숫자 칸은 자리표시 · 과제의 숫자 칸은 빈칸), 앱이 조립해 보내는 그대로."""
+    html, slots = toc_module()
+    from composer import htmlslots
+
+    def mut(pr, body):
+        pr['ctx'].update(products=['qm55c', 'ac360'], solutions=['magicinfo'], cases=[])
+        pr['req'] = {'free': [{'t': free}], 'form': {'project': '', 'customer': 'A 커피', 'target': '', 'note': '', 'keymen': []}, 'files': []}
+        body['space_plan'] = None
+        div = next(x for x in _STATE['data']['extra_parts']['effect']['exemplar'] if x['f'].startswith('L_VS_DIV_'))
+        body['parts'] = [p for p in body['parts'] if p['deck'] or p['name'] in keep]
+        sheets = []
+        for f, role in MI_SHEETS.items():
+            t = {str(x['i']): x['text'] for x in htmlslots.parse(html[f])['texts']}
+            T = slots[f]['t']
+            if f == 'L_TOC_UAREGION':   # 조립기가 채우는 값 — 권역 이름은 그대로, 수 · 합계는 자리표시(sample: 샘플 고객의 숫자 — 샘플 시나리오에서 시작한 제안서)
+                t.update({str(T[f'rv{k}']): (f'{n}곳' if sample else '[00]곳') for k, n in enumerate((172, 14, 38, 61, 29, 6))})
+                t.update({str(T['tl']): '전국 매장', str(T['tv']): '320' if sample else '[00]', str(T['tu']): '곳'})
+            else:                        # 과제의 숫자 칸은 있으면 넣고 없으면 비우는 칸 — 견본(업종 기본 과제)에서는 빈칸(자리표시를 두지 않는다)
+                t.update({str(T[f'pv{k}']): v if sample else '' for k, v in enumerate(('9일', '12%', '3.3억 원'))})
+            sheets.append({'f': f, 'role': role, 't': t, 'img': {}})
+        head = {**copy.deepcopy(div), 'role': '간지 · 01 당사의 이해', 't': {**div['t'], '2': '당사의 이해', '6': '고객사 분석'}}
+        part = {'id': 'x_mi', 'type': 'customer', 'name': '당사의 이해', 'toc': 'ua', 'goal': '', 'items': [head['role'], *MI_SHEETS.values()], 'src': None,
+                'deck': False, 'exemplar': [head, *sheets]}
+        body['parts'].append(part)
+        pr['parts'].append({'id': part['id'], 'type': part['type'], 'name': part['name'], 'items': [], 'deck': False, 'layouts': []})
+    return wide_request(mut)
+
+
+class MiSheetTest(unittest.TestCase):
+    """시장 분석(MI)의 숫자 칸 — 사업장 지역 분석 (L_TOC_UAREGION) · 과제의 숫자 (L_TOC_UAPAIN pv) on a real proposal: the figure cells hold what the
+    customer stated or nothing — no placeholder is left, no figure is made up, and the structural labels (권역 이름) stay."""
+
+    def sheets(self, out):
+        return {f: next(x for p in out['app_parts'] for x in p['layouts'] if x['f'] == f) for f in MI_SHEETS}
+
+    def shown(self, lib, sheet):
+        L = lib['layouts'][sheet['f']]
+        return {x['i']: auto_plain(sheet['ov']['t'][str(x['i'])]) if str(x['i']) in sheet['ov']['t'] else (x.get('text') or '') for x in L['texts'] if not x.get('img')}
+
+    def test_stated_figure_helper(self):
+        auto = _STATE['auto']
+        ctx = {'allowed': {'320', '172', '9'}}
+        self.assertTrue(auto.stated_figure(ctx, '320곳'))
+        self.assertTrue(auto.stated_figure(ctx, '9일'))
+        self.assertTrue(auto.stated_figure(ctx, ''))                 # nothing claimed
+        self.assertFalse(auto.stated_figure(ctx, '5분'))             # small numbers are not let through in a figure cell
+        self.assertFalse(auto.stated_figure(ctx, '172곳 중 50곳'))
+        self.assertFalse(auto.stated_figure({}, '3곳'))
+
+    def test_without_regional_figures_the_region_sheet_is_left_out_and_the_challenge_figures_are_empty(self):
+        # 사업장 지역 분석은 권역별 수가 본문이다 — 고객이 권역 둘 이상의 수를 주지 않았으면 그 장을 쓰지 않는다(현황 지표 장과 같은 규칙).
+        # 대신 설 과제 장이 이미 이 목차에 있으므로 장을 뺀다. 과제 장은 숫자 없이도 선다(숫자 칸은 빈칸).
+        with patched_library(with_mi_sheets) as lib:
+            pr, body = mi_request('카페 프랜차이즈가 종이 메뉴판을 디지털 메뉴보드로 바꾸고 매장 냉난방을 본사에서 관리하려 한다. 전국 매장은 320곳이다.')
+            out, _ = run_req(pr, body, Scripted(lambda stage, user, schema: None))
+            fs = [x['f'] for p in out['app_parts'] for x in p['layouts']]
+            self.assertNotIn('L_TOC_UAREGION', fs)
+            self.assertEqual(fs.count('L_TOC_UAPAIN'), 1)
+            part = next(p for p in out['app_parts'] if any(x['f'] == 'L_TOC_UAPAIN' for x in p['layouts']))
+            self.assertTrue([n for n in part['notes'] if '사업장 지역 분석 장 제외' in n], part['notes'])
+            pain = next(x for x in part['layouts'] if x['f'] == 'L_TOC_UAPAIN')
+            P = lib['toc_slots']['L_TOC_UAPAIN']['t']
+            shown = self.shown(lib, pain)
+            self.assertFalse([v for v in shown.values() if _STATE['auto'].phm.has_placeholder(v)])
+            self.assertEqual([shown[P[f'pv{k}']] for k in range(3)], [''] * 3)
+            self.assertTrue(all(shown[P[f'pt{k}']] and shown[P[f'pl{k}']] for k in range(3)))
+
+    def test_region_facts_reads_either_word_order(self):
+        auto = _STATE['auto']
+        facts = lambda text: auto.region_facts({'inp': {'free_text': text}, 'summary': ''})
+        self.assertEqual(facts('수도권에 172곳, 영남에 61곳이 있다'), ['수도권', '영남'])
+        self.assertEqual(facts('전국 매장은 320곳이고 그 가운데 172곳이 수도권에 있다'), ['수도권'])
+        self.assertEqual(facts('서울 12개 지점과 부산 3개 지점'), ['서울', '부산'])
+        self.assertEqual(facts('매장 320곳을 운영한다. 수도권 직영 매장부터 시작한다'), [])
+
+    def test_a_stated_figure_stays_and_a_made_up_one_does_not(self):
+        with patched_library(with_mi_sheets) as lib:
+            pr, body = mi_request('카페 프랜차이즈. 전국 매장은 320곳이고 수도권에 172곳, 영남에 61곳이 있다. 메뉴 하나 바꾸는 데 9일이 걸린다.')
+            R, P = lib['toc_slots']['L_TOC_UAREGION']['t'], lib['toc_slots']['L_TOC_UAPAIN']['t']
+            prov = None
+
+            def script(stage, user, schema):
+                if stage != 'auto_text':
+                    return None
+                data = prov.fake.json(stage=stage, prompt=user, schema=schema)
+                f_of = {s_no: f for s_no, f in prompt_sheets(user)}
+                for sl in data.get('slides') or []:
+                    f = f_of.get(sl['s'])
+                    for cell in sl.get('t') or []:
+                        if f == 'L_TOC_UAREGION' and cell['i'] == R['rv0']:
+                            cell['v'] = '172곳'        # the customer's own figures
+                        elif f == 'L_TOC_UAREGION' and cell['i'] == R['rv3']:
+                            cell['v'] = '61'           # (a bare number takes the unit of its cell)
+                        elif f == 'L_TOC_UAREGION' and cell['i'] == R['rv2']:
+                            cell['v'] = '38곳'         # nobody stated this
+                        elif f == 'L_TOC_UAREGION' and cell['i'] == R['rv5']:
+                            cell['v'] = '6곳'          # nor this — a small number is not let through in a figure cell
+                        elif f == 'L_TOC_UAREGION' and cell['i'] == R['tv']:
+                            cell['v'] = '320'
+                        elif f == 'L_TOC_UAPAIN' and cell['i'] == P['pv0']:
+                            cell['v'] = '9일'
+                        elif f == 'L_TOC_UAPAIN' and cell['i'] == P['pv1']:
+                            cell['v'] = '37%'          # made up
+                return data
+            prov = Scripted(script)
+            out, _ = run_req(pr, body, prov)
+            got = self.sheets(out)
+            reg, pain = self.shown(lib, got['L_TOC_UAREGION']), self.shown(lib, got['L_TOC_UAPAIN'])
+            self.assertEqual([reg[R[f'rv{k}']] for k in range(6)], ['172곳', '', '', '61곳', '', ''])   # a figure the customer never gave is not shown
+            self.assertEqual([reg[R[f'rn{k}']] for k in range(6)], ['수도권', '', '', '영남', '', ''])   # …and a region without a number loses its name
+            self.assertEqual([reg[R['tl']], reg[R['tv']], reg[R['tu']]], ['전국 매장', '320', '곳'])
+            self.assertEqual(pain[P['pv0']], '9일')
+            self.assertEqual(pain[P['pv1']], '')
+            ph = _STATE['auto'].phm
+            for cells in (reg, pain):
+                self.assertFalse([v for v in cells.values() if ph.has_placeholder(v)])
+            # the optional figure cell is asked for with its own note (it is empty in the template)
+            ask = next(u for st, u in prov.prompts if st == 'auto_text' and 'L_TOC_UAPAIN' in u)
+            self.assertIn('숫자 칸(비워도 되는 칸)', ask)
+
+    def test_a_sample_customers_figures_do_not_survive_in_another_customers_proposal(self):
+        # 샘플 시나리오에서 시작한 제안서: 견본의 칸에 샘플 고객의 숫자가 들어 있다('172곳' · '6곳' · '9일'). 모델이 그 칸을 쓰지 않아도(견본 값이 남아도)
+        # 이 고객이 말한 숫자만 남는다 — 작은 숫자(12 이하)도 숫자 칸에서는 통과하지 않는다.
+        with patched_library(with_mi_sheets) as lib:
+            pr, body = mi_request('카페 프랜차이즈. 수도권에 172곳, 영남에 61곳이 있다. 가맹점 문의가 하루 12건이다.', sample=True)
+            R, P = lib['toc_slots']['L_TOC_UAREGION']['t'], lib['toc_slots']['L_TOC_UAPAIN']['t']
+            out, _ = run_req(pr, body, Scripted(lambda stage, user, schema: None))
+            got = self.sheets(out)
+            reg, pain = self.shown(lib, got['L_TOC_UAREGION']), self.shown(lib, got['L_TOC_UAPAIN'])
+            self.assertEqual([reg[R[f'rv{k}']] for k in range(6)], ['172곳', '', '', '61곳', '', ''])
+            self.assertEqual([reg[R[f'rn{k}']] for k in range(6)], ['수도권', '', '', '영남', '', ''])
+            self.assertEqual([reg[R['tl']], reg[R['tv']], reg[R['tu']]], ['', '', ''])                 # 320 은 이 고객이 말하지 않았다 — 합계 줄이 통째로 빈다
+            self.assertEqual([pain[P[f'pv{k}']] for k in range(3)], ['', '', ''])                      # 9일 · 12% · 3.3억 원 모두 샘플 고객의 숫자('12건'의 12 는 % 가 아니다 → 아래)
+
 
 
 class SampleCustomerNameTest(unittest.TestCase):
@@ -1679,6 +1853,7 @@ class SheetConsistencyTest(unittest.TestCase):
         self.assertTrue(ph.number_only('[00]곳') and ph.number_only('[확인 필요]') and not ph.number_only('월 전기료 [00]% 절감'))
         self.assertTrue(ph.unit_only('만 원') and ph.unit_only('%') and not ph.unit_only('운영 매장'))
         self.assertEqual((ph.ALTERNATIVE_LAYOUTS['L_TOC_KPI'], ph.ALTERNATIVE_LAYOUTS['L_TOC_UAPROF']), (['L_TOC_VP3'], ['L_TOC_UAPAIN']))
+        self.assertEqual(ph.ALTERNATIVE_LAYOUTS['L_TOC_UAREGION'], ['L_TOC_UAPAIN'])   # 사업장 지역 분석(2026-12-02)도 같은 규칙
 
     def test_the_customers_own_figures_are_found_with_their_words(self):
         auto = _STATE['auto']

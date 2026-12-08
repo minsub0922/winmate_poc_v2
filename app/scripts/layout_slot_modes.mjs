@@ -88,7 +88,7 @@ const SAMPLE_CUST = /(^|[\s("“'·—])[A-Z]\s?(커피|호텔|빌딩|리테일|
 const PLACEHOLDER = /\[[^\]]{0,24}\]/;
 
 // ---------------------------------------------------------------- sample fills
-const fillSets = [FILLS, ...['standard_vertical_scenarios.json', 'vertical_scenarios.json', 'account_scenarios.json'].map((f) => readJson(path.join(T, f)).fills)];
+const fillSets = [FILLS, ...['standard_vertical_scenarios.json', 'sample_scenarios.json'].map((f) => readJson(path.join(T, f)).fills)];
 const STATS = {};
 for (const fills of fillSets) for (const [sid, slides] of Object.entries(fills || {})) {
   if (!Array.isArray(slides)) continue;

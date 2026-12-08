@@ -20,9 +20,9 @@ REGISTRY = ('app/data/products_db.json',)  # + app/data/product-details/d*.json
 GENERATED = ('app/data/spatial/product-objects.json', 'app/data/spatial/library.json', 'app/data/spatial/scenes.json', 'app/data/spatial/examples.json')
 IMGLIB = ('img/lib/index.json', 'proddb/imglib/index.json')
 # 장표에 실제로 나가는 글이 든 곳 — 삭제된 제품의 모델코드 · 사진이 남아 있으면 안 된다
-MENTION_DIRS = ('app/web/src/domain/templates', 'app/data/vertical_proposals', 'app/scripts/vertical_standard')
-MENTION_FILES = ('app/data/catalog.json', 'app/data/layouts.b64', 'app/data/vertical_proposal_briefs.json', 'app/data/account_case_briefs.json',
-                 'app/data/proposal_cover_briefs.json', 'app/web/src/repositories/sample-history.js')
+MENTION_DIRS = ('app/web/src/domain/templates', 'app/scripts/vertical_standard')
+MENTION_FILES = ('app/data/catalog.json', 'app/data/layouts.b64', 'app/data/vertical_proposal_briefs.json', 'app/data/sample_scenarios.json',
+                 'app/web/src/repositories/sample-history.js')
 # 큐레이션 제품 · 솔루션 id 는 흔한 낱말(watch · content …)이라, 이 필드에 든 값만 참조로 본다
 PRODUCT_KEYS = {'products', 'prods', 'productIds', 'sourceProductIds', 'productId', 'product', 'pid', 'with', 'dimensionProductId'}
 SOLUTION_KEYS = {'solutions', 'sols', 'sol', 'sid', 'solutionScreens'}
@@ -35,8 +35,8 @@ AREAS = (  # (경로 앞부분, 영역 이름)
     ('app/data/subscriptions.json', '구독'), ('proddb/subs/', '구독'),
     ('app/web/src/domain/templates/toc_', '목차 템플릿'),
     ('app/web/src/domain/templates/', '샘플 시나리오 · 레이아웃'), ('app/web/src/repositories/sample-', '샘플 시나리오 · 레이아웃'),
-    ('app/data/vertical_proposals/', '샘플 시나리오 생성기 입력'), ('app/data/vertical_proposal_briefs.json', '샘플 시나리오 생성기 입력'),
-    ('app/data/account_case_briefs.json', '샘플 시나리오 생성기 입력'), ('app/scripts/vertical_standard/', '샘플 시나리오 생성기 입력'),
+    ('app/data/sample_scenarios.json', '샘플 시나리오 생성기 입력'), ('app/data/vertical_proposal_briefs.json', '샘플 시나리오 생성기 입력'),
+    ('app/scripts/vertical_standard/', '샘플 시나리오 생성기 입력'),
     ('app/data/catalog.json', '레이아웃 · 솔루션 연결'), ('app/data/layouts.b64', '레이아웃 템플릿'),
     ('app/data/vertical_space_', '업종 공간 · 솔루션'), ('app/web/src/domain/review/', '검토 예시'),
     ('app/tests/', '테스트'), ('build/', '생성기 원본'), ('app/', '앱 코드'),

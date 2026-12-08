@@ -75,7 +75,8 @@ test('흐름 앞에서 뒤로 색이 흐른다 — 기본 제안 · 상세 제�
 });
 
 test('관리자 「전체 파트」 기승전결 색도 같은 색', () => {
-  for (const [k, key] of [['overview', 'overview'], ['ua', 'ua'], ['needs', 'needs'], ['space', 'space'], ['sol', 'sol'], ['subx', 'subscription'], ['svc', 'svc'], ['case', 'case'], ['why', 'why'], ['pspec', 'pspec']]) {
-    assert.equal(M.arc.partArc(key).color, C[k], key);
-  }
+  // 목차 템플릿의 파트(= 관리자 전체 파트 10개) 모두 — 제 색이 정해져 있고 앱과 같은 색
+  assert.equal(Object.keys(M.toc.TOCS).length, 10);
+  for (const k of Object.keys(M.toc.TOCS)) { assert.ok(C[k], k + ' 색'); assert.ok(M.arc.partArc(k).own, k); assert.equal(M.arc.partArc(k).color, C[k], k); }
+  assert.equal(new Set(Object.keys(M.toc.TOCS).map((k) => C[k])).size, 10, '파트마다 다른 색');
 });

@@ -150,11 +150,11 @@ def test_clean_custom_parts_and_templates():
                                              'sheets': [{'f': 'L_VS_SPACE', 'label': '대표 공간 장면'}, {'f': 'L_VS_NEEDS', 'label': ''}]}}
     assert value['templates'] == {'ct_mine01': {'name': '매장 운영형 제안서', 'tocs': ['overview', 'cp_store01', 'space', 'why', 'pspec'], 'desc': '매장 운영을 앞에'}}  # 이전 배지 값은 버린다
     assert value['fixed'] == 'ct_mine01' and value['order'] == ['ct_mine01', 'std']
-    # 구독 솔루션이 있으면 8개까지
+    # 파트는 7개까지 — 구독 솔루션(subx)이 있으면 8개이던 예외는 없앴다(2026-12-01: 구독은 서비스 제안의 갈래)
     # Spec 은 넣지 않아도 된다 — 넣으면 맨 끝(2026-11-16)
     assert presets.clean({'templates': {'ct_nospec1': {'name': '스펙 없음', 'tocs': ['overview', 'needs', 'why', 'case']}}})['templates']['ct_nospec1']['tocs'] == ['overview', 'needs', 'why', 'case']
-    eight = ['overview', 'ua', 'needs', 'space', 'subx', 'sol', 'case', 'pspec']
-    assert presets.clean({'templates': {'ct_sub001': {'name': '여덟', 'tocs': eight}}})['templates']['ct_sub001']['tocs'] == eight
+    seven = ['overview', 'ua', 'needs', 'space', 'sol', 'case', 'pspec']
+    assert presets.clean({'templates': {'ct_seven01': {'name': '일곱', 'tocs': seven}}})['templates']['ct_seven01']['tocs'] == seven
 
 
 @pytest.mark.parametrize('body', [
@@ -166,7 +166,8 @@ def test_clean_custom_parts_and_templates():
     {'templates': {'ct_short1': {'name': '짧은', 'tocs': ['overview', 'why', 'pspec']}}},
     {'templates': {'ct_specx1': {'name': '스펙 중간', 'tocs': ['overview', 'pspec', 'needs', 'why']}}},
     {'templates': {'ct_dup001': {'name': '겹침', 'tocs': ['overview', 'needs', 'needs', 'pspec']}}},
-    {'templates': {'ct_long01': {'name': '여덟', 'tocs': ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'case', 'pspec']}}},  # 구독 솔루션 없이 8개
+    {'templates': {'ct_long01': {'name': '여덟', 'tocs': ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'case', 'pspec']}}},  # 8개
+    {'templates': {'ct_long02': {'name': '여덟', 'tocs': ['overview', 'ua', 'needs', 'space', 'svc', 'sol', 'case', 'pspec']}}},  # 서비스 제안이 있어도 8개는 안 된다
     {'fixed': 'ct_gone01'},
 ])
 def test_clean_rejects_bad_custom_values(body):

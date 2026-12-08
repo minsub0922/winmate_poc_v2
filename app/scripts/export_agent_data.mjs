@@ -2,7 +2,7 @@
 // Canonical app-side knowledge snapshot for the PoC agents → app/data/runtime/kb (only).
 //
 //   node app/scripts/export_agent_data.mjs [--out app/data/runtime/kb] [--allow-count-drift]
-//        [--expect-total 960] [--expect-active 666] [--expect-products <products_db.json counts.total>] [--expect-scenarios 116]
+//        [--expect-total 986] [--expect-active 358] [--expect-products <products_db.json counts.total>] [--expect-scenarios 74]
 //
 // Sources (read-only):
 //   app/data/{catalog.json, images.json, products_db.json, layouts.b64, subscriptions.json(구독 DSS 레지스트리)}
@@ -38,8 +38,10 @@ const OUT = path.resolve(ROOT, arg('out', path.join(RUNTIME, 'kb')));
 const DECLARED_PRODUCTS = (JSON.parse(fs.readFileSync(path.join(DATA, 'products_db.json'), 'utf8')).counts || {}).total;
 if (!Number.isInteger(DECLARED_PRODUCTS)) { console.error('✗ products_db.json counts.total(전체 제품 수의 기준값)이 없습니다.'); process.exit(1); }
 const EXPECT = {
-  layouts_total: Number(arg('expect-total', 985)), layouts_active: Number(arg('expect-active', 357)), // 691 - 324 unused - 10 duplicate representatives; original HTML stays available.
-  products: Number(arg('expect-products', DECLARED_PRODUCTS)), curated_products: 40, scenarios: Number(arg('expect-scenarios', 116)),
+  // 레이아웃: 691 - 324 unused - 10 duplicate representatives = 357, + 시장 분석 · 사업장 지역 분석 1(2026-12-02) = 358; original HTML stays available.
+  // 샘플 시나리오: 업종 표준 제안서 44 + 관리자 구성으로 조립한 샘플 30(app/data/sample_scenarios.json) = 74
+  layouts_total: Number(arg('expect-total', 986)), layouts_active: Number(arg('expect-active', 358)),
+  products: Number(arg('expect-products', DECLARED_PRODUCTS)), curated_products: 40, scenarios: Number(arg('expect-scenarios', 74)),
 };
 const LAYOUT_KEYS = ['f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample'];
 const PRODUCT_KEYS = ['id', 'name', 'model', 'cat', 'spec', 'spaces', 'ind', 'kw'];
@@ -69,30 +71,23 @@ const INPUTS = {
   layoutVariantGroups: path.join(SRC, 'domain', 'templates', 'layout_variants.json'),
   layoutVariantPieces: path.join(SRC, 'domain', 'templates', 'layout_variant_pieces.json'),
   retiredExtra: path.join(SRC, 'domain', 'templates', 'retired_extra.js'),
-  subsLayouts: path.join(SRC, 'domain', 'templates', 'subs_layouts.js'), subsScenarios: path.join(SRC, 'domain', 'templates', 'subscription_scenarios.json'),
-  verticalScenarios: path.join(SRC, 'domain', 'templates', 'vertical_scenarios.json'),
+  subsLayouts: path.join(SRC, 'domain', 'templates', 'subs_layouts.js'),
+  // 샘플 시나리오(업종 표준 제안서 밖) — 원본 자료 · 조립 스크립트 · 조립기 · 조립한 덱
+  sampleSource: path.join(DATA, 'sample_scenarios.json'), sampleBuilder: path.join(ROOT, 'app', 'scripts', 'build_sample_scenarios.mjs'),
+  sampleScenarios: path.join(SRC, 'domain', 'templates', 'sample_scenarios.json'),
+  tocTemplates: path.join(SRC, 'domain', 'templates', 'toc_templates.js'), tocContent: path.join(SRC, 'domain', 'templates', 'toc_content.json'),
+  partCatalog: path.join(SRC, 'domain', 'templates', 'part_catalog.js'),
   proposalBriefs: path.join(DATA, 'vertical_proposal_briefs.json'),
-  proposalBuilder: path.join(ROOT, 'app', 'scripts', 'rebuild_vertical_proposals.py'),
-  customerProposalBuilder: path.join(ROOT, 'app', 'scripts', 'rebuild_vertical_best.py'),
   layoutRegistry: path.join(ROOT, 'app', 'scripts', 'layout_registry.mjs'),
   proposalContent: path.join(ROOT, 'app', 'scripts', 'proposal_content.py'),
   proposalVisuals: path.join(ROOT, 'app', 'scripts', 'proposal_visuals.py'),
   proposalPhotos: path.join(SRC, 'domain', 'templates', 'proposal_photo_assets.json'),
   accountPhotos: path.join(SRC,'domain','templates','account_photo_assets.json'),
   accountLayouts: path.join(SRC,'domain','templates','account_layouts.js'),
-  accountScenarios: path.join(SRC,'domain','templates','account_scenarios.json'),
-  accountSources: path.join(DATA,'account_case_sources.json'),
-  accountBriefs: path.join(DATA,'account_case_briefs.json'),
-  accountBuilder: path.join(ROOT,'app/scripts/rebuild_account_scenarios.py'),
   layoutRepairs: path.join(SRC, 'domain', 'templates', 'layout_repairs.js'),
   proposalTypography: path.join(SRC, 'domain', 'templates', 'proposal_typography.js'),
   proposalTypographyRoles: path.join(SRC, 'domain', 'templates', 'proposal_typography.json'),
-  scenarioCovers: path.join(SRC, 'domain', 'templates', 'scenario_covers.json'),
   coverMigrations: path.join(SRC, 'domain', 'templates', 'cover_migrations.json'),
-  coverBriefs: path.join(DATA, 'proposal_cover_briefs.json'),
-  coverPhotos: path.join(DATA, 'proposal_cover_photos.json'),
-  coverBuilder: path.join(ROOT,'app/scripts/rebuild_proposal_covers.py'),
-  verticalBriefs: path.join(ROOT, 'app', 'scripts', 'vertical_briefs.py'),
   priorRevisions: path.join(SRC, 'domain', 'templates', 'prior_proposal_revisions.json'),
   migrationData: path.join(SRC, 'domain', 'templates', 'removed_layout_migrations.json'),
   standardScenarios: path.join(SRC, 'domain', 'templates', 'standard_vertical_scenarios.json'),
@@ -105,9 +100,6 @@ const INPUTS = {
   standard: path.join(POC, 'layout_agent', 'data', 'standard_scenarios.json'),
   reviewSchema: path.join(SRC, 'domain', 'review', 'schema.json'),
 };
-// Authored content of the 40 customer proposals — one file per vertical.
-const proposalDirectory = path.join(DATA, 'vertical_proposals');
-if (fs.existsSync(proposalDirectory)) for (const file of fs.readdirSync(proposalDirectory).filter(name => /^[a-z_]+\.json$/.test(name)).sort()) INPUTS['customerProposal_' + file.slice(0, -5)] = path.join(proposalDirectory, file);
 const detailDirectory = path.join(DATA, 'product-details');
 if (fs.existsSync(detailDirectory)) for (const file of fs.readdirSync(detailDirectory).filter(name => /^d\d\d\.json$/.test(name)).sort()) INPUTS['specs_' + file.slice(0, -5)] = path.join(detailDirectory, file);
 for (const [k, p] of Object.entries(INPUTS)) if (!fs.existsSync(p)) die(`입력 파일이 없습니다 (${k}): ${rel(p)}`);

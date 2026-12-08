@@ -86,6 +86,7 @@ def number_only(text) -> bool:
 # 숫자를 채울 수 없을 때 대신 쓰는 레이아웃(목차 템플릿 묶음). 비용(TCO) · 요약 · 파일럿 · 로드맵은 문장 칸이라 수치 없이 다시 쓰면 되므로 대체 레이아웃이 없다.
 ALTERNATIVE_LAYOUTS: Dict[str, List[str]] = {
     'L_TOC_UAPROF': ['L_TOC_UAPAIN'],   # 고객사 현황 지표 → 고객 과제
+    'L_TOC_UAREGION': ['L_TOC_UAPAIN'],  # 사업장 지역 분석(권역별 수) → 고객 과제
     'L_TOC_KPI': ['L_TOC_VP3'],         # 전후 비교 숫자 → 가치 세 가지
     'L_TOC_TRLINE': ['L_TOC_TRKEY'], 'L_TOC_TRSHARE': ['L_TOC_TRKEY'], 'L_TOC_TRSTAT': ['L_TOC_TRKEY'],   # 시장 수치 → 키워드
     **{f'L_TOC_BOM{n}': ['L_TOC_SPEC', 'L_TOC_PFEAT'] for n in (3, 4, 5, 6, 7, 8)},   # 수량표 → 제품 사양 · 제품 가치

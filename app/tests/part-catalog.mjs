@@ -24,19 +24,22 @@ const svcSheets = (s) => { const g = s.flow.find((x) => / 서비스$/.test(x.nam
 test('파트 이름은 관리자 목록 이름과 같다 — 제품 제안 · 서비스 제안(2026-11-17)', () => {
   assert.deepEqual(M.PART_LABEL, M.PART_CATALOG.names);
   assert.equal(M.partLabel('space'), '제품 제안'); assert.equal(M.partLabel('svc'), '서비스 제안'); assert.equal(M.partLabel('why'), 'Why Samsung');
+  for (const gone of ['effect', 'plan']) { assert.equal(M.TOCS[gone], undefined, gone); assert.equal(M.partLabel(gone), gone, '없는 파트는 키 그대로'); } // 새 파트는 더하지 않는다(2026-12-02)
+  assert.equal(M.partLabel('subx'), '구독 상품 제안', '없어진 목차 — 그 파트를 넣어 둔 예전 제안서의 이름으로만');
 });
 
-test('파트 10개 · 관리자 목록 순서(기 → 승 → 전 → 결) — 구독 상품 제안은 서비스 제안의 갈래로', () => {
+test('파트 10개 — 목차 템플릿의 파트 전부 · 관리자 목록 순서(기 → 승 → 전 → 결)', () => {
   const key = (k) => (M.PART_CATALOG.keys && M.PART_CATALOG.keys[k]) || k;
   const order = [...M.CATALOG_PARTS].sort((a, b) => M.partArc(key(a)).order - M.partArc(key(b)).order);
   assert.equal(M.CATALOG_PARTS.length, 10);
-  assert.ok(!M.CATALOG_PARTS.includes('subx') && M.PART_CATALOG.hidden.includes('subx'));
+  assert.deepEqual([...M.CATALOG_PARTS].sort(), Object.keys(M.TOCS).sort(), '목차 템플릿의 파트 = 관리자 목록의 파트(관리되지 않는 파트는 없다)');
+  assert.deepEqual(M.PART_CATALOG.hidden, [], '목록에서 빼 두는 파트도 없다');
   assert.deepEqual(M.CATALOG_PARTS, order);
   for (const k of M.CATALOG_PARTS) { assert.ok(M.TOCS[k], k); assert.ok(M.partArc(key(k)).own, '관리자 목록에 색이 정해진 파트: ' + k); assert.ok(!M.PART_CATALOG.hidden.includes(k), '관리자 목록에서 뺀 파트: ' + k); }
 });
 
-test('DSS 파트는 제품 제안 · 솔루션 제안 · (예전 구성의) 구독 상품 제안 — 서비스 제안은 갈래로', () => {
-  assert.deepEqual(M.DSS_PARTS, { space: 'products', sol: 'solutions', subx: 'subscriptions' });
+test('DSS 파트는 제품 제안 · 솔루션 제안 — 서비스 제안은 갈래로', () => {
+  assert.deepEqual(M.DSS_PARTS, { space: 'products', sol: 'solutions' });
   assert.deepEqual(M.SERVICE_BRANCHES.map((b) => b.id), ['sac', 'mobile', 'sub']);
   assert.deepEqual(M.SVC_BRANCHES, ['sac', 'mobile', 'sub'], '덱 조립과 같은 순서');
 });
@@ -68,8 +71,10 @@ test('변형 id 는 다시 열어도 같은 구성으로 찾는다 · 예전 변
   assert.equal(M.tplOf('basic~subx'), M.TPL.basic, '구독 상품 제안이 서비스 제안으로 들어가기 전의 변형 — 지금 기본 제안');
   assert.deepEqual(M.tplOf('basic~svc-sac.svc-mobile.svc-sub').tocs, M.TPL.basic.tocs.filter((k) => k !== 'svc'), '갈래가 모두 빠지면 파트도');
   assert.equal(M.tplOf('nope~sol'), null);
-  assert.equal(M.registerVariant('build~space.sol'), null, '파트가 4개보다 적어지는 변형은 만들지 않는다');
-  assert.equal(M.dssVariant(M.TPL.build, ALL_DSS), M.TPL.build, '그때는 그 구성 그대로');
+  assert.equal(M.registerVariant('prod~space'), null, '파트가 4개보다 적어지는 변형은 만들지 않는다');
+  assert.equal(M.dssVariant(M.TPL.prod, ALL_DSS), M.TPL.prod, '그때는 그 구성 그대로');
+  assert.deepEqual(M.tplOf('pain~value').tocs, ['ua', 'needs', 'case', 'why', 'pspec'], '파트를 뺀 변형(샘플 시나리오) — 어느 파트든 뺄 수 있다');
+  assert.deepEqual(M.tplOf('spacex~value').tocs, ['ua', 'sol', 'case', 'why', 'pspec']);
 });
 
 test('서비스 제안 갈래 덱 — 고른 갈래의 장만(케어 SAC · 비즈니스 · 구독 흐름), 솔루션 파트에는 서비스 장이 없다', () => {

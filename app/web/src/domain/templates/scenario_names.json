@@ -1,20 +1,22 @@
 {
-  "about": "샘플 버티컬 시나리오가 자기 고객을 가리켜 쓰는 다른 이름(현장 · 브랜드 · 건물) — 대화형 제안서가 샘플을 활용할 때 이 제안서의 고객 이름으로 바꾼다. 고객 이름(scenario_fills.js FILL_CUSTOMER)과 그 앞 낱말(「모닝브루 가맹본부」 → 「모닝브루」)은 코드가 스스로 찾으므로 여기에는 그것으로 찾을 수 없는 이름만 적는다. 시나리오를 다시 만들면 app/tests/proposal-chat.mjs 가 남은 이름을 알려 준다.",
+  "about": "샘플 버티컬 시나리오가 자기 고객을 가리켜 쓰는 다른 이름(현장 · 브랜드 · 건물) — 대화형 제안서가 샘플을 활용할 때 이 제안서의 고객 이름으로 바꾼다. 고객 이름(scenario_fills.js FILL_CUSTOMER)과 그 앞 낱말(「모닝브루 가맹본부」 → 「모닝브루」)은 코드가 스스로 찾으므로 여기에는 그것으로 찾을 수 없는 이름만 적는다. 시나리오를 다시 만들면 app/tests/proposal-chat.mjs 가 남은 이름을 알려 준다. (2026-12-01: 버티컬 고객 제안 bs_v_* 40개는 삭제 — 그 이름도 뺐다)",
   "names": {
-    "bs_v_ai_apartment_1": ["다온리버 센트럴"],
-    "bs_v_smart_home_1": ["라움 포레스티지"],
-    "bs_v_smart_home_2": ["모아홈 리버뷰"],
-    "bs_v_smart_hotel_1": ["오로라스테이 송도"],
-    "bs_v_smart_network_1": ["링크모바일 강남 플래그십", "링크모바일 강남"],
-    "bs_v_smart_office_1": ["스카이라인 타워"],
-    "bs_v_smart_office_2": ["리온타워"],
-    "bs_v_smart_public_1": ["한빛시청"],
-    "bs_v_smart_retail_1": ["오브제하우스 성수 플래그십", "오브제하우스 성수"],
-    "bs_v_smart_school_1": ["새솔중"],
-    "bs_v_smart_school_2": ["해든"],
-    "bs_v_smart_transportation_1": ["이음환승터미널"],
-    "bs_account_inspire": ["인스파이어 엔터테인먼트 리조트", "인스파이어 리조트", "인스파이어", "Inspire Integrated Resort Co., Ltd."],
-    "bs_account_paulbassett": ["엠즈씨드 폴 바셋", "폴 바셋", "엠즈씨드"],
-    "bs_account_episode": ["에피소드 용산241", "에피소드 용산 241", "용산241", "디앤디프라퍼티솔루션(주)", "디앤디프라퍼티솔루션", "SK D&D"]
+    "bs_account_inspire": [
+      "인스파이어 엔터테인먼트 리조트",
+      "인스파이어 리조트",
+      "인스파이어"
+    ],
+    "bs_account_paulbassett": [
+      "엠즈씨드 폴 바셋",
+      "폴 바셋",
+      "엠즈씨드"
+    ],
+    "bs_account_episode": [
+      "에피소드 용산241",
+      "에피소드 용산 241",
+      "용산241",
+      "디앤디프라퍼티솔루션(주)",
+      "디앤디프라퍼티솔루션"
+    ]
   }
 }

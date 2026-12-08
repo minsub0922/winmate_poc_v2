@@ -91,4 +91,4 @@ python3 app/scripts/vertical_standard/gen_std_presets.py && node app/scripts/ver
 
 - Python 3 + Pillow(`prod.py`가 제품 사진 후보를 고를 때 씀), Node는 `app/web/node_modules`(vite · playwright · sharp)를 쓴다.
 - 같은 입력이면 결과가 같다(굽기 · 덱 JSON 모두 결정적). `node bake_std.mjs verify`는 기존 층 `of-full-standard`를 다시 구워 모듈 데이터와 같은지 확인한다.
-- 검사: 장표 칸 · 이미지 채움과 겹침/넘침은 `node app/tests/vertical-proposals.mjs`(`PROPOSAL_ONLY=bs_std_` 로 표준만), 계약 수치(authored 87 · 전체 107)도 같은 검사에 있다.
+- 검사: 장표 칸 · 이미지 채움과 겹침/넘침은 `node app/tests/vertical-proposals.mjs`(`PROPOSAL_ONLY=bs_std_` 로 표준만), 계약 수치(구독 밖 65 · 구독 9 · 전체 74)도 같은 검사에 있다. 표준 제안서를 다시 만들면 그 장을 옮겨 쓰는 샘플도 다시 조립한다(`node app/scripts/build_sample_scenarios.mjs` → `node app/scripts/dedupe_scenario_images.mjs`).

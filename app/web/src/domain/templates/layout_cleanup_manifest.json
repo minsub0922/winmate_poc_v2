@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "date": "2026-11-17",
+  "date": "2026-12-02",
   "policy": "구성 참조는 삭제 금지. 미참조 항목과 구조 중복을 목록에서 삭제하며 원본 ID·HTML·저장본은 보존한다.",
   "protected": {
     "L_C01": [
@@ -12,100 +12,54 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
     "L_SUB_BLUEPASS": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_CARE4": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_COMPARE": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_PAIN": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_PAY3": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_PKG3": [
       "basic",
-      "build",
       "count:subscription-items",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_PKG4": [
       "basic",
-      "build",
       "count:subscription-items",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_TERMS": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_SUB_VALUE3": [
       "basic",
-      "build",
       "part:svc",
-      "prod",
-      "std",
-      "stdsub",
-      "stdx",
       "subs"
     ],
     "L_TOC_CPPOS": [
@@ -115,6 +69,9 @@
     "L_TOC_CPSCORE": [
       "part:ua",
       "stdx"
+    ],
+    "L_TOC_CPWIN": [
+      "part:ua"
     ],
     "L_TOC_INDEX10": [
       "composition:index",
@@ -128,11 +85,9 @@
     "L_TOC_INDEX5": [
       "build",
       "composition:index",
-      "count:toc-cards",
-      "prod"
+      "count:toc-cards"
     ],
     "L_TOC_INDEX6": [
-      "build",
       "composition:index",
       "count:toc-cards",
       "pain",
@@ -150,10 +105,7 @@
     ],
     "L_TOC_INDEX8": [
       "composition:index",
-      "count:toc-cards",
-      "std",
-      "stdsub",
-      "stdx"
+      "count:toc-cards"
     ],
     "L_TOC_INDEX9": [
       "composition:index",
@@ -169,7 +121,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -268,11 +219,13 @@
     ],
     "L_TOC_SVC_MOBILE": [
       "basic",
-      "part:svc"
+      "part:svc",
+      "subs"
     ],
     "L_TOC_SVC_SAC": [
       "basic",
-      "part:svc"
+      "part:svc",
+      "subs"
     ],
     "L_TOC_TRKEY": [
       "detail",
@@ -294,258 +247,6 @@
       "detail",
       "part:ua"
     ],
-    "L_TOC_UA_CU_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_REVENUE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_ROUTE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_SEASON": [
-      "part:ua"
-    ],
-    "L_TOC_UA_CU_VISIT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_BUDGET": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_ROOMS": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_SCALE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_ED_TERM": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_CYCLE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_HQ": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_PEAK": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FB_STORES": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_BRANCH": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_SECURE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_SHIFT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_FN_VISIT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_GUEST": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_ROOMS": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_STD": [
-      "part:ua"
-    ],
-    "L_TOC_UA_HT_TOUCH": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_MEDIA": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_SALES": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_SLOT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MA_SPEC": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_PATIENT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_RULE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_SCALE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MD_ZONE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_ENV": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_LINE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_SAFE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_MF_SITE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_MEET": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_POLICY": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_STACK": [
-      "part:ua"
-    ],
-    "L_TOC_UA_OF_WORK": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_CERT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_FISCAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_ORG": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_PB_SPACE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_HOME": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_PHASE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_RIVAL": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_UNITS": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RS_WHO": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_EDGE": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_FORMAT": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_HOURS": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_PATH": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_PROMO": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_PROOF": [
-      "part:ua"
-    ],
-    "L_TOC_UA_RT_RIVAL": [
-      "part:ua"
-    ],
     "L_TOC_UAPAIN": [
       "pain",
       "part:ua",
@@ -555,6 +256,9 @@
       "pain",
       "part:ua",
       "stdx"
+    ],
+    "L_TOC_UAREGION": [
+      "part:ua"
     ],
     "L_VS_BIRD_B10": [
       "basic",
@@ -568,7 +272,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -584,7 +287,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -600,7 +302,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -616,7 +317,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -638,7 +338,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -654,7 +353,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -670,7 +368,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -686,7 +383,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -699,7 +395,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -710,7 +405,6 @@
       "part:needs",
       "prod",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_CORE_2": [
@@ -720,7 +414,6 @@
       "part:needs",
       "prod",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_CORE_3": [
@@ -730,7 +423,6 @@
       "part:needs",
       "prod",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_DIV_R1": [
@@ -748,7 +440,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -764,7 +455,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -784,7 +474,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -801,7 +490,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_DIV_R5": [
@@ -817,7 +505,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -827,13 +514,10 @@
       "composition:divider",
       "count:section-rows",
       "part:sol",
-      "prod",
       "space",
       "spacex",
       "std",
-      "stdsub",
-      "stdx",
-      "subs"
+      "stdx"
     ],
     "L_VS_DSS": [
       "basic",
@@ -841,7 +525,6 @@
       "part:overview",
       "space",
       "std",
-      "stdsub",
       "subs"
     ],
     "L_VS_DSS_AD": [
@@ -913,7 +596,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -924,7 +606,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -939,7 +620,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -950,7 +630,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -961,7 +640,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -972,7 +650,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -983,7 +660,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -994,7 +670,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1005,7 +680,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1016,7 +690,6 @@
       "part:needs",
       "prod",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_BIOT": [
@@ -1026,7 +699,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_BOOKEE": [
@@ -1036,7 +708,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_CLASS": [
@@ -1046,7 +717,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_COUNTHRU": [
@@ -1056,7 +726,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_DEX": [
@@ -1066,7 +735,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_DMS": [
@@ -1076,7 +744,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_FIELD": [
@@ -1086,7 +753,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_HEALTH": [
@@ -1096,7 +762,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_HOSPITAL": [
@@ -1106,7 +771,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_KNOX": [
@@ -1116,7 +780,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_LYNK": [
@@ -1126,7 +789,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_MAGIC": [
@@ -1136,7 +798,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_MEETING": [
@@ -1146,7 +807,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_POS": [
@@ -1156,7 +816,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_SAFETY": [
@@ -1166,7 +825,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_SECUTHRU": [
@@ -1176,7 +834,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_STHOME": [
@@ -1186,7 +843,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_STP": [
@@ -1196,7 +852,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_SVCMOBILE": [
@@ -1205,7 +860,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_SVCSAC": [
@@ -1214,7 +868,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_TOUCH": [
@@ -1224,7 +877,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_VXT": [
@@ -1234,7 +886,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SOL_WIFI": [
@@ -1244,7 +895,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx"
     ],
     "L_VS_SPACE": [
@@ -1254,7 +904,6 @@
       "part:space",
       "prod",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1300,7 +949,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1313,7 +961,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1326,7 +973,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1339,7 +985,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ],
@@ -1352,7 +997,6 @@
       "space",
       "spacex",
       "std",
-      "stdsub",
       "stdx",
       "subs"
     ]

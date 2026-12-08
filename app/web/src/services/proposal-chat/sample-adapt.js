@@ -25,7 +25,8 @@ import { catsOf } from '../space-plan.js';
 import { dssOf } from '../dss.js';
 import { segsText } from '../../domain/proposals/table-seg.js';
 import { savedRequirementSummary } from '../../domain/proposals/requirement-summary.js';
-import { mergeSampleProducts, unionIds, replacer, replaceIn, mentionsProduct, adaptedTitle, customerAliases, renamer, deckFooter, coverPlan, hasFigure, isBigFigure, settleUnknown, statedScale, maskUnstatedScale } from '../../domain/proposals/sample-merge.js';
+import { mergeSampleProducts, unionIds, replacer, replaceIn, mentionsProduct, adaptedTitle, customerAliases, renamer, deckFooter, coverPlan, hasFigure, isBigFigure, settleUnknown, statedScale, maskUnstatedScale, statedNumbers, maskUnstatedFigure, withoutUnknown } from '../../domain/proposals/sample-merge.js';
+import { customerFigureRows } from '../../domain/templates/toc_templates.js';
 import { requestSamplePlan, requestSamplePatch } from './api.js';
 import { layoutTextBudgets } from '../layout-context.js';
 import { industryOf } from './samples.js';
@@ -181,7 +182,9 @@ export async function planSample(pid, sid, { signal, onStep, onParts, onPartDone
     }
     if (touched) renamed += 1;
     if (isFixedContentLayout(x, part) && !cover) continue; // 내용 고정 장(Why Samsung · 마무리 · 사례 …)은 이름 · 덱 이름만 맞추고 글은 다시 쓰지 않는다
-    sheets.push({ x, part, view, cover, must, swapped });
+    // 고객 숫자 줄이 있는 장(시장 분석의 현황 지표 · 사업장 지역 분석 · 과제) — 줄의 칸과, 이름을 맞춘 뒤의 처음 글(권역 이름 · 지표 이름을 되돌릴 때 쓴다)
+    const figureRows = cover ? null : customerFigureRows(x.f);
+    sheets.push({ x, part, view, cover, must, swapped, figureRows, first: figureRows ? new Map(view.cells.map((c) => [Number(c.i), c.text])) : null });
   }
 
   const summary = savedRequirementSummary(p);
@@ -191,12 +194,14 @@ export async function planSample(pid, sid, { signal, onStep, onParts, onPartDone
   const patched = new Map(), dropped = [], failed = [];
   let branch = '', model = '';
   let sweep = () => {}; // 안전망(아래에서 요구사항이 있을 때 정한다)
+  let dropBare = () => {}; // 고객 숫자가 남지 않은 숫자 장을 뺀다(아래에서 정한다)
   const finished = new Set();
   /** 이 목차의 장을 다 맞췄다 — 안전망까지 건 뒤에 알린다(그때부터 대화 화면에서 그 버블을 눌러 장을 볼 수 있다) */
   const partDone = (part) => {
     if (finished.has(part.id)) return;
     finished.add(part.id);
     for (const it of sheets) if (it.part === part) sweep(it);
+    dropBare(part);
     if (!onPartDone) return;
     const pages = Object.fromEntries(deckOrder({ parts: sb.parts }).map((z, i) => [z.x.uid, i + 1]));
     onPartDone(part.id, part.layouts.map((x) => ({ uid: x.uid, f: x.f, ov: JSON.parse(JSON.stringify(x.ov || { t: {}, img: {} })), n: pages[x.uid] })));
@@ -256,11 +261,41 @@ export async function planSample(pid, sid, { signal, onStep, onParts, onPartDone
     const mentionsRuledOut = (text) => ruledOut.some((w) => text.includes(w));
     // 안전망: 고쳐 쓴 뒤에도 남은 설치 규모(대수 · 매장 · 객실 수) 가운데 요구사항이 말하지 않은 값은 걷어 낸다 — 목차가 끝날 때 그 목차의 장에 건다
     const stated = statedScale(requirementText + '\n' + title);
+    // 시장 분석(MI)의 고객 숫자 줄(값만 든 칸 — 단위 · 이름은 옆 칸): 요구사항 글에 없는 숫자는 줄째 걷는다 — 숫자 · 단위 · 이름을 비우고 그 줄의 아이콘을 숨긴다.
+    //   숫자가 남은 줄에서 앞선 단계가 옆 줄의 이름을 딸린 글로 보고 비웠으면(권역 이름은 숫자 앞에 놓인다) 처음 글로 되돌린다
+    const numbers = statedNumbers(requirementText + '\n' + title);
+    const settleFigureRows = (it) => {
+      const at = new Map(it.view.cells.map((c) => [Number(c.i), c]));
+      let kept = 0;
+      for (const row of it.figureRows.rows) {
+        const cell = at.get(row.value);
+        const text = cell ? withoutUnknown(maskUnstatedFigure(cell.text, numbers)).trim() : '';
+        if (/\d/.test(text)) {
+          if (row.core) kept += 1;
+          for (const j of row.text) { const c = at.get(j); if (c && !c.text && it.first.get(j)) setCell(it.x, it.view, j, it.first.get(j)); }
+          continue;
+        }
+        for (const j of [row.value, ...row.text]) { const c = at.get(j); if (c && c.text) { setCell(it.x, it.view, j, ''); it.swept = (it.swept || 0) + 1; } }
+        for (const j of row.img) { it.x.ov = it.x.ov || { t: {}, img: {} }; it.x.ov.img = it.x.ov.img || {}; it.x.ov.img[j] = { hidden: true, name: '' }; }
+      }
+      it.figures = kept;
+    };
     sweep = (it) => {
       if (it.cover || names.generic || it.drop) return;
-      const rows = it.view.cells.map((c) => ({ i: c.i, text: maskUnstatedScale(c.text, stated), was: c.text })).filter((r) => r.text !== r.was);
-      if (!rows.length) return;
-      for (const [i, text] of settleUnknown(rows, it.view.cells.map((c) => ({ i: c.i, text: c.text, fs: c.fs })))) { setCell(it.x, it.view, i, text); it.swept = (it.swept || 0) + 1; }
+      const own = new Set(it.figureRows ? it.figureRows.rows.flatMap((r) => [r.value, ...r.text]) : []); // 고객 숫자 줄의 칸은 줄째 따로 본다
+      const rows = it.view.cells.filter((c) => !own.has(Number(c.i))).map((c) => ({ i: c.i, text: maskUnstatedScale(c.text, stated), was: c.text })).filter((r) => r.text !== r.was);
+      for (const [i, text] of rows.length ? settleUnknown(rows, it.view.cells.map((c) => ({ i: c.i, text: c.text, fs: c.fs }))) : []) { setCell(it.x, it.view, i, text); it.swept = (it.swept || 0) + 1; }
+      if (it.figureRows) settleFigureRows(it);
+    };
+    // 숫자가 본문인 장(현황 지표 · 사업장 지역 분석)에 고객의 숫자가 모자라게 남으면 그 장을 뺀다 — 뒤의 장부터 보고, 그 목차의 마지막 본문 장은 남긴다(빈 목차를 만들지 않는다)
+    dropBare = (part) => {
+      if (names.generic) return;
+      for (const it of sheets.filter((y) => y.part === part).reverse()) {
+        if (it.drop || it.cover || !it.figureRows || it.figures == null || it.figures >= it.figureRows.need) continue;
+        if (part.layouts.filter((y) => !/^L_VS_DIV_R\d$|^L_TOC_INDEX\d+$|^L_VS_TOC$/.test(y.f)).length <= 1) continue; // 간지 · 목차 장은 본문이 아니다(목차 장은 첫 목차 묶음에 있다)
+        part.layouts = part.layouts.filter((y) => y !== it.x); it.drop = true;
+        dropped.push({ uid: it.x.uid, f: it.x.f, reason: '고객이 준 숫자가 없음' });
+      }
     };
     // 2단계 — 남은 장을 고쳐 쓴다. full: 표지의 한 줄(반드시 다시 쓴다). 그 밖의 장은 수치 칸과 제외한 대상을 말하는 칸만(facts)
     const jobs = [];

@@ -23,6 +23,7 @@ test:
 	node app/tests/transport.mjs
 	node app/tests/sample-history.mjs
 	node app/tests/sample-reviews.mjs
+	node app/tests/sample-scenarios.mjs
 	node app/tests/review-criteria.mjs
 	node app/tests/simulation-skills.mjs
 	node app/tests/space-sheet-migration.mjs

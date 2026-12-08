@@ -28,7 +28,8 @@ CASES = [
     {'id': 'univ_build', 'bs': 'bs03', 'tid': 'build', 'vid': 'ed_univ', 'spaces': True, 'bird': False},
     {'id': 'golf_roi', 'bs': 'bs13', 'tid': 'roi', 'vid': 'sv_screen', 'spaces': False, 'bird': False},
     {'id': 'ltc_stdx', 'bs': 'bs08', 'tid': 'stdx', 'vid': 'md_ltc', 'spaces': True, 'bird': False},
-    {'id': 'agency_rfp', 'bs': 'bs11', 'tid': 'rfp', 'vid': 'pb_agency', 'spaces': False, 'bird': False},
+    # (2026-12-01: 요구 대응형 'rfp' 구성과 그 샘플 bs11 은 없어졌다 — 관리자 파트로 짤 수 없는 구성. 그 자리는 확산형 구성 · 은행 샘플)
+    {'id': 'bank_scale', 'bs': 'bs17', 'tid': 'scale', 'vid': 'fn_bank', 'spaces': False, 'bird': False},
 ]
 SMALL = ['cafe_std', 'mart_std', 'hotel_pain']
 # customers typed in by hand (not derived from a sample scenario) — the browser runs of 2026-11-13 that exposed template leftovers:

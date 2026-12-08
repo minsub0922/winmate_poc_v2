@@ -50,7 +50,7 @@ if (wanted.includes('catalog')) {
   if (!setupError) try { ({ page } = await fresh()); } catch (e) { setupError = e.message; }
   const inPage = (fn, arg) => page.evaluate(fn, arg);
 
-  cat.case('C01', 'collection sizes: 17 solutions · 218 cases · 116 scenarios · 357 active layouts · products = products_db.json counts.total', async (d) => {
+  cat.case('C01', 'collection sizes: 17 solutions · 218 cases · 74 scenarios · 358 active layouts · products = products_db.json counts.total', async (d) => {
     const r = await inPage(async () => {
       const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
       const b = (await import('/src/api/bootstrap.js')).getBootstrap();
@@ -59,7 +59,7 @@ if (wanted.includes('catalog')) {
         boot: { solutions: b.catalog.solutions.length, cases: b.catalog.cases.length, industries: b.catalog.industries.length } };
     });
     Object.assign(d, r);
-    eq(r.solutions, 17, 'solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 116, '샘플 버티컬 시나리오'); eq(r.active, 357, 'active layouts');
+    eq(r.solutions, 17, 'solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 74, '샘플 버티컬 시나리오'); eq(r.active, 358, 'active layouts');
     eq(r.products, JSON.parse(fs.readFileSync(new URL('../data/products_db.json', import.meta.url), 'utf8')).counts.total, 'products (declared total)');
     eq(r.boot.solutions, r.solutions, 'bootstrap solutions'); eq(r.boot.cases, r.cases, 'bootstrap cases'); eq(r.boot.industries, r.industries, 'bootstrap industries');
     ok(r.industries > 0 && r.all > r.active, 'industries present and retired layouts excluded from the active list');
@@ -160,7 +160,7 @@ if (wanted.includes('catalog')) {
       });
     });
     d.checked = r.length;
-    eq(r.length, 116, 'scenarios checked');
+    eq(r.length, 74, 'scenarios checked');
     eq(r.filter((x) => x.problems.length), [], 'scenario enum problems');
   });
 

@@ -5,6 +5,12 @@
 The slice holds what one 표준 제안서 deck of one vertical needs (its layouts and their count variants, the linked
 products / solutions / cases, the pictures those slides and the candidate search can reach) — a few hundred KB instead of
 the 18 MB library, so ``app/tests/test_compose_auto.py`` runs without the KB, node or the network.
+
+2026-12-01: the checked-in fixture was made before the parts were reduced to the admin's 전체 파트. ``EXTRA_PARTS`` below names parts of
+that time (핵심 기술 ``tech`` · Value Prop 상세 ``vpd`` · 유관사례 ``pcase`` · 제품 사양 ``spec`` · the KPI sheet as ``effect``) that no composition
+holds any more, so this script no longer reproduces it as it is. The tests still cover those sheets for proposals made earlier; the
+sheets of the new parts (기대 효과 ``L_TOC_EFFECT*`` · 실행 계획 ``L_TOC_STEPS*``) are read by the tests from the app's layout module.
+To regenerate, first replace ``EXTRA_PARTS`` with parts of the current compositions and adapt the tests that name the old ones.
 """
 from __future__ import annotations
 

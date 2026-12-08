@@ -10,7 +10,7 @@ from app.api import layout_library as live
 
 
 def supplemental(root):
-    files = ('overview-sheets.json', 'ua-catalog.json', 'space-sheets.json', 'spec-sheets.json')
+    files = ('overview-sheets.json', 'space-sheets.json', 'spec-sheets.json')
     stamps = tuple((root / 'admin/web/src' / f).stat().st_mtime_ns for f in files)
     return _supplemental(root, stamps)
 
@@ -33,13 +33,7 @@ def _supplemental(root, stamps):
     for s in overview['sheets']:
         body = re.sub(r'@img\d+@', lambda m: overview['images'][m[0]], s['html'])
         add(s['layout'], 'Device · Solution · Service 도식 · ' + s['name'], s['code'], body, 'overview', fixed=True)
-    ua = live.read(source / 'ua-catalog.json')
-    for f, s in ua['layouts'].items():
-        # The admin's sectorBook uses the same embedded photo map.
-        body = re.sub(r'src="[^"]*" data-fill="([^"]+)"',
-                      lambda m: 'src="' + ua['photos'][m[1]] + '"' if m[1] in ua['photos'] else m[0], s['html'])
-        body = re.sub(r'src="((?!data:)[^"]+)"', lambda m: 'src="' + ua['photos'][m[1]] + '"' if m[1] in ua['photos'] else m[0], body)
-        add(f, s['name'], s['code'], body, 'market', s.get('when', ''))
+    # 시장 분석(MI)의 장은 앱 레이아웃 목록의 장 그대로다(2026-12-02: 목록에만 있던 업종 묶음 전용 장 L_TOC_UA_* 84종은 없앴다)
     for name, part in [('space-sheets', 'products'), ('spec-sheets', 'spec')]:
         data = live.read(source / (name + '.json'))
         for s in data['sheets']:

@@ -19,20 +19,21 @@ import { partArc, arcStyle, ArcMark } from './part-arc.jsx';
 import { tint } from './part-arc.js';
 import { loadSpecSheets } from './spec-route.js';
 import { loadScenarioSheets } from './scenario-route.js';
-import { useSector, withSector, SectorSelect, SectorNote } from './ua-industry.jsx';
+import { useSector, withSector, fillPreview, SectorSelect, SectorNote, FlowSets } from './ua-industry.jsx';
+import { imageUrl } from './layout-images.jsx';
 import { PartRail } from './part-rail.jsx';
 import './layout-parts.css';
 
 const pad = n => String(n).padStart(2, '0');
 // 같은 자리에서 칸 수만 다른 장 — 묶음 이름(장 이름에 칸 수가 들어 있어 묶음 이름으로 보인다)
 const FAMILY_NAME = { L_VS_DIV: '간지 · 풀블리드 사진 + 이 장에서 다루는 것', L_VS_BIRD: '조감도 · 공간 범례', L_VS_MAP: '업종 Map · 공간 × 제품', L_VS_SOL: '솔루션별 장 · 기능 · 적용 공간 · 대표 장면',
-  L_TOC_TECH: '핵심 기술 · 솔루션 × 키워드 3', L_TOC_BOM: '구성 · 수량표 · 공간 × 제품 5', L_TOC_JOURNEY: '고객/공간 시나리오 · 이용자 여정 + 솔루션 기능 on/off', L_SUB_PKG: '업종 구독 패키지 상세 · 사진 + 품목',
+  L_SUB_PKG: '업종 구독 패키지 상세 · 사진 + 품목',
   L_TOC_SCN_S: '고객/공간 시나리오 · 공간별 시나리오 — 공간 3곳 · 제품 겹쳐 보기 · 솔루션 · 서비스 기능 on/off', L_TOC_SCN_MAP: '고객/공간 시나리오 · 활용 맵 — 솔루션 · 서비스 × 공간' };
 /** 장의 온전한 이름 — 레이아웃 카탈로그 이름(칸 수만 다른 장은 묶음 이름) */
 const fullName = (slot, meta) => FAMILY_NAME[slot.fam] || (meta[slot.f] && meta[slot.f].name) || slot.f;
 // 짧은 이름 — 카탈로그 이름의 첫 마디로는 뜻이 안 서는 장
-const SHORT = { L_VS_DSS: 'Device · Solution · Service 도식', L_VS_NEEDS: '니즈 · 기술 · 제안', L_TOC_TCO: '구매 방식 · 5년 TCO', L_TOC_BOM: '구성 · 수량표',
-  L_VS_BIRD: '조감도', L_VS_MAP: '업종 Map', L_VS_SOL: '솔루션별 장', L_TOC_JOURNEY: '이용자 여정', L_SUB_PKG: '업종 구독 패키지', L_TOC_SCN_S: '공간별 시나리오', L_TOC_SCN_MAP: '활용 맵',
+const SHORT = { L_VS_DSS: 'Device · Solution · Service 도식', L_VS_NEEDS: '니즈 · 기술 · 제안',
+  L_VS_BIRD: '조감도', L_VS_MAP: '업종 Map', L_VS_SOL: '솔루션별 장', L_SUB_PKG: '업종 구독 패키지', L_TOC_SCN_S: '공간별 시나리오', L_TOC_SCN_MAP: '활용 맵',
   // 파트 이름을 바꾼 뒤(사용자 지시 2026-11-16) 카탈로그 이름의 첫 마디가 옛 파트 이름인 장 — 카드 안에서도 새 이름으로(상세의 온전한 이름은 카탈로그 그대로)
   L_TOC_PSPEC: '제품 스펙', L_VS_CASE: '유관 사례' };
 /** 파트 안 장마다 짧은 이름 — 카탈로그 이름의 첫 마디, 파트 안에서 겹치면 둘째 마디까지(첫 마디가 파트 이름이면 둘째 마디만) */
@@ -55,7 +56,7 @@ const range = ({ min, max }) => (max === null ? `${min}+` : min === max ? String
 const NUMBER = /(?<![A-Za-z\d])\d(?:[\d~·.,:–-]*\d)?(?![A-Za-z\d])/g;
 export function zeroNumbers(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  if (doc.body.getAttribute('data-lpx-numbers') === '00') return html; // 숫자가 처음부터 00 인 장(당사의 이해 새 장 — ua-sectors.js)은 그대로 둔다: 달 · 시각 · 차례 번호까지 00 이 되지 않게
+  if (doc.body.getAttribute('data-lpx-numbers') === '00') return html; // 업종 내용을 얹은 시장 분석(MI) 장(ua-sectors.js fillPreview)은 그대로 둔다: 연도 · 차례 번호까지 00 이 되지 않게
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -152,8 +153,11 @@ function swapPictures(html, list) {
   });
   return '<!doctype html>' + doc.documentElement.outerHTML;
 }
-/** 장 하나의 미리보기를 고치는 함수 — 사진 바꾸기 → 숫자 00 (둘 다 없으면 null) */
-const patchFor = (zero, pics) => (!zero && !pics ? null : html => { let h = html; if (pics) h = swapPictures(h, pics); if (zero) h = zeroNumbers(h); return h; });
+/** 장 하나의 미리보기를 고치는 함수 — 사진 바꾸기 → 업종 내용 얹기(시장 분석 장: fill = { f, ov }) → 숫자 00 (모두 없으면 null) */
+const patchFor = (zero, pics, fill = null) => (!zero && !pics && !fill ? null : html => { let h = html; if (pics) h = swapPictures(h, pics);
+  if (fill) h = fillPreview(h, fill.ov, src => (src.startsWith('/') || src.startsWith('data:') ? src : imageUrl(fill.f, src))); if (zero) h = zeroNumbers(h); return h; });
+/** 장에 얹을 업종 내용 — 시장 분석(MI) 장만 */
+const fillOf = slot => (slot.ov ? { f: slot.f, ov: slot.ov } : null);
 /** 화면 가까이 온 뒤에 true — 카드의 사진 계획은 그때 세운다 */
 function useSeen(ref) {
   const [seen, setSeen] = useState(false);
@@ -213,7 +217,7 @@ function Pop({ at, children }) {
 }
 function SheetDetail({ K, p, slot, meta, total, pics }) {
   const m = meta[slot.f] || slot.meta || (slot.sheet ? sheetMeta(slot.sheet) : {}); // 업종별 고정 시트 · 당사의 이해 새 장(slot.meta)은 서버 레이아웃 목록에 없다
-  const patch = useMemo(() => patchFor(slot.zero, pics), [slot.zero, pics]);
+  const patch = useMemo(() => patchFor(slot.zero, pics, fillOf(slot)), [slot.zero, pics, slot.ov]);
   const tpl = id => (K.toc.TPL[id] ? K.toc.TPL[id].name : id);
   const fixedKind = ORDERED.has(p.kind);
   const shapes = slot.fs.length > 1 ? slot.fs.map(f => shortCode(f, meta).replace(/^[A-Z]+-(?:[A-Z]+-)?/, '')) : [];
@@ -224,14 +228,15 @@ function SheetDetail({ K, p, slot, meta, total, pics }) {
     <dl>
       <div><dt>자리</dt><dd>{fixedKind ? <>{slot.step}번째 / {total}칸 — {slot.sheet ? '늘 이 자리 · 업종마다 정해 둔 시트' : p.kind === 'fixed' || slot.fixed ? '늘 이 자리 · 내용도 같음' : '늘 이 자리'}</> : '구성 · 업종에 따라 쓰는 자리가 달라요'}</dd></div>
       <div><dt>장 수</dt><dd>{countText(slot, p.kind)}{slot.by && slot.n.min !== slot.n.max && slot.repN > 0 && <> · 대표 덱 {slot.repN}장</>}</dd></div>
-      {slot.zero && <div><dt>숫자</dt><dd>00으로 고정 — 제안서 작성자가 직접 입력</dd></div>}
+      {slot.zero && <div><dt>숫자</dt><dd>{slot.zeroNote || '00으로 고정 — 제안서 작성자가 직접 입력'}</dd></div>}
       {shapes.length > 0 && slot.fam !== 'L_VS_SOL' && <div><dt>모양</dt><dd>{shapes.length}종 — {slot.shape}에 맞춰 골라요 <span className="lpx-codes">{shapes.join(' · ')}</span></dd></div>}
       {sols.length > 0 && <div><dt>솔루션 장</dt><dd>{sols.length}종 — 솔루션마다 정해진 장 <span className="lpx-codes">{sols.join(' · ')}</span></dd></div>}
       {slot.sheet && <IndustryRows sheet={slot.sheet}/>}
-      {slot.sector && p.cluster && <div><dt>업종</dt><dd>{p.cluster.name} 묶음 — 세부 업종 {p.cluster.verticals.length}곳 공통 · 이 묶음에만 쓰는 새 장</dd></div>}
+      {slot.sector && p.cluster && <div><dt>업종</dt><dd>{p.cluster.name} 묶음 — 미리보기는 대표 업종의 내용 · 장의 틀은 모든 업종이 같음</dd></div>}
       <div><dt>내용</dt><dd>{slot.sheet ? <><b className="lpx-lock"><Mark kind="fixed" size={10}/>고정</b> — 업종마다 정해 둔 내용 그대로 · 채우거나 고치지 않음</> : slot.fixed ? <><b className="lpx-lock"><Mark kind="fixed" size={10}/>고정</b> — 모든 업종 같음{slot.zero ? ' · 숫자만 00으로 두고 직접 입력' : ''}{slot.swapped > 0 ? ` (같은 그림이 겹치지 않게 사진을 바꾼 업종 ${slot.swapped}곳만 사진이 달라요)` : ''}</>
         : familyOf(slot.f) === 'L_VS_DIV' ? '장 번호 · 제목 · 다루는 것 · 쪽' : slot.content || '업종마다 바뀜'}</dd></div>
-      <div><dt>쓰는 구성</dt><dd>{slot.tpls.map(tpl).join(' · ')}</dd></div>
+      {(slot.tpls.length > 0 || !slot.sector) && <div><dt>쓰는 구성</dt><dd>{slot.tpls.map(tpl).join(' · ')}</dd></div>}
+      {slot.inSets && slot.inSets.length > 0 && <div><dt>흐름 셋</dt><dd>{slot.inSets.join(' · ')}</dd></div>}
     </dl>
     {m.when && <p className="lpx-when">{m.when}</p>}
   </div>;
@@ -242,7 +247,7 @@ function SheetDetail({ K, p, slot, meta, total, pics }) {
 function Sheet({ K, p, slot, meta, total, pics, hover, zoom }) {
   const ref = useRef(null);
   const t = useRef(0);
-  const patch = useMemo(() => patchFor(slot.zero, pics), [slot.zero, pics]);
+  const patch = useMemo(() => patchFor(slot.zero, pics, fillOf(slot)), [slot.zero, pics, slot.ov]);
   const show = delay => { clearTimeout(t.current); t.current = setTimeout(() => ref.current && hover({ p, slot, total, pics: pics || null, at: ref.current.getBoundingClientRect() }), delay); };
   const hide = () => { clearTimeout(t.current); hover(null); };
   useEffect(() => () => clearTimeout(t.current), []);
@@ -250,14 +255,14 @@ function Sheet({ K, p, slot, meta, total, pics, hover, zoom }) {
   const numbered = ORDERED.has(p.kind);
   const locked = p.kind === 'fixed' || !!slot.fixed; // 내용 고정 표식(자물쇠) — 완전 고정 파트의 장 전부, 또는 파트는 아니어도 그 장의 내용이 고정
   return <li className={'lpx-sheet' + (repeat ? ' repeat' : '')} data-layout={slot.f} data-step={slot.step || undefined} data-fixed={slot.fixed ? '' : undefined}>
-    <button type="button" ref={ref} onMouseEnter={() => show(140)} onMouseLeave={hide} onFocus={() => show(0)} onBlur={hide} onClick={() => { hide(); zoom({ f: slot.f, name: slot.role ? `${slot.role} — ${slot.full}` : slot.full, part: p, zero: !!slot.zero, pics: pics || null }); }}
+    <button type="button" ref={ref} onMouseEnter={() => show(140)} onMouseLeave={hide} onFocus={() => show(0)} onBlur={hide} onClick={() => { hide(); zoom({ f: slot.f, name: slot.role ? `${slot.role} — ${slot.full}` : slot.full, part: p, zero: slot.zero ? slot.zeroLabel || '숫자 00 · 직접 입력' : '', pics: pics || null, fill: fillOf(slot) }); }}
       aria-label={`${numbered ? slot.step + '번째 장 · ' : ''}${slot.label} · ${countText(slot, p.kind)}${slot.fixed ? ' · 내용 고정' : ''} — 크게 보기`} aria-describedby="lpx-pop">
       <span className="lpx-frame-wrap">
         {pics === undefined ? <span className="lp-frame"><span className="lp-frame-wait" aria-hidden="true"/></span> : <LayoutFrame f={slot.f} title={slot.full} patch={patch}/>}
         {(numbered || locked) && <span className={'lpx-step' + (locked ? ' fixed' : '')} title={locked ? '내용 고정' : undefined}>{locked && <Mark kind="fixed" size={10}/>}{numbered ? pad(slot.step) : '고정'}</span>}
         {repeat && <span className="lpx-times">× {slot.by}</span>}
         {!repeat && slot.n.min > 1 && slot.n.min === slot.n.max && <span className="lpx-times">× {slot.n.min}</span>}
-        {slot.zero && <span className="lpx-zero">숫자 00 · 직접 입력</span>}
+        {slot.zero && <span className="lpx-zero">{slot.zeroLabel || '숫자 00 · 직접 입력'}</span>}
       </span>
       <span className="lpx-cap"><b title={slot.full}>{slot.label}</b><small>{slot.hint ? slot.hint + ' · ' : ''}{slot.sheet ? sheetCaption(slot.sheet) + ' · ' : ''}{countText(slot, p.kind)}{slot.fs.length > 1 ? (slot.fam === 'L_VS_SOL' ? ` · 솔루션별 ${slot.fs.length}종` : ` · 모양 ${slot.fs.length}종`) : ''}{(p.kind === 'template' || p.kind === 'free') ? ` · 구성 ${slot.tpls.length}곳` : ''}{slot.fixed ? ' · 내용 고정' : ''}</small></span>
     </button>
@@ -283,6 +288,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
   useEffect(() => {
     if (!seen || !ready) return undefined;
     let alive = true;
+    if (p1.sector) { setPlan([]); return undefined; } // 시장 분석(MI): 업종 내용의 사진을 얹는다 — 겹침은 ua-sectors.js sectorBook 이 가린다
     picturePlan(p1, meta).then(x => alive && setPlan(x), () => alive && setPlan([]));
     return () => { alive = false; };
   }, [seen, ready, p1]);
@@ -295,7 +301,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
     <header>
       <span className="lpx-node"><PartIcon name={p.look ? p.look.icon : part.icon}/><ArcMark arc={arc}/></span>
       <div className="lpx-title">
-        <h4>{title}{ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}<em>{part.label}</em>{p.sector && <em className="lpx-defined" title="업종 묶음마다 정한 이해 항목과 새 장은 목록에서 정해 둔 것입니다. 실제 덱은 아직 구성마다 고른 기존 장을 씁니다.">실제 덱 반영 전</em>}{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
+        <h4>{title}{ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}<em>{part.label}</em>{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
         <p>{p.goal}</p>
       </div>
       <div className="lpx-side"><KindBadge kind={p.kind}/><span className="lpx-meta">장 <b>{range(p.sheets)}</b> · 구성 <b>{p.tpls.length}</b></span></div>
@@ -309,6 +315,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
       p.branches && x.branch && (i === 0 || p.slots[i - 1].branch !== x.branch) ? <BranchHead key={'b-' + x.branch} b={p.branches.find(b => b.id === x.branch)}/> : null,
       x.routed ? <RoutedSheets key={x.fam + i} K={K} p={p} slot={x} total={p.slots.length} load={x.sheetsOf === 'spec' ? loadSpecSheets : x.sheetsOf === 'scenario' ? loadScenarioSheets : undefined}/> : <Sheet key={x.fam + i} K={K} p={p} slot={x} meta={meta} total={p.slots.length} pics={plan === undefined ? undefined : plan[i] || null} hover={hover} zoom={zoom}/>,
     ])}</ol>
+    {sec && <FlowSets part={p}/>}
     <p className="lpx-tpls"><span>쓰는 구성</span>{p.tpls.map(id => <i key={id}>{tpl(id)}</i>)}</p>
   </section>;
 }
@@ -335,7 +342,7 @@ export function AllParts({ K, close }) {
   const [zoomed, setZoomed] = useState(null);
   useEffect(() => { let alive = true; setError(''); loadExtra().then(x => alive && setExtra(x), e => alive && setError((e && e.message) || '장 내용을 불러오지 못했습니다.')); return () => { alive = false; }; }, [attempt]);
   useEffect(() => { let alive = true; api('/layout-presets/layouts').then(r => alive && setMeta(r.items || {}), () => {}).then(() => alive && setMetaReady(true)); return () => { alive = false; }; }, []);
-  const zoomPatch = useMemo(() => (zoomed ? patchFor(zoomed.zero, zoomed.pics) : null), [zoomed]);
+  const zoomPatch = useMemo(() => (zoomed ? patchFor(zoomed.zero, zoomed.pics, zoomed.fill) : null), [zoomed]);
   const curated = useMemo(() => (extra ? curateParts(partFlows(K.toc, extra)) : null), [K, extra]);
   const flows = curated && curated.parts;
   const counts = useMemo(() => (flows ? KIND_ORDER.map(k => [k, flows.filter(p => p.kind === k).length]).filter(([, n]) => n) : []), [flows]);
@@ -365,7 +372,7 @@ export function AllParts({ K, close }) {
     </div>
     {tip && <Pop at={tip.at}><SheetDetail K={K} p={tip.p} slot={tip.slot} meta={meta} total={tip.total} pics={tip.pics}/></Pop>}
     {zoomed && <Overlay label={zoomed.name + ' 장표 미리보기'} close={() => setZoomed(null)} className="lp-zoom">
-      <header><div><h3>{zoomed.name}</h3><p>{[shortCode(zoomed.f, meta), zoomed.part.title || K.toc.tocName(zoomed.part.key, null), zoomed.zero ? '숫자 00 · 직접 입력' : ''].filter(Boolean).join(' · ')}</p></div><IconButton icon="close" label="미리보기 닫기" onClick={() => setZoomed(null)}/></header>
+      <header><div><h3>{zoomed.name}</h3><p>{[shortCode(zoomed.f, meta), zoomed.part.title || K.toc.tocName(zoomed.part.key, null), zoomed.zero || ''].filter(Boolean).join(' · ')}</p></div><IconButton icon="close" label="미리보기 닫기" onClick={() => setZoomed(null)}/></header>
       <div className="lp-zoom-stage"><LayoutFrame f={zoomed.f} title={zoomed.name} thumb={false} patch={zoomPatch}/></div>
       {meta[zoomed.f] && meta[zoomed.f].when && <p className="lp-zoom-when"><Icon name="info" size={14}/>{meta[zoomed.f].when}</p>}
     </Overlay>}

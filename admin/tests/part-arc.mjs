@@ -42,10 +42,10 @@ test('목록의 파트는 모두 제 자리(기 · 승 · 전 · 결)와 제 색
   }
 });
 
-test('자리 — 기: Overview · 고객사의 이해 / 승: 제안 전개 / 전: 구독 · 사례 / 결: Why Samsung', () => {
+test('자리 — 기: Overview · 고객사의 이해 / 승: 제안 전개 / 전: 서비스 제안 · 사례 / 결: Why Samsung', () => {
   assert.deepEqual(of('gi').map(p => p.key), ['overview', 'ua']);
   assert.deepEqual(of('seung').map(p => p.key), ['needs', 'space', 'value', 'sol', 'pspec']);
-  assert.deepEqual(of('jeon').map(p => p.key), ['svc', 'case']); // 2026-11-17: 구독 상품 제안은 서비스 제안의 갈래로(목록에서 빠짐) // 서비스(2026-11-16)는 구독 다음 // 유관사례(pcase)는 쓰는 구성이 없어 목록에서 빠졌다 — 제품 제안서 = 표준 제안서에서 Overview · 업종 솔루션 · 도입사례만 뺀 것(2026-11-16)
+  assert.deepEqual(of('jeon').map(p => p.key), ['svc', 'case']); // 도입 방식(서비스) → 사례 — 새 파트는 더하지 않는다(2026-12-02)
   assert.deepEqual(of('gyeol').map(p => p.key), ['why']);
   // 이야기 순서 = 기 → 승 → 전 → 결 (자리가 뒤로 돌아가지 않는다)
   const order = parts.map(p => M.arc.ARC_STAGES.findIndex(s => s.id === p.stage.id));
@@ -67,12 +67,11 @@ test('색이 자리를 따라 흐른다 — 기는 차분하게, 승은 파랑�
   assert.ok(parts.every(p => p === end || lum(p.color) > lum(end.color)), '결이 가장 짙다');
 });
 
-test('목록에서 뺀 목차도 자리는 있다(색은 그 자리의 기본 색) — 모르는 목차는 전개(승)', () => {
-  assert.equal(M.arc.partArc('summary').stage.mark, '기');
-  assert.equal(M.arc.partArc('cost').stage.mark, '전');
+test('목록에 없는 목차(직접 만든 파트 · 예전 제안서에 남은 옛 목차)도 자리는 있다(색은 그 자리의 기본 색) — 옛 구독 상품 제안은 전환(전), 그 밖은 전개(승)', () => {
+  assert.equal(M.arc.partArc('subx').stage.mark, '전');
   assert.equal(M.arc.partArc('tech').stage.mark, '승');
   assert.equal(M.arc.partArc('없는목차').stage.mark, '승');
-  assert.equal(M.arc.partArc('cost').own, false);
-  assert.ok(M.arc.partArc('cost').order > M.arc.partArc('why').order);
+  assert.equal(M.arc.partArc('subx').own, false);
+  assert.ok(M.arc.partArc('subx').order > M.arc.partArc('why').order);
   assert.equal(M.arc.tint('#000000', 0.5), '#808080');
 });

@@ -82,6 +82,9 @@ export function applyOverrides(root, ov, pageNo) {
     // a packed picture ("img/fill/<묶음>.json#k") goes in as data-fill — hydrateFill below loads it like the layout's own
     if (v?.hidden && el) {
       el.replaceChildren(); el.removeAttribute('src'); el.removeAttribute('data-fill');
+      // 아이콘 칸(지표 · 기능 아이콘 — data-kind="icon")을 숨기면 자리째 보이지 않는다: 그 줄을 뺀 것이지 그림을 찾아야 하는 자리가 아니다.
+      //   (바탕이 있는 아이콘 타일은 흰 네모와 「이미지 확인 필요」가 남았다 — 현황 지표 장에서 고객이 말하지 않은 지표 줄)
+      if (el.dataset.kind === 'icon') { el.style.visibility = 'hidden'; continue; }
       if (el.tagName !== 'IMG') { el.textContent = v.intentional ? (v.name || '') : (v.name || '이미지 확인 필요'); el.style.fontSize = '14px'; }
       continue;
     }

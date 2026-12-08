@@ -41,7 +41,8 @@ def _declared_products() -> int:
         return -1  # no declared total → the count check reports a mismatch instead of passing silently
 
 
-EXPECTED = {'layouts_total': 985, 'layouts_active': 357, 'products': _declared_products(), 'curated_products': 40, 'scenarios': 116}
+# 2026-12-01: 샘플 시나리오 116 → 74(업종 표준 44 + 관리자 구성으로 조립한 샘플 30) · 2026-12-02: 레이아웃 +1(시장 분석 · 사업장 지역 분석 — 사용 중 357 → 358)
+EXPECTED = {'layouts_total': 986, 'layouts_active': 358, 'products': _declared_products(), 'curated_products': 40, 'scenarios': 74}
 LAYOUT_KEYS = ('f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample')
 PRODUCT_KEYS = ('id', 'name', 'model', 'cat', 'spec', 'spaces', 'ind', 'kw')
 POC_SCORE = {'criteria': POC_TEST / 'proposal_score' / 'criteria' / 'criteria.json',
