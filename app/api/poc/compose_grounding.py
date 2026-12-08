@@ -46,7 +46,7 @@ def arr(item):
 
 STR = {'type': 'STRING'}
 INT = {'type': 'INTEGER'}
-REPEATED_STEPS = {'space', 'solution', 'scenario', 'scenario_map', 'journey', 'L_VS_CASE', 'L_TOC_PSPEC', 'L_TOC_SPEC'}
+REPEATED_STEPS = {'space', 'solution', 'scenario', 'scenario_map', 'journey', 'cross_prop', 'L_VS_CASE', 'L_TOC_PSPEC', 'L_TOC_SPEC'}
 
 
 def source_rows(inp):
@@ -122,6 +122,7 @@ def flow_family(auto, f):
                          (r'L_VS_BIRD_[SB]\d+', 'bird'), (r'L_VS_MAP_\d+', 'map'),
                          (r'L_VS_SPACE(?:_P\d+)?', 'space'), (r'L_TOC_SCN_S\d+', 'scenario'),
                          (r'L_TOC_SCN_MAP\d+', 'scenario_map'), (r'L_TOC_JOURNEY\d+S?', 'journey'),
+                         (r'L_TOC_CVBIRD_\d+', 'cross_bird'), (r'L_TOC_CVPROP_[STW]\d+', 'cross_prop'),
                          (r'L_TOC_BOM\d+', 'bom'), (r'L_TOC_TECH\d+', 'tech')):
         if re.fullmatch(pattern, f):
             return key

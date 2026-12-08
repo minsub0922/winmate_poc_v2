@@ -12,22 +12,24 @@ import { mapCardCapacity } from '../../../app/web/src/domain/templates/space_map
 import { SPEC_MAX, specSheetRanges } from '../../../app/web/src/domain/templates/spec_sheet_plan.js';
 import { SERVICE_BRANCHES, branchOf } from '../../../app/web/src/domain/templates/service_branches.js';
 import { SCN, scnSetId, scnMapId, scenarioRouteTables } from '../../../app/web/src/domain/templates/scenario_plan.js';
+import { CROSS, CV_SHAPE, CV_PROP_SET, cvBirdId, cvPropId } from '../../../app/web/src/domain/templates/cross_vertical.js';
 
 const FAMILY = [
   [/^L_VS_SPACE(_\d)?$/, 'L_VS_SPACE'], // 공간별 대표 제품 — 제품 1 · 2 · 3 · 4개 장(space_sheets.py)도 같은 자리
   [/^L_VS_DIV_R\d$/, 'L_VS_DIV'], [/^L_VS_BIRD_[SB]\d+$/, 'L_VS_BIRD'], [/^L_VS_MAP_\d+(_[0-9x-]+)?$/, 'L_VS_MAP'], [/^L_VS_SOL_[A-Z0-9]+$/, 'L_VS_SOL'],
   [/^L_SUB_PKG\d$/, 'L_SUB_PKG'],
   [/^L_TOC_SCN_S\d$/, 'L_TOC_SCN_S'], [/^L_TOC_SCN_MAP\d+$/, 'L_TOC_SCN_MAP'], // 고객/공간 시나리오 — 공간별 시나리오(공간 3 · 2곳) · 활용 맵(공간 2–10곳)
+  [/^L_TOC_CVBIRD_\d$/, 'L_TOC_CVBIRD'], [/^L_TOC_CVPROP_[STW]\d$/, 'L_TOC_CVPROP'], // 제품 제안 (CV) — 버티컬 조감도(버티컬 2–4곳) · 버티컬별 제안(건물 모양 × 공간 1–6곳)
 ];
 export const familyOf = f => (FAMILY.find(([re]) => re.test(f)) || [null, f])[1];
 /** 같은 묶음 안 장 순서 — 칸 수 차례(S3 · S4 … B10) */
 const byShape = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 /** 같은 장이 이어질 때 — 무엇의 수만큼 */
-export const REPEAT_BY = { L_VS_SPACE: '제품 수', L_VS_SOL: '솔루션 수', L_VS_CASE: '사례 수', L_TOC_SCN_S: '공간 묶음 수' };
+export const REPEAT_BY = { L_VS_SPACE: '제품 수', L_VS_SOL: '솔루션 수', L_VS_CASE: '사례 수', L_TOC_SCN_S: '공간 묶음 수', L_TOC_CVPROP: '버티컬 수' };
 const repeatBy = (key, fam) => REPEAT_BY[fam] || '';
 /** 같은 자리에서 모양(칸 수)만 바뀌는 장 — 무엇에 맞춰 고르나 */
 export const SHAPE_BY = { L_VS_DIV: '다루는 항목 수(목록 줄 수)', L_VS_BIRD: '공간 수 · 공간 조감도 / 건물 조감도', L_VS_MAP: '공간 수',
-  L_SUB_PKG: '패키지 품목 수', L_VS_SOL: '솔루션마다 정해진 장', L_TOC_SCN_S: '묶음의 공간 수(3 · 2)', L_TOC_SCN_MAP: '공간 수' };
+  L_SUB_PKG: '패키지 품목 수', L_VS_SOL: '솔루션마다 정해진 장', L_TOC_SCN_S: '묶음의 공간 수(3 · 2)', L_TOC_SCN_MAP: '공간 수', L_TOC_CVBIRD: '버티컬 수', L_TOC_CVPROP: '그림 모양 · 그 그림의 공간 수' };
 export const KIND = {
   fixed: { label: '완전 고정', note: '장 · 순서 · 내용까지 모든 업종에서 같아요. 꼬리말 · 쪽 번호만 바뀝니다.' },
   // 잰 값이 아니라 파트 목록 정의(PART_CATALOG.industry)가 정한다 — 업종 묶음마다 레이아웃 · 내용이 정해진 고정 시트(Overview)
@@ -101,8 +103,10 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
   const verts = toc.tocVerticals();
   const order = [repV, ...verts.map(v => v.id).filter(id => id !== repV)];
   const acc = new Map(); // key → { tpls:Set, decks:[{ tid, vid, runs, sheets, cust }] }
+  // 크로스 버티컬 구성(T.cross)은 버티컬 하나가 아니라 조합으로 조립된다 — 표본 조합(복합단지 · 복합 빌딩 · 복합 개발 지구)으로 잰다
+  const crossKeys = toc.tocCrossSamples ? toc.tocCrossSamples().map(x => x.key) : [];
   for (const T of toc.TOC_TEMPLATES) {
-    for (const vid of order) {
+    for (const vid of T.cross ? crossKeys : order) {
       let s = null;
       try { s = toc.ensureTocScenario(T.id, vid); } catch (e) { s = null; }
       if (!s) continue;
@@ -134,7 +138,8 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
       const c = contentOf(y.f, y.o, d.cust, back); e.keys.add(c.key); if (c.swapped) e.swaps.add(d.vid);
       contents.set(y.f, e);
     }
-    const fixedOf = fs => !TOC.custom && !!fills.FILLS && fs.length > 0 && fs.every(f => contents.has(f) && contents.get(f).keys.size === 1);
+    // 크로스 버티컬 파트(TOC.cross)는 재지 않는다 — 표본 조합이 몇 벌뿐이라 시트 한 종이 한 덱에만 나와 '모든 덱에서 같은 내용'으로 보인다
+    const fixedOf = fs => !TOC.custom && !TOC.cross && !!fills.FILLS && fs.length > 0 && fs.every(f => contents.has(f) && contents.get(f).keys.size === 1);
     const swapsOf = fs => new Set(fs.flatMap(f => (contents.has(f) ? [...contents.get(f).swaps] : []))).size;
     if (patterns.size === 1) {
       const slots = rep.runs.map((r, i) => {
@@ -194,7 +199,10 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
                    (toc_templates.js B.svc · part_catalog.js 변형). 구독 상품 제안은 따로 목차가 아니다(2026-12-01 삭제 — 구독 제안서도 서비스 제안의 구독 갈래를 쓴다)
      9) scenario   공간 구성으로 시트를 고르는 파트 — 고객/공간 시나리오(사용자 지시 2026-11-17 · 2차): 조감도 → 활용 맵(솔루션 · 서비스 × 공간, 공간 2–10곳 시트) →
                    공간별 시나리오(공간 3곳씩 한 장 · 한 곳만 남지 않게 — 3곳 · 2곳 시트: 사진 + 제품 겹쳐 보기 · 통합 시나리오 · 아래 솔루션 · 서비스 고정 줄 + 기능 on/off).
-                   규칙 scenario_plan.js · 실제 덱도 이 장으로 조립한다 */
+                   규칙 scenario_plan.js · 실제 덱도 이 장으로 조립한다
+    10) cross      버티컬 수 · 공간 수로 시트를 고르는 파트 — 제품 제안 (CV)(사용자 지시 2026-12-08: 크로스 버티컬 — 복합단지처럼 서로 다른 업종의 시설을 함께 다룰 때):
+                   버티컬 조감도(버티컬 2–4곳 시트) → 버티컬별 제안(버티컬마다 한 장 · 공간 1–6곳 시트, 6곳을 넘으면 층 묶음대로 두 장). 규칙 cross_vertical.js · 실제 덱도 이 장으로 조립한다.
+                   크로스 버티컬 구성(T.cross)은 버티컬 하나가 아니라 표본 조합(tocCrossSamples)으로 잰다 */
 // 서비스 제안 구독 갈래의 장 — 고민 → 효과 → 비교 → 제품 묶음 → 케어 1 → 케어 2 → 구독 조건 → 결제(숫자 00 장은 내용도 고정)
 const SUB_SHEETS = [{ fam: 'L_SUB_PAIN', role: '고민' }, { fam: 'L_SUB_VALUE3', role: '효과', photos: { 1: { from: 'L_SUB_IND4', index: 3 } } }, { fam: 'L_SUB_COMPARE', role: '비교', fixed: true },
   { fam: 'L_SUB_PKG', role: '제품 묶음', photos: { 0: { from: 'L_SUB_IND4', index: 2 } } },
@@ -202,7 +210,7 @@ const SUB_SHEETS = [{ fam: 'L_SUB_PAIN', role: '고민' }, { fam: 'L_SUB_VALUE3'
 export const PART_CATALOG = {
   hidden: [], // 2026-12-01: 목록에서 빼 두던 옛 목차는 목차에서 삭제했다
   // 2026-11-17: 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안
-  names: { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' },
+  names: { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', spacecv: '제품 제안 (CV)', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' },
   keys: {}, // 목록에서 목차 키와 다른 키를 쓰는 파트 — 지금은 없다
   unlimited: { case: ['L_VS_CASE'] },
   merged: [], // 여러 목차를 한 파트로 보여 주던 정의 — 지금은 없다
@@ -215,6 +223,8 @@ export const PART_CATALOG = {
   },
   branched: { svc: SERVICE_BRANCHES },
   scenario: { value: { set: 'L_TOC_SCN_S', map: 'L_TOC_SCN_MAP' } },
+  // 제품 제안 (CV) — 크로스 버티컬(사용자 지시 2026-12-08): 버티컬 조감도(버티컬 2–4곳 시트) → 버티컬별 제안(버티컬마다 한 장 · 공간 1–6곳 시트). 규칙 cross_vertical.js
+  cross: { spacecv: { bird: 'L_TOC_CVBIRD', each: 'L_TOC_CVPROP' } },
   routed: { space: { fam: 'L_VS_SPACE', bird: 'L_VS_BIRD', map: 'L_VS_MAP', by: '제품 수', mapBy: '공간 수' } },
   industry: { overview: { fam: 'L_VS_DSS' } },
   sector: { ua: {} },
@@ -347,6 +357,34 @@ function scenarioPart(p, R) {
   });
   return { ...p, slots, scenario: true };
 }
+/** 크로스 버티컬 파트(제품 제안 (CV)) — 버티컬 조감도(버티컬 2–4곳)와 버티컬별 제안(공간 1–6곳 · 버티컬마다)의 자리에 시트 n종을 얹는다(실제 덱도 쓰는 시트 · live) */
+function crossPart(p, R) {
+  const row = (n, label, sheets = 1) => ({ n, label, sheets, birds: 1, pers: typeof n === 'number' ? [n] : [] });
+  const slots = p.slots.map(x => {
+    if (x.fam === R.bird) {
+      const variants = [];
+      for (let n = CROSS.min; n <= CROSS.max; n++) variants.push({ f: cvBirdId(n), per: n, used: [n], badge: `버티컬 ${n}곳`, name: `버티컬 ${n}곳`, when: '',
+        holds: `건물 ${n}채를 한 대지에 놓은 조감도 + 버티컬마다 공간 수 · 공간 목록`, live: true, deck: '쓰는 중 — 버티컬 수에 맞는 한 장' });
+      return { ...x, routed: true, sheetsOf: 'cross', variants, by: '버티컬 수', count: '1장',
+        route: { title: '버티컬 수 → 버티컬 조감도', unit: '곳', rows: variants.map(v => row(v.per, `버티컬 ${v.per}곳`)), more: `버티컬은 ${CROSS.min}–${CROSS.max}곳` } };
+    }
+    if (x.fam === R.each) {
+      // 그림 모양(세로형 · 정사각형 · 가로형 — cross_vertical.js cvShape) × 그 그림에 그려진 공간 수 — 버티컬 자료에 실제로 나오는 조합(CV_PROP_SET)
+      const variants = [];
+      for (const sh of ['T', 'S', 'W']) {
+        const look = CV_SHAPE.names[sh];
+        for (const k of CV_PROP_SET[sh]) variants.push({ f: cvPropId(k, sh), per: k, used: [k], badge: `${look} · ${k}곳`, name: `${look} 건물 · 공간 ${k}곳`, when: '',
+          holds: `${look} 층별 투시도 + 그 그림의 공간 ${k}곳 카드 — 카드마다 번호 · 이름 · key message · 제품 컷 ${CROSS.tiles}칸(이름만)`, live: true, deck: '쓰는 중 — 층별 투시도마다 한 장' });
+      }
+      return { ...x, routed: true, sheetsOf: 'cross', variants, by: '그림 모양 · 그 그림의 공간 수', times: '버티컬 수', n: { min: CROSS.min, max: null },
+        route: { title: '한 버티컬의 공간 수 → 버티컬별 제안', unit: '곳', rows: [...Array.from({ length: CROSS.rows - 1 }, (_, i) => row(i + 2, '한 장')), row(`${CROSS.rows + 1}+`, '층 묶음대로 두 장', 2)],
+          more: `공간이 ${CROSS.rows}곳을 넘으면 건물의 아래층 · 위층 묶음으로 나눠 두 장` } };
+    }
+    return x;
+  });
+  const fixedCount = slots.filter(x => x.n.max !== null).reduce((n, x) => n + x.n.min, 0);
+  return { ...p, slots, cross: true, kind: 'repeat', sheets: { min: fixedCount + CROSS.min, max: null } };
+}
 /** 목록의 파트 수 — 흐름을 재지 않고 센다(버튼 옆 숫자) */
 export function catalogSize(toc, catalog = PART_CATALOG) {
   const used = Object.keys(toc.TOCS).filter(k => toc.TOC_TEMPLATES.some(t => t.tocs.includes(k)) && !catalog.hidden.includes(k));
@@ -405,6 +443,7 @@ export function curateParts(flows, catalog = PART_CATALOG) {
     if (catalog.sector && catalog.sector[p.key]) q = { ...q, kind: 'sector', sector: catalog.sector[p.key] }; // 정해진 흐름 없이 골라 쓰는 파트(시장 분석 MI) — 업종 내용 · 흐름 셋은 화면이 붙인다
     if (catalog.branched && catalog.branched[p.key]) q = branchPart(q, catalog.branched[p.key]); // 고른 서비스에 따라 갈래(서비스 제안)
     if (catalog.scenario && catalog.scenario[p.key]) q = scenarioPart(q, catalog.scenario[p.key]); // 공간 구성으로 시트를 고르는 장(고객/공간 시나리오)
+    if (catalog.cross && catalog.cross[p.key]) q = crossPart(q, catalog.cross[p.key]); // 버티컬 수 · 공간 수로 시트를 고르는 장(제품 제안 (CV))
     parts.push(q);
   }
   return { parts, hidden };

@@ -34,8 +34,8 @@ try {
 
   // 추천 구성은 전체 파트 목록의 파트만으로 짠다(2026-11-16) — 10종. 다른 구성에 구독 파트를 더한 변형 · 은퇴한 구성(투자 효과형 · 경쟁 비교형 · 요구사항 대응형 · 구독 전환)은 없다(2026-12-01 삭제)
   // 기본 제안 · 상세 제안(2026-11-16)이 맨 위 — 코드 기본값에서는 모두 켜져 있고 기본 구성은 표준 제안서(실서버는 운영 값으로 기본 제안 · 상세 제안만 켰다)
-  await step('구성 목록 — 추천 구성 10 · 자동 변형 없음 · 코드 기본값의 기본 구성은 표준 제안서', async () => {
-    assert.deepEqual(await ids(), ['basic', 'detail', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
+  await step('구성 목록 — 추천 구성 11 · 자동 변형 없음 · 코드 기본값의 기본 구성은 표준 제안서', async () => {
+    assert.deepEqual(await ids(), ['basic', 'detail', 'basiccv', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']); // basiccv: 크로스 버티컬의 기본 제안 (CV), 2026-12-08
     assert.equal(await page.locator('.lp-row').count(), 11);
     assert.equal(await page.getByRole('heading', { name: /자동으로 쓰이는 변형/ }).count(), 0);
     assert.deepEqual(await row('detail').locator('.lp-pf-name').allInnerTexts(), ['제안 개요', '시장 분석 (MI)', '가치 제안 (VP)', '고객/공간 시나리오', '유관 사례', 'Why Samsung', '제품 스펙']); // 2026-11-17: 제품 · 솔루션 · 서비스 제안 대신 고객/공간 시나리오
@@ -46,7 +46,7 @@ try {
     assert.equal(await row('std').getByRole('switch').isDisabled(), true); // 기본 구성은 끌 수 없다
     assert.equal(await row('std').locator('.lp-flow .lp-pf').count(), 7); // Storyboard 버블(아이콘 원 + 아래 이름) — 표준 제안서 6 + Spec(모든 구성의 끝)
     assert.equal(await row('std').locator('.lp-pf .lp-pf-node svg').count(), 7);
-    for (const id of ['basic', 'detail', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']) assert.equal(await row(id).locator('.lp-pf-name').last().innerText(), '제품 스펙', id + ' 끝은 제품 스펙(Spec 의 목록 이름)');
+    for (const id of ['basic', 'detail', 'basiccv', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']) assert.equal(await row(id).locator('.lp-pf-name').last().innerText(), '제품 스펙', id + ' 끝은 제품 스펙(Spec 의 목록 이름)');
     assert.deepEqual(await row('prod').locator('.lp-pf-name').allInnerTexts(), ['가치 제안 (VP)', '제품 제안', 'Why Samsung', '제품 스펙']); // 버블은 목록 이름(사용자 지시 2026-11-16) — 표준 제안서에서 Overview · 업종 솔루션 · 도입사례만 뺀 것
     const nb = await row('std').locator('.lp-pf').first().evaluate(li => { const n = li.querySelector('.lp-pf-node').getBoundingClientRect(); const t = li.querySelector('.lp-pf-name').getBoundingClientRect(); return t.top >= n.bottom; });
     assert.equal(nb, true); // 이름은 버블 아래
@@ -134,7 +134,7 @@ try {
     await page.getByText('저장하지 않은 변경').waitFor();
     await row('build').getByRole('button', { name: /위로$/ }).click();
     await row('build').getByRole('button', { name: /위로$/ }).click();
-    assert.deepEqual((await ids()).slice(5, 9), ['build', 'spacex', 'pain', 'prod']);
+    assert.deepEqual((await ids()).slice(6, 10), ['build', 'spacex', 'pain', 'prod']);
     await row('stdx').getByRole('button', { name: '기본으로', exact: true }).click();
     await row('stdx').getByText('기본 구성', { exact: true }).waitFor();
     assert.equal(await row('std').getByText('기본 구성', { exact: true }).count(), 0);
@@ -143,7 +143,7 @@ try {
     const saved = await presets();
     assert.equal(saved.fixed, 'stdx'); assert.equal(saved.rev, rev0 + 1); assert.equal(saved.updated_by, 'admin');
     assert.deepEqual(saved.items, { pain: { enabled: false } });
-    assert.deepEqual(saved.order.slice(5, 9), ['build', 'spacex', 'pain', 'prod']);
+    assert.deepEqual(saved.order.slice(6, 10), ['build', 'spacex', 'pain', 'prod']);
     const app = await appPresets();
     assert.equal(app.fixed, 'stdx'); assert.deepEqual(app.items, { pain: { enabled: false } }); assert.equal(app.updated_by, undefined);
     assert.equal(await page.getByRole('button', { name: '저장', exact: true }).isDisabled(), true);
@@ -260,9 +260,9 @@ try {
     await app.goto(base + '/?toc=none');
     await app.locator('.tocc').first().waitFor({ timeout: 60000 });
     const names = await app.locator('.tocc .tocc-nm').allInnerTexts();
-    assert.equal(names.length, 9); // 추천 구성 10 - 꺼진 과제 해결형
+    assert.equal(names.length, 10); // 추천 구성 11 - 꺼진 과제 해결형
     assert.equal(names.includes('과제 해결형 제안서'), false);
-    assert.deepEqual(names.slice(5, 7), ['구축형 제안서 (사양)', '공간 가치형 제안서 확장형']);
+    assert.deepEqual(names.slice(6, 8), ['구축형 제안서 (사양)', '공간 가치형 제안서 확장형']);
     for (const gone of ['투자 효과형 제안서', '경쟁 비교형 제안서', '요구사항 대응형 제안서', '구독 전환 제안서']) assert.equal(names.includes(gone), false, gone);
     await app.goto(base + '/?toc=build&sample=bs02');
     await app.locator('.modal.tocd .tocv-th').first().waitFor({ timeout: 60000 });
@@ -274,7 +274,7 @@ try {
     await page.getByRole('button', { name: '기본값으로 되돌리기' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: '기본값으로 되돌리기' }).click();
     await page.getByText('모든 구성을 코드 기본값으로 되돌렸습니다.').waitFor();
-    assert.deepEqual(await ids(), ['basic', 'detail', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
+    assert.deepEqual(await ids(), ['basic', 'detail', 'basiccv', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
     await row('std').getByText('기본 구성', { exact: true }).waitFor();
     const saved = await presets();
     assert.deepEqual([saved.fixed, saved.order, saved.items], [null, [], {}]);

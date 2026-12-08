@@ -117,9 +117,13 @@ function deckOf(K, tid, vid) {
   });
   return { id: s.id, title: s.title, groups, total: groups.reduce((a, g) => a + g.slides.length, 0) };
 }
+/** 그 구성을 조립하는 '업종' 목록 — 보통 구성은 버티컬 44곳, 크로스 버티컬 구성(cross)은 표본 조합(복합단지 · 복합 빌딩 …: 조합 키가 id) */
+const vertsOf = (K, tid) => (K.toc.TPL[tid] && K.toc.TPL[tid].cross && K.toc.tocCrossSamples
+  ? K.toc.tocCrossSamples().map(o => ({ id: o.key, nm: `${o.name} — ${o.names.join(' · ')}`, gn: '크로스 버티컬 조합', short: o.name }))
+  : K.toc.tocVerticals());
 /** 모든 업종에서 이 구성의 목차마다 쓰는 레이아웃(겹치지 않게) — 업종마다 공간 · 여정 · 솔루션 수에 따라 쓰는 장이 다르다 */
 function unionOf(K, tid) {
-  const T = K.toc.TPL[tid]; const verts = K.toc.tocVerticals();
+  const T = K.toc.TPL[tid]; const verts = vertsOf(K, tid);
   const parts = [{ front: true, no: 0, name: '표지 · 목차', goal: '제안 전체를 먼저 보여 준다', type: null, map: new Map() },
     ...T.tocs.map((key, i) => ({ no: i + 1, key, name: partName(K, key), type: K.toc.TOCS[key].type, goal: K.toc.TOCS[key].goal, map: new Map() }))];
   let built = 0;
@@ -376,7 +380,7 @@ function SettingsTab({ x, raw, limits, edit, onToggle, onFix }) {
 
 /* ---------- 상세: 목차 · 레이아웃 ---------- */
 function PartsTab({ K, x, meta, zoom }) {
-  const verts = useMemo(() => K.toc.tocVerticals(), [K]);
+  const verts = useMemo(() => vertsOf(K, x.id), [K, x.id]);
   const [vid, setVid] = useState('');
   const v = verts.find(o => o.id === vid) || null;
   const data = useMemo(() => (vid ? deckOf(K, x.id, vid) : unionOf(K, x.id)), [K, x.id, vid]);

@@ -1290,7 +1290,8 @@ def fill_part_images(ctx: dict, part: dict, slides: List[dict], llm, used: Regis
                 if slot['orig']:
                     # (a 목차 slide's pictures were held for the deck at the start, like a kept page's — ``repeat_keys`` lists the ones
                     #  another page held first)
-                    if kind == 'keep' and osrc and (key in (sl.get('repeat_keys') or []) or (sl.get('kind') != 'toc' and not hold(osrc))):
+                    # (a sheet the app assembled — 제품 제안 (CV) — keeps every picture as sent: the same product stands in several spaces)
+                    if kind == 'keep' and osrc and not sl.get('assembled') and (key in (sl.get('repeat_keys') or []) or (sl.get('kind') != 'toc' and not hold(osrc))):
                         # the template's picture is already on another sheet of this deck: a photo slot looks for another one
                         if (IM.get(osrc) or {}).get('cls') in ('scene', 'kv'):
                             slot['kind'], slot['repeat'] = 'scene', True

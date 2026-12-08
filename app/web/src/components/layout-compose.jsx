@@ -22,6 +22,7 @@ import { useJobsState } from '../repositories/jobs.js';
 import { useAdopt } from './AgentJobControl.jsx';
 import { loadTocContent, tocContent, tocVerticals, ensureTocScenario } from '../domain/templates/toc_templates.js';
 import { tplOf, SPEC_KEY } from '../domain/templates/part_catalog.js';
+import { parseCross, leadVertical } from '../domain/templates/cross_vertical.js';
 import { slidesOfScenario } from '../domain/templates/scenarios.js';
 import { ovOf } from '../domain/templates/scenario_storyboard.js';
 import { representFlow } from '../domain/templates/represent_flow.js';
@@ -31,7 +32,7 @@ import { PartBubble } from './part-bubble.jsx';
 import { partIcon } from './parteditor.jsx';
 import { TocDetail } from '../pages/TocTemplatesPage.jsx';
 import {
-  summaryDone, generatedTemplates, flowOf, allTemplates, chosenVertical, savedGeneration, ensureGeneration, generating, pendingGeneration,
+  summaryDone, generatedTemplates, flowOf, allTemplates, chosenVertical, deckVertical, savedGeneration, ensureGeneration, generating, pendingGeneration,
   generationErrorText, applyTemplate, layoutBusy, PURPOSE,
 } from '../services/layout-compose.js';
 import { dssOf } from '../services/dss.js';
@@ -39,8 +40,10 @@ import { useExtractBusy } from '../services/match-extract.js';
 import { LockTip } from './lock-tip.jsx';
 import '../styles/layout-compose.css';
 
-const vName = (id) => { const v = id && tocVerticals().find((x) => x.id === id); return v ? v.nm : ''; };
-const vShort = (id) => { const v = id && tocVerticals().find((x) => x.id === id); return v ? v.short : null; };
+// id 는 버티컬 id 또는 크로스 버티컬 조합 키('rt_mall-ht_large-md_tertiary') — 조합이면 버티컬 이름을 이어 보이고, 짧은 이름({업종})은 대표 버티컬의 것
+const vName = (id) => { const ids = parseCross(id); if (ids) return ids.map((k) => { const v = tocVerticals().find((x) => x.id === k); return v ? v.cust || v.nm : ''; }).filter(Boolean).join(' · ');
+  const v = id && tocVerticals().find((x) => x.id === id); return v ? v.nm : ''; };
+const vShort = (id) => { const v = id && tocVerticals().find((x) => x.id === leadVertical(id)); return v ? v.short : null; };
 
 /** 목차 템플릿 콘텐츠(업종 이름 · 대표 장) — [ready, error] */
 function useTocReady() {
@@ -246,7 +249,7 @@ function RecArea({ p, ready, tocReady, tocErr, gen, onSample, onMatch }) {
   const [askStart, setAskStart] = useState(false);
   const [applying, setApplying] = useState(false);
   const started = !!gen.gen || gen.busy || !!gen.err; // 만들었거나 만드는 중 — 그 전에는 버튼만 보인다
-  const vertical = tocReady ? chosenVertical(p, gen.gen) : null;
+  const vertical = tocReady ? deckVertical(p, gen.gen) : null; // 크로스 버티컬이면 조합 키
   const short = tocReady ? vShort(vertical) : null;
   const list = tocReady ? generatedTemplates(p) : [];
   const slots = Math.max(1, tocReady ? list.length : allTemplates().length);
@@ -405,7 +408,7 @@ export function LayoutChooser({ p, tpl = null, onClose }) {
   const [detail, setDetail] = useState(tpl && tplOf(tpl) ? tpl : null);
   useEffect(() => { if (loadErr) toast(loadErr, 'warn'); }, [loadErr]);
   useEffect(() => { if (!all && !detail) onClose(); }, [all, detail]);
-  const vertical = ready ? chosenVertical(p) : null;
+  const vertical = ready ? deckVertical(p) : null;
   const short = ready ? vShort(vertical) : null;
   const T = detail ? tplOf(detail) : null;
   return (

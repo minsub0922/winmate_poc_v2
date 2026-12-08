@@ -17,7 +17,8 @@ export const ARC_STAGES = [
 // 파트(목록의 key) → [자리, 색] — 목록에 보이는 파트는 모두 서로 다른 색. 같은 자리 안에서는 이야기 순서대로 색이 이어진다
 const PART_ARC = {
   overview: ['gi', C.overview], ua: ['gi', C.ua],
-  needs: ['seung', C.needs], space: ['seung', C.space], value: ['seung', C.value], sol: ['seung', C.sol], pspec: ['seung', C.pspec],
+  // 제품 제안 (CV)는 제품 제안과 같은 자리 · 같은 색(사용자 지시 2026-12-08) — 크로스 버티컬 구성에서 제품 제안 자리에 선다
+  needs: ['seung', C.needs], space: ['seung', C.space], spacecv: ['seung', C.spacecv], value: ['seung', C.value], sol: ['seung', C.sol], pspec: ['seung', C.pspec],
   svc: ['jeon', C.svc], case: ['jeon', C.case],
   why: ['gyeol', C.why],
 };

@@ -9,17 +9,18 @@
 
 | 결과물 | 만드는 스크립트 | 입력 |
 | --- | --- | --- |
-| `app/web/src/domain/templates/toc_layouts.js` — 장 58개(TOC_META · TOC_HTML · TOC_SLOTS — 목록에서 내린 장 포함) | `python3 build/toc/gen_module.py` | `layouts.py`(장 디자인) · `base.py`(+ `build/v25/std.py`) |
+| `app/web/src/domain/templates/toc_layouts.js` — 장 67개(TOC_META · TOC_HTML · TOC_SLOTS — 목록에서 내린 장 포함) | `python3 build/toc/gen_module.py` | `layouts.py`(장 디자인) · `base.py`(+ `build/v25/std.py`) |
 | `app/web/src/domain/templates/toc_content.json` — 업종 44개 내용 | `python3 build/toc/build_content.py` | `app/data/vertical_space_product.json` · `vertical_space_solution.json` + 아래 문구 |
 | 위 JSON의 `pp` — 업종별 제품 제안서(대표 제품 · 관련 솔루션 · Value Prop 3 · 유관사례 2 · Spec) | `build/toc/product.py` (`build_content.py`가 부름) | 업종 표준 제안서 시나리오 · 채움, 제품 상세(USP · 기능 · 사양) · 제품 DB, 공식 도입사례 · 사례 사진 |
 | `app/web/public/assets/toc/icons/<기능 id>.on/off.png` · `ui-*.png` · `cp-*.png` | `cd build/toc/icons && npm i && node make_icons.mjs && node make_ui_icons.mjs && node make_cp_icons.mjs` | `feature_icons.json`(기능 id → Lucide 아이콘, ISC) · 경쟁사 비교 기준 아이콘 35개(`make_cp_icons.mjs`) |
 
-## 파트 · 구성 — 관리자 「전체 파트」 10개만 (2026-11-16 · 2026-12-01 · 2026-12-02)
+## 파트 · 구성 — 관리자 「전체 파트」 11개만 (2026-11-16 · 2026-12-01 · 2026-12-02 · 2026-12-08)
 
-목차 템플릿의 파트(`toc_templates.js` `TOCS`)는 관리자 「전체 파트 확인하기」의 파트 10개뿐이다 — 사용자 지시 2026-12-01 "모든 파트는 앞으로 admin 에서 관리 ·
+목차 템플릿의 파트(`toc_templates.js` `TOCS`)는 관리자 「전체 파트 확인하기」의 파트 11개뿐이다 — 사용자 지시 2026-12-01 "모든 파트는 앞으로 admin 에서 관리 ·
 관리되고 있지 않은 파트는 다 삭제". 구성(`TOC_TEMPLATES`)은 이 파트만 쓰고, 샘플 버티컬 시나리오도 이 구성으로만 조립한다(`app/scripts/build_sample_scenarios.mjs`).
 **새 파트는 더하지 않는다**(사용자 지시 2026-12-02 — 12-01 에 더했던 기대 효과 · 실행 계획 파트와 그 장 `L_TOC_EFFECT2–4` · `L_TOC_STEPS3–5` 는 없앴다).
 고객 · 핵심 숫자 · 사업장 지역 같은 것은 시장 분석 (MI) 의 장으로 보여 준다.
+2026-12-08 에 사용자가 이름으로 지시한 파트 하나를 더했다 — 크로스 버티컬의 **제품 제안 (CV)**(아래 「크로스 버티컬」).
 
 | 파트(키) | 관리자 이름 | 장 |
 | --- | --- | --- |
@@ -27,6 +28,7 @@
 | `ua` | 시장 분석 (MI) | 고객사 분석 · 업종 트렌드 · 경쟁사 비교 장 10종 가운데 고른 것(정해진 흐름 없음 — 아래 「시장 분석 (MI)」) |
 | `needs` | 가치 제안 (VP) | 표준 AI {업종} 장(니즈 매트릭스 + 핵심 제안 3) |
 | `space` | 제품 제안 | 표준 공간별 제안 장(조감도 · 공간별 제품 · Map) |
+| `spacecv` | 제품 제안 (CV) | 버티컬 조감도 → 버티컬별 제안(버티컬마다 한 장 — 건물 층별 투시도 + 공간 카드: 제품 컷 · key message, 투시도 모양마다 다른 구성). 크로스 버티컬 구성에서 제품 제안 자리 · 색 · 아이콘은 제품 제안과 같다 |
 | `value` | 고객/공간 시나리오 | 조감도 → 활용 맵 → 공간별 시나리오 |
 | `sol` | 솔루션 제안 | 표준 솔루션 장 |
 | `svc` | 서비스 제안 | 삼성케어플러스 SAC · 비즈니스 + 구독 상품(갈래 — 고른 서비스에 따라) |
@@ -38,6 +40,7 @@
 | --- | --- | --- |
 | 기본 제안 `basic` | 표준 | 제안 개요 → 가치 제안 → 제품 제안 → 솔루션 제안 → 서비스 제안 → 유관 사례 → 제품 스펙 |
 | 상세 제안 `detail` | 표준 | 제안 개요 → 시장 분석 → 가치 제안 → 고객/공간 시나리오 → 유관 사례 → Why Samsung → 제품 스펙 |
+| 기본 제안 (CV) `basiccv` | 표준 · 크로스 버티컬만 | 제안 개요 → 가치 제안 → **제품 제안 (CV)** → 솔루션 제안 → 서비스 제안 → 유관 사례 → 제품 스펙 |
 | 표준 제안서 `std` · 확장형 `stdx` | 표준 | (제안 개요 \| 시장 분석) → 가치 제안 → 제품 제안 → 솔루션 제안 → 유관 사례 → Why Samsung → 제품 스펙 |
 | 공간 가치형 `space` · 확장형 `spacex` | 표준 | (제안 개요 \| 시장 분석) → 고객/공간 시나리오 → 솔루션 제안 → 유관 사례 → Why Samsung → 제품 스펙 |
 | 과제 해결형 `pain` | 교체 · 리뉴얼 | 시장 분석 → 가치 제안 → 고객/공간 시나리오 → 유관 사례 → Why Samsung → 제품 스펙 |
@@ -107,12 +110,43 @@ mi 는 좀더 fancy 해야 — 너무 화려해지지는 말고 핵심 이미지
 - 새 장을 더하면: `layouts.py` `build()` 에 올리고 `gen_module.py` → `slot_modes.json` 에 **손으로** 한 줄(생성기로 다시 만들면 샘플에 기대는 다른 장 80여 개의 구분이 바뀐다) → `app/data/layout_cells.json`(칸 설계) ·
   `layout_decisions.json` → `layout_cleanup_manifest.json` `protected` → `export_agent_data.mjs` · `app/api/poc/knowledge.py` 의 기대 개수.
 
+## 크로스 버티컬 — 제품 제안 (CV) (2026-12-08)
+
+사용자 지시: "크로스 버티컬 요구사항을 위한 template … 요구사항을 기반으로 추출되는 업종이 하나 이상인 경우 … 매우 보수적으로 … 비슷한거 여러개는 안돼. 복합단지 라던지 백화점,병원,호텔 …
+먼저 기본 제안만 제공 … admin 에 제품 제안(CV) 파트 … 버티컬 조감도(건물 여러 채를 하나의 조감도로 · 우측에 버티컬 별 공간 리스트업) → 버티컬별 제안(왼쪽 건물 투시도 · 우측 공간별 제품 + 공간별 key message 만)".
+
+- **규칙**: `app/web/src/domain/templates/cross_vertical.js` — 조합 키(버티컬 id 를 `-` 로 이은 글, 첫 id 가 대표 버티컬) · 비슷한 업종 묶음(관리자 MI 묶음 + 외식은 매장 묶음) · 보수적 판정 `verifyCross`(모델이 낸 후보를 코드가 거른다:
+  원문에 글자 그대로 있는 근거 · 그 업종의 시설 이름 · 부속 시설 제외 · 묶음마다 하나 · 2–4곳) · 모델에게 물을 만한가 `mayBeCross`(원문에 서로 다른 묶음의 시설 이름이 둘 이상일 때만) · 장 나누기 `crossSheets`.
+- **장**: `cv_bird(n)` → `L_TOC_CVBIRD_2–4`(버티컬 n곳 — 큰 조감도 칸 `img` + 오른쪽 버티컬마다 `v<j>` 이름 · `v<j>c` 공간 수 · `v<j>s` 공간 목록) · `cv_prop(모양, k)` → `L_TOC_CVPROP_<T|S|W><k>`(그 그림의 공간 k곳 — 층별 투시도 `img` · `v` 버티컬 표식,
+  줄마다 `n<i>` 번호(= 투시도의 핀) · `s<i>` 공간 · `m<i>` key message · `p<i>_<q>` 컷 + `pn<i>_<q>` 이름 넷). 제품 설명 칸은 없다. 그림 칸 종류는 `plan`(앱이 사진으로 바꾸지 않는다). 공간이 6곳을 넘는 버티컬은 건물의 층 묶음대로 두 장.
+- **버티컬별 제안 — 그림 · 장 · 구성(2 · 3차 지시 2026-12-08)**: 2차 "버티컬별 제안 쪽 레이아웃이 너무 별로야. 조감도 영역을 좀 늘리고 우측은 기존 공간별 제안처럼 ui 디자인해 …
+  키 메시지를 좀 잘보이게해 … 공간 조감도의 형태에 따라도 레이아웃 구성이 좀 바뀌게해(거의 정사각형 · 가로로 3개가 배치돼서 긴 경우)" · 3차 "버티컬별 제안에 투명하게 표시된 공간은 뭐지?
+  모든 공간에는 제품배치가 있고 그래서 우측에 다 소개가 되어야해. 누락된게 많아. 그렇지 않다면 기존 건물 조감도내의 공간 조감도 자체를 먼저 개선해."
+  - 그림(`render.mjs`): 외벽 없이 층마다 공간 조감도만 쌓는다(비치게 남긴 외벽 · 차양 · 간판이 반투명 막과 떠 있는 판으로 보였다). 방마다 공간 번호 핀(같은 공간이 방 여럿이면 방마다 같은 번호).
+    투명 여백을 잘라 그림마다 실제 크기를 표에 적는다.
+  - 장(`vertical_cv.json` `v[vid].sheets`): 층에 그려진 공간이 6곳 이하면 건물 전체 한 장(`cut`), 넘으면 아래층부터 이은 층 묶음마다 그 층만 그린 장(`cut1` · `cut2` — 다른 층을 흐리게 남기지 않는다).
+    장의 공간 = 그 그림에 그려진 공간 전부(두 묶음의 층에 다 있는 공간은 두 장 모두 — 백화점 3 · 청사 3). 44곳 → 52장(한 장 36곳 · 두 장 8곳), 공간 2–6곳.
+  - 구성: 모양 = 그 장 그림의 가로 : 세로 — `cross_vertical.js` `cvShape`(문턱은 `layouts.py` `CV_TALL, CV_WIDE` 와 같다). `T` 세로형(< 0.9 — 3층 묶음): 왼쪽 그림 460 · 오른쪽 카드 /
+    `S` 정사각형(2층): 왼쪽 그림 480 · 오른쪽 카드 / `W` 가로형(≥ 1.7 — 한 층): 위에 그림 띠(1152 폭) · 아래 카드가 나란히(공간 5곳은 카드 안 제품을 목록으로). 레이아웃은 실제로 나오는 조합만:
+    `T4 T5 · S3–S6 · W2–W5`(`CV_PROP_SET` — 없는 조합은 같은 공간 수의 다른 구성 → 가까운 공간 수). 공간 카드는 표준 공간별 제안 장(`L_VS_SPACE_P*`)의 말투 — 회색 카드가 한 공간을 감싸고,
+    key message 는 연한 파랑 칸에 굵게(안쪽 여백은 같은 색 테두리 — padding 이면 말줄임으로 숨긴 다음 줄이 비친다), 제품 컷은 흰 칸 + 이름.
+  - 내용: 견본은 업종 내용(공간마다 표준 배치 제품 · 한 줄 장면). 실제 제안서는 모든 공간에 고객이 고른 제품(제품군이 맞는 것)을 앞에 · 그 공간의 표준 배치 제품을 뒤에(`services/cross-vertical.js` `crossPlanFor`),
+    key message 는 고른 제품이 놓인 공간만 모델이 쓰고 나머지 · 못 받은 공간은 그 공간의 한 줄 장면. 제품이 넷보다 적은 공간의 남는 칸: 견본은 칸째 숨겨 굽고(`visibility: hidden`),
+    앱은 keep 없는 빈 그림으로 칸 바탕까지 지운다(`toc_templates.js` `sheet().drop`). 견본(관리자 카드에 나란히)은 장마다 다른 버티컬 — `CV_PROP_V`.
+- **그림**: `node app/scripts/vertical_cross/render.mjs` — 버티컬 44곳의 건물 외관 · 층별 투시도와 표본 조합의 조감도(`app/web/public/assets/vertical-cv/` · 표 `vertical_cv.json`). 실제 제안서의 조합은 앱이 같은 코드(`cross_bird.js`)로 그 자리에서 그린다.
+- **조립**: `toc_templates.js` `crossPartSheets(plan)` 하나로 견본(업종 내용 — `B.spacecv`)과 실제 제안서(고른 제품을 버티컬의 공간에 놓은 plan — `crossPartFor`, `services/cross-vertical.js`)를 모두 짠다.
+  구성은 조합 키로 조립한다(`ensureTocScenario('basiccv', 'rt_mall-ht_large-md_tertiary')`) — 나머지 파트는 대표 버티컬의 장. 버티컬 하나를 주면 표본 조합(`CROSS_SAMPLES`)의 덱.
+- **서버**: 이 파트는 앱이 조립해 보낸 그대로 쓴다(`fixed_content.json` `assembled` → composer `assembled_part` · `assembled_sheet`): 글 · 그림을 다시 고르지 않고 쪽 · 장 번호 · 꼬리말만 맞춘다. 내용 고정(자물쇠)은 아니다.
+- **등록한 곳**: `slot_modes.json`(손으로 13줄 — 이름 · 번호 · 목록은 고정, 제품 이름 · 컷은 제품 칸, 제목 · key message 는 AI 칸. 칸 번호는 공간 수마다 모양과 상관없이 같다) · `layout_count_groups.json`(cross-bird · cross-prop-t · -s · -w) · `layout_cleanup_manifest.json` `protected` ·
+  `export_agent_data.mjs` · `knowledge.py` 기대 개수(레이아웃 999 · 쓰는 레이아웃 371). `layout_cells.json` · `layout_decisions.json` 에는 넣지 않았다(서버가 이 장을 쓰지 않는다).
+- 검사: `node --test app/tests/cross-vertical.mjs` · `node app/tests/cross-vertical-ui.mjs` · `pytest app/tests/test_compose_cross_sheets.py` · `node --test admin/tests/part-flows.mjs`.
+
 ## 고객/공간 시나리오 · 서비스 제안 (2026-11-17)
 
 - 상세 제안 = Overview → 당사의 이해(업종 트렌드) → AI {업종} → **공간별 가치 제안(목록 이름 고객/공간 시나리오)** → 도입사례 → Why Samsung → Spec. 기본 제안 = Overview → AI {업종} → 공간별 제안 → {업종} 솔루션 → **서비스(목록 이름 서비스 제안 — 구독은 이 파트의 갈래)** → 도입사례 → Spec.
 - 고객/공간 시나리오 장: `scn_set(m)` → `L_TOC_SCN_S2` · `S3`(공간별 시나리오 — 공간 m곳, 3차 지시로 다시 그림: 칸 ph<i> 사진(268 높이) · sp<i> · sp<i>n · pc<i>_<j>(제품 컷 3 — 96 · 2곳 장 108, 사진 아래 밝은 띠 위) · pn<i>_<j>(그 컷에 겹친 제품 이름) · sc<i>(그 공간의 시나리오, 공간 사이 → 화살표) / 솔루션 · 서비스 구분 없는 줄 6(두 칸씩 3줄) — un<r> 이름 · ui<r>_<k> 기능 아이콘(5, 배경 없는 선 아이콘 + 밑줄: `<fid>.line-on.png` · `.line-off.png`, `build/toc/icons/make_line_icons.mjs`) · ul<r>_<k> 밑줄 아래 기능 이름(`app/web/src/domain/templates/feature_labels.json` — 기능 262개의 짧은 이름, 앱 · 구성기 · 이 생성기가 같이 읽는다). 어느 공간에서 쓰는지는 적지 않는다), `scn_map(n)` → `L_TOC_SCN_MAP2–10`(줄 8 × 공간 n — 칸 cn/cs/cp<j> · rk/rn/rt<r> · rc<r>_<j>). 빈 줄 · 빈 칸은 글 · 그림이 없으면 보이지 않는다. 한 공간만 쓰는 장(예전 `scn_space` · `L_TOC_SCN_P0–P4`)은 2차 지시로 없앴다. 장 고르기: `app/web/src/domain/templates/scenario_plan.js`.
 - 예시 자료: `build_content.py` 가 공간마다 `id` · `pr`(제품 이름 · 컷 · 한 줄, 4개까지) · `us`([솔루션 · 서비스 id, 그 공간에서의 장면, 그 공간에서 쓰는 기능(아이콘 있는 것)]) · `ss`(짧은 장면 — 통합 시나리오 예시)를 `toc_content.json` 의 `v.<업종>.sp[]` 에, 업종에서 쓰는 기능을 `v.<업종>.fx` 에, 이름 표를 `sx`(id → [이름, sol | svc])에 쓴다. PIL 이 없으면 빈 `PIL` 모듈을 PYTHONPATH 에 두고 돌린다(product.py 가 prod.py 를 부른다 — 이 생성에는 그림을 만들지 않는다).
-- 새 장을 더하면 `slot_modes.json` 에 손으로 칸 구분을 넣고(`L_TOC_SCN_*` 은 lock mostly · 제품 칸 · 솔루션 칸 · 고정 머리 글), `app/scripts/export_agent_data.mjs` 의 기대 개수를 맞춘 뒤 KB 를 다시 낸다(2026-12-02: 레이아웃 986 · 쓰는 레이아웃 358 · 샘플 74).
+- 새 장을 더하면 `slot_modes.json` 에 손으로 칸 구분을 넣고(`L_TOC_SCN_*` 은 lock mostly · 제품 칸 · 솔루션 칸 · 고정 머리 글), `app/scripts/export_agent_data.mjs` 의 기대 개수를 맞춘 뒤 KB 를 다시 낸다(2026-12-02: 레이아웃 986 · 쓰는 레이아웃 358 · 샘플 74 → 2026-12-08: 레이아웃 995 · 쓰는 레이아웃 367 → 2차(버티컬별 제안을 모양별 15장으로): 1004 · 376 → 3차(실제로 나오는 모양 × 공간 수 10장): 999 · 371 · 샘플 74).
 
 ## 장 (L_TOC_*)
 - 서비스(내용 고정, 2026-11-16) — `L_TOC_SVC_SAC`(삼성케어플러스 SAC: 유지보수 · 전문세척 · 스마트 케어) · `L_TOC_SVC_MOBILE`(삼성케어플러스 비즈니스: 보증 · 수리 · 관리). 내용은 `app/data/vertical_space_solution.json` solution_catalog `svc_sac` · `svc_mobile`. 서비스 파트(`svc`)가 있는 구성은 업종 솔루션 파트에서 표준 서비스 장(`L_VS_SOL_SVC*`)을 빼고 간지를 다시 만든다. 레이아웃 서버 구성기는 `svc` 파트를 Why Samsung 처럼 고정 파트로 쓴다(`auto.py` `FIXED_TOCS`).

@@ -5,6 +5,7 @@
   "protected": {
     "L_C01": [
       "basic",
+      "basiccv",
       "build",
       "detail",
       "pain",
@@ -17,26 +18,31 @@
     ],
     "L_SUB_BLUEPASS": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_SUB_CARE4": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_SUB_COMPARE": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_SUB_PAIN": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_SUB_PAY3": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
@@ -48,17 +54,20 @@
     ],
     "L_SUB_PKG4": [
       "basic",
+      "basiccv",
       "count:subscription-items",
       "part:svc",
       "subs"
     ],
     "L_SUB_TERMS": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_SUB_VALUE3": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
@@ -72,6 +81,68 @@
     ],
     "L_TOC_CPWIN": [
       "part:ua"
+    ],
+    "L_TOC_CVBIRD_2": [
+      "basiccv",
+      "count:cross-bird",
+      "part:spacecv"
+    ],
+    "L_TOC_CVBIRD_3": [
+      "basiccv",
+      "count:cross-bird",
+      "part:spacecv"
+    ],
+    "L_TOC_CVBIRD_4": [
+      "basiccv",
+      "count:cross-bird",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_S3": [
+      "count:cross-prop-s",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_S4": [
+      "basiccv",
+      "count:cross-prop-s",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_S5": [
+      "basiccv",
+      "count:cross-prop-s",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_S6": [
+      "basiccv",
+      "count:cross-prop-s",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_T4": [
+      "count:cross-prop-t",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_T5": [
+      "basiccv",
+      "count:cross-prop-t",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_W2": [
+      "basiccv",
+      "count:cross-prop-w",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_W3": [
+      "count:cross-prop-w",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_W4": [
+      "basiccv",
+      "count:cross-prop-w",
+      "part:spacecv"
+    ],
+    "L_TOC_CVPROP_W5": [
+      "basiccv",
+      "count:cross-prop-w",
+      "part:spacecv"
     ],
     "L_TOC_INDEX10": [
       "composition:index",
@@ -97,6 +168,7 @@
     ],
     "L_TOC_INDEX7": [
       "basic",
+      "basiccv",
       "composition:index",
       "count:toc-cards",
       "detail",
@@ -113,6 +185,7 @@
     ],
     "L_TOC_PSPEC": [
       "basic",
+      "basiccv",
       "build",
       "detail",
       "pain",
@@ -219,11 +292,13 @@
     ],
     "L_TOC_SVC_MOBILE": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
     "L_TOC_SVC_SAC": [
       "basic",
+      "basiccv",
       "part:svc",
       "subs"
     ],
@@ -388,6 +463,7 @@
     ],
     "L_VS_CASE": [
       "basic",
+      "basiccv",
       "build",
       "detail",
       "pain",
@@ -400,6 +476,7 @@
     ],
     "L_VS_CORE_1": [
       "basic",
+      "basiccv",
       "detail",
       "pain",
       "part:needs",
@@ -409,6 +486,7 @@
     ],
     "L_VS_CORE_2": [
       "basic",
+      "basiccv",
       "detail",
       "pain",
       "part:needs",
@@ -418,6 +496,7 @@
     ],
     "L_VS_CORE_3": [
       "basic",
+      "basiccv",
       "detail",
       "pain",
       "part:needs",
@@ -427,6 +506,7 @@
     ],
     "L_VS_DIV_R1": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
@@ -445,6 +525,7 @@
     ],
     "L_VS_DIV_R2": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
@@ -460,6 +541,7 @@
     ],
     "L_VS_DIV_R3": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
@@ -467,6 +549,7 @@
       "pain",
       "part:sol",
       "part:space",
+      "part:spacecv",
       "part:svc",
       "part:ua",
       "part:value",
@@ -479,6 +562,7 @@
     ],
     "L_VS_DIV_R4": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
@@ -486,6 +570,7 @@
       "pain",
       "part:needs",
       "part:sol",
+      "part:spacecv",
       "prod",
       "space",
       "spacex",
@@ -494,12 +579,14 @@
     ],
     "L_VS_DIV_R5": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
       "detail",
       "pain",
       "part:sol",
+      "part:spacecv",
       "part:why",
       "prod",
       "space",
@@ -510,6 +597,7 @@
     ],
     "L_VS_DIV_R6": [
       "basic",
+      "basiccv",
       "build",
       "composition:divider",
       "count:section-rows",
@@ -521,6 +609,7 @@
     ],
     "L_VS_DSS": [
       "basic",
+      "basiccv",
       "detail",
       "part:overview",
       "space",
@@ -685,6 +774,7 @@
     ],
     "L_VS_NEEDS": [
       "basic",
+      "basiccv",
       "detail",
       "pain",
       "part:needs",
@@ -694,6 +784,7 @@
     ],
     "L_VS_SOL_BIOT": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -703,6 +794,7 @@
     ],
     "L_VS_SOL_BOOKEE": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -721,6 +813,7 @@
     ],
     "L_VS_SOL_COUNTHRU": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -730,6 +823,7 @@
     ],
     "L_VS_SOL_DEX": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -739,6 +833,7 @@
     ],
     "L_VS_SOL_DMS": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -775,6 +870,7 @@
     ],
     "L_VS_SOL_KNOX": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -793,6 +889,7 @@
     ],
     "L_VS_SOL_MAGIC": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -802,6 +899,7 @@
     ],
     "L_VS_SOL_MEETING": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -829,6 +927,7 @@
     ],
     "L_VS_SOL_SECUTHRU": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -838,6 +937,7 @@
     ],
     "L_VS_SOL_STHOME": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -847,6 +947,7 @@
     ],
     "L_VS_SOL_STP": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -881,6 +982,7 @@
     ],
     "L_VS_SOL_VXT": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",
@@ -890,6 +992,7 @@
     ],
     "L_VS_SOL_WIFI": [
       "basic",
+      "basiccv",
       "build",
       "part:sol",
       "space",

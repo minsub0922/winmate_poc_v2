@@ -12,7 +12,7 @@ import { TemplateDetail, saveBlob, safeName } from '../components/tplkit.jsx';
 import { L } from '../services/catalog.js';
 import { SC, slidesOfScenario } from '../domain/templates/scenarios.js';
 import { ovOf, partTypeOf } from '../domain/templates/scenario_storyboard.js';
-import { TOC_TEMPLATES, TOCS, tocName, loadTocContent, ensureTocScenario, tocVerticals, tocUaSheets, UA_KINDS } from '../domain/templates/toc_templates.js';
+import { TOC_TEMPLATES, TOCS, tocName, loadTocContent, ensureTocScenario, tocVerticals, tocDeckChoices, tocUaSheets, UA_KINDS } from '../domain/templates/toc_templates.js';
 import { ScenarioStoryboard, activateScenario } from './ScenariosPage.jsx';
 import { TocSheets } from '../components/toc-sheets.jsx';
 import { lookStyle } from '../domain/templates/part_looks.js';
@@ -242,10 +242,11 @@ export function TocDetail({ t, ready, go, onClose, pick = null, start = null }) 
   const [sb, setSb] = useState(null); // scenario id for the Storyboard view
   const [big, setBig] = useState(null); // { list, ovs, notes, index, ua }
   const [busy, setBusy] = useState(false);
-  const verts = ready ? tocVerticals() : [];
+  // 덱을 고르는 '업종' — 크로스 버티컬 구성은 버티컬 조합(표본 조합 + Storyboard 에서 연 그 제안서의 조합)
+  const verts = ready ? tocDeckChoices(t, pick && pick.vertical) : [];
   // 이 양식에 연결된 기존 샘플(+ 주소로 바로 연 샘플 — 아직 연결을 저장하기 전에도 볼 수 있게)
   const rel = useMemo(() => (pick ? [] : [...new Set([...(t.related || []), ...(start && start.kind === 'rel' ? [start.id] : [])])].map((id) => SC[id]).filter(Boolean)), [t.id, !!pick]);
-  useEffect(() => { if (ready && sel.kind === 'ind' && !verts.some((x) => x.id === sel.id)) setSel({ kind: 'ind', id: DEMO_V }); }, [ready]); // 주소로 받은 업종이 없으면 대표 업종
+  useEffect(() => { if (ready && sel.kind === 'ind' && !verts.some((x) => x.id === sel.id)) setSel({ kind: 'ind', id: verts.some((x) => x.id === DEMO_V) ? DEMO_V : verts[0] ? verts[0].id : DEMO_V }); }, [ready]); // 주소로 받은 업종이 없으면 대표 업종(크로스 버티컬 구성은 첫 조합)
   const isRel = sel.kind === 'rel';
   const s = !ready ? null : isRel ? SC[sel.id] || null : ensureTocScenario(t.id, sel.id);
   const v = !isRel ? verts.find((x) => x.id === sel.id) : null;

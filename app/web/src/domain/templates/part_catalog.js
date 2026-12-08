@@ -4,7 +4,7 @@
 //     Storyboard 의 구성 카드 · 목차 버블 · 목차 추가 팝업이 이 이름을 쓴다. 덱 안의 간지 · 목차 장 글은 그대로(toc_templates.js tocName).
 //   · 순서: 관리자 목록 순서(기 → 승 → 전 → 결, admin/web/src/part-arc.js PART_ARC).
 //   · DSS 파트: 고객에게 고른 DSS 가 없으면 구성에서 빠지고(구성 생성하기) 목차 추가에서도 고를 수 없는 파트 —
-//     제품 제안 ← 제품 · 솔루션 제안 ← 솔루션 · 서비스 제안 ← 서비스(케어) 또는 구독.
+//     제품 제안 · 제품 제안 (CV) ← 제품 · 솔루션 제안 ← 솔루션 · 서비스 제안 ← 서비스(케어) 또는 구독.
 //   · 서비스 제안의 갈래(사용자 지시 2026-11-17): 구독 상품 제안은 서비스 제안 아래로 들어갔다 — 고른 서비스에 따라 삼성케어플러스 SAC · 비즈니스 장,
 //     구독을 고르면 구독 흐름(고민 → … → 결제). 갈래를 뺀 변형 id 는 'svc-<갈래>'(예: basic~sol.svc-mobile.svc-sub), 갈래가 모두 빠지면 파트도 빠진다.
 //   · 구성 변형: 관리자 구성(기본 제안 · 상세 제안 …)에서 DSS 파트만 뺀 구성. id 는 '<구성 id>~<뺀 파트>.<뺀 파트>'(예: basic~sol.svc).
@@ -17,16 +17,17 @@ import { SERVICE_BRANCHES } from './service_branches.js';
 export const SPEC_KEY = SPEC_TOC;
 /** 관리자 목록의 파트 — 목록 순서 */
 //   구독 상품 제안(subx)은 2026-11-17 서비스 제안의 갈래로 들어가 목록에서 빠졌다(이미 그 파트를 넣은 제안서는 그대로 열린다)
-export const CATALOG_PARTS = ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'pspec', 'svc', 'case', 'why'];
+//   제품 제안 (CV)(spacecv)는 2026-12-08 에 더한 크로스 버티컬 파트 — 제품 제안 바로 뒤(색 · 아이콘도 제품 제안과 같다)
+export const CATALOG_PARTS = ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'pspec', 'svc', 'case', 'why'];
 /** 관리자 목록 이름 — 목록에 이름이 따로 없는 파트(Why Samsung)는 목차 이름 그대로. 2026-11-17: 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안 */
-export const PART_LABEL = { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' };
+export const PART_LABEL = { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', spacecv: '제품 제안 (CV)', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' };
 // 없어진 목차의 이름 — 그 파트를 넣어 둔 예전 제안서의 버블 이름으로만 쓴다(subx 구독 상품 제안: 2026-11-17 서비스 제안의 갈래가 되고 2026-12-01 목차에서 삭제)
 const LEGACY_PART_LABEL = { subx: '구독 상품 제안' };
 /** 파트 이름 — 관리자 목록 이름, 없으면 목차 이름({업종}은 그 업종 이름) */
 export const partLabel = (key, short) => PART_LABEL[key] || (TOCS[key] ? tocName(key, short) : LEGACY_PART_LABEL[key] || String(key || ''));
 
 /** DSS 에 따라 넣고 빼는 파트 → 그 파트에 있어야 하는 DSS 종류 — 서비스 제안(svc)은 갈래로 정한다(SERVICE_BRANCHES) */
-export const DSS_PARTS = { space: 'products', sol: 'solutions' };
+export const DSS_PARTS = { space: 'products', spacecv: 'products', sol: 'solutions' };
 /** 서비스 제안의 갈래 — service_branches.js(관리자 화면도 같이 읽는다). 순서 = toc_templates.js SVC_BRANCHES. 고르는 규칙: services/dss.js serviceBranches */
 export { SERVICE_BRANCHES };
 /** 변형 id 에서 갈래를 뺀다는 표시 — 'svc-sac' … (DSS 가 없다는 표시도 같은 이름: services/dss.js dssLacking) */

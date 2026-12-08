@@ -28,14 +28,15 @@ try {
   const layouts = key => card(key).locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout));
   const away = async () => { await page.mouse.move(5, 995); await page.waitForTimeout(250); };
   // 2026-11-17: 구독 상품 제안은 서비스 제안의 갈래로(목록에서 빠짐) · 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안
-  const KEYS = ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'pspec', 'svc', 'case', 'why']; // svc: 서비스(2026-11-16) // 기승전결 순서(admin/web/src/part-arc.js) — 기 2 · 승 5 · 전 3 · 결 1 // 유관사례(pcase)는 쓰는 구성이 없어 목록에서 빠졌다 — 제품 제안서 = 표준 제안서에서 Overview · 업종 솔루션 · 도입사례만 뺀 것(2026-11-16)
+  // 기승전결 순서(admin/web/src/part-arc.js) — 기 2 · 승 6 · 전 2 · 결 1. spacecv: 크로스 버티컬의 제품 제안 (CV)(사용자 지시 2026-12-08 "admin 에 제품 제안(CV) 파트를 새로 만들어") — 제품 제안 바로 뒤
+  const KEYS = ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'pspec', 'svc', 'case', 'why'];
 
-  await step('추천 구성 위에 「전체 파트 확인하기」 → 팝업 · 파트 10종 카드(관리되지 않는 옛 목차는 목록에도 구성에도 없다 · 구독 상품 제안은 서비스 제안 안으로)', async () => {
+  await step('추천 구성 위에 「전체 파트 확인하기」 → 팝업 · 파트 11종 카드(관리되지 않는 옛 목차는 목록에도 구성에도 없다 · 구독 상품 제안은 서비스 제안 안으로)', async () => {
     const button = page.getByRole('button', { name: '전체 파트 확인하기' });
     const heading = page.getByRole('heading', { name: /^추천 구성/ });
     const [b, h] = [await button.boundingBox(), await heading.boundingBox()];
     assert.ok(b.y + b.height <= h.y, '버튼이 추천 구성 제목 위에 있다');
-    assert.match(await page.locator('.lpx-open p').innerText(), /파트 10종/);
+    assert.match(await page.locator('.lpx-open p').innerText(), /파트 11종/);
     await button.click();
     await dialog.locator('.lpx-card').first().waitFor({ timeout: 60000 });
     const keys = await dialog.locator('.lpx-card').evaluateAll(els => els.map(e => e.dataset.part));
@@ -45,7 +46,7 @@ try {
     assert.equal(await dialog.locator('.lpx-card .lpx-node svg').count(), KEYS.length); // 파트 버블
     // 목록에서 뺀 목차는 없다(2026-12-01 — 구성이 쓰는 파트는 모두 목록에 있다)
     assert.doesNotMatch(await dialog.locator('.modal-footer').innerText(), /목록에서 뺀 목차/);
-    assert.deepEqual(await dialog.locator('.lpx-title h4').evaluateAll(els => els.map(e => e.firstChild.textContent)).then(t => [t[3], t[7]]), ['제품 제안', '서비스 제안']);
+    assert.deepEqual(await dialog.locator('.lpx-title h4').evaluateAll(els => els.map(e => e.firstChild.textContent)).then(t => [t[3], t[4], t[8]]), ['제품 제안', '제품 제안 (CV)', '서비스 제안']);
   });
 
   await step('장은 3열 — 카드 안에 그 파트의 장 전체', async () => {

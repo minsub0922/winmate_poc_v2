@@ -29,7 +29,7 @@ import { ensureMatchExtract } from '../match-extract.js';
 import { aiErrorText } from '../ai.js';
 import { TOCS, loadTocContent } from '../../domain/templates/toc_templates.js';
 import { tplOf, dssVariant, dssDrops, variantId, partLabel } from '../../domain/templates/part_catalog.js';
-import { ensureGeneration, generationErrorText, chosenVertical, applyTemplate, layoutBusy } from '../layout-compose.js';
+import { ensureGeneration, generationErrorText, chosenVertical, applyTemplate, layoutBusy, chosenCross, crossTemplates } from '../layout-compose.js';
 import { dssOf, dssLacking } from '../dss.js';
 import { contextPending, LAYOUT_CONTEXT_VERSION } from '../../domain/slides/context-policy.js';
 import { messageId, chatStage, isChatProposal, historyFor, resolveAction } from '../../domain/proposals/chat.js';
@@ -287,7 +287,8 @@ export async function composeBasic(pid, { deck = false } = {}) {
     const vertical = chosenVertical(p);
     if (!vertical) throw new Error('이 제안의 업종을 정하지 못했어요.');
     const lack = dssLacking(p);
-    const basic = tplOf(BASIC_TEMPLATE);
+    // 크로스 버티컬로 판정한 요구사항(서로 다른 업종의 시설 여러 곳 — 사용자 지시 2026-12-08)은 「기본 제안 (CV)」로 짠다(켜 둔 크로스 버티컬 구성이 없으면 「기본 제안」)
+    const basic = (chosenCross(p) && crossTemplates()[0]) || tplOf(BASIC_TEMPLATE);
     let t = null;
     const moved = deck && p.chat.deck && p.chat.deck.base ? tplOf(p.chat.deck.base) : null;
     if (moved) {

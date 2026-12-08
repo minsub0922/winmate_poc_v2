@@ -367,6 +367,8 @@ export function addSpace(spaces, space) {
 const SLOT_CACHE = new Map();
 /** 레이아웃 HTML의 조감도 칸: { spatial: 'L_SPATIAL_*'식 장면 연결 칸이 있는가, images: [조감도 그림 칸 번호] } — htmlOf(f)는 처음 한 번만 부른다 */
 export function birdseyeSlotsOf(f, htmlOf) {
+  // 크로스 버티컬의 버티컬 조감도 · 버티컬별 제안(L_TOC_CV*)은 이 조감도(한 버티컬의 공간 조감도)를 받는 칸이 아니다 — 여러 건물을 놓은 그림 · 건물 투시도가 따로 있다
+  if (/^L_TOC_CV(BIRD_\d+|PROP_[STW]\d+)$/.test(String(f || ''))) return { spatial: false, images: [] };
   if (SLOT_CACHE.has(f)) return SLOT_CACHE.get(f);
   const text = String(htmlOf(f) || '');
   const images = [];

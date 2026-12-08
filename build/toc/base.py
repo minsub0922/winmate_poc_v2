@@ -33,7 +33,8 @@ class T(_L):
         super().__init__(fid, bg)
         self.meta = {}
     # pictures: pack address (.json#k) → data-fill, anything else → src
-    def pic(self, x, y, w, h, src, hint, kind='space', r=14, pos='50% 50%', fit=None, name=None, bg=None, pad=0, shadow=False):
+    def pic(self, x, y, w, h, src, hint, kind='space', r=14, pos='50% 50%', fit=None, name=None, bg=None, pad=0, shadow=False, extra=''):
+        # extra: 칸에 덧붙이는 스타일(예: 견본에 그림이 없는 칸 'visibility: hidden' — 앱이 그 칸을 채우면 보인다, Slide.jsx applyOverrides)
         i = self.nimg; self.nimg += 1
         if name: self.imgnames[name] = i
         fit = fit or ('contain' if kind in ('cut', 'icon') else 'cover')
@@ -42,7 +43,7 @@ class T(_L):
         imgsrc = f'src="{GIF}" data-fill="{src}"' if packed else f'src="{esc(src or GIF)}"'
         sh = '; box-shadow: 0 6px 18px rgba(18,20,23,0.10)' if shadow else ''
         self.raw(f'<div style="position: absolute; left: {f(x)}px; top: {f(y)}px"><div style="position: relative; width: {f(w)}px; height: {f(h)}px; box-sizing: border-box; '
-                 f'padding: {f(pad)}px; overflow: hidden; border-radius: {f(r)}px; background: {bg}{sh};" data-slot="Photo" data-img="{i}" data-kind="{kind}" data-hint="{esc(hint)}">'
+                 f'padding: {f(pad)}px; overflow: hidden; border-radius: {f(r)}px; background: {bg}{sh};{" " + extra + ";" if extra else ""}" data-slot="Photo" data-img="{i}" data-kind="{kind}" data-hint="{esc(hint)}">'
                  f'<img {imgsrc} alt="{esc(hint)}" style="display: block; width: 100%; height: 100%; object-fit: {fit}; object-position: {pos};"></div></div>')
         self.hints.append(hint); self.kinds.append(kind); self.pids.append('')
         self.area += w * h * (0.5 if kind in ('cut', 'icon') else 1.0)

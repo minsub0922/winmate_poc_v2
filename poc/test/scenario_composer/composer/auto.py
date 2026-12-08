@@ -63,7 +63,7 @@ CONF = re.compile(r'^CONFIDENTIAL\s*·\s*\d+$')
 EYEBROW = re.compile(r'^(\d{2}) · (.+)$')
 SIBLING = re.compile(r'^(L_VS_BIRD_[SB]|L_VS_MAP_|L_TOC_INDEX|L_TOC_BOM|L_TOC_TECH|L_VS_DIV_R)(\d+)$')
 # layouts a deck may hold several times (one per space · case · chapter) — everything else is one per deck
-REPEATABLE = re.compile(r'^(L_VS_SPACE(?:_P\d)?|L_VS_CASE|L_VS_DIV_R\d|L_TOC_JOURNEY\w*|L_TOC_PFEAT|L_SUB_PAY3|L_TOC_SCN_S\d|L_TOC_SCN_MAP\d+)$')
+REPEATABLE = re.compile(r'^(L_VS_SPACE(?:_P\d)?|L_VS_CASE|L_VS_DIV_R\d|L_TOC_JOURNEY\w*|L_TOC_PFEAT|L_SUB_PAY3|L_TOC_SCN_S\d|L_TOC_SCN_MAP\d+|L_TOC_CVPROP_[STW]\d+)$')
 # 공간별 제품 장 — 제품이 하나인 공간은 L_VS_SPACE, 둘 이상이면 그 공간의 제품 k개를 모두 놓는 L_VS_SPACE_P<k>(k = 2 ~ 8, 사용자 지시 2026-11-17:
 # 공간별 제품 장 수 = 공간 수, 장 안의 제품 수 = 조감도에서 그 공간에 놓인 제품 수). 칸: 0 장 표식 · 1 공간 이름 · 2 key message,
 # 제품 j 마다 [이름 · 특징(제목 · 설명) × nf] — 제품 하나의 칸 수 per = (마지막 칸 - 2) / k, 사진 0 … k-1 제품 컷 · k 공간 사진
@@ -236,17 +236,32 @@ def _fixed_rules() -> Dict[str, Any]:
 _FIXED = _fixed_rules()
 FIXED_TOCS = tuple(_FIXED['parts'])
 FIXED_SHEET = re.compile('|'.join('(?:%s)' % r for r in _FIXED['sheets']))
+# parts · sheets the app assembles itself and sends finished (fixed_content.json "assembled" — 제품 제안 (CV): the app places the customer's
+# products in each vertical's spaces and writes the key messages, services/cross-vertical.js). Not content-fixed in the app (people and
+# the per-element AI fill may edit them), but for this composer they are used exactly as sent: nothing is written, no picture is
+# re-chosen, the same product cut may repeat, only page numbers · chapter number · footer follow the deck.
+_ASSEMBLED = _FIXED.get('assembled') or {}
+ASSEMBLED_TOCS = tuple(_ASSEMBLED.get('parts') or ())
+ASSEMBLED_SHEET = re.compile('|'.join('(?:%s)' % r for r in (_ASSEMBLED.get('sheets') or ()))) if _ASSEMBLED.get('sheets') else None
+
+
+def assembled_part(p: dict) -> bool:
+    return (p.get('toc') or '') in ASSEMBLED_TOCS
+
+
+def assembled_sheet(f: str) -> bool:
+    return bool(f) and ASSEMBLED_SHEET is not None and bool(ASSEMBLED_SHEET.search(f))
 
 
 def fixed_part(p: dict) -> bool:
     """제안 개요 · Why Samsung · 서비스 — content-fixed parts. The part is used exactly as the template has it (only the page numbers ·
     footer · chapter number follow this deck): no model call writes it, no picture is re-chosen and it owns no product · solution · case."""
-    return (p.get('type') or '') == 'why' or (p.get('toc') or '') in FIXED_TOCS
+    return (p.get('type') or '') == 'why' or (p.get('toc') or '') in FIXED_TOCS or assembled_part(p)
 
 
 def fixed_sheet(f: str) -> bool:
     """a content-fixed sheet wherever it stands (마무리 · the locked 구독 pages · 개요 DSS page · Why · 서비스): used as the template has it."""
-    return bool(f) and bool(FIXED_SHEET.search(f))
+    return bool(f) and (bool(FIXED_SHEET.search(f)) or assembled_sheet(f))
 
 
 _ADVERB_RO = re.compile(r'(?:^|\s)(바로|그대로|별로|새로|따로|홀로|서로|스스로|때로|대로|실로|날로|절로|함부로|제대로)$')  # words that end in '로' without being noun + particle
@@ -2413,6 +2428,8 @@ def compose_part(ctx: dict, part: dict, pp: dict, reg: Registry, reserved: Seque
         if (whole and sl['kind'] not in ('toc', 'cover')) or sl['kind'] in ('static', 'case') or fixed_sheet(sl['f']):
             sl['fixed'] = True
             sl['bind_same'] = True
+        if assembled_sheet(sl['f']):
+            sl['assembled'] = True  # the app's own pictures stay, repeats included (pictures.fill_part_images)
     return final
 
 
@@ -2527,7 +2544,8 @@ def number_deck(ctx: dict, plan: dict, slides_by: Dict[str, List[dict]]) -> None
             if m and no and modes.get('0') in ('section', None) and '0' in idx:
                 tail = _eyebrow_tail(m.group(2), part['name'])
                 head = part['name'].upper() if re.fullmatch(r'[A-Z0-9 &·]+', m.group(2).split(' · ')[0]) else part['name']
-                if tail and re.fullmatch(r'\d{2}', tail[-1]):
+                # (a sheet the app assembled — 제품 제안 (CV) — numbers its own sheets: the counter stays as sent, only the chapter follows the deck)
+                if tail and re.fullmatch(r'\d{2}', tail[-1]) and not s.get('assembled'):
                     tail[-1] = f"{s.get('counter') or sum(1 for o in slides[:slides.index(s) + 1] if o['kind'] == s['kind']):02d}"
                     lock['0'] = ' · '.join([f'{no:02d}', head] + tail)
                 elif tail and f.startswith('L_VS_CORE_'):

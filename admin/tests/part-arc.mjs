@@ -25,10 +25,14 @@ const hue = hex => { const [r, g, b] = rgb(hex).map(v => v / 255); const max = M
 const sat = hex => { const [r, g, b] = rgb(hex).map(v => v / 255); const max = Math.max(r, g, b), min = Math.min(r, g, b); return max ? (max - min) / max : 0; };
 const lum = hex => { const [r, g, b] = rgb(hex).map(v => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const of = id => parts.filter(p => p.stage.id === id);
+// 같은 색을 쓰는 짝 — 제품 제안 (CV)는 제품 제안과 같은 색 · 같은 자리(사용자 지시 2026-12-08: "색상,아이콘은 제품 제안과 같고")
+const TWIN = { spacecv: 'space' };
 
 test('목록의 파트는 모두 제 자리(기 · 승 · 전 · 결)와 제 색이 있다 — 색은 서로 다르다', () => {
   assert.ok(parts.every(p => p.own), parts.filter(p => !p.own).map(p => p.key).join(' ') + ' — PART_ARC 에 색을 정한다');
-  assert.equal(new Set(parts.map(p => p.color)).size, parts.length);
+  const own = parts.filter(p => !TWIN[p.key]);
+  assert.equal(new Set(own.map(p => p.color)).size, own.length);
+  for (const [k, base] of Object.entries(TWIN)) { const a = parts.find(p => p.key === k), b = parts.find(p => p.key === base); assert.ok(a && b && a.color === b.color && a.stage.id === b.stage.id && a.order === b.order + 1, k + ' 는 ' + base + ' 와 같은 색 · 같은 자리 · 바로 뒤'); }
   assert.deepEqual(M.arc.ARC_STAGES.map(s => s.mark), ['기', '승', '전', '결']);
   for (const p of parts) {
     assert.match(p.color, /^#[0-9a-f]{6}$/, p.key);
@@ -37,6 +41,7 @@ test('목록의 파트는 모두 제 자리(기 · 승 · 전 · 결)와 제 색
   }
   // 서로 헷갈리지 않게 — 어느 두 색이든 RGB 거리가 넉넉하다
   for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+    if (TWIN[parts[i].key] === parts[j].key || TWIN[parts[j].key] === parts[i].key) continue;
     const [a, b] = [rgb(parts[i].color), rgb(parts[j].color)];
     assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) >= 40, parts[i].key + ' · ' + parts[j].key);
   }
@@ -44,7 +49,7 @@ test('목록의 파트는 모두 제 자리(기 · 승 · 전 · 결)와 제 색
 
 test('자리 — 기: Overview · 고객사의 이해 / 승: 제안 전개 / 전: 서비스 제안 · 사례 / 결: Why Samsung', () => {
   assert.deepEqual(of('gi').map(p => p.key), ['overview', 'ua']);
-  assert.deepEqual(of('seung').map(p => p.key), ['needs', 'space', 'value', 'sol', 'pspec']);
+  assert.deepEqual(of('seung').map(p => p.key), ['needs', 'space', 'spacecv', 'value', 'sol', 'pspec']);
   assert.deepEqual(of('jeon').map(p => p.key), ['svc', 'case']); // 도입 방식(서비스) → 사례 — 새 파트는 더하지 않는다(2026-12-02)
   assert.deepEqual(of('gyeol').map(p => p.key), ['why']);
   // 이야기 순서 = 기 → 승 → 전 → 결 (자리가 뒤로 돌아가지 않는다)

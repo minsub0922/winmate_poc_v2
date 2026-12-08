@@ -788,6 +788,218 @@ def service_mobile():
     return reg(s, '서비스 · 삼성케어플러스 비즈니스 (보증 · 수리 · 관리)', '솔루션과 함께 쓰는 업무 기기 보증연장 서비스를 고정된 내용으로 보여 줄 때 — 업종과 상관없이 같은 장',
                'solution', None, ['images'], g='목차 템플릿 · 서비스')
 
+# ------------------------------------------------------------------ 제품 제안 (CV) — 크로스 버티컬 (2026-12-08)
+# 사용자 지시: "크로스 버티컬 요구사항 — 복합단지 라던지 백화점,병원,호텔 이런 업종이 한번에 있는 경우 … admin 에 제품 제안(CV) 파트 …
+#   먼저 버티컬 조감도 — 버티컬 관련 건물 여러개를 하나의 조감도로. 기존 공간별 조감도 보다는 조감도 영역을 더 크게하고 우측에는 버티컬 별 공간 리스트업.
+#   그리고 공간별 제안이 아닌 버티컬별 제안 — 각 건물 조감도를 하나씩 따고 이 내부가 비치게(층마다 공간조감도 보이게) 왼쪽에 배치하고, 공간별 제품이 설명되도록
+#   우측에 제품을 배치하고 공간별 key message 만 컨텐츠로(제품 하나하나 설명할 자리는 없으니)."
+#   그림: app/scripts/vertical_cross/render.mjs (건물 외관을 한 대지에 놓은 조감도 site-*.webp · 층별 투시도 <버티컬>.cut*.webp) · 규칙: app/web/src/domain/templates/cross_vertical.js
+#   그림 칸의 종류는 plan(그림 · 도면) — 앱이 사진으로 바꾸지 않는다. 서버 구성기는 이 장을 앱이 조립한 그대로 쓴다(fixed_content.json assembled)
+CVC = json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'app', 'web', 'src', 'domain', 'templates', 'toc_content.json'), encoding='utf-8'))['v']
+CV_NAME = {'rt_mall': '백화점·쇼핑몰', 'ht_large': '대형 호텔·리조트', 'md_tertiary': '상급종합병원', 'of_hq': '대기업 사옥', 'ht_mid': '비즈니스 호텔', 'rs_apt': '아파트', 'rt_hyper': '대형마트', 'ed_k12': '초·중·고', 'md_hospital': '중소 병원',
+           'sv_laundry': '코인빨래방', 'id_partner': '인테리어 쇼룸', 'mb_studio': '방송 스튜디오', 'tp_museum': '전시관·박물관', 'fb_qsr': '외식 프랜차이즈',
+           'fn_hq': '금융 본점', 'pb_agency': '공공기관 청사', 'ed_univ': '대학 캠퍼스', 'oe_telco': '통신사 매장', 'rg_church': '종교시설', 'md_clinic': '의원·클리닉', 'sv_beauty': '뷰티·미용실', 'vn_cinema': '영화관·공연장'}
+CV_SET = {2: ('tower', ['of_hq', 'ht_mid'], '복합 빌딩'), 3: ('complex', ['rt_mall', 'ht_large', 'md_tertiary'], '복합단지'), 4: ('town', ['rs_apt', 'rt_hyper', 'ed_k12', 'md_hospital'], '복합 개발 지구')}
+CV_BG = '#f3f5f3'  # 그림 뒤 판 — 표준 제안서 조감도 그림과 같은 바탕
+
+def cv_bird(n):
+    sid, vids, site = CV_SET[n]
+    s = TT(f'L_TOC_CVBIRD_{n}'); s.head2('03 · 버티컬별 제안 · 버티컬 조감도', f'{site} — 버티컬 {n}곳을 한 대지에')
+    # 조감도 — 표준 공간 조감도 장(816 × 496)보다 크게
+    s.pic(64, 120, 844, 532, f'/assets/vertical-cv/site-{sid}.webp', '버티컬 조감도 — 버티컬마다 건물 한 채씩 한 대지에', kind='plan', r=16, fit='contain', bg=CV_BG, name='img')
+    # 오른쪽 — 버티컬마다 공간 목록
+    X, W = 928, 288
+    s.box(X, 120, W, 532, bg=SURF, r=16)
+    s.t(X + 18, 136, W - 36, '버티컬 · 공간', 14, 700, GRAY, 1.35, nowrap=True)
+    top, bh = 166, (532 - 46 - 12) / n
+    small = n >= 4
+    lines = {2: 8, 3: 5, 4: 4}[n]
+    for j, vid in enumerate(vids):
+        y = top + j * bh
+        if j: s.hline(X + 18, y - 6, W - 36)
+        sp = [x['n'] for x in CVC[vid]['sp']]
+        s.num2(X + 18, y + 4, j + 1, d=24, size=12)
+        s.t(X + 50, y + 3, W - 68 - 52, CV_NAME[vid], 18, 800, INK, 1.4, name=f'v{j}', nowrap=True)
+        s.t(X + W - 18 - 52, y + 7, 52, f'{len(sp)}곳', 14, 700, BLUE, 1.35, name=f'v{j}c', nowrap=True, align='right')
+        s.t(X + 18, y + 36, W - 36, ', '.join(sp), 12 if small else 14, 400, INK2, 1.5, name=f'v{j}s', clamp=lines)
+    s.foot2(FOOT, 5)
+    return reg(s, f'제품 제안 (CV) · 버티컬 조감도 · 버티컬 {n}곳 — 큰 조감도 + 버티컬마다 공간 목록',
+               f'요구사항이 서로 다른 업종의 시설 {n}곳을 함께 다룰 때(복합단지) — 버티컬마다 건물 한 채씩 한 대지에 놓은 조감도와, 오른쪽에 버티컬마다 다루는 공간을 늘어놓을 때',
+               'products', 'birdseye', ['spaces', 'images'], g='목차 템플릿 · 제품 제안 (CV)')
+
+# ------------------------------------------------------------------ 버티컬별 제안 — 투시도 모양마다 다른 구성 (사용자 지시 2026-12-08 2차 · 3차)
+# 2차: "버티컬별 제안 쪽 레이아웃이 너무 별로야. 조감도 영역을 좀 늘리고 우측은 기존 공간별 제안처럼 ui 디자인해. 영역을 감싸는 느낌으로 유사하게해.
+#  그리고 공간별 키 메시지를 좀 잘보이게해 … 가능한 공간 조감도의 형태에 따라도 레이아웃 구성이 좀 바뀌게해. 예를들면 거의 정사각형 형태지만
+#  가로로 3개가 배치돼서 긴 경우도 있어. 이런걸 구분하도록해."
+# 3차: "버티컬별 제안에 투명하게 표시된 공간은 뭐지? 모든 공간에는 제품배치가 있고 그래서 우측에 다 소개가 되어야해. 누락된게 많아.
+#  그렇지 않다면 기존 건물 조감도내의 공간 조감도 자체를 먼저 개선해." → 그림은 외벽 없이 층마다 공간 조감도만(render.mjs), 방마다 번호 핀,
+#  층 묶음 장은 그 층만 그리고, 장의 공간 = 그림에 그려진 공간 전부(vertical_cv.json v[vid].sheets — 공간이 6곳을 넘는 건물만 층 묶음 둘).
+#  그래서 장의 공간 수 · 모양은 버티컬 자료가 정한다 — 레이아웃은 44곳의 장에 실제로 나오는 (모양, 공간 수)만 둔다(app/tests/cross-vertical.mjs 가 견준다)
+# 모양 = 그 장 그림의 가로 : 세로(sheets[].w / h). 고르는 곳: cross_vertical.js cvShape(같은 문턱)
+#   T 세로형(< 0.9 — 3층을 띄운 묶음): 왼쪽 세로로 긴 그림 칸 · 오른쪽 넓은 공간 카드
+#   S 정사각형(0.9–1.7 — 2층): 왼쪽 넓은 그림 칸 · 오른쪽 공간 카드
+#   W 가로형(≥ 1.7 — 한 층): 위에 가로로 긴 그림 띠 · 아래에 공간 카드가 나란히(공간 5곳은 카드의 제품을 목록으로) · 공간이 6곳이면 정사각형 구성
+# 공간 카드 — 표준 제안서 공간별 제안 장(L_VS_SPACE_P*)의 말투: 회색 카드가 한 공간을 감싸고, key message 는 연한 파랑 칸에 굵게(글 높이만큼),
+#   제품 컷은 흰 칸 + 이름. 카드가 낮을수록(공간이 많을수록) 제품 칸을 눕힌다(컷 왼쪽 · 이름 오른쪽).
+#   key message 칸의 안쪽 여백은 같은 색 테두리로 준다 — padding 이면 말줄임(clamp)으로 숨긴 다음 줄 윗부분이 아래 여백에 비친다.
+CV_TALL, CV_WIDE = 0.9, 1.7
+CV_SHAPES = {'T': (4, 5), 'S': (3, 4, 5, 6), 'W': (2, 3, 4, 5)}
+CV_SHAPE_NAME = {'T': '세로형 건물', 'S': '정사각형 건물', 'W': '가로형 건물'}
+CVM = json.load(open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'app', 'web', 'src', 'domain', 'templates', 'vertical_cv.json'), encoding='utf-8'))['v']
+# 견본 — 그 (모양, 공간 수)가 실제로 나오는 장 하나(그림에 그려진 공간 전부를 싣는다). 관리자 「전체 파트」 카드에 나란히 보일 때
+#   같은 건물 그림이 되풀이되지 않게 장마다 다른 버티컬(사용자 지시 2026-11-16 "비록 예시지만 동일 이미지를 재사용하지 마")
+CV_PROP_V = {
+    ('T', 4): ('fn_hq', 'cut'), ('T', 5): ('ed_univ', 'cut2'),
+    ('S', 3): ('id_partner', 'cut'), ('S', 4): ('oe_telco', 'cut'), ('S', 5): ('vn_cinema', 'cut'), ('S', 6): ('fb_qsr', 'cut'),
+    ('W', 2): ('rt_hyper', 'cut2'), ('W', 3): ('sv_laundry', 'cut'), ('W', 4): ('md_clinic', 'cut'), ('W', 5): ('rs_apt', 'cut2'),
+}
+
+def cv_shape(w, h, k):
+    """그 장 그림의 모양 — cross_vertical.js cvShape 와 같은 규칙"""
+    ar = w / h
+    if ar >= CV_WIDE and k <= max(CV_SHAPES['W']): return 'W'
+    return 'T' if ar < CV_TALL else 'S'
+
+# 공간 카드 모양 — P 안쪽 여백 · d 번호 · ns 공간 이름 · ms key message 글자(역할 크기) · ml 줄 높이 · mb 칸 테두리(위아래, 양옆) · tiles 제품 칸
+#   grid: 오른쪽에 세운 제품 칸 2 × 2 / row: 오른쪽에 세운 제품 칸 넷 한 줄 / chips: 오른쪽에 눕힌 제품 칸 2 × 2(컷 왼쪽 · 이름 오른쪽) — 낮은 카드 /
+#   stack: 이름 · key message 아래에 세운 제품 칸 넷 한 줄 / stackchips: 그 아래에 눕힌 제품 칸 2 × 2 / list: 그 아래에 제품 넷을 한 줄씩(컷 · 이름)
+CV_CARD = {
+    'grid':  dict(P=18, d=28, ns=20, ms=18, ml=1.4, mb=(12, 14), tiles='grid'),
+    'row3':  dict(P=14, d=26, ns=18, ms=16, ml=1.4, mb=(8, 12), tiles='row'),
+    'row4':  dict(P=12, d=24, ns=16, ms=16, ml=1.3, mb=(6, 10), tiles='row'),
+    'chip5': dict(P=10, d=22, ns=16, ms=16, ml=1.3, mb=(5, 10), tiles='chips', cw=52),
+    'chip6': dict(P=8, d=20, ns=14, ms=14, ml=1.3, mb=(4, 8), tiles='chips', cw=44),
+    'col3':  dict(P=14, d=26, ns=18, ms=16, ml=1.35, mb=(7, 10), tiles='stack', lines=2),
+    'col4':  dict(P=12, d=24, ns=16, ms=14, ml=1.35, mb=(6, 9), tiles='stackchips', cw=44, lines=3),
+    'col5':  dict(P=12, d=22, ns=16, ms=14, ml=1.35, mb=(6, 9), tiles='list', lines=3),
+}
+CV_TW = 88        # 세운 제품 칸 너비 — 이름(12px) 두 줄이 들어가는 너비: '상업용 세탁' / '· 건조기' · 'Infinite AI' / '공기청정기'
+CV_NAME_H = 34    # 세운 제품 칸 아래 이름 두 줄 + 틈
+CV_ITEM_H, CV_ITEM_GAP = 30, 4   # 목록 제품 한 줄(컷 칸 30 × 30 + 이름 한 줄)
+
+# 제품이 없는 칸 — 견본에서는 칸째 숨겨 굽는다(흰 칸이 빈 자리로 남지 않게). 실제 제안서는 앱이 칸마다 값을 보낸다: 제품이면 그 컷(칸이 보인다),
+#   없으면 바탕까지 지우는 빈 그림(toc_templates.js crossPartSheets) — 그래서 굽힌 숨김은 견본에만 남는다
+CV_EMPTY = 'visibility: hidden'
+
+def cv_tile(s, x, y, w, ch, i, q, pr):
+    """세운 제품 칸 — 흰 칸에 컷, 아래 이름(두 줄까지)"""
+    s.pic(x, y, w, ch, pr[1] if pr else BLANK, '이 공간에 놓이는 제품 컷', kind='cut', r=10, bg='#ffffff', pad=6, name=f'p{i}_{q}', extra='' if pr else CV_EMPTY)
+    s.t(x - 4, y + ch + 3, w + 8, pr[0] if pr else '', 12, 700, INK, 1.3, name=f'pn{i}_{q}', align='center', clamp=2)
+
+def cv_chip(s, x, y, cw, nw, h, i, q, pr):
+    """눕힌 제품 칸 — 왼쪽 흰 칸에 컷, 오른쪽 이름(두 줄까지, 칸 높이 가운데)"""
+    s.pic(x, y, cw, h, pr[1] if pr else BLANK, '이 공간에 놓이는 제품 컷', kind='cut', r=8, bg='#ffffff', pad=4, name=f'p{i}_{q}', extra='' if pr else CV_EMPTY)
+    s.t(x + cw + 7, y + max(0, (h - 30) / 2), nw, pr[0] if pr else '', 12, 700, INK, 1.25, name=f'pn{i}_{q}', clamp=2)
+
+def cv_item(s, x, y, w, i, q, pr):
+    """목록 제품 한 줄 — 왼쪽 흰 칸에 컷, 오른쪽 이름 한 줄"""
+    h = CV_ITEM_H
+    s.pic(x, y, h, h, pr[1] if pr else BLANK, '이 공간에 놓이는 제품 컷', kind='cut', r=6, bg='#ffffff', pad=3, name=f'p{i}_{q}', extra='' if pr else CV_EMPTY)
+    s.t(x + h + 8, y + (h - 17) / 2, w - h - 8, pr[0] if pr else '', 12, 700, INK, 1.35, name=f'pn{i}_{q}', nowrap=True)
+
+def cv_card(s, x, y, w, h, i, no, sp, mode):
+    """공간 카드 하나 — 회색 카드가 그 공간을 감싼다: 번호(= 투시도의 핀) · 공간 이름 · key message(연한 파랑 칸, 굵게) · 제품 컷 넷(흰 칸 + 이름)"""
+    C = CV_CARD[mode]; P, d, ns, ms, ml = C['P'], C['d'], C['ns'], C['ms'], C['ml']
+    prs = (list(sp['pr']) + [None] * 4)[:4]
+    s.box(x, y, w, h, bg=SURF, r=16 if h >= 150 else 12)
+    ix, iy, iw, ih = x + P, y + P, w - 2 * P, h - 2 * P
+    # 제품 칸의 자리 — 오른쪽(grid · row · chips) 또는 key message 아래(stack · stackchips · list)
+    below = C['tiles'] in ('stack', 'stackchips', 'list')
+    if C['tiles'] == 'grid':
+        tw = 112; bw = 2 * tw + 12
+    elif C['tiles'] == 'row':
+        tw = CV_TW; bw = 4 * tw + 3 * 8
+    elif C['tiles'] == 'chips':
+        nw = 84; bw = 2 * (C['cw'] + 7 + nw) + 8
+    else:
+        bw = 0
+    textw = iw if not bw else iw - bw - (20 if C['tiles'] == 'grid' else 14)   # 글 칸(이름 · key message) — 카드 왼쪽, 제품 칸은 오른쪽 끝
+    nl = round(ns * 1.3)
+    s.num2(ix, iy + (nl - d) / 2, no, d=d, size=max(12, round(d * 0.46)), name=f'n{i}')
+    s.t(ix + d + 9, iy, textw - d - 9, sp['n'], ns, 800, INK, 1.3, name=f's{i}', nowrap=True)
+    my = iy + nl + (8 if P >= 14 else 4)
+    by, bx = C['mb']
+    # key message 가 들어갈 높이 — 글 칸 아래 끝까지(제품 칸이 아래면 그 위까지 — 정한 줄 수)
+    msg_room = C['lines'] * round(ms * ml) + 2 * by if below else iy + ih - my
+    lines = max(1, int((msg_room - 2 * by + 1) // (ms * ml)))
+    s.t(ix, my, textw, sp.get('ss') or '', ms, 700, INK, ml, name=f'm{i}', clamp=lines,
+        extra=f'background: {TINT}; border: solid {TINT}; border-width: {by}px {bx}px; border-radius: 10px; box-sizing: border-box')
+    top = my + msg_room + (12 if C['tiles'] == 'stack' else 8)   # 아래 제품 칸이 시작하는 높이
+    # 제품 칸
+    if C['tiles'] == 'grid':
+        rh = (ih - 12) / 2; ch = rh - CV_NAME_H
+        for q in range(4):
+            r, c = divmod(q, 2)
+            cv_tile(s, ix + iw - bw + c * (tw + 12), iy + r * (rh + 12), tw, ch, i, q, prs[q])
+    elif C['tiles'] == 'row':
+        ch = min(110, ih - CV_NAME_H)
+        ty = iy + (ih - CV_NAME_H - ch) / 2
+        for q in range(4):
+            cv_tile(s, ix + iw - bw + q * (tw + 8), ty, tw, ch, i, q, prs[q])
+    elif C['tiles'] == 'chips':
+        chh = (ih - 6) / 2
+        for q in range(4):
+            r, c = divmod(q, 2)
+            cv_chip(s, ix + iw - bw + c * (C['cw'] + 7 + nw + 8), iy + r * (chh + 6), C['cw'], nw, chh, i, q, prs[q])
+    elif C['tiles'] == 'stackchips':
+        cwid = (iw - 8) / 2; chh = (iy + ih - top - 6) / 2
+        for q in range(4):
+            r, c = divmod(q, 2)
+            cv_chip(s, ix + c * (cwid + 8), top + r * (chh + 6), C['cw'], cwid - C['cw'] - 7, chh, i, q, prs[q])
+    elif C['tiles'] == 'list':
+        for q in range(4):
+            cv_item(s, ix, top + q * (CV_ITEM_H + CV_ITEM_GAP), iw, i, q, prs[q])
+    else:  # stack — key message 아래에 세운 제품 칸 넷 한 줄
+        stw = (iw - 3 * 8) / 4
+        ch = iy + ih - top - CV_NAME_H
+        for q in range(4):
+            cv_tile(s, ix + q * (stw + 8), top, stw, ch, i, q, prs[q])
+
+# 가로형 장 — 아래 카드 줄의 높이(카드 안: 이름 · key message 정한 줄 수 · 제품 칸) → 그림 띠 높이 = 532 − 16 − 카드 높이
+def cv_band_card_h(mode):
+    C = CV_CARD[mode]
+    nl = round(C['ns'] * 1.3); gap = 8 if C['P'] >= 14 else 4
+    msg = C['lines'] * round(C['ms'] * C['ml']) + 2 * C['mb'][0]
+    tiles = {'stack': 12 + 52 + CV_NAME_H, 'stackchips': 8 + 2 * 46 + 6, 'list': 8 + 4 * CV_ITEM_H + 3 * CV_ITEM_GAP}[C['tiles']]
+    return 2 * C['P'] + nl + gap + msg + tiles
+
+def cv_prop(shape, k):
+    vid, pic = CV_PROP_V[(shape, k)]; V = CVC[vid]
+    sheet = next(x for x in CVM[vid]['sheets'] if x['pic'] == pic)
+    nos = sheet['spaces']
+    assert len(nos) == k and cv_shape(sheet['w'], sheet['h'], k) == shape, (shape, k, vid, pic, len(nos), sheet['w'], sheet['h'])
+    s = TT(f'L_TOC_CVPROP_{shape}{k}'); s.head2('03 · 버티컬별 제안 · 01', f'{CV_NAME[vid]} — 공간마다 놓이는 제품')
+    src = f'/assets/vertical-cv/{vid}.{pic}.webp'
+    hint = '건물 층별 투시도 — 층마다 공간 조감도, 방마다 공간 번호 핀'
+    sps = [(n, V['sp'][n - 1]) for n in nos]
+    if shape == 'W':
+        # 위 — 가로로 긴 그림 띠(한 층에 공간이 나란한 투시도), 아래 — 공간 카드가 나란히
+        mode = {2: 'grid', 3: 'col3', 4: 'col4', 5: 'col5'}[k]
+        ch = 216 if mode == 'grid' else cv_band_card_h(mode)
+        PH = 532 - 16 - ch
+        s.pic(64, 120, 1152, PH, src, hint, kind='plan', r=16, fit='contain', bg=CV_BG, name='img')
+        s.chip(80, 136, f'버티컬 1 · {CV_NAME[vid]}', name='v', bg=CAP, color='#ffffff', size=14, h=32, pad=14)
+        y0 = 120 + PH + 16; gap = 16
+        cw = (1152 - gap * (k - 1)) / k
+        for i, (no, sp) in enumerate(sps):
+            cv_card(s, 64 + i * (cw + gap), y0, cw, ch, i, no, sp, mode)
+    else:
+        # 왼쪽 — 층별 투시도(세로형은 좁고 길게, 정사각형은 넓게), 오른쪽 — 공간 카드 k장
+        PW = 460 if shape == 'T' else 480
+        s.pic(64, 120, PW, 532, src, hint, kind='plan', r=16, fit='contain', bg=CV_BG, name='img')
+        s.chip(80, 136, f'버티컬 1 · {CV_NAME[vid]}', name='v', bg=CAP, color='#ffffff', size=14, h=32, pad=14)
+        X = 64 + PW + 24; W = 1216 - X
+        gap = {3: 14, 4: 12, 5: 10, 6: 6}[k]
+        ch = (532 - gap * (k - 1)) / k
+        mode = {3: 'row3', 4: 'row4', 5: 'chip5', 6: 'chip6'}[k]
+        for i, (no, sp) in enumerate(sps):
+            cv_card(s, X, 120 + i * (ch + gap), W, ch, i, no, sp, mode)
+    s.foot2(FOOT, 6)
+    look = {'T': '왼쪽 세로로 긴 층별 투시도', 'S': '왼쪽 넓은 층별 투시도', 'W': '위에 가로로 긴 층별 투시도 띠'}[shape]
+    return reg(s, f'제품 제안 (CV) · 버티컬별 제안 · {CV_SHAPE_NAME[shape]} · 공간 {k}곳 — {look} + 공간 카드(제품 컷 · key message)',
+               f'크로스 버티컬 제안에서 버티컬 하나(공간이 많으면 층 묶음 하나)를 한 장으로 — 그 그림이 {CV_SHAPE_NAME[shape][:-3]}일 때({look}), 그림에 그려진 공간 {k}곳 모두 카드 하나씩: 놓이는 제품(컷 · 이름)과 key message 한 문장',
+               'products', 'scenario', ['spaces', 'products', 'images'], g='목차 템플릿 · 제품 제안 (CV)')
+
 def build():
     for n in range(4, 11): index(n)  # 목차 4–10칸 — 10칸은 상세 제안(파트 10개 · 서비스 파트를 더해, 2026-11-16)
     for n in (1, 2, 3, 4): tech(n)
@@ -803,6 +1015,9 @@ def build():
     for m in (2, 3): scn_set(m)  # 고객/공간 시나리오 — 공간별 시나리오(공간 3곳 · 나머지 2곳) · 활용 맵(공간 2–10곳), 2026-11-17
     for n in range(2, 11): scn_map(n)
     ua_region()  # 사업장 지역 분석 (2026-12-02)
+    for n in (2, 3, 4): cv_bird(n)  # 제품 제안 (CV) — 버티컬 조감도(버티컬 2–4곳) · 버티컬별 제안(공간 1–6곳), 2026-12-08
+    for shape, ks in CV_SHAPES.items():  # 버티컬별 제안 — 그림 모양(세로형 · 정사각형 · 가로형) × 공간 수(실제로 나오는 것만), 2026-12-08 2차 · 3차
+        for k in ks: cv_prop(shape, k)
     return META, HTML, SLOTS
 
 if __name__ == '__main__':

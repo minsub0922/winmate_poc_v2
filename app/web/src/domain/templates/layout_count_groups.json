@@ -19,6 +19,10 @@
     {"id":"bom-spaces","name":"구성 · 수량표 · 공간 × 제품","preferred":"L_TOC_BOM4","members":[["L_TOC_BOM3","공간 3개"],["L_TOC_BOM4","공간 4개"],["L_TOC_BOM5","공간 5개"],["L_TOC_BOM6","공간 6개"],["L_TOC_BOM7","공간 7개"],["L_TOC_BOM8","공간 8개"]]},
     {"id":"scenario-spaces","name":"고객/공간 시나리오 · 공간별 시나리오","preferred":"L_TOC_SCN_S3","members":[["L_TOC_SCN_S2","공간 2곳"],["L_TOC_SCN_S3","공간 3곳"]]},
     {"id":"scenario-map","name":"고객/공간 시나리오 · 활용 맵","preferred":"L_TOC_SCN_MAP3","members":[["L_TOC_SCN_MAP2","공간 2곳"],["L_TOC_SCN_MAP3","공간 3곳"],["L_TOC_SCN_MAP4","공간 4곳"],["L_TOC_SCN_MAP5","공간 5곳"],["L_TOC_SCN_MAP6","공간 6곳"],["L_TOC_SCN_MAP7","공간 7곳"],["L_TOC_SCN_MAP8","공간 8곳"],["L_TOC_SCN_MAP9","공간 9곳"],["L_TOC_SCN_MAP10","공간 10곳"]]},
+    {"id":"cross-bird","name":"제품 제안 (CV) · 버티컬 조감도","preferred":"L_TOC_CVBIRD_3","members":[["L_TOC_CVBIRD_2","버티컬 2곳"],["L_TOC_CVBIRD_3","버티컬 3곳"],["L_TOC_CVBIRD_4","버티컬 4곳"]]},
+    {"id":"cross-prop-t","name":"제품 제안 (CV) · 버티컬별 제안 · 세로형 건물","preferred":"L_TOC_CVPROP_T4","members":[["L_TOC_CVPROP_T4","공간 4곳"],["L_TOC_CVPROP_T5","공간 5곳"]]},
+    {"id":"cross-prop-s","name":"제품 제안 (CV) · 버티컬별 제안 · 정사각형 건물","preferred":"L_TOC_CVPROP_S4","members":[["L_TOC_CVPROP_S3","공간 3곳"],["L_TOC_CVPROP_S4","공간 4곳"],["L_TOC_CVPROP_S5","공간 5곳"],["L_TOC_CVPROP_S6","공간 6곳"]]},
+    {"id":"cross-prop-w","name":"제품 제안 (CV) · 버티컬별 제안 · 가로형 건물","preferred":"L_TOC_CVPROP_W3","members":[["L_TOC_CVPROP_W2","공간 2곳"],["L_TOC_CVPROP_W3","공간 3곳"],["L_TOC_CVPROP_W4","공간 4곳"],["L_TOC_CVPROP_W5","공간 5곳"]]},
     {"id":"subscription-items","name":"업종 구독 패키지 상세","preferred":"L_SUB_PKG4","members":[["L_SUB_PKG3","품목 3개"],["L_SUB_PKG4","품목 4개"]]}
   ]
 }

@@ -41,9 +41,17 @@ function de(x1, x2) {
   return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH));
 }
 
+// 같은 색을 쓰는 짝 — 제품 제안 (CV)는 제품 제안과 색 · 아이콘이 같다(사용자 지시 2026-12-08). 크로스 버티컬 구성에서 제품 제안 자리에 서므로 한 구성에 둘이 함께 서지 않는다
+const TWIN = { spacecv: 'space' };
 test('파트마다 제 색 — 서로 다르고 흰 아이콘이 보이는 짙기', () => {
   const keys = Object.keys(C);
-  assert.equal(new Set(Object.values(C)).size, keys.length, '색이 겹치지 않는다');
+  const own = keys.filter((k) => !TWIN[k]);
+  assert.equal(new Set(own.map((k) => C[k])).size, own.length, '색이 겹치지 않는다');
+  for (const [k, of] of Object.entries(TWIN)) {
+    assert.equal(C[k], C[of], `${k} 는 ${of} 와 같은 색`);
+    assert.equal(M.toc.TOCS[k].type, M.toc.TOCS[of].type, `${k} 는 ${of} 와 같은 유형(아이콘)`);
+    assert.ok(!M.toc.TOC_TEMPLATES.some((t) => t.tocs.includes(k) && t.tocs.includes(of)), `${k} · ${of} 가 한 구성에 함께 서지 않는다`);
+  }
   for (const k of keys) {
     assert.match(C[k], /^#[0-9a-f]{6}$/, k);
     assert.ok(M.toc.TOCS[k], k + ' 는 목차(TOCS)에 있어야 함');
@@ -75,8 +83,8 @@ test('흐름 앞에서 뒤로 색이 흐른다 — 기본 제안 · 상세 제�
 });
 
 test('관리자 「전체 파트」 기승전결 색도 같은 색', () => {
-  // 목차 템플릿의 파트(= 관리자 전체 파트 10개) 모두 — 제 색이 정해져 있고 앱과 같은 색
-  assert.equal(Object.keys(M.toc.TOCS).length, 10);
+  // 목차 템플릿의 파트(= 관리자 전체 파트 11개) 모두 — 제 색이 정해져 있고 앱과 같은 색
+  assert.equal(Object.keys(M.toc.TOCS).length, 11);
   for (const k of Object.keys(M.toc.TOCS)) { assert.ok(C[k], k + ' 색'); assert.ok(M.arc.partArc(k).own, k); assert.equal(M.arc.partArc(k).color, C[k], k); }
-  assert.equal(new Set(Object.keys(M.toc.TOCS).map((k) => C[k])).size, 10, '파트마다 다른 색');
+  assert.equal(new Set(Object.keys(M.toc.TOCS).map((k) => C[k])).size, 10, '파트마다 다른 색 — 제품 제안 (CV)만 제품 제안과 같은 색');
 });

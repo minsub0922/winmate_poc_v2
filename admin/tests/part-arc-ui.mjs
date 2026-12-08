@@ -12,7 +12,8 @@ const browser = await chromium.launch({ headless: true, ...(process.env.CHROME ?
 const results = [], errors = [];
 const step = async (name, run) => { try { await run(); results.push(['ok', name]); } catch (e) { results.push(['FAIL', name + ' — ' + String(e.message).split('\n')[0]]); } };
 // 파트 → [자리 표식, 색] (admin/web/src/part-arc.js · 색은 app/web/src/domain/templates/part_colors.js)
-const ARC = { overview: ['기', 'rgb(112, 119, 128)'], ua: ['기', 'rgb(118, 96, 180)'], needs: ['승', 'rgb(29, 134, 200)'], space: ['승', 'rgb(14, 154, 167)'], value: ['승', 'rgb(13, 122, 98)'],
+// spacecv(제품 제안 (CV), 2026-12-08)는 제품 제안과 같은 자리 · 같은 색(사용자 지시: "색상,아이콘은 제품 제안과 같고")
+const ARC = { overview: ['기', 'rgb(112, 119, 128)'], ua: ['기', 'rgb(118, 96, 180)'], needs: ['승', 'rgb(29, 134, 200)'], space: ['승', 'rgb(14, 154, 167)'], spacecv: ['승', 'rgb(14, 154, 167)'], value: ['승', 'rgb(13, 122, 98)'],
   sol: ['승', 'rgb(74, 156, 44)'], pspec: ['승', 'rgb(134, 143, 20)'], svc: ['전', 'rgb(221, 106, 18)'], case: ['전', 'rgb(205, 61, 51)'], why: ['결', 'rgb(20, 40, 160)'] }; // 구독 상품 제안은 2026-11-17 서비스 제안의 갈래로(목록에서 빠짐)
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -40,14 +41,14 @@ try {
       assert.equal(c.bandWidth, '5px', c.key); assert.equal(c.icon, 'rgb(255, 255, 255)', c.key);
       assert.ok(c.hint.startsWith(mark === '기' ? '여는 이야기' : mark === '승' ? '전개' : mark === '전' ? '전환' : '결론'), c.key + ' ' + c.hint);
     }
-    assert.equal(new Set(cards.map(c => c.node)).size, cards.length, '색이 모두 다르다');
+    assert.equal(new Set(cards.filter(c => c.key !== 'spacecv').map(c => c.node)).size, cards.length - 1, '색이 모두 다르다(제품 제안 (CV)만 제품 제안과 같은 색)');
   });
 
   await step('카드는 기 → 승 → 전 → 결 순서 — 색이 차례로 흐르고 Why Samsung 으로 맺는다', async () => {
     const cards = await read();
     assert.deepEqual(cards.map(c => c.key), Object.keys(ARC));
-    assert.deepEqual(cards.map(c => c.mark).join(''), '기기승승승승승전전결'); // 서비스(2026-11-16)는 전 — 구독 다음 // 유관사례는 쓰는 구성이 없어 목록에서 빠졌다(2026-11-16)
-    assert.deepEqual(cards.map(c => c.arc), ['gi', 'gi', 'seung', 'seung', 'seung', 'seung', 'seung', 'jeon', 'jeon', 'gyeol']);
+    assert.deepEqual(cards.map(c => c.mark).join(''), '기기승승승승승승전전결'); // 서비스(2026-11-16)는 전 — 구독 다음 // 유관사례는 쓰는 구성이 없어 목록에서 빠졌다(2026-11-16)
+    assert.deepEqual(cards.map(c => c.arc), ['gi', 'gi', 'seung', 'seung', 'seung', 'seung', 'seung', 'seung', 'jeon', 'jeon', 'gyeol']);
     // 자리 표식은 한 글자 — 카드에 풀어 쓴 설명 글은 없다
     assert.equal(await dialog.locator('.lpx-note').count(), 0);
     assert.ok((await dialog.locator('.lpx-arc').allInnerTexts()).every(t => t.length === 1));

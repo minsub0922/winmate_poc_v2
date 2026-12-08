@@ -3,6 +3,8 @@
 //   제안 개요(Overview) · 시장 분석(당사의 이해) · 가치 제안(AI {업종}) · 제품 제안(공간별 제안) · 고객/공간 시나리오(공간별 가치 제안) · 솔루션 제안({업종} 솔루션) ·
 //   서비스 제안(서비스 — 케어 · 구독 갈래) · 유관 사례(도입사례) · Why Samsung · 제품 스펙(Spec).
 //   새 파트는 더하지 않는다(사용자 지시 2026-12-02 — 12-01 에 더했던 기대 효과 · 실행 계획은 없앴다): 고객 · 핵심 숫자 · 지표 · 사업장 지역 분석은 시장 분석(MI)의 장으로 보여 준다.
+//   2026-12-08(사용자 지시 "admin 에 제품 제안(CV) 파트를 새로 만들어"): 크로스 버티컬 요구사항(복합단지 — 백화점 · 병원 · 호텔처럼 서로 다른 업종의 시설이 한꺼번에)에 쓰는
+//   제품 제안 (CV)(버티컬별 제안) 한 파트를 더했다 — 버티컬 조감도 → 버티컬별 제안. 파트는 11개다. 규칙 · 판정: cross_vertical.js
 //   그 밖의 옛 목차(제안 요약 · 비용 · 구매 · 파일럿 · 확산 · 요구사항 대응 · 제품 사양 · 구성 · 수량 · 핵심 기술 · Value Props · 유관사례 · 구독 목차 여섯 · 구독 솔루션 add-on)와
 //   그 목차로 서던 은퇴 구성은 삭제했다. 그 구성 · 목차로 이미 만든 제안서는 저장된 장 그대로 열린다(구성 이름 · 견본 장만 찾지 못한다).
 // 표준 제안서와 이름이 같은 목차(Overview · AI {업종} · 공간별 제안 · {업종} 솔루션 · 도입사례 · Why Samsung)는 그 업종 표준 제안서(bs_std_<업종>)의 장(L_VS_*)을
@@ -21,6 +23,8 @@ import { applyCustomPresets, customTemplateHint } from './custom_compositions.js
 import { scenarioPlan, SCN } from './scenario_plan.js';
 import FEATURE_LABEL from './feature_labels.json' with { type: 'json' };
 import { SERVICE_BRANCHES } from './service_branches.js';
+import { CROSS, CROSS_SAMPLES, CV_ASSETS, parseCross, crossKey, leadVertical, crossSheets, cvBirdId, cvPropId, cvShape } from './cross_vertical.js';
+import CV_META from './vertical_cv.json' with { type: 'json' };
 
 // 콘텐츠(toc_content.json, 지연 로딩) — 템플릿 정의(add-on 자리 규칙)보다 먼저 선언
 let CONTENT = null; let LOADING = null;
@@ -34,6 +38,10 @@ export const TOCS = {
   ua: { name: '당사의 이해', type: 'customer', goal: '고객사 · 업종 트렌드 · 경쟁 구도를 먼저 짚는다' },
   needs: { name: 'AI {업종}', type: 'value', std: 'needs', goal: '고객 니즈 셋을 삼성 AI 기술과 핵심 제안으로 잇는다' },
   space: { name: '공간별 제안', type: 'products', std: 'space', goal: '조감도로 공간을 펼치고 공간마다 놓일 대표 제품을 보여 준다' },
+  // 제품 제안 (CV)(관리자 목록 이름 · 사용자 지시 2026-12-08) — 크로스 버티컬 구성에서 제품 제안 자리에 서는 파트. 유형 · 색 · 아이콘은 제품 제안과 같다.
+  //   버티컬 조감도(버티컬마다 건물 한 채씩 한 대지에 · 오른쪽에 버티컬마다 공간 목록) → 버티컬별 제안(버티컬마다 한 장: 왼쪽 건물 층별 투시도, 오른쪽 공간마다 제품 컷과 key message).
+  //   장 고르기: cross_vertical.js(버티컬 수 → 조감도 장 · 건물 투시도 모양(세로형 · 정사각형 · 가로형) × 공간 수 → 버티컬별 제안 장, 공간이 6곳을 넘으면 층 묶음대로 두 장) · 조립: crossPartSheets
+  spacecv: { name: '버티컬별 제안', type: 'products', cross: true, goal: '여러 버티컬의 건물을 조감도 한 장에 펼치고, 버티컬마다 건물 안 공간에 놓이는 제품과 공간별 핵심 메시지를 보여 준다', sub: '버티컬마다 건물 한 채, 공간마다 놓이는 제품' },
   // 고객/공간 시나리오(관리자 목록 이름, 2026-11-17 다시 짬) — 조감도 → 활용 맵(솔루션 · 서비스 × 공간) → 공간마다 한 장(그 공간의 제품 + 그 공간에서 쓰는 솔루션 · 서비스). 장 고르기: scenario_plan.js
   value: { name: '공간별 가치 제안', type: 'scenario', goal: '공간마다 놓이는 제품과 그 공간에서 쓰는 솔루션 · 서비스를 보여 주고, 여러 공간이 함께 쓰는 솔루션 · 서비스를 활용 맵으로 묶는다' },
   sol: { name: '{업종} 솔루션', type: 'solution', std: 'sol', goal: '솔루션마다 기능 · 적용 공간 · 대표 장면을 보여 준다' },
@@ -66,6 +74,13 @@ export const TOC_TEMPLATES = [
     desc: '시장 분석과 고객/공간 시나리오로 짚는 양식 — 개요 → 시장 분석 → 가치 제안 → 고객/공간 시나리오(공간마다 제품 · 솔루션 · 서비스) → 유관 사례 → Why Samsung → 제품 스펙',
     tocs: ['overview', 'ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['line', 'share', 'stat', 'key'],
     sub: '시장에서 출발해 제품 스펙까지', when: '시장 근거와 삼성을 골라야 할 이유까지 필요한 제안 — 의사결정자 보고 · 경쟁 · 투자 검토', related: [] },
+  // ── 크로스 버티컬(CV · 사용자 지시 2026-12-08) — 요구사항이 서로 다른 업종의 시설 여러 곳을 한꺼번에 다룰 때만 쓰는 구성(복합단지: 백화점 · 병원 · 호텔 …).
+  //   "이에 대해서는 먼저 기본 제안만 제공" — 기본 제안의 제품 제안 자리에 제품 제안 (CV)를 둔다. cross: 조합 키(버티컬 id 를 '-' 로 이은 글)로 조립한다 —
+  //   나머지 파트는 대표 버티컬(첫 id)의 장. Storyboard 는 크로스 버티컬로 판정한 제안서에만 이 구성을 보이고, 그때는 이 구성만 보인다(services/layout-compose.js)
+  { id: 'basiccv', name: '기본 제안 (CV)', deck: '기본 제안', hue: 'blue', req: 'std', strategy: 'value', ending: 'workshop', cross: true,
+    desc: '크로스 버티컬 — 서로 다른 업종의 시설 여러 곳을 함께 제안할 때의 기본 양식: 개요 → 가치 제안 → 제품 제안 (CV)(버티컬 조감도 · 버티컬별 제안) → 솔루션 제안 → 서비스 제안 → 유관 사례 → 제품 스펙',
+    tocs: ['overview', 'needs', 'spacecv', 'sol', 'svc', 'case', 'pspec'],
+    sub: '여러 시설을 한 단지로, 가치에서 제품 스펙까지', when: '요구사항이 서로 다른 업종의 시설 여러 곳을 한꺼번에 다룰 때(복합단지 — 백화점 · 병원 · 호텔 …)', related: [] },
   { id: 'std', name: '표준 제안서', deck: '표준 제안', hue: 'slate', req: 'std', strategy: 'value', ending: 'workshop',
     keepCover: true, desc: '고객 니즈별 AI 제안 · 공간별 대표 제품 · 솔루션을 표준 순서로 보여 주고 제품 사양으로 닫는 기본 양식', tocs: ['overview', 'needs', 'space', 'sol', 'case', 'why', 'pspec'],
     sub: '업종 표준 구성 그대로', related: [] },
@@ -214,6 +229,8 @@ function sheet(f, role, row) {
       o.img[i] = src ? { src, fit: kind === 'cut' || kind === 'icon' ? 'contain' : 'cover', keep: true } : { src: BLANK, fit: 'contain', keep: true };
       return api;
     },
+    /** 그림 칸을 자리째 비운다 — keep 없이 빈 그림을 넣으면 칸의 바탕 · 여백까지 지워져 보이지 않는다(Slide.jsx applyOverrides). 흰 칸이 빈 자리로 남지 않게 */
+    drop(name) { const i = S.img[name]; if (i != null) o.img[i] = { src: BLANK, fit: 'contain' }; return api; },
   };
   return api;
 }
@@ -296,6 +313,85 @@ B.value = (V, G, T, c, D) => {
   }
   return out;
 };
+/* 제품 제안 (CV) — 크로스 버티컬 (사용자 지시 2026-12-08): 버티컬 조감도 → 버티컬별 제안.
+   plan: { name(단지 이름), site(버티컬 조감도 그림 주소 — 없으면 빈 칸),
+           verticals: [{ vid, name, all([그 버티컬의 공간 이름]), spaces: [{ no(그 버티컬의 공간 번호 = 투시도의 핀), name, message, products: [{ name, cut }] }] }] }
+   그림에 그려진 공간은 모두 그 장에 소개한다(3차 지시) — plan 에 없는 공간은 업종 내용(그 공간의 표준 배치 제품 · 한 줄 장면)으로 채운다
+   견본(구성 × 조합)은 업종 내용으로 plan 을 만들고(crossSamplePlan), 실제 제안서는 고객이 고른 제품을 버티컬의 공간에 놓은 plan 으로 같은 장을 짠다(services/cross-vertical.js).
+   · 버티컬 조감도: 버티컬 수(2–4)에 맞는 장 한 장 — 오른쪽에 버티컬마다 공간 수 · 공간 목록
+   · 버티컬별 제안: 층별 투시도마다 한 장 — 투시도(외벽 없이 층마다 공간 조감도, 방마다 번호 핀) + 그 그림에 그려진 공간 전부의 카드(번호 · 이름 · key message +
+     제품 컷 넷, 이름만). 층에 그려진 공간이 6곳을 넘는 건물은 층 묶음마다 그 층만 그린 장(cross_vertical.js crossSheets — vertical_cv.json sheets).
+     장의 구성은 그 그림의 모양을 따른다(세로형 · 정사각형 · 가로형 — cvShape). 제품이 넷보다 적은 공간의 남는 칸은 자리째 비운다(drop)
+   그림 칸은 맞춰 넣기(contain) — sheet().img 의 'cut' 은 맞춰 넣는 그림이라는 뜻으로 쓴다 */
+export function crossPartSheets(plan, c) {
+  // 조감도도 버티컬별 제안도 이 제안의 버티컬 모두 — 모든 공간에 제품이 놓인다(고객이 고른 제품 + 그 공간의 표준 배치)
+  const vs = (plan.verticals || []).filter((v) => CV_META.v[v.vid]).slice(0, CROSS.max);
+  const n = vs.length; const out = [];
+  if (n < CROSS.min) return out;
+  const std = (vid, no) => { const x = CONTENT && CONTENT.v[vid] && CONTENT.v[vid].sp[no - 1]; return x ? { no, name: x.n, message: x.ss || '', products: (x.pr || []).map(([name, cut]) => ({ name, cut })) } : null; };
+  const listed = (v) => (v.all && v.all.length ? v.all : v.spaces.map((x) => x.name));
+  const total = vs.reduce((a, v) => a + listed(v).length, 0);
+  const bird = sheet(cvBirdId(n), `버티컬 조감도 · 버티컬 ${n}곳 — 조감도 + 버티컬마다 공간 목록`, '버티컬 조감도')
+    .t('eb', c.eb('버티컬 조감도')).t('title', `${plan.name || '복합단지'} — 버티컬 ${n}곳 · 공간 ${total}곳`).img('img', plan.site || null, 'cut');
+  vs.forEach((v, j) => bird.t('v' + j, v.name).t(`v${j}c`, `${listed(v).length}곳`).t(`v${j}s`, listed(v).join(', ')));
+  out.push(bird);
+  let no = 0;
+  vs.forEach((v, j) => {
+    const byNo = new Map(v.spaces.map((x) => [x.no, x]));
+    const pages = crossSheets(v.vid, CV_META.v[v.vid]);
+    pages.forEach((pg, q) => {
+      no += 1;
+      const rows = pg.spaces.map((k) => byNo.get(k) || std(v.vid, k)).filter(Boolean);
+      const of = pages.length > 1 ? ` (${q + 1}/${pages.length})` : '';
+      const s = sheet(cvPropId(rows.length, cvShape(pg, rows.length)), `버티컬별 제안 ${pad(no)} · ${v.name}${of} — 건물 층별 투시도 + 공간마다 제품 · key message`, v.name)
+        .t('eb', c.eb(pad(no))).t('title', `${v.name} — 공간마다 놓이는 제품${of}`).t('v', `버티컬 ${j + 1} · ${v.name}`).img('img', pg.picture, 'cut');
+      rows.forEach((sp, i) => {
+        s.t('n' + i, String(sp.no)).t('s' + i, sp.name).t('m' + i, sp.message || '');
+        const more = sp.products.length - CROSS.tiles; // 제품이 칸보다 많으면 마지막 칸 이름에 '외 N종'
+        for (let k = 0; k < CROSS.tiles; k++) {
+          const x = sp.products[k];
+          if (x) s.img(`p${i}_${k}`, x.cut, 'cut'); else s.drop(`p${i}_${k}`);
+          s.t(`pn${i}_${k}`, x ? x.name + (more > 0 && k === CROSS.tiles - 1 ? ` 외 ${more}종` : '') : '');
+        }
+      });
+      out.push(s);
+    });
+  });
+  return out;
+}
+/** 조합의 견본 plan — 업종 내용 그대로(공간마다 그 공간의 제품 넷까지 · 한 줄 장면) */
+const crossSamplePlan = (X) => ({ name: X.name, site: X.site,
+  verticals: X.list.map(({ vid, V, D }) => ({ vid, name: D.cust, spaces: V.sp.map((x, i) => ({ no: i + 1, name: x.n, message: x.ss || '', products: (x.pr || []).map(([name, cut]) => ({ name, cut })) })) })) });
+B.spacecv = (V, G, T, c, D) => (D.cross ? crossPartSheets(crossSamplePlan(D.cross), c) : []);
+/**
+ * 실제 제안서의 제품 제안 (CV) 파트 — 견본 덱(구성 tid × 조합 key)에서 그 파트의 자리(장 번호 · 전체 파트 수 · 간지 사진 · 첫 쪽 · 꼬리말)를 읽어,
+ * plan(고객이 고른 제품을 버티컬의 공간에 놓은 것)으로 짠 장을 그 자리에 놓는다. → [{ f, role, ov: { t, img } }](간지 + 버티컬 조감도 + 버티컬별 제안) · 못 만들면 null
+ */
+export function crossPartFor(tid, key, plan) {
+  const s = ensureTocScenario(tid, key); const T = s && TPL[tid]; const fills = s && FILLS[s.id];
+  if (!s || !T || !fills) return null;
+  let k = 0; let ti = -1; let at = -1; let no = 0;
+  for (const g of s.flow) { if (!g.deck) ti += 1; if (!g.deck && T.tocs[ti] === 'spacecv') { at = k; no = ti + 1; } k += g.slides.length; }
+  const div = at >= 0 ? fills[at] : null; const dv = div && /^L_VS_DIV_R(\d)$/.exec(div.f);
+  if (!dv) return null;
+  const total = +((/\/ (\d{2})$/.exec(String(div.t[1] || '')) || [0, T.tocs.length])[1]);
+  const page0 = +((/(\d+)$/.exec(String(div.t[5 + 3 * +dv[1]] || '')) || [0, 0])[1]);
+  const first = fills[at + 1]; const fs = first && TOC_SLOTS[first.f];
+  const foot = fs && first.t[fs.t.foot] != null ? first.t[fs.t.foot] : '';
+  const name = tocName('spacecv');
+  const c = { key: 'spacecv', no, name, eb: (sub) => `${pad(no)} · ${name}${sub ? ' · ' + sub : ''}` };
+  const sheets = crossPartSheets(plan, c);
+  if (!sheets.length) return null;
+  let page = page0; const rows = [];
+  for (const x of sheets) {
+    page += 1; x.t('foot', foot).t('conf', 'CONFIDENTIAL · ' + page);
+    const last = rows[rows.length - 1]; if (last && last.label === x.row) last.to = page; else rows.push({ label: x.row, from: page, to: page });
+  }
+  while (rows.length > 6) { const b = rows.pop(); rows[rows.length - 1].to = b.to; }
+  const n = (plan.verticals || []).filter((v) => CV_META.v[v.vid]).slice(0, CROSS.max).length;
+  const d = divider({ no, total, title: name, sub: `${n}개 버티컬 — 버티컬마다 건물 한 채, 공간마다 놓이는 제품`, rows, photo: div.img && div.img[0] ? div.img[0].src : null, page: page0 });
+  return [{ f: d.o.f, role: d.role, ov: { t: d.o.t, img: d.o.img } }, ...sheets.map((x) => ({ f: x.o.f, role: x.role, ov: { t: x.o.t, img: x.o.img } }))];
+}
 const UA = {
   // 현황 지표 — 값은 고객 자료(V.prof: [제목, [[이름, 단위, 아이콘, 값] × 4], 사진])가 있으면 그 값, 없으면 자리표시 [00](제안 때 채운다)
   prof: (V, G, c, D) => { const [title, items, photo] = V.prof || G.pf; const s = sheet('L_TOC_UAPROF', '고객사 분석 · 현황 지표').t('eb', c.eb('고객사 분석')).t('title', V.prof && title ? title : `${D.cust}, 지금 이런 규모로 움직입니다`).img('ph', photo || V.cover);
@@ -510,6 +606,7 @@ function subSheets(V, G, T, c, D) {
 const divSub = (key, V, T, D) => {
   if (key === 'ua') { const g = [...new Set((T.ua || ['prof']).map((k) => UA_GROUP[k]))]; const w = g.join(' · '); return `${w}${ro(w)} 먼저 이해합니다`; }
   if (key === 'value') return `${V.sp.length}개 공간 — 공간마다 제품과 솔루션 · 서비스`;
+  if (key === 'spacecv' && D.cross) return `${D.cross.list.length}개 버티컬 — 버티컬마다 건물 한 채, 공간마다 놓이는 제품`;
   return TOCS[key].sub || TOCS[key].goal;
 };
 
@@ -597,9 +694,37 @@ function composeDeck(T, V, G, D) {
   return { foot, deck: [{ o: cover, role: '표지' }, { o: idx.o, role: idx.role }], stages };
 }
 
+/* ---------------- 크로스 버티컬 조합 ---------------- */
+// 실제 제안서의 조합(표본에 없는 조합)의 버티컬 조감도 그림 — 앱이 그 조합으로 그려 올린다(services/cross-vertical.js → registerCrossSite)
+const CROSS_SITES = new Map(); // 조합 키 → 그림 주소
+/** 조합 키의 버티컬 조감도 그림을 알린다 — 그 조합으로 이미 조립해 둔 견본은 버린다(다음에 그림이 든 채로 다시 조립) */
+export function registerCrossSite(key, src) {
+  const k = crossKey(parseCross(key) || []);
+  if (!k || !src || CROSS_SITES.get(k) === src) return;
+  CROSS_SITES.set(k, src);
+  for (const id of Object.keys(SC)) if (id.startsWith('toc_') && id.endsWith('__' + k)) { delete SC[id]; delete FILLS[id]; delete FILL_CUSTOMER[id]; delete STORY[id]; }
+}
+/** 조합 내용 — key: 조합 키('rt_mall-ht_large-md_tertiary') 또는 버티컬 하나(그 버티컬이 대표인 표본 조합, 없으면 첫 표본 — 구성 × 업종을 도는 화면 · 검사용)
+ *  → { key, name(단지 이름), site(버티컬 조감도 그림), sample(표본 id | null), list: [{ vid, V, D }] } · 버티컬이 둘보다 적게 남으면 null */
+function crossContent(key) {
+  const C = CONTENT; if (!C) return null;
+  let ids = parseCross(key);
+  let sample = ids ? CROSS_SAMPLES.find((x) => crossKey(x.verticals) === crossKey(ids)) || null : CROSS_SAMPLES.find((x) => x.verticals[0] === key) || CROSS_SAMPLES[0];
+  if (!ids) ids = sample.verticals;
+  const list = ids.map((vid) => ({ vid, V: C.v[vid], D: stdDeck(vid) })).filter((x) => x.V && x.D && CV_META.v[x.vid]);
+  if (list.length < CROSS.min) return null;
+  const k = crossKey(list.map((x) => x.vid));
+  if (sample && crossKey(sample.verticals) !== k) sample = null;
+  return { key: k, name: sample ? sample.name : '복합단지', sample: sample ? sample.id : null, site: sample ? `${CV_ASSETS}site-${sample.id}.webp` : CROSS_SITES.get(k) || null, list };
+}
+/** 크로스 버티컬 표본 조합 — [{ id, key, name, verticals: [버티컬 id], names: [버티컬 이름] }] (관리자 「전체 파트」가 CV 구성을 이 조합들로 잰다) */
+export function tocCrossSamples() {
+  return CROSS_SAMPLES.map((x) => ({ id: x.id, key: crossKey(x.verticals), name: x.name, verticals: [...x.verticals], names: x.verticals.map((v) => { const D = stdDeck(v); return D ? D.cust : v; }) }));
+}
+
 export const tocScenarioId = (tid, vid) => `toc_${tid}__${vid}`; // 표준 제안서도 조립한다(Spec 이 붙어 업종 표준 제안서와 같은 덱이 아니다)
 // 목차 → Storyboard 단계(색)
-const STAGE_KEY = { overview: 'context', ua: 'context', needs: 'value', space: 'space', value: 'space', sol: 'build', svc: 'build', case: 'proof', why: 'close', pspec: 'build' };
+const STAGE_KEY = { overview: 'context', ua: 'context', needs: 'value', space: 'space', spacecv: 'space', value: 'space', sol: 'build', svc: 'build', case: 'proof', why: 'close', pspec: 'build' };
 /** 조립한 덱 → 시나리오의 흐름 · 채운 값 · 목차 내용 — { flow, fills, parts, names } (목차 단계에는 toc: 목차 키) */
 function flowOfDeck(deck, stages) {
   const flow = []; const fills = []; const parts = {};
@@ -614,12 +739,19 @@ function flowOfDeck(deck, stages) {
 }
 /** 템플릿 × 업종 시나리오 — 조립해 시나리오 레지스트리(SC · FILLS · FILL_CUSTOMER · STORY)에 올린다(표준 제안서도 — 표준 장을 옮기고 끝에 Spec).
  *  콘텐츠(loadTocContent)가 먼저 로드돼 있어야 함 */
-export function ensureTocScenario(tid, vid) {
+export function ensureTocScenario(tid, vid0) {
   const T = TPL[tid]; if (!T) return null;
-  const id = tocScenarioId(tid, vid);
+  // 크로스 버티컬 구성은 조합으로 조립한다 — vid0 가 조합 키면 그 조합, 버티컬 하나면 표본 조합(crossContent).
+  //   그 밖의 구성에 조합 키가 오면 대표 버티컬(첫 id)의 덱이다
+  const X = T.cross ? crossContent(vid0) : null;
+  if (T.cross && !X) return null;
+  const vid = X ? X.list[0].vid : leadVertical(vid0);
+  const id = tocScenarioId(tid, X ? X.key : vid);
   if (SC[id]) return SC[id];
-  const C = CONTENT; const V = C && C.v[vid]; const D = stdDeck(vid);
-  if (!C || !V || !D) return null;
+  const C = CONTENT; const V = C && C.v[vid]; const D0 = stdDeck(vid);
+  if (!C || !V || !D0) return null;
+  // 조합의 덱 — 고객 이름 · AI {업종} · {업종} 은 단지 이름(복합단지)
+  const D = X ? { ...D0, cust: X.name, ai: 'AI ' + X.name, short: X.name, cross: X } : D0;
   const G = C.g[V.g];
   const { deck, stages } = composeDeck(T, V, G, D);
   const { flow, fills, parts, names } = flowOfDeck(deck, stages);
@@ -627,7 +759,7 @@ export function ensureTocScenario(tid, vid) {
   const needs = D.needs.map((n) => n.v);
   const prod = tid === 'prod'; const sub = T.kind === 'subs';
   const s = {
-    ...s0, id, std: false, toc: tid, tocV: vid, req: T.req, strategy: T.strategy, ending: T.ending,
+    ...s0, id, std: false, toc: tid, tocV: X ? X.key : vid, req: T.req, strategy: T.strategy, ending: T.ending,
     title: `${D.cust} · ${deckName(T, V, D)}`, short: names.join(' → '),
     situation: prod ? `${D.cust}에 솔루션 없이 제품을 제안하는 자리입니다. 세 가지 핵심 제안을 먼저 보여 주고, 공간마다 놓일 제품 · Why Samsung · 제품 사양으로 답합니다.`
       : sub ? `${D.cust}에 제품을 일시불 대신 B2B 삼성 AI 구독으로 도입하자고 제안하는 자리입니다. 초기 비용 · 시설 관리 부담을 먼저 짚고, ${V.sub.name}(${V.sub.items.map((x) => x[0]).join(' · ')}) · 케어 · 조건 · 납부 방법으로 답합니다.`
@@ -661,6 +793,18 @@ export function composeSample(spec) {
 export function tocVerticals() {
   const C = CONTENT; if (!C) return [];
   return C.order.map((id) => { const v = C.v[id]; const D = stdDeck(id); return { id, nm: vName(v), full: v.nm, g: v.g, gn: v.gn, cust: D ? D.cust : vName(v), ai: D ? D.ai : '', short: D ? D.short : '', cover: v.cover, seg: v.seg, nSp: v.sp.length, prod: v.pp ? v.pp.nm : '' }; });
+}
+/** 그 구성의 덱을 고르는 '업종' 목록 — 보통 구성은 버티컬 44곳(tocVerticals), 크로스 버티컬 구성은 조합: 표본 조합 + extra(이 제안서의 조합 키 — 표본에 없으면 맨 앞에).
+ *  조합 항목도 버티컬 항목과 같은 모양이다({ id: 조합 키, nm, full, g, gn, cust, ai, short, cover, nSp … }) */
+export function tocDeckChoices(T, extra = null) {
+  const C = CONTENT;
+  if (!T || !T.cross || !C) return tocVerticals();
+  const one = (key, name, ids) => ({ id: key, nm: `${name} — ${ids.map((id) => { const D = stdDeck(id); return D ? D.cust : id; }).join(' · ')}`, full: name, g: 'CV', gn: '크로스 버티컬 조합',
+    cust: name, ai: 'AI ' + name, short: name, cover: C.v[ids[0]].cover, seg: '', nSp: ids.reduce((a, id) => a + C.v[id].sp.length, 0), prod: '' });
+  const out = CROSS_SAMPLES.map((x) => one(crossKey(x.verticals), x.name, x.verticals));
+  const X = parseCross(extra) ? crossContent(extra) : null;
+  if (X && !out.some((o) => o.id === X.key)) out.unshift(one(X.key, X.name, X.list.map((x) => x.vid)));
+  return out;
 }
 /** 당사의 이해 장 모음 — 한 업종의 고객사 분석 · 트렌드 · 경쟁 비교 장 전부 (데이터 타입별로 미리 만든 장) */
 export function tocUaSheets(vid) {

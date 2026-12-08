@@ -2,7 +2,7 @@
 // Canonical app-side knowledge snapshot for the PoC agents → app/data/runtime/kb (only).
 //
 //   node app/scripts/export_agent_data.mjs [--out app/data/runtime/kb] [--allow-count-drift]
-//        [--expect-total 986] [--expect-active 358] [--expect-products <products_db.json counts.total>] [--expect-scenarios 74]
+//        [--expect-total 999] [--expect-active 371] [--expect-products <products_db.json counts.total>] [--expect-scenarios 74]
 //
 // Sources (read-only):
 //   app/data/{catalog.json, images.json, products_db.json, layouts.b64, subscriptions.json(구독 DSS 레지스트리)}
@@ -38,9 +38,10 @@ const OUT = path.resolve(ROOT, arg('out', path.join(RUNTIME, 'kb')));
 const DECLARED_PRODUCTS = (JSON.parse(fs.readFileSync(path.join(DATA, 'products_db.json'), 'utf8')).counts || {}).total;
 if (!Number.isInteger(DECLARED_PRODUCTS)) { console.error('✗ products_db.json counts.total(전체 제품 수의 기준값)이 없습니다.'); process.exit(1); }
 const EXPECT = {
-  // 레이아웃: 691 - 324 unused - 10 duplicate representatives = 357, + 시장 분석 · 사업장 지역 분석 1(2026-12-02) = 358; original HTML stays available.
+  // 레이아웃: 691 - 324 unused - 10 duplicate representatives = 357, + 시장 분석 · 사업장 지역 분석 1(2026-12-02) = 358,
+  //   + 제품 제안 (CV) 9(버티컬 조감도 3 · 버티컬별 제안 6, 2026-12-08) = 367 → 버티컬별 제안을 건물 모양별 15장으로(2026-12-08 2차) = 376 → 실제로 나오는 모양 × 공간 수 10장(3차) = 371; original HTML stays available.
   // 샘플 시나리오: 업종 표준 제안서 44 + 관리자 구성으로 조립한 샘플 30(app/data/sample_scenarios.json) = 74
-  layouts_total: Number(arg('expect-total', 986)), layouts_active: Number(arg('expect-active', 358)),
+  layouts_total: Number(arg('expect-total', 999)), layouts_active: Number(arg('expect-active', 371)),
   products: Number(arg('expect-products', DECLARED_PRODUCTS)), curated_products: 40, scenarios: Number(arg('expect-scenarios', 74)),
 };
 const LAYOUT_KEYS = ['f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample'];

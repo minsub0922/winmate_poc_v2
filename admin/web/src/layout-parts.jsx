@@ -19,6 +19,7 @@ import { partArc, arcStyle, ArcMark } from './part-arc.jsx';
 import { tint } from './part-arc.js';
 import { loadSpecSheets } from './spec-route.js';
 import { loadScenarioSheets } from './scenario-route.js';
+import { loadCrossSheets } from './cross-route.js';
 import { useSector, withSector, fillPreview, SectorSelect, SectorNote, FlowSets } from './ua-industry.jsx';
 import { imageUrl } from './layout-images.jsx';
 import { PartRail } from './part-rail.jsx';
@@ -28,12 +29,14 @@ const pad = n => String(n).padStart(2, '0');
 // 같은 자리에서 칸 수만 다른 장 — 묶음 이름(장 이름에 칸 수가 들어 있어 묶음 이름으로 보인다)
 const FAMILY_NAME = { L_VS_DIV: '간지 · 풀블리드 사진 + 이 장에서 다루는 것', L_VS_BIRD: '조감도 · 공간 범례', L_VS_MAP: '업종 Map · 공간 × 제품', L_VS_SOL: '솔루션별 장 · 기능 · 적용 공간 · 대표 장면',
   L_SUB_PKG: '업종 구독 패키지 상세 · 사진 + 품목',
-  L_TOC_SCN_S: '고객/공간 시나리오 · 공간별 시나리오 — 공간 3곳 · 제품 겹쳐 보기 · 솔루션 · 서비스 기능 on/off', L_TOC_SCN_MAP: '고객/공간 시나리오 · 활용 맵 — 솔루션 · 서비스 × 공간' };
+  L_TOC_SCN_S: '고객/공간 시나리오 · 공간별 시나리오 — 공간 3곳 · 제품 겹쳐 보기 · 솔루션 · 서비스 기능 on/off', L_TOC_SCN_MAP: '고객/공간 시나리오 · 활용 맵 — 솔루션 · 서비스 × 공간',
+  L_TOC_CVBIRD: '제품 제안 (CV) · 버티컬 조감도 — 건물 여러 채를 한 대지에 + 버티컬마다 공간 목록', L_TOC_CVPROP: '제품 제안 (CV) · 버티컬별 제안 — 건물 층별 투시도 + 공간마다 제품 · key message' };
 /** 장의 온전한 이름 — 레이아웃 카탈로그 이름(칸 수만 다른 장은 묶음 이름) */
 const fullName = (slot, meta) => FAMILY_NAME[slot.fam] || (meta[slot.f] && meta[slot.f].name) || slot.f;
 // 짧은 이름 — 카탈로그 이름의 첫 마디로는 뜻이 안 서는 장
 const SHORT = { L_VS_DSS: 'Device · Solution · Service 도식', L_VS_NEEDS: '니즈 · 기술 · 제안',
   L_VS_BIRD: '조감도', L_VS_MAP: '업종 Map', L_VS_SOL: '솔루션별 장', L_SUB_PKG: '업종 구독 패키지', L_TOC_SCN_S: '공간별 시나리오', L_TOC_SCN_MAP: '활용 맵',
+  L_TOC_CVBIRD: '버티컬 조감도', L_TOC_CVPROP: '버티컬별 제안',
   // 파트 이름을 바꾼 뒤(사용자 지시 2026-11-16) 카탈로그 이름의 첫 마디가 옛 파트 이름인 장 — 카드 안에서도 새 이름으로(상세의 온전한 이름은 카탈로그 그대로)
   L_TOC_PSPEC: '제품 스펙', L_VS_CASE: '유관 사례' };
 /** 파트 안 장마다 짧은 이름 — 카탈로그 이름의 첫 마디, 파트 안에서 겹치면 둘째 마디까지(첫 마디가 파트 이름이면 둘째 마디만) */
@@ -313,7 +316,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
     <ol className="lpx-sheets">{p.slots.map((x, i) => [
       // 고른 서비스에 따라 갈래가 나뉘는 파트(서비스 제안) — 갈래의 첫 장 앞에 갈래 머리(이름 · 무엇을 고르면)
       p.branches && x.branch && (i === 0 || p.slots[i - 1].branch !== x.branch) ? <BranchHead key={'b-' + x.branch} b={p.branches.find(b => b.id === x.branch)}/> : null,
-      x.routed ? <RoutedSheets key={x.fam + i} K={K} p={p} slot={x} total={p.slots.length} load={x.sheetsOf === 'spec' ? loadSpecSheets : x.sheetsOf === 'scenario' ? loadScenarioSheets : undefined}/> : <Sheet key={x.fam + i} K={K} p={p} slot={x} meta={meta} total={p.slots.length} pics={plan === undefined ? undefined : plan[i] || null} hover={hover} zoom={zoom}/>,
+      x.routed ? <RoutedSheets key={x.fam + i} K={K} p={p} slot={x} total={p.slots.length} load={x.sheetsOf === 'spec' ? loadSpecSheets : x.sheetsOf === 'scenario' ? loadScenarioSheets : x.sheetsOf === 'cross' ? loadCrossSheets : undefined}/> : <Sheet key={x.fam + i} K={K} p={p} slot={x} meta={meta} total={p.slots.length} pics={plan === undefined ? undefined : plan[i] || null} hover={hover} zoom={zoom}/>,
     ])}</ol>
     {sec && <FlowSets part={p}/>}
     <p className="lpx-tpls"><span>쓰는 구성</span>{p.tpls.map(id => <i key={id}>{tpl(id)}</i>)}</p>

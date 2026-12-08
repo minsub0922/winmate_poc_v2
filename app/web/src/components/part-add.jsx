@@ -13,7 +13,8 @@ import { L } from '../services/catalog.js';
 import { TOCS, loadTocContent, tocContent, tocVerticals } from '../domain/templates/toc_templates.js';
 import { CATALOG_PARTS, partLabel, partKey } from '../domain/templates/part_catalog.js';
 import { PARTS } from '../domain/proposals/parts.js';
-import { addCatalogPart, partSheets, partVertical } from '../services/layout-compose.js';
+import { addCatalogPart, partSheets, partVertical, chosenCross } from '../services/layout-compose.js';
+import { leadVertical } from '../domain/templates/cross_vertical.js';
 import { dssLack, dssFolder } from '../services/dss.js';
 import '../styles/part-add.css';
 
@@ -90,9 +91,12 @@ export function PartAddPopup({ p, at = null, onClose, onMatch }) {
   const [lackAt, setLackAt] = useState(null); // DSS 가 없어 고를 수 없는 파트의 '추가'를 눌렀을 때
   const [adding, setAdding] = useState(null);
   const vid = ready ? partVertical(p) : null;
-  const v = vid ? tocVerticals().find((x) => x.id === vid) : null;
+  const v = vid ? tocVerticals().find((x) => x.id === leadVertical(vid)) : null; // 크로스 버티컬이면 대표 버티컬
   const short = v ? v.short : null;
   const have = new Set(p.parts.map(partKey).filter(Boolean));
+  // 크로스 버티컬 파트(제품 제안 (CV))는 크로스 버티컬 제안서에서만, 제품 제안은 그 밖의 제안서에서만 고른다 — 이미 넣은 파트는 그대로 보인다
+  const cross = ready ? !!chosenCross(p) : false;
+  const parts = CATALOG_PARTS.filter((k) => have.has(k) || (TOCS[k] && TOCS[k].cross ? cross : !(cross && k === 'space')));
   const add = async (k) => {
     if (adding || have.has(k)) return;
     if (dssLack(p, k)) { setLackAt(k); return; }
@@ -106,10 +110,10 @@ export function PartAddPopup({ p, at = null, onClose, onMatch }) {
   };
   return (
     <Modal size="wide part-add" bodyClass="mbody pa-body" title="목차 추가" sub={v ? v.nm : undefined} onClose={() => onClose()}
-      footer={<><span className="pa-count num">{CATALOG_PARTS.length}개 파트</span><span className="sp" /><button className="btn" onClick={() => onClose()}>닫기</button></>}>
+      footer={<><span className="pa-count num">{parts.length}개 파트</span><span className="sp" /><button className="btn" onClick={() => onClose()}>닫기</button></>}>
       {err ? <p className="lyt-err" role="alert"><Icon name="alert" size={14} />{err}</p> : (
         <ul className={'pa-list' + (open ? ' has-open' : '')} aria-label="추가할 수 있는 목차">
-          {CATALOG_PARTS.map((k) => {
+          {parts.map((k) => {
             const T = TOCS[k]; if (!T) return null;
             const name = partLabel(k, short);
             const added = have.has(k);

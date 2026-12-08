@@ -231,9 +231,10 @@ test('요구사항에 따라 파트를 더하지 않는다 — 구독은 서비�
   // 2026-12-01: 구성은 관리자가 정한 파트 그대로다. 구독 요구가 있어도 조립기가 '구독 솔루션' 파트를 끼워 넣지 않는다(그 파트는 관리자 파트가 아니었다)
   for (const gone of ['ADDONS', 'withAddons', 'addonsForRequirement', 'ensureTocScenarioFor']) assert.equal(M[gone], undefined, gone);
   for (const t of M.TOC_TEMPLATES) {
-    const s = M.ensureTocScenario(t.id, 'ht_large'); assert.equal(s.id, `toc_${t.id}__ht_large`);
+    // 크로스 버티컬 구성(기본 제안 (CV))은 버티컬 하나가 아니라 조합으로 조립된다 — 버티컬 하나를 주면 표본 조합의 덱
+    const s = M.ensureTocScenario(t.id, 'ht_large'); if (t.cross) assert.match(s.id, new RegExp(`^toc_${t.id}__[a-z_]+(-[a-z_]+)+$`)); else assert.equal(s.id, `toc_${t.id}__ht_large`);
     assert.deepEqual(s.flow.slice(1).map((g) => g.toc), t.tocs, t.id + ' 구성 그대로');
     assert.equal(s.flow.some((g) => g.slides.some((x) => /^L_SUB_/.test(x.f))), t.tocs.includes('svc'), t.id + ' 구독 장은 서비스 제안이 있는 구성에만');
   }
-  assert.deepEqual(M.TOC_TEMPLATES.filter((t) => t.tocs.includes('svc')).map((t) => t.id), ['basic', 'subs']);
+  assert.deepEqual(M.TOC_TEMPLATES.filter((t) => t.tocs.includes('svc')).map((t) => t.id), ['basic', 'basiccv', 'subs']);
 });

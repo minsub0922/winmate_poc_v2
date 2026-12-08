@@ -76,7 +76,7 @@ test('조립한 샘플 — 구성(toc)은 관리자 구성 또는 그 구성에�
   }
   // 요구 유형이 정해진 구성으로 짠 샘플이 있다 — 시장 분석(MI)이 없는 구성(제품 제안서 · 구축형)은 고객 이야기를 실을 자리가 없어 샘플에 쓰지 않는다
   for (const t of M.TOC_TEMPLATES.filter((x) => x.req !== 'std')) assert.ok(made.some((s) => String(s.toc).split('~')[0] === t.id) || ['prod', 'build'].includes(t.id), t.id + ' 구성으로 짠 샘플');
-  assert.deepEqual(PARTS, ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'svc', 'case', 'why', 'pspec']);
+  assert.deepEqual(PARTS, ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'svc', 'case', 'why', 'pspec']); // spacecv: 크로스 버티컬의 제품 제안 (CV), 2026-12-08
   for (const t of M.TOC_TEMPLATES) for (const id of t.related) assert.ok(M.SC[id], `${t.id} 연결 샘플 ${id}`);
   // 연결 샘플 = 그 구성으로 조립한 샘플 — 구성 상세의 샘플 목록이 실제 샘플과 어긋나지 않게: 그 구성 그대로 조립한 샘플은 모두 연결돼 있고,
   //   연결된 샘플은 모두 그 구성(또는 그 구성에서 고르지 않은 서비스 갈래만 뺀 것)으로 조립한 것이다

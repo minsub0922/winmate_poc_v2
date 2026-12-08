@@ -20,7 +20,10 @@ const rail = await d.locator('.lpr-item').evaluateAll(e => e.map(x => x.dataset.
 assert.deepEqual(rail, cards); console.log('rail', rail.length, 'items', (await d.locator('.lpr-name').allTextContents()).join(' | '));
 await page.waitForTimeout(800); await page.screenshot({ path: out + '/rail-top.png' });
 for (const i of [rail.length - 3, 2]) {
-  const key = rail[i]; await d.locator(`.lpr-item[data-part="${key}"]`).click(); await page.waitForTimeout(1300);
+  const key = rail[i]; await d.locator(`.lpr-item[data-part="${key}"]`).click();
+  // 부드럽게 굴러 가는 시간은 거리에 따라 다르다(파트가 늘면 길어진다) — 멈출 때까지 기다린다
+  for (let last = -1, same = 0; same < 3;) { await page.waitForTimeout(200); const top = await page.evaluate(() => document.querySelector('.modal-body').scrollTop); same = top === last ? same + 1 : 0; last = top; }
+  await page.waitForTimeout(300);
   const g = await page.evaluate(k => { const c=document.querySelector(`.lpx-card[data-part="${k}"]`).getBoundingClientRect(); const b=document.querySelector('.lpx-bar').getBoundingClientRect(); const rl=document.querySelector('.lpr').getBoundingClientRect(); return { gap: Math.round(c.top - b.bottom), on: document.querySelector('.lpr-item.on')?.dataset.part, railTop: Math.round(rl.top - b.bottom) }; }, key);
   console.log(key, g); assert.equal(g.on, key); assert.ok(g.gap >= 0 && g.gap <= 20, 'card head just under the bar');
   await page.screenshot({ path: out + `/rail-${i}.png` });

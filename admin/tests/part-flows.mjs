@@ -82,11 +82,11 @@ test('목록 1 — 목차 템플릿의 파트 10개가 그대로 목록 · 목�
   const gone = ['summary', 'pilot', 'rfp', 'spec', 'bom', 'vp', 'vpd', 'pcase', 'tech', 'cost', 'subs', 'subpkg', 'subcare', 'subterm', 'subone', 'subsol', 'subx', 'effect', 'plan'];
   for (const k of gone) { assert.equal(M.toc.TOCS[k], undefined, k); assert.equal(Q[k], undefined, k); assert.equal(P[k], undefined, k); }
   assert.deepEqual(M.PART_CATALOG.hidden, []); assert.deepEqual(C.hidden, []);
-  assert.deepEqual(C.parts.map(p => p.key), ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'svc', 'case', 'why', 'pspec']);
+  assert.deepEqual(C.parts.map(p => p.key), ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'svc', 'case', 'why', 'pspec']); // spacecv: 크로스 버티컬의 제품 제안 (CV), 2026-12-08
   assert.deepEqual(C.parts.map(p => p.key), Object.keys(M.toc.TOCS), '목록 = 목차 템플릿의 파트 전부');
   assert.deepEqual(C.parts.map(p => p.toc), flows.map(p => p.key));
   for (const t of M.toc.TOC_TEMPLATES) for (const k of t.tocs) assert.ok(Q[k], `${t.id} uses ${k}`);
-  assert.equal(M.catalogSize(M.toc), 10);
+  assert.equal(M.catalogSize(M.toc), 11);
 });
 
 test('목록 7 — 시장 분석(MI, 2026-12-02): 정해진 흐름 없이 골라 쓰는 파트(sector) · 잰 장은 구성이 고른 MI 장 · 칸 수만 다른 장을 묶는 정의는 없다', () => {
@@ -130,7 +130,7 @@ test('목록 4 — 서비스 제안(2026-11-17): 고른 서비스에 따라 갈�
   const s = Q.svc;
   for (const k of ['subs', 'subpkg', 'subcare', 'subterm', 'subx', 'subscription']) assert.equal(Q[k], undefined, k);
   assert.equal(s.toc, 'svc'); assert.equal(s.title, '서비스 제안'); assert.equal(s.kind, 'branch');
-  assert.deepEqual(s.tpls, ['basic', 'subs']); // 기본 제안 · 구독 제안서(상세 제안은 서비스 제안 대신 고객/공간 시나리오)
+  assert.deepEqual(s.tpls, ['basic', 'basiccv', 'subs']); // 기본 제안 · 기본 제안 (CV) · 구독 제안서(상세 제안은 서비스 제안 대신 고객/공간 시나리오)
   assert.deepEqual(s.slots.map(x => x.fam), ['L_VS_DIV', 'L_TOC_SVC_SAC', 'L_TOC_SVC_MOBILE', 'L_SUB_PAIN', 'L_SUB_VALUE3', 'L_SUB_COMPARE', 'L_SUB_PKG', 'L_SUB_CARE4', 'L_SUB_BLUEPASS', 'L_SUB_TERMS', 'L_SUB_PAY3']);
   assert.deepEqual(s.slots.slice(1).map(x => x.role), ['삼성케어플러스 SAC', '삼성케어플러스 비즈니스', '고민', '효과', '비교', '제품 묶음', '케어 1', '케어 2', '구독 조건', '결제']);
   assert.deepEqual(s.slots.map(x => x.branch), [null, 'sac', 'mobile', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub', 'sub']);
@@ -326,4 +326,24 @@ test('목록 — Spec: 간지 → Spec × 제품 수(장 수 제한 없음) · �
   assert.deepEqual(s.route.rows.map(r => [r.n, r.label, r.pers]), [['1–12', '1열', [12]], ['13–24', '2열', [24]], ['25–36', '2열 · 촘촘하게', [36]]]);
   assert.match(s.route.more, /36줄을 넘으면/);
   assert.equal(P.pspec.kind, 'flow'); // 잰 값(지금 덱)은 숫자 3 + 사양 8줄 한 장
+});
+
+test('목록 — 제품 제안 (CV)(사용자 지시 2026-12-08): 크로스 버티컬 구성의 제품 제안 자리 · 간지 → 버티컬 조감도(버티컬 2–4곳) → 버티컬별 제안(층별 투시도마다 · 그림 모양 × 공간 수)', () => {
+  const q = Q.spacecv;
+  assert.equal(q.title, '제품 제안 (CV)'); assert.equal(q.toc, 'spacecv'); assert.equal(q.type, Q.space.type, '유형(아이콘)은 제품 제안과 같다');
+  assert.deepEqual(q.tpls, ['basiccv']); assert.equal(q.kind, 'repeat'); assert.equal(q.cross, true);
+  // 잰 값 — 크로스 버티컬 구성은 버티컬 하나가 아니라 표본 조합(복합단지 · 복합 빌딩 · 복합 개발 지구)으로 잰다
+  assert.equal(P.spacecv.decks, M.toc.tocCrossSamples().length);
+  assert.deepEqual(q.slots.map(x => x.fam), ['L_VS_DIV', 'L_TOC_CVBIRD', 'L_TOC_CVPROP']);
+  const [, bird, each] = q.slots;
+  assert.deepEqual(bird.variants.map(v => v.f), ['L_TOC_CVBIRD_2', 'L_TOC_CVBIRD_3', 'L_TOC_CVBIRD_4']); assert.deepEqual(bird.n, { min: 1, max: 1 });
+  // 그림 모양(세로형 · 정사각형 · 가로형 — 2차 지시) × 그 그림에 그려진 공간 수 — 버티컬 자료에 실제로 나오는 조합만(3차 지시: 그림의 공간은 모두 소개)
+  assert.deepEqual(each.variants.map(v => v.f), ['T4', 'T5', 'S3', 'S4', 'S5', 'S6', 'W2', 'W3', 'W4', 'W5'].map(c => 'L_TOC_CVPROP_' + c));
+  assert.deepEqual(each.variants.slice(0, 2).map(v => v.badge), ['세로형 · 4곳', '세로형 · 5곳']); assert.equal(each.variants[9].badge, '가로형 · 5곳'); assert.equal(each.by, '그림 모양 · 그 그림의 공간 수');
+  assert.equal(each.times, '버티컬 수'); assert.equal(each.n.max, null);
+  for (const x of [bird, each]) { assert.equal(x.routed, true); assert.equal(x.sheetsOf, 'cross'); assert.ok(x.variants.every(v => v.live), '실제 덱이 쓰는 시트'); assert.ok(x.variants.every(v => x.route.rows.some(r => r.pers.includes(v.per))), '시트마다 표의 그 줄이 켜진다'); }
+  assert.ok(q.slots.every(x => !x.fixed), '내용 고정이 아니다 — 고객이 고른 제품과 key message 가 들어간다');
+  assert.equal(q.routed, undefined, "'실제 덱 반영 전' 표식이 붙지 않는다");
+  // 크로스 버티컬 구성의 다른 파트는 대표 버티컬의 장 그대로 — 그 파트의 흐름 종류는 달라지지 않는다
+  assert.equal(Q.needs.kind, 'flow'); assert.equal(Q.overview.kind, 'industry');
 });

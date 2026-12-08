@@ -30,15 +30,17 @@ const FAMILY = {
   svc: /^L_(TOC_SVC_(SAC|MOBILE)|SUB_(PAIN|VALUE3|COMPARE|PKG[34]|CARE4|BLUEPASS|TERMS|PAY3))$/, // 서비스 제안 — 삼성케어플러스 + 구독 갈래(2026-11-17)
   pspec: /^L_TOC_PSPEC$/,
 };
-// 조립하는 구성 — 표준 제안서 빼고 모두
-const composed = () => M.TOC_TEMPLATES.filter((t) => t.id !== 'std');
+// 조립하는 구성 — 표준 제안서 빼고 모두. 크로스 버티컬 구성(기본 제안 (CV))은 버티컬 하나가 아니라 조합으로 조립된다 — 따로 본다(app/tests/cross-vertical.mjs)
+const composed = () => M.TOC_TEMPLATES.filter((t) => t.id !== 'std' && !t.cross);
 // 전체 파트(관리자 「전체 파트 확인하기」) — 목차 템플릿에는 이 파트만 있고, 구성은 이 파트만 쓴다
 //   (사용자 지시 2026-11-16 · 2026-12-01 "모든 파트는 앞으로 admin 에서 관리 · 관리되고 있지 않은 파트는 다 삭제")
-const LIST_PARTS = ['overview', 'ua', 'needs', 'space', 'value', 'sol', 'svc', 'case', 'why', 'pspec'];
+//   2026-12-08: 크로스 버티컬의 제품 제안 (CV)(spacecv) 한 파트를 더했다(사용자 지시 "admin 에 제품 제안(CV) 파트를 새로 만들어")
+const LIST_PARTS = ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'svc', 'case', 'why', 'pspec'];
 
-test('구성 10종 — 전체 파트 10개만 · 모든 구성의 끝은 Spec(고정) · 표준 제안서도 표준 장을 옮겨 조립', () => {
+test('구성 11종 — 전체 파트 11개만 · 모든 구성의 끝은 Spec(고정) · 표준 제안서도 표준 장을 옮겨 조립', () => {
   assert.deepEqual(Object.keys(M.TOCS), LIST_PARTS, '목차 템플릿의 파트 = 관리자 전체 파트');
-  assert.deepEqual(M.TOC_TEMPLATES.map((t) => t.id), ['basic', 'detail', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
+  assert.deepEqual(M.TOC_TEMPLATES.map((t) => t.id), ['basic', 'detail', 'basiccv', 'std', 'stdx', 'space', 'spacex', 'pain', 'build', 'prod', 'subs']);
+  assert.deepEqual(M.TOC_TEMPLATES.filter((t) => t.cross).map((t) => t.id), ['basiccv'], '크로스 버티컬 구성은 기본 제안 (CV) 하나');
   // 기본 제안 · 상세 제안 (사용자 지시 2026-11-16)
   // 2026-11-17: 구독 상품 제안은 서비스 제안의 갈래 · 상세 제안은 제품 · 솔루션 · 서비스 제안 대신 고객/공간 시나리오
   assert.deepEqual(M.TPL.basic.tocs, ['overview', 'needs', 'space', 'sol', 'svc', 'case', 'pspec']);
@@ -229,7 +231,7 @@ test('고객/공간 시나리오: 표준 조감도 → 활용 맵(공간 수 시
 test('같은 목차 이름은 어느 템플릿에서든 같은 장', () => {
   for (const v of ['ht_large', 'fb_qsr', 'sv_laundry']) {
     const seen = {};
-    for (const t of M.TOC_TEMPLATES) {
+    for (const t of composed().concat(M.TPL.std)) {
       const s = M.ensureTocScenario(t.id, v);
       s.flow.filter((g) => g.key !== 'open').forEach((g) => {
         const name = g.name.replace(/^(목차 · )?\d{2}\s+/, '');
@@ -333,7 +335,7 @@ test('서비스 제안 — 갈래: 삼성케어플러스 SAC · 비즈니스(내
   assert.equal(M.TOCS.svc.name, '서비스'); assert.equal(M.TOCS.svc.type, 'solution');
   assert.deepEqual(M.SVC_BRANCHES, ['sac', 'mobile', 'sub']);
   assert.equal(M.TPL.basic.tocs.indexOf('svc'), M.TPL.basic.tocs.indexOf('sol') + 1, '솔루션 제안 다음');
-  assert.deepEqual(M.TOC_TEMPLATES.filter((t) => t.tocs.includes('svc')).map((t) => t.id), ['basic', 'subs'], '서비스 제안이 든 구성');
+  assert.deepEqual(M.TOC_TEMPLATES.filter((t) => t.tocs.includes('svc')).map((t) => t.id), ['basic', 'basiccv', 'subs'], '서비스 제안이 든 구성');
   const body = (s, g0) => { const F = M.FILLS[s.id]; let k = 0; for (const g of s.flow) { if (g === g0) return g.slides.map((x, j) => ({ f: x.f, o: F[k + j] })); k += g.slides.length; } return null; };
   let first = null;
   const SUBF = ['L_SUB_PAIN', 'L_SUB_VALUE3', 'L_SUB_COMPARE', /^L_SUB_PKG[34]$/, 'L_SUB_CARE4', 'L_SUB_BLUEPASS', 'L_SUB_TERMS', 'L_SUB_PAY3'];
