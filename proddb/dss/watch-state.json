@@ -664,7 +664,8 @@
    "status": 200,
    "final": "https://www.samsung.com/us/business/solutions/samsung-dex/",
    "title": "Samsung DeX Mobile Desktop | DeX Cables & Adapters | Samsung Business | Samsung Business US",
-   "hash": "f62ab5327d99adcd512dfb7b4d2c0ecad48abd932bef206815cff7a55a902207"
+   "hash": "f62ab5327d99adcd512dfb7b4d2c0ecad48abd932bef206815cff7a55a902207",
+   "volatile": true
   },
   "https://www.samsungknox.com/about-knox": {
    "status": 200,
