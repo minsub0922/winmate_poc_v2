@@ -61,9 +61,12 @@ try {
     await sheet.frameLocator('iframe').getByText('병원에 필요한 AI', { exact: false }).waitFor({ timeout: 5000 });
     assert.equal(await sheet.getAttribute('data-layout'), 'L_VS_DSS_MD');
     const text = await frameText();
-    for (const w of ['병원 안내 · 업무 솔루션', '삼성헬스', 'DEVICE', 'SOLUTION', 'SERVICE', 'SAMSUNG AI 비즈니스']) assert.ok(text.includes(w), w + ' — ' + text);
-    // 솔루션 이름 앞에는 아이콘(솔루션 수만큼), 가운데 도식의 그림 다섯(궤도 · AI 표식 · Device · Solution · Service)
-    assert.equal(await sheet.frameLocator('iframe').locator('svg').count(), 5 + 5);
+    for (const w of ['병원 안내 · 업무 솔루션', '삼성헬스', 'Device', 'Solution', 'Service', '업종 맞춤 컨설팅']) assert.ok(text.includes(w), w + ' — ' + text);
+    // 2026-12-10 디자인: 영역 이름(DEVICE · SOLUTION · SERVICE) · 가운데 핵(SAMSUNG AI 비즈니스) 없음 — 가운데는 Device · Solution · Service 세 원만
+    for (const w of ['DEVICE', 'SOLUTION', 'SERVICE', 'AI 비즈니스']) assert.ok(!text.includes(w), w + ' — ' + text);
+    // 솔루션 이름 앞에는 아이콘(솔루션 수만큼) + 가운데 점선 궤도 하나, 서비스마다 사람 상체 그림(그림 칸이 아니다)
+    assert.equal(await sheet.frameLocator('iframe').locator('svg').count(), 5 + 1);
+    assert.equal(await sheet.frameLocator('iframe').locator('img:not([data-img] img)').count(), 3);
     assert.doesNotMatch(text, /외식 매장|갤럭시 탭 POS/);
     assert.equal(await cuts(), 6);
     const loaded = await sheet.frameLocator('iframe').locator('[data-img] img').evaluateAll(els => els.every(e => e.complete && e.naturalWidth > 0 && e.src.startsWith('data:image/webp')));

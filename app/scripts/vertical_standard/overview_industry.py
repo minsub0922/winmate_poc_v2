@@ -9,14 +9,18 @@ Overview 는 업종마다 쓰는 제품 · 솔루션이 크게 다르다. 그래
            솔루션   = 과반이 쓰는 솔루션(서비스 svc_* 제외), 공간 수가 많은 순, 2–8개
            서비스   = 업종 맞춤 컨설팅 · 공조 케어(과반이 에어컨 케어 서비스를 쓰면) 또는 설치 · 시공 · 보증 연장(과반이 삼성케어플러스를 쓰면) 또는 B2B A/S
            과반에 드는 것이 모자라면(세부 업종끼리 많이 다른 묶음) 순위대로 채운다.
-  레이아웃  L_VS_DSS 와 같은 계열 — 왼쪽 DEVICE · 가운데 삼성 AI 비즈니스 도식 · 오른쪽 SOLUTION · 아래 SERVICE.
-           가운데 도식: 삼성 AI 비즈니스(가운데 원)를 Device · Solution · Service 가 궤도에서 둘러싸고 저마다 자기 영역(왼쪽 · 오른쪽 · 아래)으로 이어진다.
+  레이아웃  L_VS_DSS 와 같은 계열 — 왼쪽 디바이스 · 가운데 Device · Solution · Service · 오른쪽 솔루션 · 아래 서비스(2026-12-10 디자인).
+           영역 이름(DEVICE · SOLUTION · SERVICE)은 쓰지 않는다 — 가운데 세 원이 곧 세 영역의 이름이다. 세 영역 바탕색은 같다(AREA_BG).
+           가운데: Device · Solution · Service 세 원만(가운데 핵 · 아이콘 없음)을 정삼각형으로 점선 궤도 위에 놓고(Device 왼쪽 위 ·
+           Solution 오른쪽 위 · Service 아래), 저마다 자기 영역(왼쪽 · 오른쪽 · 아래)으로 이어진다.
            솔루션 이름 앞에는 그 솔루션을 가장 잘 보여 주는 아이콘을 둔다(SOL_ICON) — 구분 점은 쓰지 않는다.
-           항목이 5개까지면 한 줄씩(칸 높이가 늘어난다), 6–8개면 두 줄 격자(패널이 넓어지고 가운데 도식이 줄어든다).
+           서비스는 서비스마다 그 일을 바로 보여 주는 배경 없는 사람 상체 컷(SERVICE_PEOPLE — 서비스 이름과 1:1, 미리 만들어 둔 그림.
+           AI 가 고르거나 만드는 칸이 아니다) + 이름. 이 장에서 AI 가 채우는 것은 없다 — 업종 묶음마다 다를 뿐이다.
+           항목이 5개까지면 한 줄씩(칸 높이가 늘어난다), 6–8개면 두 줄 격자(패널이 넓어지고 가운데가 줄어든다).
 
 지금은 관리자 「레이아웃 구성 관리」의 '전체 파트 확인하기' 팝업만 이 파일을 읽는다(admin/web/src/overview-industry.jsx — 화면 번들에 함께 실린다).
 실제 덱의 Overview 장은 아직 L_VS_DSS 를 세부 업종마다 채운다(실제 덱 반영 전).
-제품 컷은 파일 안에 작게(긴 변 240px) 담는다 — 장의 img 는 '@imgN@' 표식, images 가 표식 → 그림, sources 가 표식 → 원래 주소.
+제품 컷은 파일 안에 작게(긴 변 240px), 서비스 사람 컷은 긴 변 320px 로 담는다 — 장의 img 는 '@imgN@' 표식, images 가 표식 → 그림, sources 가 표식 → 원래 주소.
 
   python app/scripts/vertical_standard/overview_industry.py          # admin/web/src/overview-sheets.json 을 다시 쓴다
   python app/scripts/vertical_standard/overview_industry.py --check  # 다시 만든 값과 파일이 같은지만 본다(다르면 종료 코드 1 · 그림 바이트는 견주지 않는다)
@@ -40,7 +44,15 @@ PLACE = {'FB': '외식 매장', 'RT': '리테일 매장', 'SV': '생활 서비�
          'MF': '제조 · 물류 현장', 'FN': '금융 공간', 'OE': '통신 매장', 'RG': '종교 시설', 'MB': '방송 스튜디오'}
 DEVICES, SOLUTIONS = (3, 8), (2, 8)  # (적어도, 많아도)
 ONE_COLUMN = 5                       # 여기까지는 한 줄씩, 넘으면 두 줄 격자
-TOP, AREA, GAP = 202, 354, 6         # 패널 안 항목 영역(위 · 높이) · 칸 사이
+PANEL_TOP, PANEL_BOT = 156, 472      # 디바이스 · 솔루션 패널(위 · 아래)
+SVC_TOP, SVC_BOT = 488, 648          # 서비스 영역(사람 상체 + 이름)
+GAP = 6                              # 패널 안 칸 사이
+AREA_BG = '#f3f5f9'                  # 세 영역(디바이스 · 솔루션 · 서비스)의 같은 바탕
+DISC_BG, NODE_RING, LINE = '#eef1fb', '#dde3f4', '#c5cde6'   # 가운데 바탕 원 · 세 원의 고리 · 이음선
+# 서비스 → 사람 상체 컷(배경 없음). 서비스 이름과 1:1 — content() 가 낼 수 있는 서비스는 전부 여기에 있어야 한다(build 가 확인한다)
+PEOPLE = 'app/scripts/vertical_standard/service_people/'
+SERVICE_PEOPLE = {'업종 맞춤 컨설팅': 'consult.png', '공조 케어 · 전문 세척': 'aircare.png', '전문 설치 · 시공': 'install.png',
+                  '업무 기기 보증 연장': 'warranty.png', 'B2B 전문 A/S': 'repair.png'}
 
 
 def load():
@@ -134,8 +146,9 @@ def cells(n, x, w):
     """항목 n 개의 칸 [(x, y, w, h)] — 5개까지 한 줄씩, 6–8개는 두 줄 격자(홀수면 마지막 칸이 두 칸 너비). 칸은 패널 높이를 나눠 채운다(적을수록 높다)."""
     cols = 1 if n <= ONE_COLUMN else 2
     rows = math.ceil(n / cols)
-    h = (AREA - GAP * (rows - 1)) // rows
-    top = TOP + (AREA - (h * rows + GAP * (rows - 1))) // 2
+    top, area = PANEL_TOP + 12, PANEL_BOT - PANEL_TOP - 24
+    h = (area - GAP * (rows - 1)) // rows
+    top += (area - (h * rows + GAP * (rows - 1))) // 2
     cw = (w - 24 - 8 * (cols - 1)) // cols
     out = []
     for k in range(n):
@@ -156,7 +169,8 @@ def picture(src):
     """제품 컷 → 작은 webp data URI (묶음 주소 …json#k 또는 파일 주소)"""
     if '.json#' in src: im = prod._img(src)
     else: im = Image.open(next(p for p in (prod.STATIC + src, ROOT + '/' + src) if os.path.exists(p)))
-    im = im.convert('RGBA'); im.thumbnail((240, 240), Image.LANCZOS)
+    side = 320 if src.startswith(PEOPLE) else 240                       # 서비스 사람 컷은 조금 크게(칸 높이 130px 안팎)
+    im = im.convert('RGBA'); im.thumbnail((side, side), Image.LANCZOS)
     out = io.BytesIO(); im.save(out, 'WEBP', quality=84, method=6)
     return 'data:image/webp;base64,' + base64.b64encode(out.getvalue()).decode()
 
@@ -168,42 +182,28 @@ def cut(b, x, y, w, h, src, name, fit):
           f'data-slot="Photo" data-img="{i}" data-kind="cut" data-hint="{esc(name)}"><img src="{token(src)}" alt="{esc(name)}" style="display: block; width: 100%; height: 100%; object-fit: {fit}; object-position: 50% 50%;"></div>')
 
 
-def hub(b, cx, cy, left, right, bottom, small=False):
-    """가운데 도식 — 삼성 AI 비즈니스(가운데 원)를 Device · Solution · Service 가 궤도에서 둘러싸고, 저마다 자기 영역으로 이어진다:
-    Device → 왼쪽 DEVICE 패널(left), Solution → 오른쪽 SOLUTION 패널(right), Service → 아래 SERVICE 띠(bottom). small: 두 패널이 다 넓어 사이가 좁을 때."""
-    ro, rn, rc = (108, 31, 62) if small else (132, 38, 80)   # 궤도 · 마디 · 가운데 원의 반지름
-    rh = ro + rn + (6 if small else 12)                       # 바탕 원
-    disc = lambda r, style: b.box(cx - r, cy - r, 2 * r, 2 * r, f'border-radius: 50%; {style}')
-    line = '#c5cde6'
-    # 바탕 — 가운데가 밝은 옅은 파랑
-    disc(rh, 'background: radial-gradient(circle, #ffffff 0%, #f3f5fd 52%, #e6ebfb 100%);')
-    # 이음선 — 마디에서 자기 영역까지(마디가 안쪽 끝을 덮는다), 영역 쪽 끝에 점
-    b.box(left, cy - 1, cx - ro - left, 2, f'background: {line};')
-    b.box(cx + ro, cy - 1, right - (cx + ro), 2, f'background: {line};')
-    b.box(cx - 1, cy + ro, 2, bottom - (cy + ro), f'background: {line};')
-    for x, y in [(left, cy), (right, cy)]:
+def trio(b, cx, cy, left, right, bottom, rd):
+    """가운데 — Device · Solution · Service 세 원만(가운데 핵 · 아이콘 없음). 정삼각형(Device 왼쪽 위 · Solution 오른쪽 위 · Service 아래)으로
+    점선 궤도 위에 놓고 저마다 자기 영역으로 선이 이어진다: Device → 왼쪽 패널(left), Solution → 오른쪽 패널(right), Service → 아래 서비스 영역(bottom).
+    rd: 바탕 원 반지름 — 두 패널이 다 넓어 사이가 좁으면 줄고, 세 원도 같은 비율로 준다."""
+    k = rd / 158
+    rn, ro, ring = round(56 * k), round(92 * k), 6               # 원 · 궤도 반지름 · 고리 두께
+    (dx, dy), (sx, sy), (vx, vy) = [(round(cx + ro * ax), round(cy + ro * ay)) for ax, ay in ((-0.866, -0.5), (0.866, -0.5), (0, 1))]
+    b.box(cx - rd, cy - rd, 2 * rd, 2 * rd, f'border-radius: 50%; background: {DISC_BG};')
+    # 이음선 — 원(고리 바깥)에서 자기 영역까지, 영역 쪽 끝에 점
+    b.box(left, dy - 1, dx - rn - ring - left, 2, f'background: {LINE};')
+    b.box(sx + rn + ring, sy - 1, right - (sx + rn + ring), 2, f'background: {LINE};')
+    b.box(vx - 1, vy + rn + ring, 2, bottom - (vy + rn + ring), f'background: {LINE};')
+    for x, y in ((left, dy), (right, sy), (vx, bottom)):
         b.box(x - 4, y - 4, 8, 8, f'border-radius: 50%; background: {BLUE};')
-    b.box(cx - 4, bottom - 4, 8, 8, f'border-radius: 50%; background: {LB};')
-    # 궤도 — 점선 원 하나와 가운데 원을 감싸는 옅은 띠
-    b.raw(f'<svg width="{2 * rh}" height="{2 * rh}" viewBox="{-rh} {-rh} {2 * rh} {2 * rh}" style="position: absolute; left: {cx - rh}px; top: {cy - rh}px; pointer-events: none;">'
+    # 점선 궤도 — 세 원의 가운데를 지난다
+    b.raw(f'<svg width="{2 * ro + 4}" height="{2 * ro + 4}" viewBox="{-ro - 2} {-ro - 2} {2 * ro + 4} {2 * ro + 4}" style="position: absolute; left: {cx - ro - 2}px; top: {cy - ro - 2}px; pointer-events: none;">'
           f'<circle r="{ro}" fill="none" stroke="#9fb0ea" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 8"></circle></svg>')
-    disc(rc + (8 if small else 11), 'background: rgba(20,40,160,.10);')
-    # 가운데 원 — 삼성 AI 비즈니스
-    disc(rc, 'background: linear-gradient(150deg, #2f51e0 0%, #1428a0 54%, #0b1a74 100%);')
-    b.text('fineprint' if small else 'utility', cx - rc, cy - (21 if small else 27), 2 * rc, 'SAMSUNG',
-           f'font-family: {MAN}; font-weight: 800; letter-spacing: .22em; text-indent: .22em; color: {LB}; text-align: center; white-space: nowrap;', h=14 if small else 16, label=True)
-    b.text('dense' if small else 'heading', cx - rc, cy - (5 if small else 7), 2 * rc, 'AI 비즈니스', 'font-weight: 800; color: #ffffff; text-align: center; white-space: nowrap;', h=22 if small else 26, label=True)
-    # 궤도 위 AI 표식(12시) — 작은 흰 원에 별
-    ra = 13 if small else 15
-    b.box(cx - ra, cy - ro - ra, 2 * ra, 2 * ra, 'border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center;',
-          f'<svg width="{ra + 3}" height="{ra + 3}" viewBox="0 0 24 24" fill="{BLUE}" style="flex-shrink: 0"><path d="{SPARK}"></path></svg>')
-    # 마디 — 흰 원(옅은 테두리 띠) 안에 아이콘 + 이름
-    for label, name, (dx, dy) in [('Device', 'monitor', (-ro, 0)), ('Solution', 'layers', (ro, 0)), ('Service', 'wrench', (0, ro))]:
-        nx, ny = cx + dx, cy + dy
-        b.box(nx - rn - 5, ny - rn - 5, 2 * rn + 10, 2 * rn + 10, 'border-radius: 50%; background: rgba(20,40,160,.10);')
-        size = 20 if small else 24
-        b.box(nx - rn, ny - rn, 2 * rn, 2 * rn, f'border-radius: 50%; background: #ffffff; display: flex; justify-content: center; padding-top: {9 if small else 12}px;', svg(name, BLUE, size))
-        b.text('fineprint' if small else 'utility', nx - rn, ny + (4 if small else 6), 2 * rn, label, f'font-family: {MAN}; font-weight: 800; color: {INK}; text-align: center; white-space: nowrap;', h=14 if small else 16, label=True)
+    # 세 원 — 삼성 파랑 + 흰 글(옅은 고리)
+    for label, (nx, ny) in (('Device', (dx, dy)), ('Solution', (sx, sy)), ('Service', (vx, vy))):
+        b.box(nx - rn - ring, ny - rn - ring, 2 * (rn + ring), 2 * (rn + ring), f'border-radius: 50%; background: {NODE_RING};')
+        b.box(nx - rn, ny - rn, 2 * rn, 2 * rn, f'border-radius: 50%; background: {BLUE};')
+        b.text('heading', nx - rn, ny - 13, 2 * rn, label, f'font-family: {MAN}; font-weight: 800; color: #ffffff; text-align: center; white-space: nowrap; line-height: 26px;', h=26, label=True)
 
 
 def sheet(gid, place, devices, solutions, services):
@@ -212,40 +212,38 @@ def sheet(gid, place, devices, solutions, services):
     wd = 340 if len(devices) <= ONE_COLUMN else 420
     ws = 340 if len(solutions) <= ONE_COLUMN else 420
     lx, rx = 64, 1216 - ws
-    head = f'font-family: {MAN}; font-weight: 800; letter-spacing: .08em; color: {BLUE}; white-space: nowrap;'
     name = f'font-weight: 700; color: {INK}; display: flex; align-items: center;'
-    # DEVICE — 컷 + 계열 이름
-    b.box(lx, 156, wd, 420, f'border-radius: 16px; background: {SURF};')
-    b.text('label', lx + 20, 174, 200, 'DEVICE', head, h=19, label=True)
+    # 디바이스 — 컷 + 계열 이름(영역 이름은 쓰지 않는다)
+    b.box(lx, PANEL_TOP, wd, PANEL_BOT - PANEL_TOP, f'border-radius: 16px; background: {AREA_BG};')
     dcols, boxes = cells(len(devices), lx, wd)
     for d, (x, y, w, h) in zip(devices, boxes):
-        b.box(x, y, w, h, 'border-radius: 10px; background: #ffffff;')
-        iw = min(110, max(76, round((h - 8) * 1.15))) if dcols == 1 else 56
-        ih = min(h - 8, 106) if dcols == 1 else min(h - 12, 68)
+        b.box(x, y, w, h, 'border-radius: 12px; background: #ffffff;')
+        iw = min(110, max(76, round((h - 8) * 1.15))) if dcols == 1 else 60
+        ih = min(h - 8, 106) if dcols == 1 else min(h - 10, 68)
         cut(b, x + 8 if dcols == 1 else x + 6, y + (h - ih) // 2, iw, ih, d['image'], d['product'], d['fit'])
-        tx = x + (8 + iw + 16 if dcols == 1 else 6 + iw + 8)
+        tx = x + (8 + iw + 16 if dcols == 1 else 6 + iw + 10)
         b.text('body' if dcols == 1 else 'dense', tx, y + 4, x + w - 8 - tx, d['name'], name + (' white-space: nowrap;' if dcols == 1 else ''), h=h - 8, fixed=True, label=True)
-    # SOLUTION — 그 솔루션의 아이콘 + 이름 (구분 점은 쓰지 않는다)
-    b.box(rx, 156, ws, 420, f'border-radius: 16px; background: {SURF};')
-    b.text('label', rx + 20, 174, 200, 'SOLUTION', head, h=19, label=True)
+    # 솔루션 — 그 솔루션의 아이콘 + 이름 (구분 점은 쓰지 않는다)
+    b.box(rx, PANEL_TOP, ws, PANEL_BOT - PANEL_TOP, f'border-radius: 16px; background: {AREA_BG};')
     scols, boxes = cells(len(solutions), rx, ws)
     for s, (x, y, w, h) in zip(solutions, boxes):
-        b.box(x, y, w, h, 'border-radius: 10px; background: #ffffff;')
+        b.box(x, y, w, h, 'border-radius: 12px; background: #ffffff;')
         chip, left = (32, 8) if scols == 2 else (48 if h >= 100 else 40, 12)
         b.box(x + left, y + (h - chip) // 2, chip, chip, f'border-radius: {10 if chip >= 40 else 8}px; background: {TINT}; display: flex; align-items: center; justify-content: center;',
               svg(s['icon'], BLUE, {32: 18, 40: 22, 48: 26}[chip]))
         tx = x + left + chip + (8 if scols == 2 else 14)
         b.text('body' if scols == 1 else 'dense', tx, y + 4, x + w - 8 - tx, s['name'], name + (' white-space: nowrap;' if scols == 1 else ''), h=h - 8, fixed=True, label=True)
-    # 가운데 도식 — 두 패널 사이 한가운데, 사이가 좁으면 줄인다. SERVICE 띠를 먼저 깔고(도식의 Service 선이 띠에 닿는다) 도식을 그린다
-    b.box(64, 592, 1152, 56, f'border-radius: 14px; background: {BLUE};')
+    # 서비스 — 위 두 패널과 같은 바탕. 서비스마다 그 일을 보여 주는 배경 없는 사람 상체(서비스 이름과 1:1 · 정해 둔 그림) + 이름
+    b.box(64, SVC_TOP, 1152, SVC_BOT - SVC_TOP, f'border-radius: 16px; background: {AREA_BG};')
+    cw, ch = (1152 - 24 - 8 * 2) // 3, SVC_BOT - SVC_TOP - 24
+    for k, v in enumerate(services):
+        x, y = 64 + 12 + k * (cw + 8), SVC_TOP + 12
+        b.box(x, y, cw, ch, 'border-radius: 12px; background: #ffffff; overflow: hidden;',
+              f'<img src="{token(PEOPLE + SERVICE_PEOPLE[v])}" alt="{esc(v)}" style="position: absolute; left: 24px; bottom: 0; height: {ch - 6}px; width: auto; display: block;">')
+        b.text('heading', x + 156, y + (ch - 26) // 2, cw - 172, v, f'font-weight: 700; color: {INK}; white-space: nowrap; line-height: 26px;', h=26, label=True)
+    # 가운데 — 두 패널 사이 한가운데, 사이가 좁으면 줄인다
     gap = rx - (lx + wd)
-    hub(b, lx + wd + gap // 2, 366, lx + wd, rx, 592, small=gap < 380)
-    # SERVICE
-    b.text('label', 84, 610, 80, 'SERVICE', f'font-family: {MAN}; font-weight: 800; letter-spacing: .08em; color: {LB}; white-space: nowrap;', h=19, label=True)
-    for i, s in enumerate(services):
-        x = 172 + 348 * i
-        b.box(x, 602, 336, 36, 'border-radius: 18px; background: rgba(255,255,255,.14);')
-        b.text('dense', x, 609, 336, s, 'font-weight: 700; color: #ffffff; text-align: center; white-space: nowrap;', h=22, label=True)
+    trio(b, lx + wd + gap // 2, (PANEL_TOP + PANEL_BOT) // 2, lx + wd, rx, SVC_TOP, min((PANEL_BOT - PANEL_TOP) // 2, gap // 2 - 10))
     footer(b)
     return b.html(), {'devices': len(devices), 'solutions': len(solutions), 'services': len(services), 'deviceColumns': dcols, 'solutionColumns': scols}
 
@@ -254,6 +252,8 @@ def build(pictures=True):
     IMAGES.clear()
     lacking = [sid for sid in SOL if not sid.startswith('svc_') and ICON.get(SOL_ICON.get(sid)) is None]
     assert not lacking, f'아이콘이 없는 솔루션: {lacking} — SOL_ICON 에 더한다'
+    missing = [f for f in SERVICE_PEOPLE.values() if not os.path.exists(os.path.join(ROOT, PEOPLE, f))]
+    assert not missing and len(set(SERVICE_PEOPLE.values())) == len(SERVICE_PEOPLE), f'서비스 사람 컷: 없는 파일 {missing} 또는 겹치는 그림'
     VP, VS, TOC = load()
     groups = collections.OrderedDict()
     for vid in TOC['order']: groups.setdefault(TOC['v'][vid]['g'], []).append(vid)
@@ -262,6 +262,8 @@ def build(pictures=True):
     sheets = []
     for gid, vids in groups.items():
         devices, solutions, services = content(gid, vids, VP, VS)
+        unmapped = [v for v in services if v not in SERVICE_PEOPLE]
+        assert not unmapped, f'{gid} 사람 컷이 없는 서비스: {unmapped} — SERVICE_PEOPLE 에 더한다(서비스 이름과 1:1)'
         html, shape = sheet(gid, PLACE[gid], devices, solutions, services)
         sheets.append({'id': gid, 'name': TOC['g'][gid]['nm'], 'place': PLACE[gid], 'verticals': vids, 'layout': 'L_VS_DSS_' + gid, 'code': 'VS-DSS-' + gid,
                        'shape': shape, 'devices': devices, 'solutions': solutions, 'services': services, 'html': html})

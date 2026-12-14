@@ -65,7 +65,7 @@ test('업종마다 내용이 다르다 — 디바이스 3–8 · 솔루션 2–8
   assert.equal(seen.size, sheets.length, '업종마다 디바이스 · 솔루션 구성이 다르다');
 });
 
-test('업종마다 레이아웃이 다르되 같은 계열 — 칸 수가 내용 수와 같고, 틀(DEVICE · 도식 · SOLUTION · SERVICE)은 같다', () => {
+test('업종마다 레이아웃이 다르되 같은 계열 — 칸 수가 내용 수와 같고, 틀(디바이스 · 가운데 세 원 · 솔루션 · 서비스)은 같다', () => {
   const shapes = new Set(sheets.map(s => `${s.shape.devices}/${s.shape.solutions}`));
   assert.ok(shapes.size >= 8, [...shapes].join(' '));
   assert.equal(new Set(sheets.map(s => s.layout)).size, sheets.length);
@@ -73,7 +73,11 @@ test('업종마다 레이아웃이 다르되 같은 계열 — 칸 수가 내용
     assert.equal(s.layout, 'L_VS_DSS_' + s.id); assert.equal(s.code, 'VS-DSS-' + s.id);
     assert.match(s.html, /^<div data-proposal-typography="2" style="width: 1280px; height: 720px;/);
     assert.equal(count(s.html, /data-img="\d+"/g), s.devices.length, s.id + ' 제품 컷 수');
-    for (const w of ['>01 · OVERVIEW<', '>DEVICE<', '>SOLUTION<', '>SERVICE<', '>Device<', '>Solution<', '>Service<', 'AI 비즈니스', `>${s.place}에 필요한 AI, Device · Solution · Service로 한 번에<`]) assert.ok(s.html.includes(w), s.id + ' ' + w);
+    for (const w of ['>01 · OVERVIEW<', '>Device<', '>Solution<', '>Service<', `>${s.place}에 필요한 AI, Device · Solution · Service로 한 번에<`]) assert.ok(s.html.includes(w), s.id + ' ' + w);
+    // 2026-12-10 디자인(사용자): 영역 이름은 쓰지 않는다 — 가운데 세 원이 곧 세 영역의 이름. 가운데 핵(삼성 AI 비즈니스)도 없다. 세 영역 바탕색은 같다
+    for (const w of ['>DEVICE<', '>SOLUTION<', '>SERVICE<', 'AI 비즈니스', '>SAMSUNG<']) assert.ok(!s.html.includes(w), s.id + ' ' + w);
+    const areas = s.html.match(/border-radius: 16px; background: (#[0-9a-f]{6});/g) || [];
+    assert.equal(areas.length, 3, s.id + ' 영역 셋'); assert.equal(new Set(areas).size, 1, s.id + ' 세 영역 같은 바탕');
     for (const x of [...s.devices, ...s.solutions]) assert.ok(s.html.includes('>' + x.name + '<'), s.id + ' ' + x.name);
     for (const x of s.services) assert.ok(s.html.includes('>' + x + '<'), s.id + ' ' + x);
     // 내용이 정해진 시트 — 빈 예시 글(디바이스 · 솔루션 · 서비스 · 부제)이나 채울 표식이 남지 않는다
@@ -93,23 +97,46 @@ test('솔루션 이름 앞에는 그 솔루션의 아이콘 — 구분 점은 �
     const chips = s.html.match(/border-radius: (?:8|10)px; background: #eaeefb; display: flex; align-items: center; justify-content: center; pointer-events: none;"><svg width="(?:18|22|26)"/g) || [];
     assert.equal(chips.length, s.solutions.length, s.id + ' 아이콘 수');
     for (const x of s.solutions) assert.match(s.html, new RegExp('<svg width="(?:18|22|26)"[^>]*><path d="[^"]+"></path></svg></div><div style="[^"]*" data-tb="\\d+" data-type-role="(?:body|dense)">' + x.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '<'), s.id + ' ' + x.name);
-    // 구분 점(8px 파란 원)은 이음선 끝의 둘뿐 — 솔루션 줄에는 없다
-    assert.equal(count(s.html, /width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: #1428a0;/g), 2, s.id + ' 구분 점');
+    // 구분 점(8px 파란 원)은 이음선 끝의 셋(왼쪽 · 오른쪽 · 아래)뿐 — 솔루션 줄에는 없다
+    assert.equal(count(s.html, /width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: #1428a0;/g), 3, s.id + ' 구분 점');
   }
   assert.equal(new Set(iconOf.values()).size, iconOf.size, '솔루션마다 다른 아이콘');
   assert.ok(iconOf.size >= 18, `쓰인 솔루션 ${iconOf.size}종`);
   assert.equal(iconOf.get('s_knox'), 'shield'); assert.equal(iconOf.get('s_hospital'), 'cross'); assert.equal(iconOf.get('s_meeting'), 'calendar');
 });
 
-test('가운데 도식 — 삼성 AI 비즈니스를 Device · Solution · Service 가 둘러싸고 저마다 자기 영역으로 이어진다', () => {
+test('가운데 — Device · Solution · Service 세 원만(핵 · 아이콘 없음), 정삼각형으로 놓이고 저마다 자기 영역으로 이어진다', () => {
   for (const s of sheets) {
-    for (const w of ['>SAMSUNG<', '>AI 비즈니스<', '>Device<', '>Solution<', '>Service<', 'radial-gradient(circle,', 'linear-gradient(150deg,', 'stroke-dasharray="0.1 8"']) assert.ok(s.html.includes(w), s.id + ' ' + w);
-    assert.doesNotMatch(s.html, /삼성\nAI 비즈니스/, s.id);
+    for (const w of ['stroke-dasharray="0.1 8"']) assert.ok(s.html.includes(w), s.id + ' ' + w);
+    assert.doesNotMatch(s.html, /gradient\(/, s.id + ' 그라데이션 없음');
+    // 세 원 — 삼성 파랑 바탕 + 흰 글, Device · Solution 은 같은 높이(위), Service 는 그 아래 가운데
+    const top = (w) => +(s.html.match(new RegExp('top: (\\d+)px;[^"]*color: #ffffff;[^"]*" data-tb="\\d+" data-type-role="heading">' + w + '<')) || [])[1];
+    const left = (w) => +(s.html.match(new RegExp('left: (\\d+)px; top: \\d+px;[^"]*color: #ffffff;[^"]*" data-tb="\\d+" data-type-role="heading">' + w + '<')) || [])[1];
+    for (const w of ['Device', 'Solution', 'Service']) assert.ok(top(w) > 0, s.id + ' ' + w);
+    assert.equal(top('Device'), top('Solution'), s.id); assert.ok(top('Service') > top('Device') + 60, s.id);
+    assert.ok(left('Device') < left('Service') && left('Service') < left('Solution'), s.id);
     // 이음선 셋(왼쪽 · 오른쪽 가로, 아래 세로) — 두께 2px
     assert.equal(count(s.html, /height: 2px; box-sizing: border-box; background: #c5cde6;/g), 2, s.id);
     assert.equal(count(s.html, /width: 2px; height: \d+px; box-sizing: border-box; background: #c5cde6;/g), 1, s.id);
-    assert.equal(count(s.html, /<svg/g), s.solutions.length + 5, s.id + ' 그림 수(솔루션 아이콘 + 궤도 + AI 표식 + 마디 셋)');
+    assert.equal(count(s.html, /<svg/g), s.solutions.length + 1, s.id + ' 그림 수(솔루션 아이콘 + 점선 궤도)');
   }
+});
+
+test('서비스 — 서비스마다 사람 상체 그림, 서비스 이름과 1:1(정해 둔 그림 · 그림 칸이 아니다)', () => {
+  const imgOf = new Map(), nameOf = new Map();
+  for (const s of sheets) {
+    for (const v of s.services) {
+      const m = s.html.match(new RegExp('<img src="(@img\\d+@)" alt="' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"'));
+      assert.ok(m, s.id + ' ' + v);
+      const src = M.DATA.sources[m[1]];
+      assert.match(src, /^app\/scripts\/vertical_standard\/service_people\/[a-z]+\.png$/, s.id + ' ' + v);
+      if (imgOf.has(v)) assert.equal(imgOf.get(v), src, v); else imgOf.set(v, src);
+      if (nameOf.has(src)) assert.equal(nameOf.get(src), v, src); else nameOf.set(src, v);
+    }
+    // AI 가 채우는 칸이 아니다 — 그림 칸(data-img)은 제품 컷뿐
+    assert.equal(count(s.html, /data-slot="Photo"/g), s.devices.length, s.id);
+  }
+  assert.equal(imgOf.size, 5, [...imgOf.keys()].join(' · '));
 });
 
 test('그림 — 제품 컷은 파일에 담긴다(표식 → 그림), 원래 주소도 남긴다', () => {
@@ -129,7 +156,7 @@ test('미리보기 — 번들에 실린 시트를 서버에 묻지 않고 준다
   assert.match(html, /^<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:;/);
   assert.ok(html.includes('병원에 필요한 AI'));
   assert.doesNotMatch(html, /@img\d+@/);
-  assert.equal(count(html, /src="data:image\/webp;base64,/g), S.MD.devices.length);
+  assert.equal(count(html, /src="data:image\/webp;base64,/g), S.MD.devices.length + S.MD.services.length); // 제품 컷 + 서비스 사람 그림
   assert.equal(M.localPreview('L_VS_DSS', true), null); // 서버에 있는 레이아웃은 서버가 준다
   assert.equal(M.localPreview('L_VS_DSS_XX', true), null);
 });
