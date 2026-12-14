@@ -145,8 +145,14 @@ class Vocab:
             out.add(q.upper())   # (a catalog entry without a name: its id is its name — 'DMS')
         out |= set(ALIASES.get(q, []))
         kw = [str(k) for k in x.get('kw') or []]
-        if kw and kw[0] not in GENERIC and len(kw[0]) >= 2 and (re.search(r'[가-힣]', kw[0]) or kw[0].upper() in name.upper()):
-            out.add(kw[0])   # the transliteration ('매직인포' · '스마트싱스 프로') or the short form in the name ('VXT')
+        # the first keyword is another form of the NAME only when it is the Korean spelling of a Latin brand name ('매직인포' ←
+        # MagicINFO · '스마트싱스 프로') or a Latin short form inside the name ('VXT'). The first keyword of a solution with a Korean
+        # name is a plain descriptor ('무인' · '안전' · '콘텐츠' · '통합공조' · '예약 현황 표시'): masked as a name it rewrote ordinary
+        # words in every prompt — '산업안전보건법' became '산업다른 파트너 솔루션보건법' (review 2026-12-14).
+        hangul = re.compile(r'[가-힣]')
+        if kw and kw[0] not in GENERIC and len(kw[0]) >= 2 and ((hangul.search(kw[0]) and name and not hangul.search(name))
+                                                                or (_ascii(kw[0]) and kw[0].upper() in name.upper())):
+            out.add(kw[0])
         return {s for s in out if s and len(s) >= 2 and s not in GENERIC}
 
     # ---- text

@@ -40,6 +40,11 @@ def normalize(raw: dict) -> dict:
 
 
 def requirement_text(inp: dict, limit: int = 6000) -> str:
+    """the requirement as text. A prompt-sized call (the default · a few thousand characters) carries the head of each attachment;
+    a call that asks for everything the customer said (``limit`` far past a prompt — the stated numbers, the facts, the quotes)
+    carries each attachment whole: cut at 2,500 characters there too, a true figure further down the file read as 'nobody stated
+    it' and was erased from the sheet (review 2026-12-14)."""
+    per_file = 2500 if limit <= 6000 else limit
     rows = []
     if inp.get('title'):
         rows.append(f'프로젝트: {inp["title"]}')
@@ -55,7 +60,7 @@ def requirement_text(inp: dict, limit: int = 6000) -> str:
     if inp.get('note'):
         rows.append('제작자 메모(내부용, 화면에 그대로 쓰지 않음): ' + inp['note'])
     for f in inp.get('files') or []:
-        rows.append(f'첨부 {f["name"]}: ' + f['text'][:2500])
+        rows.append(f'첨부 {f["name"]}: ' + f['text'][:per_file])
     return '\n'.join(rows)[:limit]
 
 

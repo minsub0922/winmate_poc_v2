@@ -41,6 +41,15 @@ def test_codes_become_family_handles_and_other_items_their_family(vocab):
     assert not re.search(r'MagicInfo|VXT|ST Pro|DMS', out), out
 
 
+def test_ordinary_words_that_are_only_a_keyword_of_another_solution_stay(vocab):
+    """고르지 않은 솔루션의 첫 키워드(무인 · 안전 · 콘텐츠 · 통합공조 …)는 그 솔루션의 이름이 아니다 — 프롬프트의 보통 말을 「다른 …」으로 바꾸면
+    「산업안전보건법」이 「산업다른 파트너 솔루션보건법」이 된다(2026-12-14 검토). 음역 이름(매직인포 · 스마트싱스 프로)은 여전히 가린다."""
+    text = '산업안전보건법과 무인정보단말기 고시 · 본사가 콘텐츠를 만들고 매장은 예약 현황 표시만 본다 · 중대형 에어컨 · 통합공조 · 바코드 스캔'
+    assert vocab.mask(text) == text
+    out = vocab.mask('매직인포로 배포하고 스마트싱스 프로로 관제 · 녹스로 보안')
+    assert not re.search(r'매직인포|스마트싱스 프로|녹스', out), out
+
+
 def test_a_model_named_in_korean_is_masked_too(vocab):
     out = vocab.mask('작업자가 갤럭시 엑스커버7 프로로 스캔 · 탭 액티브5 프로 서명')
     assert not re.search(r'엑스커버\d|액티브\d', out), out
