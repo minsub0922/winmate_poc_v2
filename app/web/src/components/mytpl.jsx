@@ -854,7 +854,7 @@ export function LayoutEditor({ f, ov: vals = null, asCopy = false, context = {},
           </>
         )}
       </aside>
-      {pick && <ImagePicker slot={{ kind: pick.getAttribute('data-kind') || 'photo', hint: '' }} current={pick.querySelector?.('img') ? { src: pick.querySelector('img').getAttribute('data-fill') || pick.querySelector('img').getAttribute('src'), name: pick.querySelector('img').alt, pid: pick.getAttribute('data-pid') } : null} onPick={putImg} onClose={() => setPick(null)} />}
+      {pick && <ImagePicker slot={{ kind: pick.getAttribute('data-kind') || 'photo', body: pick.getAttribute('data-body') || '', hint: '' }} current={pick.querySelector?.('img') ? { src: pick.querySelector('img').getAttribute('data-fill') || pick.querySelector('img').getAttribute('src'), name: pick.querySelector('img').alt, pid: pick.getAttribute('data-pid') } : null} onPick={putImg} onClose={() => setPick(null)} />}
       {backgroundPick && <BackgroundPicker context={backgroundContext} current={background} onPick={putBackground} onClose={() => setBackgroundPick(false)} />}
       {ask && <Modal title="변경 내용을 저장할까요?" onClose={() => { if (!busy) setAsk(false); }}
         footer={<>

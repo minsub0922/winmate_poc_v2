@@ -26,6 +26,7 @@ from app.api.resource_switches import image_refs
 from .resources import IMAGE, PACKED, ResourceLibrary, resource_bytes
 
 LIB = 'app/data/runtime/composer/library.json'
+PEOPLE = 'app/data/mi_people.json'   # 인물 누끼 표 — 전신 · 상반신(build/toc/mi_people.mjs)
 PAGE = 48
 BLANK = 'data:image/gif;base64,'
 KIND = {'product': '제품', 'scene': '공간', 'people': '사람', 'exterior': '외관', 'screen': '화면', 'diagram': '도식', 'kv': '키 비주얼'}
@@ -59,6 +60,54 @@ def library(root: Path = ROOT):
         return _library(str(p), p.stat().st_mtime_ns)
     except FileNotFoundError:
         return {}, {}
+
+
+@lru_cache(maxsize=2)
+def _people(path: str, stamp: int):
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    out = {}
+    for body, name in (data.get('bodies') or {}).items():
+        out[body] = [{'src': p[body]['src'], 'desc': p['role'], 'kind': '인물 · ' + name, 'w': p[body]['w'], 'h': p[body]['h'], 'n': p.get('n') or 1,
+                      '_words': _words(p['role'], ' '.join(p.get('words') or []), p['id'])} for p in data.get('people') or [] if p.get(body)]
+    return out
+
+
+def people(root: Path = ROOT, body: str = 'full') -> list:
+    """그 종류(전신 full · 상반신 upper)의 인물 자산 — 인물 칸에는 이 목록만 들어간다(사진 라이브러리 · 다른 종류의 인물은 넣지 않는다)"""
+    p = Path(root) / PEOPLE
+    try:
+        return _people(str(p), p.stat().st_mtime_ns).get(body) or []
+    except FileNotFoundError:
+        return []
+
+
+def related_people(root: Path, slot: str, body: str, src: str, ratio: float, q: str, offset: int) -> dict:
+    """인물 칸의 관련 이미지 = 같은 종류의 인물만. 칸 비율에 맞는(잘리지 않고 크게 들어가는) 사람이 앞에, 검색은 역할 · 차림 · 찾는 말에서"""
+    rows = people(root, body)
+    query = _words(q)
+    cur = next((r for r in rows if r['src'] == src), None)
+    scored = []
+    for row in rows:
+        if row['src'] == src:
+            continue
+        if query and not all(w in row['_words'] or any(w in x for x in row['_words']) for w in query):
+            continue
+        s, why = 0.0, []
+        if ratio and row['w'] and row['h']:
+            fill = min(1.0, ratio / (row['w'] / row['h']))   # 칸에 통째로 넣었을 때 칸 높이를 쓰는 비율(폭이 넓은 사람은 좁은 칸에서 작아진다)
+            s += 3 * fill
+            if fill >= 0.9:
+                why.append('칸 비율')
+        if cur and row['n'] == cur['n']:
+            s += 0.5
+        scored.append((s, row, why))
+    scored.sort(key=lambda x: -x[0])
+    pub = lambda r, why=(): {'src': r['src'], 'desc': r['desc'], 'kind': r['kind'], 'w': r['w'], 'h': r['h'], 'industries': [], 'spaces': [], 'cust': '', 'why': list(why)[:2]}
+    page = scored[offset:offset + PAGE]
+    return {'slot': slot, 'person': body,
+            'current': pub(cur) if cur else ({'src': src, 'desc': Path(src.split('#')[0]).name if src and not src.startswith('data:') else '', 'kind': '', 'w': None, 'h': None,
+                                             'industries': [], 'spaces': [], 'cust': '', 'why': []} if src else None),
+            'items': [pub(r, why) for _, r, why in page], 'total': len(scored), 'offset': offset, 'page': PAGE}
 
 
 def find(rows: dict, src: str):

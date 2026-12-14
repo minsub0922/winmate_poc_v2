@@ -12,7 +12,16 @@ const password = process.env.WINMATE_ADMIN_TEST_PASSWORD || 'Admin-local-test-20
 const out = path.resolve(process.env.WINMATE_ADMIN_TEST_OUT || 'admin/runtime/evidence/ua-sectors'); fs.mkdirSync(out, { recursive: true });
 const CLUSTERS = [['FB', '외식 · 카페'], ['RT', '리테일 · 서비스 매장'], ['HT', '호텔 · 숙박'], ['CU', '문화 · 여가 · 집회 시설'], ['OF', '오피스'], ['RS', '주거'],
   ['ED', '학교 · 교육'], ['PB', '공공 · 교통 · 국방'], ['MD', '병의원'], ['MF', '제조 · 물류'], ['FN', '금융'], ['MA', '미디어 · 광고']];
-const SHEETS = ['L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN', 'L_TOC_TRLINE', 'L_TOC_TRSHARE', 'L_TOC_TRSTAT', 'L_TOC_TRKEY', 'L_TOC_CPSCORE', 'L_TOC_CPWIN', 'L_TOC_CPPOS'];
+// 2026-12-10 시장 분석 (MI) 표준 7세트 — 21장(+ 1-1 키워드형), 7-2 는 업종 묶음의 유형(A 자가 자산형 · B 개발 · 시공형) 하나
+const SHEETS = ['L_TOC_MI11', 'L_TOC_MI11K', 'L_TOC_MI12', 'L_TOC_MI13', 'L_TOC_MI21', 'L_TOC_MI22', 'L_TOC_MI23', 'L_TOC_MI31', 'L_TOC_MI32', 'L_TOC_MI33',
+  'L_TOC_MI41', 'L_TOC_MI42', 'L_TOC_MI43', 'L_TOC_MI51', 'L_TOC_MI52', 'L_TOC_MI53', 'L_TOC_MI61', 'L_TOC_MI62', 'L_TOC_MI63', 'L_TOC_MI71'];
+const SETS = [['s1', 'SET 1 · Outside-In 표준형', 'MI 1-1 · 산업 트렌드 → MI 1-2 · 고객사 현황 진단 → MI 1-3 · 사업기회 이해 · 성공요건', '처음 만나는 고객 · 기본'],
+  ['s2', 'SET 2 · 전략 정렬형', 'MI 2-1 · 고객사 비전 · 전략 체계 → MI 2-2 · 전략과제별 요구 역량 → MI 2-3 · 본 사업의 전략적 가치', 'C-level · 전사 전략 과제가 있을 때'],
+  ['s3', 'SET 3 · Pain-point 진단형', 'MI 3-1 · 현장 As-Is 진단 → MI 3-2 · Pain-point 원인과 영향도 → MI 3-3 · To-Be 방향성', '현장 과제가 분명한 운영 개선'],
+  ['s4', 'SET 4 · 벤치마크형', 'MI 4-1 · 업계 도입 현황 → MI 4-2 · Best Practice 심층 → MI 4-3 · 고객사 Gap 분석', '선도 사례 · 경쟁 비교가 필요할 때'],
+  ['s5', 'SET 5 · 정책 · 규제형', 'MI 5-1 · 정책 · 규제 동향 → MI 5-2 · 고객 영향 · 요구사항 → MI 5-3 · 대응 전략 · 기회', '법 · 제도 기한이 걸린 업종(접근성 · 안전 · 탄소)'],
+  ['s6', 'SET 6 · 고객경험 혁신형', 'MI 6-1 · End-user 변화 → MI 6-2 · 고객 여정별 기회 → MI 6-3 · 경험 혁신 방향', '이용자 경험이 핵심인 공간'],
+  ['s7', 'SET 7 · 프로파일형', 'MI 7-1 · 어카운트 프로파일 → MI 7-2 · 프로젝트 프로파일 · ', '특정 고객 · 현장(신축 · 리모델링) 제안']];
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }) });
 const results = [], errors = [];
 const step = async (name, run) => { try { await run(); results.push(['ok', name]); } catch (e) { results.push(['FAIL', name + ' — ' + String(e.message).split('\n')[0]]); } };
@@ -33,13 +42,13 @@ try {
   const tileOf = f => card.locator(`.lpx-sheet[data-layout="${f}"]`);
   const frameOf = f => tileOf(f).frameLocator('iframe');
   const bodyText = async f => { await tileOf(f).scrollIntoViewIfNeeded(); const fr = frameOf(f); await fr.locator('body').waitFor({ timeout: 30000 }); return (await fr.locator('body').innerText()).replace(/\s+/g, ' '); };
-  const profTitle = async () => { await tileOf('L_TOC_UAPROF').scrollIntoViewIfNeeded(); return frameOf('L_TOC_UAPROF').locator('[data-tb="1"]').innerText(); };
+  const profTitle = async () => { await tileOf('L_TOC_MI11').scrollIntoViewIfNeeded(); return frameOf('L_TOC_MI11').locator('[data-tb="1"]').innerText(); };
   // 묶음을 바꾸면 미리보기가 다시 그려진다 — 현황 지표의 제목이 바뀔 때까지 기다린다
   const pick = async id => {
     const before = await profTitle();
     if (await select.inputValue() === id) return before;
     await select.selectOption(id);
-    await page.waitForFunction(old => { const f = document.querySelector('.lpx-card[data-part="ua"] .lpx-sheet[data-layout="L_TOC_UAPROF"] iframe'); const el = f && f.contentDocument && f.contentDocument.querySelector('[data-tb="1"]'); return el && el.textContent && el.textContent !== old; }, before, { timeout: 30000 });
+    await page.waitForFunction(old => { const f = document.querySelector('.lpx-card[data-part="ua"] .lpx-sheet[data-layout="L_TOC_MI11"] iframe'); const el = f && f.contentDocument && f.contentDocument.querySelector('[data-tb="1"]'); return el && el.textContent && el.textContent !== old; }, before, { timeout: 30000 });
     return profTitle();
   };
   const away = async () => { await page.mouse.move(5, 995); await page.waitForTimeout(250); };
@@ -63,118 +72,92 @@ try {
     assert.equal(await card.locator('.lpx-ind, .lpx-ind-note').count(), 0);
   });
 
-  await step('골라 쓰는 장 — 간지 + 실제 덱의 MI 장 10종 · 차례 번호 · 흐름 줄 없음 · 「실제 덱 반영 전」 표식 없음 · 설명 글 없음', async () => {
+  await step('골라 쓰는 장 — 간지 + 시장 분석 (MI) 표준 7세트 21장(7-2 는 그 묶음의 유형) · 차례 번호 · 흐름 줄 없음 · 「실제 덱 반영 전」 표식 없음 · 설명 글 없음', async () => {
     assert.equal(await card.getAttribute('data-kind'), 'sector');
     assert.match(await card.locator('.lpx-kind').innerText(), /^골라 쓰는 장$/);
-    assert.deepEqual(await card.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout)), ['L_VS_DIV_R1', ...SHEETS]);
+    const fs = await card.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout));
+    assert.match(fs[0], /^L_VS_DIV_R\d$/); assert.deepEqual(fs.slice(1, -1), SHEETS); assert.equal(fs.at(-1), 'L_TOC_MI72A', '외식 묶음은 7-2 A 자가 자산형');
     assert.equal(await card.locator('.lpx-step').count(), 0); assert.equal(await card.locator('.lpx-seq').count(), 0);
     assert.doesNotMatch(await card.locator('.lpx-title h4').innerText(), /실제 덱 반영 전/);
-    assert.deepEqual(await card.locator('.lpx-sheet .lpx-cap b').allInnerTexts(), ['간지', '현황 지표', '사업장 지역 분석', '과제', '연도별 추이', '구성비', '핵심 지표', '키워드', '기준별 점수', '차별점 3', '포지셔닝']);
+    const caps = await card.locator('.lpx-sheet .lpx-cap b').allInnerTexts();
+    assert.equal(caps[0], '간지'); assert.ok(caps.slice(1).every(c => /^MI \d-\d · /.test(c)), caps.join(' | '));
+    assert.equal(caps[1], 'MI 1-1 · 산업 트렌드'); assert.equal(caps.at(-1), 'MI 7-2 · 프로젝트 프로파일 · A 자가 자산형');
     const note = (await card.locator('.lpx-sector-note').innerText()).replace(/\s+/g, ' ');
-    assert.match(note, /^외식 · 카페 외식 프랜차이즈 · 카페·베이커리 프랜차이즈 · 단독 레스토랑·중소 식당 고객사 분석 3 · 업종 트렌드 4 · 경쟁사 비교 3$/);
+    assert.match(note, /^외식 · 카페 외식 프랜차이즈 · 카페·베이커리 프랜차이즈 · 단독 레스토랑·중소 식당 SET 1 · Outside-In 표준형 4 · SET 2 · 전략 정렬형 3 · .* · SET 7 · 프로파일형 2$/);
     assert.equal(await card.locator('p:not(.lpx-sector-note):not(.lpx-tpls):not(.lpx-goal)').count(), await card.locator('header p').count(), '카드에 풀어 쓴 설명 문단을 두지 않는다');
   });
 
-  await step('숫자 표식 — 고객사 분석은 「고객 수치」, 업종 트렌드는 「시장 조사」(구독 장의 「직접 입력」이 아니다) · 미리보기의 숫자는 00, 연도는 그대로', async () => {
-    const marks = await card.locator('.lpx-sheet').evaluateAll(els => Object.fromEntries(els.map(e => [e.dataset.layout, (e.querySelector('.lpx-zero') || {}).textContent || ''])));
-    for (const f of ['L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN']) assert.equal(marks[f], '숫자 00 · 고객 수치', f);
-    for (const f of ['L_TOC_TRLINE', 'L_TOC_TRSHARE', 'L_TOC_TRSTAT']) assert.equal(marks[f], '숫자 00 · 시장 조사', f);
-    for (const f of ['L_VS_DIV_R1', 'L_TOC_TRKEY', 'L_TOC_CPSCORE', 'L_TOC_CPWIN', 'L_TOC_CPPOS']) assert.equal(marks[f], '', f);
-    assert.equal(await card.locator('.lpx-zero', { hasText: '직접 입력' }).count(), 0);
-    const prof = await bodyText('L_TOC_UAPROF');
-    assert.match(prof, /전국 매장 00 개/); assert.doesNotMatch(prof, /\[0+\]/);
-    const region = await bodyText('L_TOC_UAREGION');
-    for (const w of ['수도권 00곳', '강원 00곳', '충청 00곳', '영남 00곳', '호남 00곳', '제주 00곳', '전국 매장 00 곳', '전국 매장이 어디에 얼마나 있는지 봅니다']) assert.ok(region.includes(w), w + ' — ' + region); // 사업장을 부르는 말은 업종마다(외식 · 카페: 매장)
-    const pain = await bodyText('L_TOC_UAPAIN');
-    assert.doesNotMatch(pain, /\[0+\]/);
-    const line = await bodyText('L_TOC_TRLINE');
-    assert.match(line, /2021/); assert.doesNotMatch(line, /\[0+\]/);
+  await step('숫자 — 견본에 자리표시가 없다(숫자 00 표식 없음 · 「직접 입력」 없음) · 미리보기는 업종 더미 고객의 숫자', async () => {
+    assert.equal(await card.locator('.lpx-zero').count(), 0);
+    for (const f of ['L_TOC_MI11', 'L_TOC_MI12', 'L_TOC_MI71']) assert.doesNotMatch(await bodyText(f), /\[0+\]|\[확인 필요\]/, f);
+    assert.match(await bodyText('L_TOC_MI11'), /\d/, '1-1 견본에는 큰 숫자가 있다');
   });
 
-  await step('업종 묶음을 바꾸면 — 장의 틀은 그대로, 내용(제목 · 지표 이름 · 사진)이 그 묶음 대표 업종의 것으로 · 열두 묶음 모두 그려진다 · 한 카드에 같은 사진 없음', async () => {
+  await step('업종 묶음을 바꾸면 — 장의 틀은 그대로, 내용(제목 · 숫자 · 사진 · 인물)이 그 묶음 더미 고객의 것으로 · 열두 묶음 모두 그려진다 · 한 카드에 같은 사진 없음', async () => {
     const seen = new Set();
     for (const [id, name] of CLUSTERS) {
       const title = await pick(id);
-      assert.ok(title && !seen.has(title), `${id} 현황 지표 제목이 다른 묶음과 다르다 — ${title}`); seen.add(title);
-      assert.deepEqual(await card.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout)).then(a => a.slice(1)), SHEETS, id);
+      assert.ok(title && !seen.has(title), `${id} 1-1 제목이 다른 묶음과 다르다 — ${title}`); seen.add(title);
+      const fs = await card.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout));
+      assert.deepEqual(fs.slice(1, -1), SHEETS, id); assert.match(fs.at(-1), /^L_TOC_MI72[AB]$/, id);
       assert.match(await card.locator('.lpx-sector-note b').innerText(), new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
-      // 사진 — 사진 칸(화면을 채우는 그림)은 모두 주소가 있고, 한 카드 안에서 같은 주소가 두 번 나오지 않는다
       const photos = [];
-      for (const f of ['L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN', 'L_TOC_TRKEY', 'L_TOC_CPWIN', 'L_TOC_CPPOS']) {
+      for (const f of ['L_TOC_MI11', 'L_TOC_MI12', 'L_TOC_MI31', 'L_TOC_MI71']) {
         await tileOf(f).scrollIntoViewIfNeeded(); await frameOf(f).locator('body').waitFor({ timeout: 30000 });
         const srcs = await frameOf(f).locator('img').evaluateAll(els => els.filter(e => /object-fit:\s*cover/.test(e.getAttribute('style') || '')).map(e => e.getAttribute('src') || ''));
         assert.ok(srcs.every(Boolean), `${id} ${f} 빈 사진 칸`);
         photos.push(...srcs.filter(u => /\/images\/file\?src=/.test(u)));
+        assert.doesNotMatch(await bodyText(f), /\[0+\]/, id + ' ' + f);
       }
       assert.equal(new Set(photos).size, photos.length, `${id} 같은 사진이 두 번`);
-      for (const f of ['L_TOC_UAPROF', 'L_TOC_UAPAIN']) assert.doesNotMatch(await bodyText(f), /\[0+\]/, id + ' ' + f);
     }
     assert.equal(seen.size, 12);
-    // 고른 묶음의 내용 — 호텔: 객실, 금융: 영업점
     await pick('HT');
-    assert.match(await bodyText('L_TOC_UAPROF'), /객실/);
+    assert.match(await bodyText('L_TOC_MI11'), /호텔|객실|투숙/);
     await pick('FN');
-    assert.match(await bodyText('L_TOC_UAPROF'), /영업점|점포|창구/);
-    assert.match(await bodyText('L_TOC_UAREGION'), /전국 영업점이 어디에 얼마나 있는지 봅니다.*전국 영업점 00 곳/); // 금융: 영업점
-    await tileOf('L_TOC_UAPROF').evaluate(el => el.scrollIntoView({ block: 'start' }));
+    assert.match(await bodyText('L_TOC_MI11'), /은행|금융|영업점|지점|창구/);
+    await tileOf('L_TOC_MI11').evaluate(el => el.scrollIntoView({ block: 'start' }));
     await away(); await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(out, 'sector-fn.png') });
   });
 
-  await step('흐름 셋 — 카드 아래 한 줄: 이름 + 장 순서만(쓰는 때는 마우스를 대면) · 앱의 UA_SETS 6개', async () => {
+  await step('표준 세트 — 카드 아래 한 줄: 이름 + 장 순서만(쓰는 때는 마우스를 대면) · SET 1–7', async () => {
     await pick('FB');
     const sets = card.locator('.lpx-sets');
     await sets.scrollIntoViewIfNeeded();
-    assert.match((await sets.locator('.lpx-sets-h').innerText()).replace(/\s+/g, ' '), /^흐름 셋 6$/);
-    assert.deepEqual(await sets.locator('li[data-set]').evaluateAll(els => els.map(e => [e.dataset.set, e.querySelector('strong').textContent, [...e.querySelectorAll('ol li')].map(x => x.textContent).join(' → ')])), [
-      ['site', '여러 사업장', '현황 지표 → 사업장 지역 분석 → 과제'],
-      ['spread', '확산', '현황 지표 → 사업장 지역 분석'],
-      ['one', '한 사업장', '현황 지표 → 과제 → 키워드'],
-      ['rival', '경쟁 입찰', '현황 지표 → 기준별 점수 → 차별점 3'],
-      ['brief', '한 장', '현황 지표'],
-      ['trend', '업종 트렌드', '연도별 추이 → 구성비 → 핵심 지표 → 키워드'],
-    ]);
-    assert.deepEqual(await sets.locator('li[data-set]').evaluateAll(els => els.map(e => e.title)), ['매장 · 지점이 여러 곳인 고객', '시범에서 확인한 숫자와 넓힐 권역', '사업장이 한 곳인 고객', '공급사를 나란히 비교할 때', '첫 미팅 · 심의', '시장 자료로 열 때']);
-    // 줄이 카드 밖으로 넘치지 않고, 글이 잘리지 않는다
+    assert.match((await sets.locator('.lpx-sets-h').innerText()).replace(/\s+/g, ' '), /^표준 세트 7$/);
+    const got = await sets.locator('li[data-set]').evaluateAll(els => els.map(e => [e.dataset.set, e.querySelector('strong').textContent, [...e.querySelectorAll('ol li')].map(x => x.textContent).join(' → '), e.title]));
+    assert.deepEqual(got.map(x => [x[0], x[1], x[3]]), SETS.map(x => [x[0], x[1], x[3]]));
+    got.forEach((x, k) => assert.ok(x[2].startsWith(SETS[k][2]), x[2]));
     const fit = await sets.evaluate(el => { const c = el.closest('.lpx-card').getBoundingClientRect(); const r = el.getBoundingClientRect(); return { inside: r.left >= c.left - 1 && r.right <= c.right + 1, clipped: [...el.querySelectorAll('strong, ol li')].filter(x => x.scrollWidth > x.clientWidth + 1).length }; });
     assert.deepEqual(fit, { inside: true, clipped: 0 });
     await page.screenshot({ path: path.join(out, 'sets.png') });
   });
 
-  await step('장에 마우스를 대면 상세 — 이름 · 장 코드 · 자리(정해진 자리 없음) · 숫자가 채워지는 곳 · 업종 묶음 · 드는 흐름 셋', async () => {
-    const tile = tileOf('L_TOC_UAREGION').locator('button');
-    await tile.scrollIntoViewIfNeeded();
-    await tile.hover();
+  await step('장에 마우스를 대면 상세 — 이름 · 장 코드 · 자리(정해진 자리 없음) · 칸마다 고정 · 채움 · 업종 묶음 · 드는 세트 · 쓰는 구성(고르는 구성이 있을 때만)', async () => {
     const pop = page.locator('#lpx-pop');
-    await pop.waitFor({ state: 'visible' });
-    const text = (await pop.innerText()).replace(/\s+/g, ' ');
-    for (const w of ['사업장 지역 분석 — 고객사 분석 · 사업장 지역 분석', 'TOC-UAREGION', '자리 구성 · 업종에 따라 쓰는 자리가 달라요', '장 수 늘 1장', '숫자 미리보기의 00 은 자리표시 — 고객이 준 수치로 채우고, 없으면 비움',
-      '업종 외식 · 카페 묶음 — 미리보기는 대표 업종의 내용 · 장의 틀은 모든 업종이 같음', '내용 고객사마다 바뀜', '흐름 셋 여러 사업장 · 확산']) assert.ok(text.includes(w), w + ' — ' + text);
-    assert.doesNotMatch(text, /직접 입력/);
-    assert.doesNotMatch(text, /쓰는 구성/, '구성이 고르지 않는 장에는 빈 「쓰는 구성」 줄을 두지 않는다');
+    const hoverText = async f => { const b = tileOf(f).locator('button'); await b.scrollIntoViewIfNeeded(); await b.hover(); await pop.waitFor({ state: 'visible' }); return (await pop.innerText()).replace(/\s+/g, ' '); };
+    const text = await hoverText('L_TOC_MI31');
+    for (const w of ['MI 3-1 · 현장 As-Is 진단', 'TOC-MI31', '자리 구성 · 업종에 따라 쓰는 자리가 달라요', '장 수 늘 1장', '업종 외식 · 카페 묶음 — 미리보기는 대표 업종의 내용 · 장의 틀은 모든 업종이 같음',
+      '내용 업종 · 고객마다 바뀜 — 칸마다 고정 · 채움이 정해져 있고', '표준 세트 SET 3 · Pain-point 진단형', '쓰는 구성']) assert.ok(text.includes(w), w + ' — ' + text);
+    assert.doesNotMatch(text, /직접 입력|숫자 미리보기의 00/);
     await pop.locator('.lp-frame iframe').waitFor({ timeout: 30000 });
-    assert.match((await pop.frameLocator('iframe').locator('body').innerText()).replace(/\s+/g, ' '), /수도권 00곳.*전국 매장 00 곳/);
     await page.screenshot({ path: path.join(out, 'hover.png') });
-    await away();
-    await pop.waitFor({ state: 'detached' });
-    // 구성이 고르는 장 — 쓰는 구성과 흐름 셋이 함께 보인다 · 업종 트렌드는 시장 조사
-    await tileOf('L_TOC_TRLINE').locator('button').scrollIntoViewIfNeeded();
-    await tileOf('L_TOC_TRLINE').locator('button').hover();
-    await pop.waitFor({ state: 'visible' });
-    const trend = (await pop.innerText()).replace(/\s+/g, ' ');
-    for (const w of ['숫자 미리보기의 00 은 자리표시 — 시장 조사로 찾은 값으로 채움', '내용 업종마다 바뀜 — 실제 제안서에서는 시장 조사로 찾은 근거로 채움', '쓰는 구성', '표준 제안서 확장형', '흐름 셋 업종 트렌드']) assert.ok(trend.includes(w), w + ' — ' + trend);
-    await away();
-    await pop.waitFor({ state: 'detached' });
+    await away(); await pop.waitFor({ state: 'detached' });
+    const policy = await hoverText('L_TOC_MI51');
+    assert.ok(policy.includes('표준 세트 SET 5 · 정책 · 규제형'), policy);
+    assert.doesNotMatch(policy, /쓰는 구성/, '구성이 고르지 않는 장에는 빈 「쓰는 구성」 줄을 두지 않는다');
+    await away(); await pop.waitFor({ state: 'detached' });
   });
 
   await step('누르면 크게 보기 — 그 업종의 내용으로 · Esc 는 크게 보기만 닫는다 · 거르기 「골라 쓰는 장」', async () => {
     await pick('MD');
     const title = await profTitle();
-    await tileOf('L_TOC_UAPROF').locator('button').click();
+    await tileOf('L_TOC_MI11').locator('button').click();
     const zoom = page.getByRole('dialog', { name: /장표 미리보기$/ });
     await zoom.waitFor();
-    assert.match(await zoom.locator('h3').innerText(), /^현황 지표 — /);
-    assert.match((await zoom.locator('header p').innerText()).replace(/\s+/g, ' '), /^TOC-UAPROF · 시장 분석 \(MI\) · 숫자 00 · 고객 수치$/);
+    assert.match(await zoom.locator('h3').innerText(), /^MI 1-1 · 산업 트렌드 — /);
+    assert.match((await zoom.locator('header p').innerText()).replace(/\s+/g, ' '), /^TOC-MI11 · 시장 분석 \(MI\)$/);
     await zoom.locator('.lp-frame iframe').waitFor({ timeout: 30000 });
     const big = (await zoom.frameLocator('iframe').locator('body').innerText()).replace(/\s+/g, ' ');
     assert.ok(big.includes(title.replace(/\s+/g, ' ')), '크게 본 장도 고른 묶음의 내용 — ' + big);
@@ -189,7 +172,7 @@ try {
     assert.deepEqual(await dialog.locator('.lpx-card').evaluateAll(els => els.map(e => e.dataset.part)), ['ua']);
     assert.equal(await select.inputValue(), 'MD', '거른 뒤에도 고른 업종은 그대로');
     await dialog.getByRole('button', { name: /^전체/ }).click();
-    assert.equal(await dialog.locator('.lpx-card').count(), 10);
+    assert.equal(await dialog.locator('.lpx-card').count(), 11);   // 관리자 「전체 파트」 11개(2026-12-08 제품 제안 (CV) 포함)
   });
   assert.deepEqual(errors, []);
 } catch (e) {

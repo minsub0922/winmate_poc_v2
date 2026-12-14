@@ -50,7 +50,7 @@ if (wanted.includes('catalog')) {
   if (!setupError) try { ({ page } = await fresh()); } catch (e) { setupError = e.message; }
   const inPage = (fn, arg) => page.evaluate(fn, arg);
 
-  cat.case('C01', 'collection sizes: 24 catalog solutions · 218 cases · 74 scenarios · 848 active layouts · products = products_db.json counts.total', async (d) => {
+  cat.case('C01', 'collection sizes: 24 catalog solutions · 218 cases · 74 scenarios · 837 active layouts · products = products_db.json counts.total', async (d) => {
     const r = await inPage(async () => {
       const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
       const b = (await import('/src/api/bootstrap.js')).getBootstrap();
@@ -59,7 +59,7 @@ if (wanted.includes('catalog')) {
         boot: { solutions: b.catalog.solutions.length, cases: b.catalog.cases.length, industries: b.catalog.industries.length } };
     });
     Object.assign(d, r);
-    eq(r.boot.solutions, 24, 'catalog solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 74, '샘플 버티컬 시나리오'); eq(r.active, 848, 'active layouts');
+    eq(r.boot.solutions, 24, 'catalog solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 74, '샘플 버티컬 시나리오'); eq(r.active, 837, 'active layouts');
     eq(r.products, JSON.parse(fs.readFileSync(new URL('../data/products_db.json', import.meta.url), 'utf8')).counts.total, 'products (declared total)');
     eq(r.solutions, r.boot.solutions + r.rowSolutions, 'selectable catalog and DSS row solutions'); eq(r.boot.cases, r.cases, 'bootstrap cases'); eq(r.boot.industries, r.industries, 'bootstrap industries');
     ok(r.industries > 0 && r.all > r.active, 'industries present and retired layouts excluded from the active list');

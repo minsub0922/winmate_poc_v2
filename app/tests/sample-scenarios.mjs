@@ -115,62 +115,42 @@ test('장 — 관리자 파트의 장만(표지 · 목차 · 간지 · 표준 �
   }
 });
 
-test('시장 분석(MI) — 샘플은 흐름 셋(또는 장 목록)을 고르고, 장은 그 고객의 값으로: 현황 지표 넷 · 사업장 지역 분석(권역 합 = 합계) · 과제의 숫자', () => {
-  const KIND = { L_TOC_UAPROF: 'prof', L_TOC_UAREGION: 'region', L_TOC_UAPAIN: 'pain', L_TOC_TRLINE: 'line', L_TOC_TRSHARE: 'share', L_TOC_TRSTAT: 'stat', L_TOC_TRKEY: 'key', L_TOC_CPSCORE: 'matrix', L_TOC_CPWIN: 'win', L_TOC_CPPOS: 'map' };
+test('시장 분석(MI) 표준 7세트 — 샘플은 세트(또는 장 목록)를 고르고 MI 장만 · 세트 일곱이 모두 쓰인다 · 실제 고객 샘플은 업종 키워드 장만 · 자리표시 없음', () => {
+  const MI = /^L_TOC_MI(11K?|12|13|21|22|23|31|32|33|41|42|43|51|52|53|61|62|63|71|72[AB])$/;
   const body = (g) => g.slides.map((x) => x.f).filter((f) => !/^L_TOC_INDEX\d+$|^L_VS_DIV_R\d$/.test(f)); // 목차 장 · 간지를 뺀 그 파트의 장
-  let profs = 0; let regions = 0; let figures = 0; const sets = {};
+  const fOf = (k) => 'L_TOC_MI' + k.slice(2).toUpperCase();
+  const sets = {};
   for (const s of made) {
     const src = SPEC.samples.find((x) => x.id === s.id);
     const ua = s.flow.find((g) => g.toc === 'ua');
     if (!ua) { assert.equal(src.ua, undefined, s.id + ' MI 가 없는 구성'); continue; }
-    const kinds = body(ua).map((f) => KIND[f]);
-    assert.ok(kinds.every(Boolean), s.id + ' MI 장만');
-    if (src.ua) { assert.deepEqual(kinds, M.uaKinds(src.ua), s.id + ' 고른 흐름'); if (typeof src.ua === 'string') sets[src.ua] = (sets[src.ua] || 0) + 1; }
-    for (const x of sheets(s)) {
-      const T = M.TOC_SLOTS[x.f] && M.TOC_SLOTS[x.f].t;
-      if (x.f === 'L_TOC_UAPROF') {
-        profs++; const [title, items] = src.prof;
-        assert.equal(x.o.t[T.title], title, s.id); assert.equal(items.length, 4, s.id + ' 지표 넷');
-        items.forEach(([lb, un, , vl], i) => assert.deepEqual([x.o.t[T['lb' + i]], x.o.t[T['vl' + i]], x.o.t[T['un' + i]]], [lb, vl, un], `${s.id} 지표 ${i + 1}`));
-      }
-      if (x.f === 'L_TOC_UAREGION') {
-        regions++; const R = src.region;
-        assert.equal(R.regions.reduce((a, v) => a + Number(v || 0), 0), R.total, s.id + ' 권역 합 = 합계');
-        assert.deepEqual(M.UA_REGIONS.map((nm, i) => [x.o.t[T['rn' + i]], x.o.t[T['rv' + i]]]), M.UA_REGIONS.map((nm, i) => [nm, R.regions[i] + R.unit]), s.id);
-        assert.deepEqual([x.o.t[T.title], x.o.t[T.tl], x.o.t[T.tv], x.o.t[T.tu]], [R.title, R.label, String(R.total), R.unit], s.id);
-        assert.deepEqual([[x.o.t[T.it0], x.o.t[T.il0]], [x.o.t[T.it1], x.o.t[T.il1]]], R.insights, s.id);
-      }
-      if (x.f === 'L_TOC_UAPAIN') {
-        const figs = src.pains.map((p) => p[3] || '');
-        assert.ok(figs.every(Boolean) || figs.every((v) => !v), s.id + ' 과제의 숫자는 셋 모두에 있거나 모두 없다');
-        assert.deepEqual([0, 1, 2].map((i) => x.o.t[T['pv' + i]]), figs, s.id); figures += figs.filter(Boolean).length;
-      }
+    const fs = body(ua);
+    assert.ok(fs.length && fs.every((f) => MI.test(f)), s.id + ' MI 장만');
+    if (src.ua) {
+      const want = M.uaKinds(src.ua).map((k) => (k === 'mi72' ? null : fOf(k)));
+      assert.equal(fs.length, want.length, s.id + ' 고른 세트의 장 수');
+      want.forEach((f, i) => (f ? assert.equal(fs[i], f, s.id) : assert.match(fs[i], /^L_TOC_MI72[AB]$/, s.id)));
+      if (typeof src.ua === 'string') sets[src.ua] = (sets[src.ua] || 0) + 1;
     }
-    assert.equal(!!src.region, kinds.includes('region'), s.id + ' 사업장 지역 분석: 자료가 있을 때만 장이 있다');
+    for (const x of sheets(s).filter((y) => MI.test(y.f))) for (const v of Object.values(x.o.t)) assert.doesNotMatch(text(v), /\[0+\]|\[확인 필요\]/, s.id + ' ' + x.f);
   }
-  // 버티컬 표준 · 운영 효율 · 서비스 제안을 뺀 샘플(신규 · 교체 · 경쟁 · 확산 · 첫 미팅 14개)은 모두 고객 숫자로 연다 — 첫 미팅 한 건만 업종 키워드
-  const improved = made.filter((s) => ['new', 'renew', 'compete', 'scale', 'brief'].includes(s.req));
-  assert.equal(improved.length, 14);
-  for (const s of improved) { const first = body(s.flow.find((g) => g.toc === 'ua'))[0]; assert.equal(first, s.id === 'bs19' ? 'L_TOC_TRKEY' : 'L_TOC_UAPROF', s.id + ' MI 첫 장'); }
-  assert.deepEqual(sets, { site: 1, one: 8, rival: 2, spread: 1, brief: 1 });
-  assert.equal(profs, 15); assert.equal(regions, 2); assert.equal(figures, 12);
+  assert.deepEqual(Object.keys(sets).sort(), ['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
+  // 실제 고객(공개 자료) — 그 고객의 사실로 채울 수 없는 MI 장(예시 숫자 · 예시 사실)은 두지 않는다: 업종 흐름 키워드만
+  for (const id of M.FEATURED) {
+    const ua = M.SC[id].flow.find((g) => g.toc === 'ua');
+    assert.deepEqual(body(ua), ['L_TOC_MI11K'], id);
+  }
 });
 
-test('당사의 이해(시장 분석) — 고객 과제 · 현황 지표는 그 고객의 내용, 과제 사진 셋은 서로 다르다', () => {
+test('당사의 이해(시장 분석) — 업종 견본의 더미 고객 이름은 남지 않고 그 샘플 고객 이름으로 · 한 장 안에 같은 사진 없음', () => {
+  const C = M.tocContent(); const names = Object.values(C.mi).map((b) => b.cust);
   for (const s of made) {
     const src = SPEC.samples.find((x) => x.id === s.id);
-    if (src.auto) continue;
-    for (const x of sheets(s)) {
-      if (x.f === 'L_TOC_UAPAIN') {
-        const T = M.TOC_SLOTS[x.f].t;
-        assert.ok(src.pains && src.pains.length === 3, s.id + ' 과제 셋');
-        const blob = Object.values(x.o.t).map(text).join(' ');
-        for (const [title] of src.pains) assert.ok(blob.includes(title), `${s.id} 과제 '${title}'`);
-        const pics = Object.values(x.o.img).map((im) => im.src);
-        assert.equal(new Set(pics).size, pics.length, s.id + ' 과제 사진 겹침');
-        assert.ok(T, x.f);
-      }
-      if (x.f === 'L_TOC_UAPROF') assert.ok(src.prof, s.id + ' 현황 지표는 고객 자료가 있을 때만(업종 기본의 자리표시 숫자를 쓰지 않는다)');
+    for (const x of sheets(s).filter((y) => /^L_TOC_MI/.test(y.f))) {
+      const blob = Object.values(x.o.t).map(text).join(' ');
+      for (const n of names) if (n !== src.customer) assert.ok(!blob.includes(n), `${s.id} ${x.f}: 견본 고객 이름 '${n}' 이 남음`);
+      const pics = Object.values(x.o.img).filter((im) => im.fit !== 'contain').map((im) => im.src);
+      assert.equal(new Set(pics).size, pics.length, s.id + ' ' + x.f + ' 사진 겹침');
     }
   }
 });
@@ -207,12 +187,10 @@ test('실제 고객 샘플(공개 자료) — 그 고객의 사실 · 공식 사
   for (const w of ['1,275', '15,000', '오로라', 'LYNK Cloud']) assert.ok(ins.includes(w), '인스파이어 ' + w);
   // 공개 자료라는 점 · 수량 · 일정은 협의로 정한다는 점이 이야기에 적혀 있다
   for (const id of M.FEATURED) assert.match(M.SC[id].situation + ' ' + M.STORY[id].note, /공개|공식/, id);
-  // 표지 · 당사의 이해에는 그 고객의 공식 사진(app/web/public/assets/account-cases · samsung.com 도입사례 사진)
+  // 표지에는 그 고객의 공식 사진(app/web/public/assets/account-cases · samsung.com 도입사례 사진) — 당사의 이해는 업종 흐름 키워드 장만(2026-12-10 MI 표준 7세트)
   for (const [id, re] of [['bs_account_paulbassett', /\/account-cases\/paul-/], ['bs_account_episode', /\/account-cases\/episode-/], ['bs_account_inspire', /^img\/media\//]]) {
     const all = sheets(M.SC[id]);
     assert.ok(Object.values(all[0].o.img).some((im) => re.test(im.src)), id + ' 표지 사진');
-    const ua = all.filter((x) => /^L_TOC_UA(PAIN|PROF)$/.test(x.f));
-    assert.ok(ua.length && ua.every((x) => Object.values(x.o.img).filter((im) => im.fit !== 'contain').every((im) => re.test(im.src))), id + ' 당사의 이해 사진');
   }
   // 공식 사진 파일 — 출처 기록과 같은 파일(바뀌지 않았다)
   for (const p of J('app/web/src/domain/templates/account_photo_assets.json')) {

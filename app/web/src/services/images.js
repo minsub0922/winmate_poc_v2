@@ -29,7 +29,7 @@ export function useImageWeights() {
 
 export const GROUPS = [['', '전체'], ['cut', '제품 컷'], ['case', '설치 사례'], ['life', '공식 연출'], ['ui', '솔루션 화면'], ['gen', '생성 이미지']];
 export const KIND_GROUP = { cut: 'cut', detail: 'cut', kiosk: 'cut', signage: 'cut', ui: 'ui', cms: 'ui', energy: 'ui', phone: 'ui', insitu: 'life', photo: 'life', menuboard3: 'case', outdoor: 'case', pickup: 'case', space: 'life', people: 'life', kv: 'life', content: 'ui', aerial: 'life' };
-export const KIND_NAME = { photo: '사진', cms: 'CMS 화면', menuboard3: '메뉴보드 3면', energy: '에너지 화면', phone: '모바일 화면', outdoor: '옥외', kiosk: '키오스크', pickup: '픽업', signage: '사이니지', space: '공간 사진', people: '사람 · 장면', ui: '솔루션 화면', insitu: '설치 연출', aerial: '조감', kv: '키 비주얼', content: '콘텐츠', detail: '디테일 컷', cut: '제품 컷' };
+export const KIND_NAME = { photo: '사진', cms: 'CMS 화면', menuboard3: '메뉴보드 3면', energy: '에너지 화면', phone: '모바일 화면', outdoor: '옥외', kiosk: '키오스크', pickup: '픽업', signage: '사이니지', space: '공간 사진', people: '사람 · 장면', person: '인물', ui: '솔루션 화면', insitu: '설치 연출', aerial: '조감', kv: '키 비주얼', content: '콘텐츠', detail: '디테일 컷', cut: '제품 컷' };
 
 const modelKey = v => String(v || '').toUpperCase().replace(/[^A-Z0-9가-힣]/g, '');
 const words = v => [...new Set((String(v || '').toLowerCase().match(/[a-z0-9]{3,}|[가-힣]{2,}/g) || []).filter(w => !/^\d+$/.test(w) && !['이미지', '제품', '사진', '공식', '삼성', 'samsung', '제품컷', '정면', '후면', '전면', '측면', 'image', 'photo', 'img', 'png', 'jpg', 'jpeg', 'webp'].includes(w)))];
@@ -86,8 +86,9 @@ export function relatedImages(list, { current, productIds = [], models = [], kin
  * picture has to show (product · solution · case · product family · kind of place); `slotImageIssue` says why a picture
  * cannot stand there; `slotCandidates` is the short list the model chooses from. */
 const CUT_KINDS = new Set(['cut', 'detail']), UI_KINDS = new Set(['ui', 'cms', 'energy', 'phone', 'content', 'diagram']);
-/** Slots that hold drawings, not photographs — never re-picked from the photo library. */
-export const STATIC_KINDS = new Set(['icon', 'plan', 'aerial']);
+/** Slots that hold drawings, not photographs — never re-picked from the photo library.
+ *  person: 인물 칸 — 사진 칸과 다른 종류(전신 · 상반신 인물 누끼만, mi_people.js). 사진 라이브러리에서 고르지 않는다(사용자 지시 2026-12-14) */
+export const STATIC_KINDS = new Set(['icon', 'plan', 'aerial', 'person']);
 const FAMILY_WORDS = [
   ['디스플레이', /사이니지|메뉴보드|키오스크|디스플레이|전자칠판|비디오월|전광판|모니터|(?:^|[^A-Za-z])TV(?![A-Za-z])|LED|스크린|이페이퍼/i],
   ['공조 · 에어컨', /에어컨|공조|냉난방|무풍|카세트|히트펌프|환기|실외기|칠러|냉방|난방|공기질/],

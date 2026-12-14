@@ -41,6 +41,9 @@ const SHEETS = {
   kpi: { f: 'L_TOC_KPI', t: { 0: '04 · 기대 효과', 1: '월 전기료 절감액과 투자 회수 기간', 2: '월 전기료 절감액', 7: '도입 후 · 만 원', 8: '방문 점검 횟수', 13: '도입 후 · 회', 14: '원격 제어 대응 시간', 19: '도입 후 · 시간',
     20: '점주 관리 시간', 25: '도입 후 · 시간', 27: FOOT, 28: 'CONFIDENTIAL · 11' } },
   cost: { f: 'L_TOC_TCO', t: { 0: '05 · 비용 · 구매', 6: '직영 매장', 11: '초기 비용이 부담될 때', 16: '가맹 · 빠른 확산', 22: FOOT, 23: 'CONFIDENTIAL · 13' } },
+  // 시장 분석 (MI) 1-1 산업 트렌드(2026-12-10) — 검증한 시장 수치를 넣지 못한 채 자리표시로 남은 장(예전 방식으로 만든 장을 옮긴 경우)
+  trend: { f: 'L_TOC_MI11', t: { 0: '03 · 당사의 이해 · 산업 트렌드', 1: '무인 매장 운영이 업계의 기본이 됩니다', 4: '무인 운영', 5: '[00]', 6: '%', 7: '무인 운영 매장 비중', 9: '원격 관리', 10: '[00]', 11: '%',
+    12: '원격 관리 도입률', 14: '에너지', 15: '[00]', 16: '%', 17: '에너지 비용 비중', 19: '무인 운영 기준을 먼저 세웁니다', 21: '원격 관리로 방문을 줄입니다', 23: '에너지부터 관리합니다', 25: '출처: 고객 요구서 · 당사 정리', 26: 'CONFIDENTIAL · 8' } },
 };
 const PH = /\[\s*(?:[0-9][0-9.,/ ]*|확인 필요[^\]]*|N)?\s*\]/;
 
@@ -101,7 +104,7 @@ try {
   };
 
   // ---- 1. 열기 전에는 그대로, 열면 자리표시가 있는 장만 다시 채우기가 걸린다 ----
-  const first = await make(['summary', 'profile', 'kpi', 'cost'], [['plain', 'L_TOC_TECH1']]);
+  const first = await make(['summary', 'profile', 'kpi', 'cost', 'trend'], [['plain', 'L_TOC_TECH1']]);
   await page.waitForTimeout(900);
   let before = await sheets(first);
   assert(Object.values(before).every(x => x.phase === 'ready' && x.origin === 'compose'), 'a proposal that was not opened is left alone');
@@ -113,7 +116,7 @@ try {
   await page.screenshot({ path: path.join(out, 'resolved.png') });
   for (const [uid, x] of Object.entries(after)) assert.equal(PH.test(x.text), false, `${uid} (${x.f}) still shows a placeholder: ${(x.text.match(PH) || [])[0]}`);
   assert.equal(after.plain.origin, 'compose', 'a sheet without placeholders is not filled again'); assert.equal(after.plain.phase, 'ready');
-  for (const uid of ['summary', 'profile', 'kpi', 'cost']) assert.equal(after[uid].origin, 'placeholder', uid);
+  for (const uid of ['summary', 'profile', 'kpi', 'cost', 'trend']) assert.equal(after[uid].origin, 'placeholder', uid);
   pass('opening a proposal sends its sheets with placeholders — and only those — through the fill again; none is left afterwards');
 
   // ---- 2. 문장 칸: 수치 자리만 빠지고 레이아웃은 그대로 ----
@@ -131,13 +134,19 @@ try {
   pass('a phrase keeps its meaning without the missing figure; the layout and every other cell stay, with no model call');
 
   // ---- 3. 숫자만 들어가는 칸을 못 채운 장: 레이아웃을 바꾼다 ----
-  assert.equal(after.profile.f, 'L_TOC_UAPAIN', 'customer figures → customer challenges'); assert.equal(after.profile.swappedFrom, 'L_TOC_UAPROF');
-  assert.equal(after.profile.cells[0], '02 · 당사의 이해 · 고객사 분석', 'the eyebrow moves to the new layout');
-  assert.deepEqual([after.profile.named.foot, after.profile.named.conf], [FOOT, 'CONFIDENTIAL · 6'], 'footer and page number move to the new layout');
-  assert.equal(after.kpi.f, 'L_TOC_VP3', 'before/after figures → value cards'); assert.equal(after.kpi.swappedFrom, 'L_TOC_KPI');
-  assert.equal(after.kpi.cells[0], '04 · 기대 효과'); assert.deepEqual([after.kpi.named.foot, after.kpi.named.conf], [FOOT, 'CONFIDENTIAL · 11']);
-  assert(['ready', 'review'].includes(after.profile.phase) && ['ready', 'review'].includes(after.kpi.phase));
-  assert(calls.some(c => c.kind === 'text' && /고객 과제/.test(c.layout || '')), 'the new layout is filled for this customer by the model');
+  // 이미 만든 제안서의 예전 현황 지표 장(2026-12-10 은퇴 — 시장 분석 (MI) 표준 7세트로 대체): 대신하던 과제 장도 은퇴해 은퇴한 장으로는 바꾸지 않는다 —
+  // 레이아웃은 그대로, 못 채운 숫자 칸과 그 단위 칸만 비운다(아래 5 와 같은 정리)
+  assert.equal(after.profile.f, 'L_TOC_UAPROF', 'a retired stand-in is never chosen'); assert.equal(after.profile.swappedFrom, null);
+  assert.equal(after.profile.cells[0], '02 · 당사의 이해 · 고객사 분석');
+  assert.deepEqual([after.profile.cells[3], after.profile.cells[4], after.profile.cells[6], after.profile.cells[7]], ['140', '개', '', '']);
+  // 전후 비교 장의 대신할 장(가치 세 가지 L_TOC_VP3)은 쓰지 않는 장으로 지워졌다(layout_cleanup_manifest removed) — 레이아웃은 그대로, 숫자만 빠진다
+  assert.equal(after.kpi.f, 'L_TOC_KPI', 'a removed stand-in is never chosen'); assert.equal(after.kpi.swappedFrom, null);
+  // 시장 분석 1-1: 시장 수치를 못 채우면 1-1 키워드형으로(placeholders.js ALTERNATIVE_LAYOUTS — 서버의 MI 흐름과 같은 규칙)
+  assert.equal(after.trend.f, 'L_TOC_MI11K', 'market figures → trend keywords'); assert.equal(after.trend.swappedFrom, 'L_TOC_MI11');
+  assert.equal(after.trend.cells[0], '03 · 당사의 이해 · 산업 트렌드', 'the eyebrow moves to the new layout');
+  assert.equal(after.trend.named.conf, 'CONFIDENTIAL · 8', 'the page number moves to the new layout');
+  assert(['ready', 'review'].includes(after.profile.phase) && ['ready', 'review'].includes(after.kpi.phase) && ['ready', 'review'].includes(after.trend.phase));
+  assert(calls.some(c => c.kind === 'text' && /키워드형/.test(c.layout || '')), 'the new layout is filled for this customer by the model');
   pass('a sheet whose figure-only cells cannot be filled changes to a layout that needs no figures, keeping its eyebrow, footer and page number');
 
   // ---- 4. 근거가 있어 숫자를 모두 채우면 레이아웃은 그대로 ----

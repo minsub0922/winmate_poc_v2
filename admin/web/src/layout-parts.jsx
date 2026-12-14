@@ -19,6 +19,7 @@ import { SolutionSelect, solutionPreview } from './solution-set-select.jsx';
 import { RoutedSheets } from './space-route.jsx';
 import { partArc, arcStyle, ArcMark } from './part-arc.jsx';
 import { tint } from './part-arc.js';
+import { specCoverSet } from '../../../app/web/src/domain/templates/spec_covers.js';
 import { loadSpecSheets } from './spec-route.js';
 import { loadScenarioSheets } from './scenario-route.js';
 import { loadCrossSheets } from './cross-route.js';
@@ -241,7 +242,7 @@ function SheetDetail({ K, p, slot, meta, total, pics }) {
       <div><dt>내용</dt><dd>{slot.sheet ? <><b className="lpx-lock"><Mark kind="fixed" size={10}/>고정</b> — 업종마다 정해 둔 내용 그대로 · 채우거나 고치지 않음</> : slot.fixed ? <><b className="lpx-lock"><Mark kind="fixed" size={10}/>고정</b> — 모든 업종 같음{slot.zero ? ' · 숫자만 00으로 두고 직접 입력' : ''}{slot.swapped > 0 ? ` (같은 그림이 겹치지 않게 사진을 바꾼 업종 ${slot.swapped}곳만 사진이 달라요)` : ''}</>
         : familyOf(slot.f) === 'L_VS_DIV' ? '장 번호 · 제목 · 다루는 것 · 쪽' : slot.content || '업종마다 바뀜'}</dd></div>
       {(slot.tpls.length > 0 || !slot.sector) && <div><dt>쓰는 구성</dt><dd>{slot.tpls.map(tpl).join(' · ')}</dd></div>}
-      {slot.inSets && slot.inSets.length > 0 && <div><dt>흐름 셋</dt><dd>{slot.inSets.join(' · ')}</dd></div>}
+      {slot.inSets && slot.inSets.length > 0 && <div><dt>표준 세트</dt><dd>{slot.inSets.join(' · ')}</dd></div>}
     </dl>
     {m.when && <p className="lpx-when">{m.when}</p>}
   </div>;
@@ -271,6 +272,25 @@ function Sheet({ K, p, slot, meta, total, pics, hover, zoom }) {
       </span>
       <span className="lpx-cap"><b title={slot.full}>{slot.label}</b><small>{slot.hint ? slot.hint + ' · ' : ''}{slot.sheet ? sheetCaption(slot.sheet) + ' · ' : ''}{countText(slot, p.kind)}{slot.fs.length > 1 ? (slot.fam === 'L_VS_SOL' ? ` · 솔루션별 ${slot.fs.length}종` : ` · 모양 ${slot.fs.length}종`) : ''}{(p.kind === 'template' || p.kind === 'free') ? ` · 구성 ${slot.tpls.length}곳` : ''}{slot.fixed ? ' · 내용 고정' : ''}</small></span>
     </button>
+  </li>;
+}
+function SpecCoverSheets({ K, p, slot, meta, hover, zoom }) {
+  const groups = useMemo(() => [...new Map(K.toc.tocVerticals().map(v => [v.g, v.gn]))], [K]);
+  const [group, setGroup] = useState(groups[0][0]);
+  return <li className="lpx-spec-covers">
+    <div className="lpx-routed-h">
+      <b>부분 표지</b>
+      <label className="lpx-ind">업종
+        <select aria-label="제품 스펙 표지 업종 선택" value={group} onChange={e => setGroup(e.target.value)}>
+          {groups.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+    </div>
+    <ol className="lpx-sheets" aria-label="제품 스펙 표지 고정 세트">
+      {specCoverSet(group).map(cover => <Sheet key={cover.src} K={K} p={p} meta={meta} total={p.slots.length} pics={null} hover={hover} zoom={zoom}
+        slot={{ ...slot, full: cover.name, label: cover.name, count: '고정 표지 3종 중 1장',
+          ov: { t: { ...slot.coverText, 2: p.title }, img: { 0: cover.src } } }}/>)}
+    </ol>
   </li>;
 }
 /** 갈래 머리 — 서비스 제안의 갈래(삼성케어플러스 SAC · 비즈니스 · 구독 상품): 이름 · 고르면 나오는 조건 · 장 수 */
@@ -317,7 +337,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
     <header>
       <span className="lpx-node"><PartIcon name={p.look ? p.look.icon : part.icon}/><ArcMark arc={arc}/></span>
       <div className="lpx-title">
-        <h4>{title}{ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}<em>{part.label}</em>{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
+        <h4>{title} {ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}<em>{part.label}</em>{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
         <p>{p.goal}</p>
       </div>
       <div className="lpx-side"><KindBadge kind={p.kind}/><span className="lpx-meta">장 <b>{range(p.sheets)}</b> · 구성 <b>{p.tpls.length}</b></span></div>
@@ -331,6 +351,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
     <ol className="lpx-sheets">{p.slots.map((x, i) => [
       // 고른 서비스에 따라 갈래가 나뉘는 파트(서비스 제안) — 갈래의 첫 장 앞에 갈래 머리(이름 · 무엇을 고르면)
       p.branches && x.branch && (i === 0 || p.slots[i - 1].branch !== x.branch) ? <BranchHead key={'b-' + x.branch} b={p.branches.find(b => b.id === x.branch)}/> : null,
+      p.spec && x.fam === 'L_VS_DIV' ? <SpecCoverSheets key={x.fam} K={K} p={p} slot={x} meta={meta} hover={hover} zoom={zoom}/> :
       x.routed ? <RoutedSheets key={x.fam + i} K={K} p={p} slot={x} total={p.slots.length} load={x.sheetsOf === 'spec' ? loadSpecSheets : x.sheetsOf === 'scenario' ? loadScenarioSheets : x.sheetsOf === 'cross' ? loadCrossSheets : undefined}/> : <Sheet key={x.fam + i} K={K} p={p} slot={x} meta={meta} total={p.slots.length} pics={plan === undefined ? undefined : plan[i] || null} hover={hover} zoom={zoom}/>,
     ])}</ol>
     {sec && <FlowSets part={p}/>}

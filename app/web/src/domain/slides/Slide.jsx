@@ -8,6 +8,7 @@ import { markUnits } from './evidence.js';
 import { bgUrl, loadBg } from '../../services/packs.js';
 import { hydrateFill } from '../../services/fill.js';
 import { legacySrc } from '../templates/legacy_img.js';
+import { personSrcFor } from '../templates/mi_people.js';
 import { applySpatialBinding } from '../spatial/slide-binding.js';
 import { applyBirdseyeSheet } from '../spatial/birdseye-sheet.js';
 import { useNearViewport } from '../../hooks/useNearViewport.js';
@@ -80,12 +81,14 @@ export function applyOverrides(root, ov, pageNo) {
   }
   const im = (ov && ov.img) || {};
   for (const [i, v0] of Object.entries(im)) {
-    const v = v0 && withLegacy(v0); // an old img/bs path now packed (legacy_img.js) → its pack address
+    const v1 = v0 && withLegacy(v0); // an old img/bs path now packed (legacy_img.js) → its pack address
     // "t<n>": a text block the layout drew as a picture area (cover photo, aerial view …)
     // "s:<text>": a fixed picture placeholder found by its label (layouts without an image slot there)
     const el = /^t\d+$/.test(i) ? root.querySelector(`[data-tb="${i.slice(1)}"]`)
       : i.startsWith('s:') ? fixedBox(root, i.slice(2))
       : root.querySelector(`[data-img="${i}"]`);
+    // 인물 칸(data-kind="person")은 칸 종류(data-body: 전신 · 상반신)에 맞는 인물 파일로 — 같은 사람의 그 종류 파일 · 예전 주소(한 폴더에 섞여 있던 때)도 여기서 맞춘다(mi_people.js)
+    const v = v1 && v1.src && el?.getAttribute?.('data-kind') === 'person' ? ((s) => (s === v1.src ? v1 : { ...v1, src: s }))(personSrcFor(v1.src, el.getAttribute('data-body') || '')) : v1;
     // a packed picture ("img/fill/<묶음>.json#k") goes in as data-fill — hydrateFill below loads it like the layout's own
     if (v?.hidden && el) {
       el.replaceChildren(); el.removeAttribute('src'); el.removeAttribute('data-fill');
@@ -108,8 +111,10 @@ export function applyOverrides(root, ov, pageNo) {
     identity(el);
     if (el.tagName === 'IMG') { put(el); el.style.objectFit = v.fit || 'cover'; continue; }
     // keep: swap only the picture inside the slot — the slot's padding · background · badge and the crop stay as the layout drew them
-    const own = v.keep || (setKey && el.hasAttribute('data-img')) ? el.querySelector('img') : null;
-    if (own) { put(own); if (v.name) own.alt = v.name; if (v.fit) own.style.objectFit = v.fit; if (v.pos) own.style.objectPosition = v.pos; continue; }
+    // 인물 칸은 늘 그림만 바꾼다(칸의 여백 · 자리는 레이아웃 그대로) — 누끼는 통째로(contain) 아래 가운데에 붙는다. 저장된 값이 cover 여도 인물을 자르지 않는다
+    const person = el.getAttribute('data-kind') === 'person';
+    const own = v.keep || person || (setKey && el.hasAttribute('data-img')) ? el.querySelector('img') : null;
+    if (own) { put(own); if (v.name) own.alt = v.name; if (person) { own.style.objectFit = 'contain'; own.style.objectPosition = 'center bottom'; } else { if (v.fit) own.style.objectFit = v.fit; if (v.pos) own.style.objectPosition = v.pos; } continue; }
     el.innerHTML = '';
     el.style.padding = '0px';
     el.style.background = 'transparent';
@@ -204,7 +209,7 @@ export function readImageSlots(f, ov) {
       }).slice(0, 16).map(({ label }) => label.textContent.trim()).filter(Boolean).join(' · ');
   };
   return Array.from(host.querySelectorAll('[data-img]')).map((e) => ({
-    i: Number(e.getAttribute('data-img')), kind: e.getAttribute('data-kind') || '', hint: e.getAttribute('data-hint') || e.getAttribute('alt') || (e.querySelector('span') ? e.querySelector('span').textContent : ''),
+    i: Number(e.getAttribute('data-img')), kind: e.getAttribute('data-kind') || '', body: e.getAttribute('data-body') || '', hint: e.getAttribute('data-hint') || e.getAttribute('alt') || (e.querySelector('span') ? e.querySelector('span').textContent : ''),
     pid: e.getAttribute('data-pid') || '',
     src: (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('data-fill') || (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('src') || '',
     name: (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('alt') || '',

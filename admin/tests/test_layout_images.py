@@ -59,3 +59,36 @@ def test_picked_image_previews_then_saves_for_the_app(client):
     assert saved.status_code == 200, saved.text
     assert saved.json()['edits']['img'] == {slot['id']: other}
     assert next(s for s in live.slots(saved.json()['html']) if s['kind'] == 'img' and s['id'] == slot['id'])['value'] == other
+
+
+def test_a_person_slot_offers_only_people_of_its_own_kind(client):
+    """인물 칸은 사진 칸과 다른 종류다(사용자 지시 2026-12-14 — "사람 이미지영역은 기존의 다른 사진 영역과 분리 … 전신, 상반신도 구분 … asset 도 구분").
+    전신 칸의 관련 이미지 = 전신 인물만, 상반신 칸 = 상반신 인물만 — 사진 라이브러리 · 다른 종류의 인물 · 사물 누끼는 나오지 않는다."""
+    seen = {}
+    for f, body in (('L_TOC_MI13', 'upper'), ('L_TOC_MI63', 'full')):
+        detail = client.get('/api/layout-library/' + f).json()
+        people = [s for s in detail['base_slots'] if s['kind'] == 'img' and s.get('person')]
+        photos = [s for s in detail['base_slots'] if s['kind'] == 'img' and not s.get('person')]
+        assert [s['person'] for s in people] == [body], f
+        slot = people[0]
+        assert slot['mode'] == 'person' and f'/assets/mi/people/{body}/' in slot['value']
+        r = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'ratio': 0.8}).json()
+        assert r['person'] == body and r['current']['src'] == slot['value'] and r['total'] >= 20
+        assert all(x['src'].startswith(f'/assets/mi/people/{body}/') for x in r['items']), '그 종류의 인물만'
+        assert all(x['kind'] == '인물 · ' + {'full': '전신', 'upper': '상반신'}[body] for x in r['items'])
+        assert slot['value'] not in {x['src'] for x in r['items']}
+        seen[body] = {x['src'] for x in r['items']}
+        found = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '안전모'}).json()
+        assert 0 < found['total'] < r['total'] and all('/people/' + body + '/' in x['src'] for x in found['items'])
+        none = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '메뉴보드'}).json()
+        assert none['total'] == 0, '사진 라이브러리에서 찾지 않는다'
+        thumb = client.get(f'/api/layout-library/{f}/images/file', params={'src': r['items'][0]['src']})
+        assert thumb.status_code == 200 and thumb.headers['content-type'].startswith('image/')
+        for s in photos:   # 같은 장의 사진 칸은 그대로 사진 라이브러리
+            assert 'person' not in client.get(f"/api/layout-library/{f}/images/{s['id']}", params={'src': s['value']}).json()
+    assert not seen['full'] & seen['upper']
+    # 사진 칸(1-1 의 흐름 사진)에는 인물 자산이 나오지 않는다
+    d11 = client.get('/api/layout-library/L_TOC_MI11').json()
+    photo = next(s for s in d11['base_slots'] if s['kind'] == 'img' and not s.get('person'))
+    got = client.get(f"/api/layout-library/L_TOC_MI11/images/{photo['id']}", params={'src': photo['value'], 'ratio': 1.0}).json()
+    assert 'person' not in got and not any('/assets/mi/people/' in x['src'] for x in got['items'])

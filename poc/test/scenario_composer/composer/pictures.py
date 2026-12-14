@@ -3,6 +3,7 @@
 Every picture slot of a composed slide is *typed* and *bound* before anything is chosen:
 
     icon · logo      part of the layout / the feature it stands for            → the template's own picture stays
+    person           a background-free person cut-out (data-kind person)       → the template's own person stays (never a photo)
     plan             조감도                                                    → the customer's birdseye image when given
     product          a product cut (data-kind cut · object-fit contain)        → the bound product's own cut (exact product)
     solution         a slot on a slide about one solution                      → that solution's media (screen · key visual)
@@ -854,6 +855,9 @@ def type_slots(slide: dict, part: dict, ctx: dict) -> List[dict]:
                 if sid not in (ctx.get('solutions') or []):
                     slot['icon'] = BLANK_ICON                # a feature icon of a solution this customer did not link
         elif kind_s in ('static', 'toc') or slide.get('keep') or slide.get('fixed'):
+            slot['kind'] = 'keep'
+        elif dk == 'person':
+            # 인물 칸(시장 분석 MI — 배경 없는 인물 누끼, 전신 · 상반신)은 사진 칸과 다른 종류다: 사진 · 제품 컷으로 바꾸지 않는다(사용자 지시 2026-12-14)
             slot['kind'] = 'keep'
         elif dk == 'plan':
             slot['kind'] = 'plan'

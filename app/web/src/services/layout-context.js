@@ -26,12 +26,15 @@ export function layoutTextBudgets(f, ov) {
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;height:720px;visibility:hidden;pointer-events:none';
   host.innerHTML = layoutHtml(f); applyOverrides(host.firstElementChild, ov); document.body.appendChild(host);
+  // 시장 분석 (MI) 표준 장(2026-12-10)은 레이아웃의 글이 칸에 맞는지 그려서 확인한 시안 그대로다 — 그 글 길이보다 짧은 한도를 두지 않는다
+  // (한 글자를 글자 크기 너비로 셈하면 띄어쓰기가 든 큰 키워드 칸은 실제보다 짧게 잡힌다: '객실 디지털 경험' 9자 → 6자)
+  const own = /^L_TOC_MI/.test(f) ? (() => { const d = document.createElement('div'); d.innerHTML = layoutHtml(f); return new Map([...d.querySelectorAll('[data-tb]')].map(el => [Number(el.dataset.tb), el.textContent.trim().length])); })() : null;
   try {
     return new Map([...host.querySelectorAll('[data-tb]')].map(el => {
       const style = getComputedStyle(el), box = el.getBoundingClientRect(), font = parseFloat(style.fontSize) || 18;
       const line = parseFloat(style.lineHeight) || font * 1.3;
       const rows = Math.max(1, Math.floor((box.height + 2) / line));
-      return [Number(el.dataset.tb), Math.max(6, Math.floor(box.width / font) * rows)];
+      return [Number(el.dataset.tb), Math.max(6, Math.floor(box.width / font) * rows, own?.get(Number(el.dataset.tb)) || 0)];
     }));
   } finally { host.remove(); }
 }
@@ -564,7 +567,7 @@ JSON: {"blocks":[{"i":0,"action":"keep 또는 replace","s":"실제 문구","src"
   }
   for (const slot of slots) {
     if (isManual(slot)) ev['i'+slot.i]=x.ev?.['i'+slot.i]||{by:'user',at:Date.now(),src:[]};
-    else if (STATIC_KINDS.has(slot.kind)) ev['i'+slot.i]={by:'ai',kept:true,at:Date.now(),reason:'그림 · 아이콘 칸은 사진으로 바꾸지 않습니다',src:[]};
+    else if (STATIC_KINDS.has(slot.kind)) ev['i'+slot.i]={by:'ai',kept:true,at:Date.now(),reason:slot.kind==='person'?'인물 칸은 사진으로 바꾸지 않습니다 — 그 칸 종류(전신 · 상반신)의 인물만':'그림 · 아이콘 칸은 사진으로 바꾸지 않습니다',src:[]};
   }
   if (open.length) {
     const contexts = readSlotContexts(x.f, ov);
@@ -688,6 +691,15 @@ JSON: {"blocks":[],"images":[{"i":0,"action":"keep 또는 replace 또는 clear",
     }
   }
   missing.push(...inspectLayoutContext(p,{...x,ov},images));
+  // 시장 분석 (MI) 표준 장의 출처 줄은 코드가 쓴다(서버 구성기의 MI 흐름과 같은 규칙 — app/api/poc/mi_flow.py source_line, 2026-12-10):
+  // 이 장이 쓴 웹 근거의 발행처, 없으면 「고객 요구서 · 당사 정리」 — 레이아웃 기본 글(견본 기관 · 연도)이 남지 않게
+  const srcCell = /^L_TOC_MI/.test(x.f) ? TOC_SLOTS[x.f]?.t?.src : null;
+  if (srcCell != null) {
+    const usedIds = new Set(Object.values(ev).flatMap(e => (e && Array.isArray(e.src) ? e.src : [])));
+    const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+    const who = [...new Set(sources.filter(s => s.k === 'web' && usedIds.has(s.sid)).map(s => host(s.url) || String(s.title || '').slice(0, 30)).filter(Boolean))].slice(0, 3);
+    ov.t[srcCell] = '출처: ' + (who.length ? who.join(' · ') : '고객 요구서 · 당사 정리');
+  }
   return { ov, ev, missing:[...new Set(missing)] };
 }
 

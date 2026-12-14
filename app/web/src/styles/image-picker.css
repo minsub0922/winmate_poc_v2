@@ -11,3 +11,6 @@
 @media (max-width: 600px) {
   .image-picker .imgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 인물 고르기(인물 칸 — 전신 · 상반신) — 누끼는 통째로 아래에 붙여 보이고, 지금 인물은 테두리로 표시한다 */
+.person-picker .imgopt .th { aspect-ratio: 3 / 4; }
+.person-picker .imgopt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

@@ -27,6 +27,7 @@ import { segsText } from '../../domain/proposals/table-seg.js';
 import { savedRequirementSummary } from '../../domain/proposals/requirement-summary.js';
 import { mergeSampleProducts, unionIds, replacer, replaceIn, mentionsProduct, adaptedTitle, customerAliases, renamer, deckFooter, coverPlan, hasFigure, isBigFigure, settleUnknown, statedScale, maskUnstatedScale, statedNumbers, maskUnstatedFigure, withoutUnknown } from '../../domain/proposals/sample-merge.js';
 import { customerFigureRows } from '../../domain/templates/toc_templates.js';
+import MI from '../../domain/templates/mi_sets.json' with { type: 'json' };
 import { requestSamplePlan, requestSamplePatch } from './api.js';
 import { layoutTextBudgets } from '../layout-context.js';
 import { industryOf } from './samples.js';
@@ -321,12 +322,27 @@ export async function planSample(pid, sid, { signal, onStep, onParts, onPartDone
       partLeft.set(it.part.id, partLeft.get(it.part.id) - 1);
       if (!partLeft.get(it.part.id)) partDone(it.part); // 이 목차에 남은 묶음이 없다
     };
+    // 시장 분석 (MI) 표준 장(2026-12-10)은 고객 한 곳을 두고 쓴 장이다 — 샘플 고객의 사실 칸(C: 프로필 값 · 전략 · 인용 …)은 요구사항에 같은 말이 없으면 비우고,
+    // AI 작성 칸(A: 제목 · 시사점 …)은 사용자의 요구사항으로 반드시 다시 쓴다(mi_sets.json cells — build/toc/mi_spec.py)
+    const heard = (requirementText + ' ' + raw).replace(/[\s·,.:;“”"'‘’()\[\]~\-–—]/g, '');
+    const miCells = (x) => (!names.generic && /^L_TOC_MI/.test(x.f) && MI.cells && MI.cells[x.f]) || null;
+    for (const it of sheets) {
+      const mi = !it.drop && miCells(it.x);
+      if (!mi) continue;
+      for (const c of it.view.cells) {
+        if (!mi.c.includes(Number(c.i)) || !c.text) continue;
+        if (!heard.includes(c.text.replace(/[\s·,.:;“”"'‘’()\[\]~\-–—]/g, ''))) { setCell(it.x, it.view, c.i, ''); it.swept = (it.swept || 0) + 1; }
+      }
+      for (const c of it.view.cells) if (mi.a.includes(Number(c.i)) && c.text) it.must.add(c.i);
+    }
     for (const it of sheets) {
       if (it.drop) continue;
       const { x, view } = it;
       const reason = it.cover ? '표지의 제목 아래 한 줄 — 제목을 되풀이하지 말고, 이 제안이 고객에게 주는 것을 사용자의 요구사항에 맞춰 한 문장으로 쓴다' : '';
       // 업종 표준 제안서(고객 자리에 업종 이름)는 샘플 고객의 수치가 없는 덱이다 — 「5개 공간」 같은 수는 그 덱의 구성이라 그대로 둔다
-      const cells = view.cells.filter((c) => !PAGE_MARK.test(c.text) && (it.cover ? it.must.has(c.i) : (!names.generic && (hasFigure(c.text) || isBigFigure(c.text, c.fs))) || mentionsRuledOut(c.text)));
+      const wanted = (c) => (it.cover ? it.must.has(c.i)
+        : (!!miCells(x) && it.must.has(c.i)) || (!names.generic && (hasFigure(c.text) || isBigFigure(c.text, c.fs))) || mentionsRuledOut(c.text));
+      const cells = view.cells.filter((c) => !PAGE_MARK.test(c.text) && wanted(c));
       if (!cells.length) continue;
       const budget = layoutTextBudgets(x.f, x.ov);
       it.done = 0; it.changes = 0; it.failures = 0; it.chunks = Math.ceil(cells.length / CHUNK);

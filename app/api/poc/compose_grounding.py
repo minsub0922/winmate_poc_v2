@@ -15,7 +15,7 @@ import math
 import re
 import threading
 
-from .. import layout_cells
+from .. import layout_capacity, layout_cells
 from . import layout_decide, sheet_check, sheet_writer
 
 VERSION = 2
@@ -687,8 +687,14 @@ def snap_item_names(auto, ctx, slides):
                 sl['t'][k] = ''   # a name the customer did not select (an invented product) — nothing rather than that
 
 
-def slot_budget(meta, slot):
-    """Use the actual text box, not the character length of '고객사'."""
+def slot_budget(meta, slot, f=None):
+    """Use the actual text box, not the character length of '고객사'.
+
+    A layout whose cells were measured in the real renderer (app/api/layout_capacity.py — 시장 분석 MI) takes the measured room;
+    the estimate below read a cell without a width as 360px and a wrapping cell as one line (review 2026-12-14)."""
+    room = layout_capacity.budget(f, slot['i'], num=bool(slot.get('num_cell') or slot.get('figure'))) if f else None
+    if room is not None:
+        return room
     font = float(meta.get('font') or 18)
     width = float(meta.get('w') or (1152 if slot['i'] == 1 else 360))
     height = float(meta.get('h') or font * (2.6 if meta.get('role') in ('body', 'dense', 'text') else 1.4))
@@ -696,6 +702,10 @@ def slot_budget(meta, slot):
 
 
 def fits_slot(auto, sl, i, value, cap):
+    # A measured cell: the value shows whole or it does not — by width, with its row mates, whatever the character count says.
+    measured = layout_capacity.fits(sl['f'], i, value, sl.get('t'))
+    if measured is not None:
+        return measured
     # English model names occupy much less width than the same number of Korean
     # glyphs. Keep exact names when the actual layout box accommodates them.
     if len(value) <= cap:
@@ -772,7 +782,7 @@ def prepare_slots(auto, ctx, slides):
                 if x['lock'] is not None:
                     locked[n][str(x['i'])] = x['lock']
                 continue
-            asks[n].append({**x, 'max': slot_budget(by.get(x['i'], {}), x)})
+            asks[n].append({**x, 'max': slot_budget(by.get(x['i'], {}), x, sl['f'])})
         sl['_slots'] = slots
     return asks, locked
 
@@ -1090,6 +1100,9 @@ def check_part(auto, ctx, part, pp, slides, llm, editable):
             slot = editable_ids.get(x.get('s'), {}).get(x.get('i'))
             if not (slot and isinstance(x.get('v'), str) and fits_slot(auto, slides[x['s']], x['i'], x['v'], slot['max'])):
                 continue
+            if auto is not None and '근거 없는 수치' in (auto._check(ctx, x['v'], {**slot, 'max': max(slot['max'], len(x['v'])), 'ref': ''},
+                                                                    ctx['allowed'], ctx['banned']) or ''):
+                continue   # a fix may not bring in a figure nobody stated (the check reports such a figure itself — it used to land and only be flagged)
             if fan and slides[x['s']].get('fanout'):
                 by_sheet.setdefault(x['s'], []).append(x)   # 요소별 작성 sheet: fixed inside its elements
                 continue

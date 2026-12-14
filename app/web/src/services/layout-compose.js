@@ -15,7 +15,7 @@ import { askJson, aiErrorText, ctxSummary } from './ai.js';
 import { storyboardPayload } from './poc-workflows.js';
 import { taskRequirementContext } from './requirement-summary.js';
 import { savedRequirementSummary, requirementSourceKey } from '../domain/proposals/requirement-summary.js';
-import { TOC_TEMPLATES, TOCS, loadTocContent, ensureTocScenario, tocVerticals, tocPresetState } from '../domain/templates/toc_templates.js';
+import { TOC_TEMPLATES, TOCS, loadTocContent, ensureTocScenario, tocVerticals, tocPresetState, tocUaSheets } from '../domain/templates/toc_templates.js';
 import './layout-presets.js'; // 관리자가 바꾼 운영 값(끄기 · 순서 · 기본 구성 · 글)을 템플릿에 덮는다
 import { partLabel, tplOf, dssVariant, partKey, registerVariants, SPEC_KEY } from '../domain/templates/part_catalog.js';
 import { solutionSheets, syncSolutionPart } from './solution-sets.js';
@@ -310,6 +310,13 @@ async function submitAuto(pid, ids) {
   if (lp.vertical && body.parts.some((s) => s.exemplar.some((x) => isTrendLayout(x.f)))) {
     const sheets = trendSheetsFor(lp.vertical);
     if (sheets.length) body.market = { sheets };
+  }
+  // 시장 분석 (MI) 표준 장: 근거가 모자라면 서버가 1-1 을 1-1 키워드형으로 바꾸거나, 고른 장이 모두 빠지면 1-1 키워드형 한 장을 둔다 —
+  // 그 장의 이 업종 견본(사진 · 인물 · 고정 문구)을 함께 보낸다(app/api/poc/mi_flow.py)
+  if (lp.vertical && body.parts.some((s) => s.exemplar.some((x) => /^L_TOC_MI/.test(x.f)))) {
+    await loadTocContent();
+    const k = tocUaSheets(lp.vertical).find((x) => x.f === 'L_TOC_MI11K');
+    if (k) body.mi = { alts: { L_TOC_MI11K: { f: k.f, t: { ...(k.ov.t || {}) }, img: { ...(k.ov.img || {}) } } } };
   }
   const summary = taskRequirementContext(p, 'layout');
   if (summary) body.requirement_context = summary;

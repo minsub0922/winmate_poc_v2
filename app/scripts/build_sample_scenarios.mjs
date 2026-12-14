@@ -48,14 +48,15 @@ function defaults(f) {
   for (const m of html.matchAll(/<div\b([^>]*\bdata-img="(\d+)"[^>]*)>\s*<img\b([^>]*)>/g)) {
     const a = m[3]; const fill = /\bdata-fill="([^"]+)"/.exec(a)?.[1]; const src = /\bsrc="([^"]+)"/.exec(a)?.[1];
     const kind = /\bdata-kind="([^"]+)"/.exec(m[1])?.[1];
-    img[m[2]] = { src: fill || (src && !src.startsWith('data:') ? src : ''), fit: kind === 'cut' || kind === 'icon' ? 'contain' : 'cover', keep: true };
+    // 인물 칸(person)은 누끼를 통째로 보인다(contain) — cover 로 두면 인물이 칸에 맞춰 잘린다(2026-12-14)
+    img[m[2]] = { src: fill || (src && !src.startsWith('data:') ? src : ''), fit: kind === 'cut' || kind === 'icon' || kind === 'person' ? 'contain' : 'cover', keep: true };
   }
   return (DEFAULTS[f] = { t, img });
 }
 // 일부러 비우는 칸이 있는 장 — 공간별 시나리오 · 활용 맵(공간 · 솔루션 수보다 남는 줄 · 칸은 비워 보이지 않게 한다, build/toc/README.md) ·
 //   구독 제품 묶음(모델 이름이 정해지지 않은 품목 — 장의 기본 글(다른 제품의 모델)을 넣지 않는다)
 //   기대 효과(기준 값이 없는 지표 — 기준 이름만 적는다)
-const MAY_BLANK = /^L_TOC_SCN_|^L_SUB_PKG\d$|^L_TOC_UAPAIN$|^L_TOC_UAREGION$/; // 과제의 숫자 칸 · 사업장이 없는 권역은 빈다
+const MAY_BLANK = /^L_TOC_SCN_|^L_SUB_PKG\d$|^L_TOC_UAPAIN$|^L_TOC_UAREGION$|^L_TOC_MI/; // 과제의 숫자 칸 · 사업장이 없는 권역은 빈다 · 시장 분석 (MI) 표준 장은 출처 없는 숫자 · 비교 칸이 빈다(2026-12-10)
 function complete(o, where) {
   const d = defaults(o.f); if (!d) return o; // 표지 · 업종 표준 장(이미 모든 칸이 차 있다)
   const t = {}; const img = {};
@@ -86,7 +87,7 @@ for (const [cid, c] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT,
 }
 for (const [id, pages] of Object.entries(FILLS)) if (id.startsWith('bs_std_')) for (const o of pages) for (const im of Object.values(o.img || {})) if (im && im.src && im.name && !CAPTION.has(im.src)) CAPTION.set(im.src, im.name);
 const siteOf = (a) => SITE.get(a) || a.replace(/#\d+$/, '').replace(/-[^-/]*$/, ''); // 묶음 파일 · 파일 이름 앞부분이 같으면 같은 현장으로 본다
-const SWAPPABLE = /^L_TOC_(UAPAIN|UAPROF|UAREGION|TRKEY|TRSTAT|CPPOS|CPWIN)$|^L_SUB_/;
+const SWAPPABLE = /^L_TOC_(UAPAIN|UAPROF|UAREGION|TRKEY|TRSTAT|CPPOS|CPWIN)$|^L_TOC_MI|^L_SUB_/;
 const CHROME = /^L_C0\d$|^L_TOC_INDEX\d+$|^L_VS_TOC$|^L_VS_DIV_R\d$/;
 const DIVIDER = /^L_VS_DIV_R\d$/; const INDEX = /^L_TOC_INDEX\d+$|^L_VS_TOC$/;
 const DIMS = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/data/picture_dims.json'), 'utf8')); // 사진 주소 → [너비, 높이]

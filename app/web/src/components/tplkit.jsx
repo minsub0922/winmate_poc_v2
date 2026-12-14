@@ -46,7 +46,7 @@ export const slidesOf = (list) => list.map((l) => ({ f: l.f, ov: { t: {}, img: {
    (PPT 레이아웃 템플릿 · 샘플 버티컬 시나리오). The panel stays collapsed until ‘레이아웃 정보’ is pressed. PPTX of this one sheet.
    ========================================================= */
 /* 칸 구분 — 고정 / 교체 / 후보 선택 / AI 작성 (layout_slot_modes.js). 슬라이드 위 표시는 .slide-fix (styles.css) */
-const FIX_ORDER = ['fixed', 'section', 'pick', 'product', 'solution', 'case', 'ai'];
+const FIX_ORDER = ['fixed', 'section', 'pick', 'product', 'solution', 'case', 'person', 'ai'];
 const KEEP = new Set(['fixed', 'section']); // 고정 대상 — 나머지는 변경 대상
 export function SlotModePanel({ f, show, onToggle, group = null }) {
   const [open, setOpen] = useState(null); // 후보군을 펼친 칸

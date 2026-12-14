@@ -7,6 +7,9 @@
 //   흐름 셋: toc_templates.js UA_SETS — 이름 · 장 순서. 카드 아래에 보인다.
 //   어느 파트가 여기에 해당하는지는 파트 목록 정의(part-flows.js PART_CATALOG.sector)가 정한다.
 
+/** 장 종류 → 그 장이 드는 표준 세트(7-2 A · B 는 세트의 mi72, 1-1 키워드형은 1-1 의 세트) */
+const setOf = (sets, kind) => sets.find(s => s.kinds.includes(kind)) || sets.find(s => (/^mi72[ab]$/.test(kind) && s.kinds.includes('mi72')) || (kind === 'mi11k' && s.kinds.includes('mi11')));
+
 /** 업종 묶음 — 드롭다운 순서. 묶음의 첫 업종이 대표(미리보기 내용) */
 export const MI_CLUSTERS = [
   { id: 'FB', name: '외식 · 카페', verticals: ['fb_qsr', 'fb_cafe', 'fb_rest'] },
@@ -63,7 +66,9 @@ export function sectorBook(toc, venues = {}) {
           }
           img[i] = src;
         }
-        const { group, name } = split(x.label);
+        // 시장 분석 (MI) 표준 7세트(2026-12-10) — 묶음 = 그 장이 드는 세트(SET 1 · Outside-In 표준형 …), 이름 = 장 코드 · 장 이름
+        const set = setOf(toc.UA_SETS || [], x.kind);
+        const { group, name } = set ? { group: set.name, name: x.label } : split(x.label);
         // 있으면 넣고 없으면 비우는 숫자 칸(과제마다의 숫자)은 앱의 기본 내용에서 빈칸이다 — 목록의 미리보기에서는 그 자리를 보여 준다(00)
         const t = { ...((x.ov && x.ov.t) || {}) };
         const rows = x.kind === 'pain' && toc.customerFigureRows ? toc.customerFigureRows(x.f) : null;
@@ -102,12 +107,10 @@ export function withSector(part, book, id, names = {}) {
     ...list.map(sh => ({ fam: sh.f, f: sh.f, fs: [sh.f], n: { min: 1, max: 1 }, repN: 1, tpls: tplsOf(sh.f), roles: [sh.label], by: '', shape: '', fixed: false, swapped: 0,
       role: sh.label, kind: sh.kind, group: sh.group, ov: sh.ov, zero: sh.zero, sector: C.id,
       ...(sh.zero ? ZERO[sh.group] || {} : {}),
-      inSets: book.sets.filter(s => s.kinds.includes(sh.kind)).map(s => s.name),
-      content: sh.group === '업종 트렌드' ? '업종마다 바뀜 — 실제 제안서에서는 시장 조사로 찾은 근거로 채움'
-        : sh.group === '경쟁사 비교' ? '삼성 칸은 실제 제품 · 솔루션 — 경쟁사 칸은 조사한 내용으로 채움'
-          : '고객사마다 바뀜' })),
+      inSets: book.sets.filter(s => setOf([s], sh.kind)).map(s => s.name),
+      content: '업종 · 고객마다 바뀜 — 칸마다 고정 · 채움이 정해져 있고, 숫자는 고객 자료 · 시장 근거 · 사례 · 계산 가운데 출처가 있을 때만(레이아웃 관리 「칸 설계 · 흐름」)' })),
   ].map((x, i) => ({ ...x, step: i + 1 }));
-  const labelOf = Object.fromEntries(list.map(sh => [sh.kind, sh.label]));
+  const labelOf = Object.fromEntries(list.map(sh => [/^mi72[ab]$/.test(sh.kind) ? 'mi72' : sh.kind, sh.label]));
   const sets = book.sets.map(s => ({ id: s.id, name: s.name, when: s.when, steps: s.kinds.map(k => ({ kind: k, label: labelOf[k] || k })) }));
   return { ...part, slots, sets, sheets: { min: div ? 2 : 1, max: slots.length },
     cluster: { id: C.id, name: C.name, vid: C.vid, verticals: C.verticals.map(v => ({ id: v, nm: names[v] || v })) } };
@@ -116,13 +119,17 @@ export function withSector(part, book, id, names = {}) {
 /**
  * 미리보기 HTML 에 그 업종의 내용(ov)을 얹는다 — 글 칸(data-tb) · 그림 칸(data-img). 자리표시 [00] 은 00 으로 보인다.
  *   urlOf(주소): 사진 주소 → 화면이 불러올 주소. DOMParser 가 있는 곳(브라우저)에서만 부른다.
+ *   값의 줄바꿈(<br>)은 살린다.
  */
 export function fillPreview(html, ov, urlOf) {
   if (!ov) return html;
   const doc = new DOMParser().parseFromString(html, 'text/html');
   for (const [i, v] of Object.entries(ov.t || {})) {
     const el = doc.querySelector(`[data-tb="${i}"]`); if (!el || v == null) continue;
-    el.textContent = String(typeof v === 'object' ? String(v.html || '').replace(/<[^>]+>/g, '') : v).replace(/\[(0+)\]/g, '$1');
+    // 여러 줄 값({ html: '…<br>…' })은 줄바꿈을 그대로 둔다 — 한 줄로 붙이면 옆 칸(인물 · 카드 끝)을 넘어간다(2026-12-14). 다른 태그는 걷는다
+    const lines = String(typeof v === 'object' ? v.html || '' : v).split(/<br\s*\/?>/i).map(x => x.replace(/<[^>]+>/g, '').replace(/\[(0+)\]/g, '$1'));
+    el.textContent = lines[0];
+    for (const line of lines.slice(1)) { el.appendChild(doc.createElement('br')); el.appendChild(doc.createTextNode(line)); }
   }
   for (const [i, v] of Object.entries(ov.img || {})) {
     const src = srcOf(v); if (!src) continue;

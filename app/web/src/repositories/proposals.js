@@ -8,6 +8,7 @@ import { recordsJson } from './record-json.js';
 import { normalizeCovers, isCoverSheet } from '../services/catalog.js';
 import { bgUrl } from '../services/packs.js';
 import { legacySrc } from '../domain/templates/legacy_img.js';
+import { miLegacySrc } from '../domain/templates/mi_people.js';
 import { getBootstrap } from '../api/bootstrap.js';
 import { mergeSampleHistory } from './sample-history.js';
 import { mergeReviewExampleProposals } from './sample-reviews.js';
@@ -376,7 +377,7 @@ export async function loadImages() {
 export const imageUploads = () => uploads;
 export function resolveImg(src) {
   if (!src) return '';
-  src = legacySrc(src); // an old img/bs path now packed (legacy_img.js)
+  src = miLegacySrc(legacySrc(src)); // an old img/bs path now packed (legacy_img.js) · 예전 MI 인물 · 사물 주소(mi_people.js)
   if (src.startsWith('u:')) return IMG_CACHE.get(src.slice(2)) || (accountSyncActive() ? blobUrl(src.slice(2)) : '');
   if (/\.json#\d+$/.test(src)) return bgUrl(src) || ''; // a packed picture (img/fill/*.json#k) — its blob url once the pack is in
   return src;

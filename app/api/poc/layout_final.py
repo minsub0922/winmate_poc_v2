@@ -99,9 +99,10 @@ def role_form(role: str, sample: str) -> str:
     return f
 
 
-def form_issue(sample: str, value: str, role: str) -> Optional[Tuple[str, str]]:
-    """(sub, why) when ``value`` no longer has the form the layout gives this cell (its own content ``sample``)"""
-    fs, fv = role_form(role, sample), form_of(value)
+def form_issue(sample: str, value: str, role: str, form: Optional[str] = None) -> Optional[Tuple[str, str]]:
+    """(sub, why) when ``value`` no longer has the form the layout gives this cell (its own content ``sample``; ``form``: the form
+    already read for the cell — a layout whose spec declares its number cells)"""
+    fs, fv = form or role_form(role, sample), form_of(value)
     ls, lv = len(sample.strip()), len(value.strip())
     if fs == 'empty':
         return None
@@ -132,12 +133,16 @@ def _sheet(auto: Any, ctx: dict, sl: dict, editable: Sequence[dict]) -> dict:
     t = sl.get('t') or {}
     edit = {str(x['i']): x for x in editable or []}
     decided = {k for k, v in (sl.get('decided') or {}).items() if v.get('by') in ('nth', 'bound', 'same', 'of', 'count')}
+    numbers = _number_cells(sl['f'])
     cells = {}
     for k, geo in texts.items():
         if geo.get('img'):
             continue
         sample = plain(auto, ex.get(k) if k in ex else geo.get('text'))
-        cells[k] = {'i': k, 'role': roles.get(k, ''), 'sample': sample, 'form': role_form(roles.get(k, ''), sample), 'value': plain(auto, t.get(k, '')),
+        form = role_form(roles.get(k, ''), sample)
+        if form == 'number' and numbers is not None and k not in numbers:
+            form = 'label' if len(sample.strip()) <= 12 else 'phrase'   # (a words cell whose sample happens to hold a figure: '대기 35분')
+        cells[k] = {'i': k, 'role': roles.get(k, ''), 'sample': sample, 'form': form, 'value': plain(auto, t.get(k, '')),
                     'max': (edit.get(k) or {}).get('max'), 'editable': k in edit and k not in decided and k not in (sl.get('lock') or {})}
     lmeta = _layout_meta(sl['f'])
     if lmeta.get('groups') is not None and not lmeta.get('none'):
@@ -166,6 +171,17 @@ def _sheet(auto: Any, ctx: dict, sl: dict, editable: Sequence[dict]) -> dict:
         imgs[str(key)] = {'key': str(key), 'src': v['src'], 'kind': m.get('kind') or '', 'product': m.get('product') or (products[0] if products else None),
                           'solution': m.get('solution'), 'space': m.get('space'), 'caption': _caption(v['src'])}
     return {'f': sl['f'], 'name': meta.get('name') or sl['f'], 'say': design.get('say') or '', 'cells': cells, 'units': units, 'imgs': imgs, 'meta': lmeta}
+
+
+def _number_cells(f: str) -> Optional[set]:
+    """the cells a layout's spec declares as number cells — for the layouts that declare it (시장 분석 MI: app/data/mi_layouts.json), else None
+    (the form is then read from the layout's own content)"""
+    try:
+        from .. import mi_layouts
+        sp = mi_layouts.layout(f)
+    except Exception:  # noqa: BLE001
+        sp = None
+    return {str(c['i']) for c in sp['cells'].values() if c.get('num')} if sp else None
 
 
 def _layout_meta(f: str) -> dict:
@@ -376,7 +392,7 @@ def observe(auto: Any, ctx: dict, part: dict, sl: dict, editable: Sequence[dict]
     for k, c in cells.items():
         if not c['editable']:
             continue
-        issue = form_issue(c['sample'], c['value'], c['role'])
+        issue = form_issue(c['sample'], c['value'], c['role'], c['form'])
         if issue:
             out.append({'kind': 'form', 'sub': issue[0], 'cells': [k], 'img': None, 'why': issue[1]})
         elif c['max'] and c['value']:
@@ -406,6 +422,8 @@ def apply(auto: Any, ctx: dict, sl: dict, sheet: dict, actions: dict, editable: 
         vocab = ctx.get('unlinked_hard')
         if vocab is not None and auto.unlinked_in(v, vocab) and not auto.unlinked_in(c['value'], vocab):
             continue   # a fix may not bring in an item the customer did not select
+        if _unstated(auto, ctx, slot, v) and not _unstated(auto, ctx, slot, c['value']):
+            continue   # … nor a figure nobody stated (the prompt asks for it; nothing checked it — review 2026-12-14)
         if v != c['value']:
             sl.setdefault('t', {})[k] = v
             done.append({'act': 'rewrite', 'cell': k, 'from': _cut(c['value'], 60), 'to': _cut(v, 60)})
@@ -434,6 +452,17 @@ def apply(auto: Any, ctx: dict, sl: dict, sheet: dict, actions: dict, editable: 
                     sl.setdefault('img_meta', {})[key] = {'kind': 'product', 'product': pid, 'why': 'final_check'}
                     done.append({'act': 'image', 'img': key, 'to': pid})
     return done
+
+
+def _unstated(auto: Any, ctx: dict, slot: dict, v: str) -> bool:
+    """``v`` carries a number that neither the customer nor the selected items' material states (the composer's own claim rule)"""
+    check, allowed = getattr(auto, '_check', None), (ctx or {}).get('allowed')
+    if check is None or allowed is None or not NUM.search(v or ''):
+        return False
+    try:
+        return '근거 없는 수치' in (check(ctx, v, {**slot, 'max': max(int(slot.get('max') or 0), len(v)), 'ref': ''}, allowed, ctx.get('banned') or ()) or '')
+    except Exception:  # noqa: BLE001 — a context without the claim rule's inputs: no judgement
+        return False
 
 
 def code_actions(findings: List[dict], sheet: dict) -> dict:

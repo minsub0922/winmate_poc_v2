@@ -254,7 +254,9 @@ async function addSlide(pptx, root, opts) {
           s.addImage(picture);
         } else if (fit === 'contain') {
           const k = Math.min(r.width / nw, r.height / nh); const w = nw * k, h = nh * k;
-          s.addImage({ data: d, x: b.x + (r.width - w) / 2 * PX, y: b.y + (r.height - h) / 2 * PX, w: w * PX, h: h * PX });
+          // 칸 안에서의 자리(object-position)를 따른다 — 아래에 붙인 누끼(인물 칸 · 제품 컷: center bottom)가 화면처럼 칸 아래 끝에 놓이게. 값이 없으면 가운데
+          const at = /^([\d.]+)% ([\d.]+)%$/.exec(cs.objectPosition), fx = at ? Number(at[1]) / 100 : .5, fy = at ? Number(at[2]) / 100 : .5;
+          s.addImage({ data: d, x: b.x + (r.width - w) * fx * PX, y: b.y + (r.height - h) * fy * PX, w: w * PX, h: h * PX });
         } else s.addImage({ data: d, x: b.x, y: b.y, w: nw * PX, h: nh * PX, rounding, sizing: { type: 'cover', w: b.w, h: b.h } });
       }
       continue;

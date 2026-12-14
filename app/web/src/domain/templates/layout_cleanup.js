@@ -291,6 +291,8 @@ export function cleanupLayoutHtml(f, html, opts = {}) {
 
   // ---- footnotes · bottom notes
   const appendix = /^L_(PH_)?AX_/.test(f); // 부록 · 출처 목록은 출처가 내용
+  // 시장 분석 (MI) 표준 장(2026-12-10) — 아래 '출처:' 줄은 장의 요소다(그 장 숫자의 출처를 서버 구성기가 채운다: app/api/poc/mi_flow.py) · 편집 칸(data-tb)만
+  const sourced = (n) => n.tb != null && /^L_TOC_MI/.test(f);
   for (const n of nodes) {
     if (inDropped(n) || n === top) continue;
     const leaf = isLeafText(n) || (n.tb != null && !n.children.some((c) => c.tb != null || c.img != null));
@@ -303,7 +305,7 @@ export function cleanupLayoutHtml(f, html, opts = {}) {
       // a note line placed straight on the slide (not a card's content)
       let inCard = false;
       for (let p = n.parent; p && p !== top; p = p.parent) if (hasBox(p) && !fullSlide(p)) { inCard = true; break; }
-      if (!inCard && !appendix && /[가-힣A-Za-z]/.test(t)) {
+      if (!inCard && !appendix && !sourced(n) && /[가-힣A-Za-z]/.test(t)) {
         const r = stripMeta(t);
         if (r.empty || /^(출처|자료|Source|사진\s*[:：]|이미지\s*[:：]|참고\s*[:：]|주\)|주:)/i.test(t)) { drop(n, 'note'); continue; }
       }
@@ -313,7 +315,7 @@ export function cleanupLayoutHtml(f, html, opts = {}) {
   // ---- writer notes inside the slide: whole-note captions go, mixed lines keep their content part
   for (const n of nodes) {
     if (appendix) break;
-    if (inDropped(n) || n === top || !n.children.every((c) => c.name === 'br')) continue;
+    if (inDropped(n) || n === top || sourced(n) || !n.children.every((c) => c.name === 'br')) continue;
     const raw = html.slice(n.openEnd, n.closeStart);
     if (!/(예시|교체|출처|samsung\.com|자리표시|채웁니다|채움|자동 반영|공식 연출|유사 사례 기준|공개 자료 기반|동의 확인)/.test(raw)) continue;
     const t = textOf(html, n);

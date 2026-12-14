@@ -45,8 +45,8 @@ export function SectorNote({ part }) {
 /** 흐름 셋 — 이름과 장 순서만(쓰는 경우는 마우스를 대면) */
 export function FlowSets({ part }) {
   if (!part.sets || !part.sets.length) return null;
-  return <div className="lpx-sets" aria-label="흐름 셋">
-    <b className="lpx-sets-h">흐름 셋 <em>{part.sets.length}</em></b>
+  return <div className="lpx-sets" aria-label="표준 세트">
+    <b className="lpx-sets-h">표준 세트 <em>{part.sets.length}</em></b>
     <ul>{part.sets.map(s => <li key={s.id} data-set={s.id} title={s.when}>
       <strong>{s.name}</strong>
       <ol>{s.steps.map((x, i) => <li key={x.kind + i} data-kind={x.kind}>{x.label}</li>)}</ol>

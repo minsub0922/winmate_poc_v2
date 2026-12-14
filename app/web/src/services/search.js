@@ -160,7 +160,7 @@ export function recommendLayouts(part, ctx = {}, limit = 20) {
       if (rq.length) { s += Math.min(1.2, rq.length * 0.5); why.push('요구사항 "' + rq[0] + '" 일치'); }
     }
     // 업종 트렌드 장(추이 · 구성비 · 지표 · 키워드): 값이 실제 웹 검색 · 원문 대조로 검증된 근거로 채워지는 장 — 시장 목차에서는 먼저 권한다
-    if (type === 'market' && /^L_TOC_TR(LINE|SHARE|STAT|KEY)$/.test(l.f)) { s += 2.5; why.unshift('검색 근거로 값 채움 · 출처 기록'); }
+    if (type === 'market' && /^L_TOC_(TR(LINE|SHARE|STAT|KEY)|MI(11K?|41))$/.test(l.f)) { s += 2.5; why.unshift('검색 근거로 값 채움 · 출처 기록'); }   // 시장 분석 (MI) 1-1 · 4-1 도 감사 통과 근거로 채운다(2026-12-10)
     // 사진으로 요소가 채워지는 레이아웃을 우선 — 사진 비율만큼 가산
     const pf = l.pf || 0;
     if (pf >= 0.3) { s += Math.min(1.2, pf * 1.6); why.push('사진 중심'); }

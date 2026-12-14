@@ -105,7 +105,7 @@ export function applyCustomPresets(P, R) {
     const t = {
       id, custom: true, name, desc: text(def.desc, 300), deck: deckWord(name), hue: 'slate', req: 'custom', strategy: 'value', ending: 'workshop',
       tocs: [...tocs], sub: name, related: Array.isArray(def.related) ? def.related.filter((x) => typeof x === 'string') : [],
-      ...(tocs.includes('ua') ? { ua: ['prof', 'line', 'key', 'matrix'] } : {}), // 당사의 이해 — 표준 제안서 확장형과 같은 장(고객사 · 트렌드 · 키워드 · 경쟁 비교)
+      ...(tocs.includes('ua') ? { ua: ['mi11', 'mi12', 'mi13'] } : {}), // 당사의 이해 — 표준 제안서 확장형과 같은 장(고객사 · 트렌드 · 키워드 · 경쟁 비교)
     };
     const hint = text(def.hint, 160);
     if (hint) t.hint = hint;

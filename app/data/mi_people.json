@@ -1,0 +1,699 @@
+{
+ "note": "build/toc/mi_people.mjs 가 만든다(손으로 고치지 않는다) — 시장 분석 (MI) 인물 누끼: 전신(full) · 상반신(upper)은 파일도 칸도 따로, 사물(objects)은 인물이 아니다",
+ "bodies": {
+  "full": "전신",
+  "upper": "상반신"
+ },
+ "dir": {
+  "full": "/assets/mi/people/full/",
+  "upper": "/assets/mi/people/upper/",
+  "objects": "/assets/mi/objects/"
+ },
+ "people": [
+  {
+   "id": "barista",
+   "role": "바리스타 — 앞치마 · 커피 잔",
+   "n": 1,
+   "words": [
+    "카페",
+    "매장",
+    "직원",
+    "외식"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/barista.webp",
+    "w": 364,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/barista.webp",
+    "w": 144,
+    "h": 231
+   }
+  },
+  {
+   "id": "courier",
+   "role": "택배 기사 — 상자 둘",
+   "n": 1,
+   "words": [
+    "물류",
+    "배송",
+    "기사"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/courier.webp",
+    "w": 201,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/courier.webp",
+    "w": 201,
+    "h": 260
+   }
+  },
+  {
+   "id": "cu_family",
+   "role": "가족 관람객 — 부모와 아이 · 팝콘",
+   "n": 3,
+   "words": [
+    "극장",
+    "가족",
+    "관객",
+    "문화"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/cu_family.webp",
+    "w": 405,
+    "h": 560
+   }
+  },
+  {
+   "id": "cu_fan",
+   "role": "응원하는 팬 — 수건 · 유니폼",
+   "n": 1,
+   "words": [
+    "경기장",
+    "관객",
+    "팬"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/cu_fan.webp",
+    "w": 398,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/cu_fan.webp",
+    "w": 398,
+    "h": 280
+   }
+  },
+  {
+   "id": "cu_usher",
+   "role": "안내 직원 — 모자 · 폴로 · 안내 손짓",
+   "n": 1,
+   "words": [
+    "시설",
+    "안내",
+    "운영",
+    "직원"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/cu_usher.webp",
+    "w": 274,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/cu_usher.webp",
+    "w": 274,
+    "h": 263
+   }
+  },
+  {
+   "id": "ed_prof",
+   "role": "강연하는 교수 — 연단",
+   "n": 1,
+   "words": [
+    "학교",
+    "교수",
+    "강연",
+    "임원"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ed_prof.webp",
+    "w": 222,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ed_prof.webp",
+    "w": 222,
+    "h": 263
+   }
+  },
+  {
+   "id": "fn_banker",
+   "role": "금융 · 사무 직원 — 정장 · 태블릿",
+   "n": 1,
+   "words": [
+    "은행",
+    "창구",
+    "직원",
+    "영업"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/fn_banker.webp",
+    "w": 172,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/fn_banker.webp",
+    "w": 172,
+    "h": 263
+   }
+  },
+  {
+   "id": "home",
+   "role": "장 본 주민 — 카디건 · 장바구니",
+   "n": 1,
+   "words": [
+    "주민",
+    "입주민",
+    "손님",
+    "주거"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/home.webp",
+    "w": 222,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/home.webp",
+    "w": 137,
+    "h": 244
+   }
+  },
+  {
+   "id": "hq",
+   "role": "본사 임원 — 회색 정장 · 노트북",
+   "n": 1,
+   "words": [
+    "임원",
+    "본사",
+    "발주",
+    "경영"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/hq.webp",
+    "w": 162,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/hq.webp",
+    "w": 161,
+    "h": 244
+   }
+  },
+  {
+   "id": "ht_couple",
+   "role": "여행 커플 — 휴대폰을 함께 봄",
+   "n": 2,
+   "words": [
+    "호텔",
+    "여행",
+    "커플",
+    "투숙객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ht_couple.webp",
+    "w": 250,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ht_couple.webp",
+    "w": 250,
+    "h": 263
+   }
+  },
+  {
+   "id": "ht_family",
+   "role": "가족 여행객 — 캐리어",
+   "n": 4,
+   "words": [
+    "호텔",
+    "가족",
+    "여행",
+    "투숙객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ht_family.webp",
+    "w": 426,
+    "h": 560
+   }
+  },
+  {
+   "id": "ht_guest",
+   "role": "투숙객 — 가운 · 머그",
+   "n": 1,
+   "words": [
+    "호텔",
+    "객실",
+    "투숙객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ht_guest.webp",
+    "w": 190,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ht_guest.webp",
+    "w": 190,
+    "h": 263
+   }
+  },
+  {
+   "id": "ht_traveler",
+   "role": "출장객 — 코트 · 캐리어",
+   "n": 1,
+   "words": [
+    "호텔",
+    "출장",
+    "비즈니스",
+    "투숙객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ht_traveler.webp",
+    "w": 305,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ht_traveler.webp",
+    "w": 187,
+    "h": 263
+   }
+  },
+  {
+   "id": "kiosk",
+   "role": "키오스크를 쓰는 이용자 — 트렌치코트",
+   "n": 1,
+   "words": [
+    "셀프",
+    "주문",
+    "무인",
+    "이용자"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/kiosk.webp",
+    "w": 269,
+    "h": 520
+   }
+  },
+  {
+   "id": "ma_commuter",
+   "role": "휴대폰을 보며 걷는 통근자 — 패딩",
+   "n": 1,
+   "words": [
+    "통근",
+    "유동",
+    "인구",
+    "이용자"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ma_commuter.webp",
+    "w": 183,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ma_commuter.webp",
+    "w": 172,
+    "h": 263
+   }
+  },
+  {
+   "id": "ma_lunch",
+   "role": "커피를 든 직장인 둘",
+   "n": 2,
+   "words": [
+    "직장인",
+    "점심",
+    "오피스"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ma_lunch.webp",
+    "w": 312,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ma_lunch.webp",
+    "w": 312,
+    "h": 263
+   }
+  },
+  {
+   "id": "ma_night",
+   "role": "셀카를 찍는 커플 — 정장 · 드레스",
+   "n": 2,
+   "words": [
+    "저녁",
+    "유동",
+    "인구",
+    "관객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/ma_night.webp",
+    "w": 289,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/ma_night.webp",
+    "w": 289,
+    "h": 280
+   }
+  },
+  {
+   "id": "md_nurse",
+   "role": "간호사 — 수술복 · 태블릿",
+   "n": 1,
+   "words": [
+    "병원",
+    "의료진",
+    "간호"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/md_nurse.webp",
+    "w": 177,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/md_nurse.webp",
+    "w": 177,
+    "h": 263
+   }
+  },
+  {
+   "id": "md_visitors",
+   "role": "병문안 온 보호자 둘 — 과일 바구니",
+   "n": 2,
+   "words": [
+    "병원",
+    "보호자",
+    "방문객"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/md_visitors.webp",
+    "w": 279,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/md_visitors.webp",
+    "w": 279,
+    "h": 280
+   }
+  },
+  {
+   "id": "mf_lead",
+   "role": "현장 반장 — 안전 조끼 · 클립보드",
+   "n": 1,
+   "words": [
+    "제조",
+    "물류",
+    "현장",
+    "관리",
+    "시공"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/mf_lead.webp",
+    "w": 166,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/mf_lead.webp",
+    "w": 166,
+    "h": 263
+   }
+  },
+  {
+   "id": "mf_worker",
+   "role": "설비 기사 — 안전모 · 작업복",
+   "n": 1,
+   "words": [
+    "제조",
+    "시설",
+    "설비",
+    "생산직"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/mf_worker.webp",
+    "w": 166,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/mf_worker.webp",
+    "w": 166,
+    "h": 263
+   }
+  },
+  {
+   "id": "of_worker",
+   "role": "사무직 직원 — 셔츠 · 커피 · 노트북",
+   "n": 1,
+   "words": [
+    "오피스",
+    "직원",
+    "사용",
+    "조직"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/of_worker.webp",
+    "w": 193,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/of_worker.webp",
+    "w": 168,
+    "h": 263
+   }
+  },
+  {
+   "id": "owner",
+   "role": "매장 점주 — 앞치마 · 클립보드",
+   "n": 1,
+   "words": [
+    "점주",
+    "매장",
+    "자영업",
+    "운영"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/owner.webp",
+    "w": 174,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/owner.webp",
+    "w": 174,
+    "h": 244
+   }
+  },
+  {
+   "id": "pb_tech",
+   "role": "설치 · 관제 기사 — 안전모 · 가방 · 태블릿",
+   "n": 1,
+   "words": [
+    "설치",
+    "서비스",
+    "기사",
+    "유지보수"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/pb_tech.webp",
+    "w": 219,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/pb_tech.webp",
+    "w": 210,
+    "h": 263
+   }
+  },
+  {
+   "id": "poster",
+   "role": "매장 직원 — 검은 앞치마 · 안내판",
+   "n": 1,
+   "words": [
+    "매장",
+    "직원",
+    "리테일"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/poster.webp",
+    "w": 197,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/poster.webp",
+    "w": 192,
+    "h": 244
+   }
+  },
+  {
+   "id": "puzzled",
+   "role": "영수증을 보며 갸웃하는 손님 — 커피",
+   "n": 1,
+   "words": [
+    "손님",
+    "고객",
+    "불편",
+    "대기"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/puzzled.webp",
+    "w": 175,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/puzzled.webp",
+    "w": 175,
+    "h": 244
+   }
+  },
+  {
+   "id": "rs_family",
+   "role": "아기를 안은 부부",
+   "n": 3,
+   "words": [
+    "주거",
+    "입주민",
+    "신혼",
+    "가족"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/rs_family.webp",
+    "w": 252,
+    "h": 560
+   }
+  },
+  {
+   "id": "rs_movers",
+   "role": "소파를 나르는 설치 기사 둘",
+   "n": 2,
+   "words": [
+    "설치",
+    "배송",
+    "물류",
+    "입주"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/rs_movers.webp",
+    "w": 544,
+    "h": 560
+   }
+  },
+  {
+   "id": "rt_shopper",
+   "role": "쇼핑객 — 코트 · 쇼핑백",
+   "n": 1,
+   "words": [
+    "리테일",
+    "쇼핑",
+    "손님"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/rt_shopper.webp",
+    "w": 324,
+    "h": 560
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/rt_shopper.webp",
+    "w": 145,
+    "h": 263
+   }
+  },
+  {
+   "id": "rt_waiting",
+   "role": "벤치에서 기다리는 두 사람",
+   "n": 2,
+   "words": [
+    "대기",
+    "손님",
+    "이용자"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/rt_waiting.webp",
+    "w": 534,
+    "h": 560
+   }
+  },
+  {
+   "id": "supervisor",
+   "role": "운영 책임자 — 재킷 · 사원증 · 태블릿",
+   "n": 1,
+   "words": [
+    "운영",
+    "관리자",
+    "키맨",
+    "본부"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/supervisor.webp",
+    "w": 158,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/supervisor.webp",
+    "w": 158,
+    "h": 244
+   }
+  },
+  {
+   "id": "tour",
+   "role": "배낭을 멘 여행객 — 휴대폰",
+   "n": 1,
+   "words": [
+    "관광",
+    "여행",
+    "방문객",
+    "손님"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/tour.webp",
+    "w": 175,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/tour.webp",
+    "w": 175,
+    "h": 244
+   }
+  },
+  {
+   "id": "work",
+   "role": "정장 입은 직장인 — 서류 가방",
+   "n": 1,
+   "words": [
+    "직장인",
+    "발주",
+    "시행",
+    "영업"
+   ],
+   "full": {
+    "src": "/assets/mi/people/full/work.webp",
+    "w": 169,
+    "h": 520
+   },
+   "upper": {
+    "src": "/assets/mi/people/upper/work.webp",
+    "w": 166,
+    "h": 244
+   }
+  }
+ ],
+ "objects": [
+  {
+   "id": "pb_display",
+   "name": "세로형 안내 키오스크",
+   "src": "/assets/mi/objects/pb_display.webp",
+   "w": 285,
+   "h": 560
+  },
+  {
+   "id": "ma_screen",
+   "name": "건물 외벽 LED 화면",
+   "src": "/assets/mi/objects/ma_screen.webp",
+   "w": 652,
+   "h": 560
+  },
+  {
+   "id": "ht_bed",
+   "name": "객실 침대",
+   "src": "/assets/mi/objects/ht_bed.webp",
+   "w": 979,
+   "h": 480
+  },
+  {
+   "id": "of_blueprint",
+   "name": "안전모와 도면",
+   "src": "/assets/mi/objects/of_blueprint.webp",
+   "w": 894,
+   "h": 560
+  }
+ ]
+}

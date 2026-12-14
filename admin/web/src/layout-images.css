@@ -26,6 +26,9 @@
 .li-grid[aria-busy=true] { opacity: .7; }
 .li-item { position: relative; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 8px; background: #f3f5f9; overflow: hidden; cursor: pointer; box-shadow: inset 0 0 0 1px #e3e8ef; }
 .li-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* 인물 칸 — 인물 누끼는 세로로 길다: 칸을 세로로, 아래에 붙여 보인다 */
+.li-person .li-item { aspect-ratio: 3 / 4; }
+.li-person .li-item img { object-position: center bottom; }
 .li-item:hover { box-shadow: inset 0 0 0 2px #93c5fd; }
 .li-item.on { box-shadow: inset 0 0 0 3px #2563eb; }
 .li-item:disabled { cursor: default; }

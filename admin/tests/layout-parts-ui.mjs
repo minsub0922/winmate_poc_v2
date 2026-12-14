@@ -359,7 +359,21 @@ try {
     const seq = (await c.locator('.lpx-seq').innerText()).replace(/\s+/g, ' ');
     assert.match(seq, /02 제품 스펙/); assert.match(seq, /× 제품 수/); assert.doesNotMatch(seq, /Spec/); assert.match(seq, /사양 줄 수에 따라 · 시트 3종/);
     // 장: 간지 + Spec 자리에 시트 3종(옛 장 — 숫자 3 + 사양 8줄 — 은 보이지 않는다)
-    assert.equal(await c.locator('.lpx-sheets > .lpx-sheet').count(), 1);
+    const covers = c.locator('.lpx-spec-covers');
+    await covers.scrollIntoViewIfNeeded();
+    const industry = covers.getByRole('combobox');
+    assert.equal(await industry.locator('option').count(), 20);
+    assert.equal(await covers.locator('.lpx-sheet').count(), 3);
+    for (const id of ['FB', 'MD']) {
+      await industry.selectOption(id);
+      for (let i = 0; i < 3; i++) {
+        const frame = covers.locator('.lpx-sheet').nth(i).frameLocator('iframe');
+        const photo = frame.locator('[data-img="0"] img, img[data-img="0"]');
+        await photo.evaluate(img => img.decode());
+        assert.equal(await photo.getAttribute('src'), `/assets/spec-covers/${id.toLowerCase()}-${i + 1}.webp`);
+        assert.equal(await frame.locator('[data-tb="2"]').innerText(), '제품 스펙');
+      }
+    }
     const group = c.locator('.lpx-routed[data-layout="L_TOC_PSPEC"]');
     assert.equal(await group.count(), 1);
     assert.match(await group.locator('.lpx-routed-h').innerText(), /02[\s\S]*제품 스펙[\s\S]*시트 3종/);
@@ -481,37 +495,34 @@ try {
     await page.screenshot({ path: path.join(out, 'locks.png') });
   });
 
-  await step('시장 분석 (MI)(목록 이름 — 앱의 목차 이름은 당사의 이해) — 골라 쓰는 장: 실제 덱의 MI 장 10종(차례 번호 없음) · 업종 묶음을 고르면 그 업종의 내용 · 흐름 셋 · 실제 덱 반영 전 표식 없음', async () => {
+  await step('시장 분석 (MI)(목록 이름 — 앱의 목차 이름은 당사의 이해) — 골라 쓰는 장: 표준 7세트 21장(차례 번호 없음, 2026-12-10) · 업종 묶음을 고르면 그 업종의 내용 · 표준 세트 · 실제 덱 반영 전 표식 없음', async () => {
     const ua = card('ua');
     assert.equal(await ua.getAttribute('data-kind'), 'sector');
     assert.match(await ua.locator('.lpx-kind').innerText(), /^골라 쓰는 장$/);
     assert.equal(await ua.locator('.lpx-step').count(), 0); assert.equal(await ua.locator('.lpx-seq').count(), 0); // 정해진 흐름이 없다
     assert.doesNotMatch(await ua.locator('.lpx-title h4').innerText(), /실제 덱 반영 전/);
-    assert.deepEqual(await ua.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout)),
-      ['L_VS_DIV_R1', 'L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN', 'L_TOC_TRLINE', 'L_TOC_TRSHARE', 'L_TOC_TRSTAT', 'L_TOC_TRKEY', 'L_TOC_CPSCORE', 'L_TOC_CPWIN', 'L_TOC_CPPOS']);
-    assert.deepEqual(await ua.locator('.lpx-sheet .lpx-cap b').allInnerTexts().then(t => t.slice(1, 4)), ['현황 지표', '사업장 지역 분석', '과제']);
-    assert.match(await ua.locator('.lpx-sector-note').innerText(), /고객사 분석 3 · 업종 트렌드 4 · 경쟁사 비교 3/);
+    const fs = await ua.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout));
+    assert.match(fs[0], /^L_VS_DIV_R\d$/); assert.equal(fs.length, 22); assert.ok(fs.slice(1).every(f => /^L_TOC_MI(11K?|\d\d|72[AB])$/.test(f)), fs.join(' '));
+    assert.deepEqual(await ua.locator('.lpx-sheet .lpx-cap b').allInnerTexts().then(t => t.slice(1, 4)), ['MI 1-1 · 산업 트렌드', 'MI 1-1 · 산업 트렌드 · 키워드형', 'MI 1-2 · 고객사 현황 진단']);
+    assert.match(await ua.locator('.lpx-sector-note').innerText(), /SET 1 · Outside-In 표준형 4 · SET 2 · 전략 정렬형 3/);
     // 업종 묶음을 고르면 미리보기가 그 업종의 내용으로 — 틀(장)은 그대로
-    const title = () => ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').frameLocator('iframe').locator('[data-tb="1"]').innerText();
-    const photo = () => ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').frameLocator('iframe').locator('[data-img="0"] img').getAttribute('src');
+    const title = () => ua.locator('.lpx-sheet[data-layout="L_TOC_MI11"]').frameLocator('iframe').locator('[data-tb="1"]').innerText();
+    const photo = () => ua.locator('.lpx-sheet[data-layout="L_TOC_MI11"]').frameLocator('iframe').locator('[data-img="0"] img').getAttribute('src');
     await ua.locator('.lpx-sector select').selectOption('FB');
-    await ua.locator('.lpx-sheet[data-layout="L_TOC_UAPROF"]').scrollIntoViewIfNeeded();
+    await ua.locator('.lpx-sheet[data-layout="L_TOC_MI11"]').scrollIntoViewIfNeeded();
     const [t1, p1] = [await title(), await photo()];
-    assert.match(p1, /\/admin\/api\/layout-library\/L_TOC_UAPROF\/images\/file\?src=/);
+    assert.match(p1, /\/admin\/api\/layout-library\/L_TOC_MI11\/images\/file\?src=/);
     await ua.locator('.lpx-sector select').selectOption('HT');
-    await page.waitForFunction(old => { const f = document.querySelector('.lpx-card[data-part="ua"] .lpx-sheet[data-layout="L_TOC_UAPROF"] iframe'); const el = f && f.contentDocument && f.contentDocument.querySelector('[data-tb="1"]'); return el && el.textContent !== old; }, t1, { timeout: 30000 });
+    await page.waitForFunction(old => { const f = document.querySelector('.lpx-card[data-part="ua"] .lpx-sheet[data-layout="L_TOC_MI11"] iframe'); const el = f && f.contentDocument && f.contentDocument.querySelector('[data-tb="1"]'); return el && el.textContent !== old; }, t1, { timeout: 30000 });
     assert.notEqual(await title(), t1); assert.notEqual(await photo(), p1);
     assert.match(await ua.locator('.lpx-sector-note b').innerText(), /호텔/);
-    // 숫자는 00(자리표시 괄호 없이) · 연도 같은 숫자는 그대로
-    const region = ua.locator('.lpx-sheet[data-layout="L_TOC_UAREGION"]'); await region.scrollIntoViewIfNeeded();
-    assert.match(await region.frameLocator('iframe').locator('body').innerText(), /수도권\s*00곳/);
-    const line = ua.locator('.lpx-sheet[data-layout="L_TOC_TRLINE"]'); await line.scrollIntoViewIfNeeded();
-    const lineText = await line.frameLocator('iframe').locator('body').innerText();
-    assert.match(lineText, /2021/); assert.doesNotMatch(lineText, /\[0+\]/);
-    // 흐름 셋 — 이름 · 장 순서
-    assert.deepEqual(await ua.locator('.lpx-sets li[data-set]').evaluateAll(els => els.map(e => e.dataset.set)), ['site', 'spread', 'one', 'rival', 'brief', 'trend']);
-    assert.deepEqual(await ua.locator('.lpx-sets li[data-set="site"] ol li').allInnerTexts(), ['현황 지표', '사업장 지역 분석', '과제']);
-    assert.match(await ua.locator('.lpx-sets-h').innerText(), /흐름 셋\s*6/);
+    // 자리표시가 없다 — 견본은 업종 더미 고객의 숫자
+    const trend = ua.locator('.lpx-sheet[data-layout="L_TOC_MI11"]'); await trend.scrollIntoViewIfNeeded();
+    assert.doesNotMatch(await trend.frameLocator('iframe').locator('body').innerText(), /\[0+\]|\b00\b/);
+    // 표준 세트 — 이름 · 장 순서
+    assert.deepEqual(await ua.locator('.lpx-sets li[data-set]').evaluateAll(els => els.map(e => e.dataset.set)), ['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
+    assert.deepEqual(await ua.locator('.lpx-sets li[data-set="s3"] ol li').allInnerTexts(), ['MI 3-1 · 현장 As-Is 진단', 'MI 3-2 · Pain-point 원인과 영향도', 'MI 3-3 · To-Be 방향성']);
+    assert.match(await ua.locator('.lpx-sets-h').innerText(), /표준 세트\s*7/);
     assert.equal(await dialog.locator('.lpx-card[data-kind="template"]').count(), 0);
     await ua.locator('.lpx-sets').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, 'ua-sets.png') });

@@ -94,8 +94,9 @@ test('목록 7 — 시장 분석(MI, 2026-12-02): 정해진 흐름 없이 골라
   assert.equal(q.kind, 'sector'); assert.deepEqual(q.sector, {}); assert.equal(q.title, '시장 분석 (MI)');
   assert.equal(M.ORDERED.has('sector'), false, '차례 번호를 붙이지 않는다');
   assert.equal(M.KIND.sector.label, '골라 쓰는 장');
-  // 잰 값 — 구성마다 고른 장(간지 + 고객사 분석 · 업종 트렌드 · 경쟁사 비교). 어느 구성도 고르지 않은 장(사업장 지역 분석)은 화면이 앱의 MI 장 목록에서 채운다(ua-sectors.js)
-  assert.ok(P.ua.slots.some(x => x.fam === 'L_VS_DIV')); assert.ok(P.ua.slots.some(x => x.fam === 'L_TOC_UAPROF'));
+  // 잰 값 — 구성마다 고른 장(간지 + MI 표준 7세트의 장, 2026-12-10). 어느 구성도 고르지 않은 장(정책 · 규제형 등)은 화면이 앱의 MI 장 목록에서 채운다(ua-sectors.js)
+  assert.ok(P.ua.slots.some(x => x.fam === 'L_VS_DIV')); assert.ok(P.ua.slots.some(x => x.fam === 'L_TOC_MI11'));
+  assert.equal(P.ua.slots.some(x => /^L_TOC_(UAPROF|UAREGION|UAPAIN|TR[A-Z]+|CP[A-Z]+)$/.test(x.fam)), false, '옛 MI 장은 은퇴');
   assert.equal(P.ua.slots.some(x => /^L_TOC_UA_/.test(x.fam)), false, '목록에만 있던 업종 묶음 전용 장은 없다');
   assert.deepEqual(q.tpls, ['detail', 'stdx', 'spacex', 'pain']);
   assert.equal(M.PART_CATALOG.shapes, undefined);

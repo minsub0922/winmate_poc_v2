@@ -9,7 +9,7 @@ import { imageProducts } from '../../services/images.js';
 
 export const FIXED_RE = /^(CONFIDENTIAL · \d+|고객사 로고|LOGO)$/;
 // slot modes (layout_slot_modes.js): fixed · section — never rewritten; product · solution · case — swapped from data only, not written freely
-export const LOCKED_FIX = /^(fixed|section|pick)$/; // pick: 업종 후보 값 — AI가 새로 쓰지 않음 (layout_variants.json)
+export const LOCKED_FIX = /^(fixed|section|pick|person)$/; // pick: 업종 후보 값 — AI가 새로 쓰지 않음 (layout_variants.json) · person: 인물 칸 — AI 가 사진으로 바꾸지 않음 (mi_people.js)
 export const DATA_FIX = /^(product|solution|case)$/;
 const NUM_RE = /^[\s[(]*[~+-]?[\d.,]+\s*[%배일분원억만천개대곳명실층년주hHkKmM°℃]*[\])]*\s*$|^\[[^\]]{1,10}\][%배일분원억만개대곳명]*$/;
 

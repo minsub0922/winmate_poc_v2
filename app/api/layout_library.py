@@ -19,7 +19,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 MODES = {'ai': 'AI 작성', 'fixed': '고정', 'product': '제품 교체', 'solution': '솔루션 교체',
-         'case': '사례 교체', 'pick': '후보 선택', 'section': '목차 번호'}
+         'case': '사례 교체', 'pick': '후보 선택', 'person': '인물 교체', 'section': '목차 번호'}
+# 인물 칸 — 사진 칸과 다른 종류(data-kind="person"), 전신 · 상반신(data-body)도 다른 칸이다 (사용자 지시 2026-12-14 · build/toc/mi.py · app/data/mi_people.json)
+PERSON_BODIES = {'full': '전신', 'upper': '상반신'}
 META_LIMITS = {'name': 120, 'when': 1000, 'g': 300, 'p': 40}
 TAG = re.compile(r'<(/?)([a-zA-Z][\w:-]*)([^>]*)>')
 ATTR = re.compile(r'([\w:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
@@ -127,10 +129,17 @@ def slots(html):
             inner = html[n['open']:n['close']]
             text = unescape(re.sub(r'<[^>]*>', '', re.sub(r'<br\s*/?>', '\n', inner, flags=re.I)))
             im = next((x['attrs'] for x in nodes(inner) if x['tag'] == 'img'), {})
+            person = (a.get('data-body') if a.get('data-body') in PERSON_BODIES else 'full') if kind == 'img' and a.get('data-kind') == 'person' else None
             out.append({'kind': kind, 'id': i, 'mode': a.get('data-fix') or 'ai',
                         'value': text if kind == 't' else a.get('data-fill') or im.get('data-fill') or a.get('src') or im.get('src') or '',
-                        'label': a.get('data-hint') or im.get('alt') or ('텍스트 ' if kind == 't' else '이미지 ') + i})
+                        'label': a.get('data-hint') or im.get('alt') or ('텍스트 ' if kind == 't' else '이미지 ') + i,
+                        **({'person': person} if person else {})})
     return out
+
+
+def person_body(html, slot):
+    """그 그림 칸이 인물 칸이면 종류('full' 전신 · 'upper' 상반신), 아니면 None"""
+    return next((s.get('person') for s in slots(html) if s['kind'] == 'img' and s['id'] == str(slot)), None)
 
 
 def lock_for(ss):

@@ -6,13 +6,47 @@ import { searchImages } from '../services/search.js';
 import { useImagePeek } from './imagepeek.jsx';
 import { useImageLibrary } from '../services/image-library.js';
 import { PImg } from '../services/products.js';
+import { isPersonSlot, personBody, personOf, personSlotName, peopleOf, searchPeople, PERSON_BODIES } from '../domain/templates/mi_people.js';
 import '../styles/image-picker.css';
 
 export const IMAGE_PAGE_SIZE = 21;
 /* =========================================================
    Image picker — search catalog images or drop a file
    ========================================================= */
-export function ImagePicker({ slot, current, models = [], context = {}, contextText = '', onPick, onClose }) {
+export function ImagePicker(props) {
+  // 인물 칸은 사진 칸과 다른 종류다 — 사진 라이브러리가 아니라 그 칸 종류(전신 · 상반신)의 인물만 고른다 (사용자 지시 2026-12-14)
+  return isPersonSlot(props.slot) ? <PersonPicker {...props} /> : <PhotoPicker {...props} />;
+}
+/* 인물 고르기 — 전신 칸에는 전신 인물만, 상반신 칸에는 상반신 인물만(domain/templates/mi_people.js · 자산 /assets/mi/people/full · upper) */
+function PersonPicker({ slot, current, onPick, onClose }) {
+  const body = personBody(slot);
+  const [q, setQ] = useState('');
+  const all = useMemo(() => peopleOf(body), [body]);
+  const list = useMemo(() => searchPeople(all, q), [all, q]);
+  const now = personOf(current?.src);
+  return (
+    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={personSlotName(slot) + ' 칸 — ' + PERSON_BODIES[body] + ' 인물 ' + all.length + '명'}
+      footer={<>
+        <span className="sp" />
+        {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}><Icon name="trash" size={14} />인물 비우기</DeleteButton>}
+        <button className="btn" onClick={onClose}>닫기</button>
+      </>}>
+      <div className="pk-bar">
+        <div className="pk-search"><label className="sr" htmlFor="pp-q">인물 검색</label><input id="pp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 (예: 직원, 안전모, 투숙객)" onChange={(e) => setQ(e.target.value)} /></div>
+      </div>
+      <div className="imgrid" data-person-body={body}>
+        {list.map((person) => <button key={person.id} className="imgopt" aria-label={person.role} aria-pressed={!!now && now.id === person.id} data-person-id={person.id}
+          onClick={() => onPick({ src: person.src, name: person.role, fit: 'contain', keep: true })}>
+          <span className="th"><img src={person.src} alt={person.role} loading="lazy" style={{ objectFit: 'contain', objectPosition: 'center bottom' }} /></span>
+          <span className="c">{person.role}</span>
+          <span className="g">{PERSON_BODIES[body]}{person.n > 1 ? ' · ' + person.n + '명' : ''}</span>
+        </button>)}
+        {!list.length && <div className="pk-empty" style={{ gridColumn: '1 / -1' }}>맞는 인물이 없어요.</div>}
+      </div>
+    </Modal>
+  );
+}
+function PhotoPicker({ slot, current, models = [], context = {}, contextText = '', onPick, onClose }) {
   const peek = useImagePeek();
   const [q, setQ] = useState('');
   const [group, setGroup] = useState('');

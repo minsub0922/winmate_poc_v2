@@ -30,7 +30,8 @@ export async function compositionLayoutUsage(root) {
   }
   for (const s of read('admin/web/src/overview-sheets.json').sheets) add(s.layout, 'part:overview');
   // 시장 분석(MI)은 정해진 흐름 없이 골라 쓰는 파트 — 어느 구성도 고르지 않은 장(사업장 지역 분석 …)까지 그 파트의 장이다
-  for (const x of M.toc.tocUaSheets(M.toc.tocVerticals()[0].id)) add(x.f, 'part:ua');
+  //   표준 7세트(2026-12-10) — 7-2 는 업종 묶음마다 A(자가 자산형) · B(개발 · 시공형) 하나를 쓰므로 모든 업종을 돈다(둘 다 그 파트의 장)
+  for (const v of M.toc.tocVerticals()) for (const x of M.toc.tocUaSheets(v.id)) add(x.f, 'part:ua');
   for (const [name, part] of [['space-sheets', 'space'], ['spec-sheets', 'pspec']])
     for (const s of read(`admin/web/src/${name}.json`).sheets) add(s.f, 'part:' + part);
   for (const sheet of M.SOLUTION_META) add(sheet.f, 'part:sol');

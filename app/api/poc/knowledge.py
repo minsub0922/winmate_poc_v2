@@ -45,7 +45,7 @@ def _declared_products() -> int:
 # 2026-12-08: 레이아웃 +9(크로스 버티컬 제품 제안 (CV) — 버티컬 조감도 3 · 버티컬별 제안 6: 986 → 995, 사용 중 358 → 367)
 # 2026-12-08 2차: 버티컬별 제안을 건물 모양별로(세로형 6 · 정사각형 6 · 가로형 3 = 15, 예전 6장을 갈음): 995 → 1004, 사용 중 367 → 376
 # 2026-12-08 3차: 장의 공간 = 그 그림에 그려진 공간 전부 → 버티컬 자료에 실제로 나오는 조합만(세로형 2 · 정사각형 4 · 가로형 4 = 10): 1004 → 999, 사용 중 376 → 371
-EXPECTED = {'layouts_total': 1487, 'layouts_active': 848, 'products': _declared_products(), 'curated_products': 40, 'scenarios': 74}
+EXPECTED = {'layouts_total': 1509, 'layouts_active': 837, 'products': _declared_products(), 'curated_products': 40, 'scenarios': 74}
 LAYOUT_KEYS = ('f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample')
 PRODUCT_KEYS = ('id', 'name', 'model', 'cat', 'spec', 'spaces', 'ind', 'kw')
 POC_SCORE = {'criteria': POC_TEST / 'proposal_score' / 'criteria' / 'criteria.json',

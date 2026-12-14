@@ -6,12 +6,13 @@
 //   case     사례 교체 — 도입사례 고객 · 성과 · 사진 (사례를 바꿀 때만)
 //   section  목차 번호 — 눈썹 · 간지 번호 · 장 이름 (목차 순서로 자동)
 //   pick     후보 선택 — 같은 레이아웃 묶음(layout_variants.json)에서 업종 후보마다 정해진 글 · 사진 (고른 업종의 후보 값)
+//   person   인물 교체 — 인물 칸(그림 칸만): 그 칸 종류(전신 · 상반신)의 인물 자산으로만. AI 가 사진으로 바꾸지 않는다 (mi_people.js, 2026-12-14)
 //   (없음)   AI 작성 — 고객 · 업종 · 요구에 맞춰 AI가 쓰는 칸
 // AI 채우기(services/ai.js · 레이아웃 Agent)는 data-fix 칸을 고쳐 쓰지 않는다. 사람은 편집기에서 모든 칸을 그대로 고칠 수 있다.
 import MODES from './slot_modes.json' with { type: 'json' };
 import { layoutLibraryEntry, onLayoutLibrary } from './layout_library.js';
 
-export const SLOT_MODE_LABEL = { fixed: '고정', product: '제품 교체', solution: '솔루션 교체', case: '사례 교체', pick: '후보 선택', section: '목차 번호', ai: 'AI 작성' };
+export const SLOT_MODE_LABEL = { fixed: '고정', product: '제품 교체', solution: '솔루션 교체', case: '사례 교체', pick: '후보 선택', person: '인물 교체', section: '목차 번호', ai: 'AI 작성' };
 export const LAYOUT_LOCK_LABEL = { fixed: '전부 고정', data: '고정 · 교체 · 후보만', mostly: '대부분 고정', ai: 'AI 작성 위주' };
 
 const BY = new Map();

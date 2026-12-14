@@ -263,7 +263,7 @@ def ua_profile():
         s.pic(1124, y + 37, 56, 56, '/assets/toc/icons/ui-' + ['store', 'chart2', 'clock', 'monitor'][i] + '.png', '지표 아이콘', kind='icon', r=16, name=f'ic{i}', bg='#ffffff', pad=11)
         numunit(s, 724, y + 50, 380, vl, un, 56, 20, color='#ffffff', ucolor=LB, vname=f'vl{i}', uname=f'un{i}', clip=False)
     s.foot2(FOOT, 3)
-    return reg(s, '고객사 분석 · 현황 지표 4', '고객사의 규모 · 운영 지표를 숫자 네 개로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', None, ['customer', 'kpis', 'images'])
+    return reg(s, '고객사 분석 · 현황 지표 4', '고객사의 규모 · 운영 지표를 숫자 네 개로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', None, ['customer', 'kpis', 'images'], extra={'retired': 'L_TOC_MI71'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 def ua_pain():
     """과제 셋 — 사진이 칸을 가득 채우고, 아래 어두운 띠에 숫자(있을 때) · 과제 · 한 줄"""
@@ -287,7 +287,7 @@ def ua_pain():
     for i in range(len(data)):
         x = 64 + i * (W + 24)
         s.t(x + 28, 420, W - 56, '', 56, 800, '#ffffff', 1.3, name=f'pv{i}', extra=f'font-family: {NUMF}; letter-spacing: -0.03em; white-space: nowrap')  # 자르지 않는다(한글 단위는 줄 상자보다 크다)
-    return reg(s, '고객 과제 · 사진 3 + 과제 3', '고객이 지금 겪는 과제 세 가지를 장면과 함께 보여 줄 때 (과제마다 숫자 하나를 크게 — 고객이 준 수치가 있을 때)', 'challenge', 'customer', ['challenges', 'images'])
+    return reg(s, '고객 과제 · 사진 3 + 과제 3', '고객이 지금 겪는 과제 세 가지를 장면과 함께 보여 줄 때 (과제마다 숫자 하나를 크게 — 고객이 준 수치가 있을 때)', 'challenge', 'customer', ['challenges', 'images'], extra={'retired': 'L_TOC_MI31'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 # 사업장 지역 분석 — 점으로 그린 지도(남한 12 × 22칸) 위에 권역 여섯 곳. 왼쪽 열은 서쪽 권역, 오른쪽 열은 동쪽 권역의 이름 · 수.
 KR_MAP = ['.......##...', '...######...', '...######...', '.#########..', '..#########.', '..#########.', '..##########', '.###########', '..##########', '..##########', '..##########',
@@ -320,7 +320,7 @@ def ua_region():
         s.t(782, y + 34, 434, ln, 16, 500, INK2, 1.5, name=f'il{k}', clamp=2)
     s.pic(736, 484, 480, 164, P['counter'], '대표 사업장 사진', r=16, name='ph')
     s.foot2(FOOT, 4)
-    return reg(s, '고객사 분석 · 사업장 지역 분석', '사업장(매장 · 지점 · 영업점)이 어느 권역에 얼마나 있는지 지도로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', 'market', ['customer', 'kpis', 'images'])
+    return reg(s, '고객사 분석 · 사업장 지역 분석', '사업장(매장 · 지점 · 영업점)이 어느 권역에 얼마나 있는지 지도로 보여 줄 때 (값은 고객 자료로 채움)', 'customer', 'market', ['customer', 'kpis', 'images'], extra={'retired': 'L_TOC_MI71'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 # ------------------------------------------------------------------ 업종 트렌드 (데이터 타입별)
 def tr_line():
@@ -340,7 +340,7 @@ def tr_line():
     s.box(884, 316, 304, 1, bg=W16)
     s.t(884, 344, 304, '주문 단말은 이제 매장의 기본 설비입니다', 24, 800, '#ffffff', 1.4, name='sd', clamp=4)
     s.foot2(FOOT, 4)
-    return reg(s, '업종 트렌드 · 연도별 추이 막대', '업종 지표의 연도별 추이를 막대로 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources'])
+    return reg(s, '업종 트렌드 · 연도별 추이 막대', '업종 지표의 연도별 추이를 막대로 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources'], extra={'retired': 'L_TOC_MI11'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 def tr_share():
     s = T('L_TOC_TRSHARE'); s.head2('01 · 당사의 이해 · 업종 트렌드', '주문은 이미 절반 가까이 화면에서 시작됩니다')
@@ -363,7 +363,7 @@ def tr_share():
         s.t(718, y + 38, 300, labs[k], 21, 800, INK, 1.4, name=f'lb{k}', nowrap=True)
         s.t(1020, y + 30, 172, '[00]%', 36, 800, BLUE, 1.2, name=f'vl{k}', align='right', extra=f'font-family: {NUMF}')
     s.foot2(FOOT, 4)
-    return reg(s, '업종 트렌드 · 구성비 도넛', '시장 · 채널의 구성비를 도넛 하나로 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources'])
+    return reg(s, '업종 트렌드 · 구성비 도넛', '시장 · 채널의 구성비를 도넛 하나로 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources'], extra={'retired': 'L_TOC_MI11'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 def tr_stat():
     s = T('L_TOC_TRSTAT'); s.head2('01 · 당사의 이해 · 업종 트렌드', '숫자로 보는 외식 프랜차이즈의 지금')
@@ -376,7 +376,7 @@ def tr_stat():
         s.t(x + 28, 404, W - 56, lb, 22, 800, INK, 1.35, name=f'lb{i}', clamp=2)
         numunit(s, x + 28, 500, W - 56, vl, un, 92, 30, vname=f'vl{i}', uname=f'un{i}')
     s.foot2(FOOT, 5)
-    return reg(s, '업종 트렌드 · 핵심 지표 3', '업종의 핵심 숫자 세 개를 크게 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources', 'images'])
+    return reg(s, '업종 트렌드 · 핵심 지표 3', '업종의 핵심 숫자 세 개를 크게 보여 줄 때 (값은 최신 자료로 채움)', 'market', None, ['industry', 'kpis', 'sources', 'images'], extra={'retired': 'L_TOC_MI11'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 def tr_key():
     """키워드 셋 — 사진이 칸을 가득 채우고, 아래 흰 판에 키워드 · 한 줄 (과제 장의 어두운 띠와 짝을 이루는 밝은 판)"""
@@ -393,7 +393,7 @@ def tr_key():
         s.t(x + 40, 502, W - 80, kw, 24, 800, INK, 1.3, name=f'kw{i}', nowrap=True)
         s.t(x + 40, 546, W - 80, ln, 16, 500, INK2, 1.5, name=f'kl{i}', clamp=2)
     s.foot2(FOOT, 6)
-    return reg(s, '업종 트렌드 · 키워드 3', '업종을 바꾸는 흐름 세 가지를 키워드와 장면으로 보여 줄 때', 'market', 'insight', ['industry', 'images'])
+    return reg(s, '업종 트렌드 · 키워드 3', '업종을 바꾸는 흐름 세 가지를 키워드와 장면으로 보여 줄 때', 'market', 'insight', ['industry', 'images'], extra={'retired': 'L_TOC_MI11K'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 # ------------------------------------------------------------------ 경쟁사 비교
 def cp_matrix():
@@ -413,7 +413,7 @@ def cp_matrix():
         s.t(816, y + 26, 192, '[평가]', 17, 700, MUTE, 1.3, name=f'a{r_}', nowrap=True)
         s.t(1024, y + 26, 192, '[평가]', 17, 700, MUTE, 1.3, name=f'b{r_}', nowrap=True)
     s.foot2(FOOT, 7)
-    return reg(s, '경쟁사 비교 · 기준 5 × 공급사 3', '공급사를 같은 기준 다섯 개로 나란히 비교할 때 (경쟁사 값은 조사로 채움)', 'competition', 'why', ['competitors'], extra={'retired': 'L_TOC_CPSCORE'})
+    return reg(s, '경쟁사 비교 · 기준 5 × 공급사 3', '공급사를 같은 기준 다섯 개로 나란히 비교할 때 (경쟁사 값은 조사로 채움)', 'competition', 'why', ['competitors'], extra={'retired': 'L_TOC_MI43'})
 
 def cp_map():
     s = T('L_TOC_CPMAP'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '통합 관리와 확장성, 두 축에서 삼성의 위치')
@@ -433,7 +433,7 @@ def cp_map():
         s.ico(814, y, 'check', size=48, r=14, bg='#ffffff')
         s.t(878, y + 4, 316, st, 20, 800, INK, 1.45, name=f'st{k}', clamp=3)
     s.foot2(FOOT, 7)
-    return reg(s, '경쟁사 비교 · 포지셔닝 맵', '두 축으로 공급사 포지셔닝을 보여 줄 때 (경쟁사 위치는 조사로 채움)', 'competition', 'why', ['competitors'], extra={'retired': 'L_TOC_CPPOS'})
+    return reg(s, '경쟁사 비교 · 포지셔닝 맵', '두 축으로 공급사 포지셔닝을 보여 줄 때 (경쟁사 위치는 조사로 채움)', 'competition', 'why', ['competitors'], extra={'retired': 'L_TOC_MI43'})
 
 # ------------------------------------------------------------------ 경쟁사 비교 (새 장 3) — 점수표 · 차별점 3 · 포지셔닝
 # 경쟁사는 익명(경쟁사 A · B · 현재 방식). 평가는 5점 점(●○) — 예시 값, 제안 때 조사로 바꿈. 삼성 칸은 근거 한 줄(제품 · 솔루션 공식 정보).
@@ -478,7 +478,7 @@ def cp_score():
     numunit(s, 804, 606, 180, CP_SCORE(1), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='at', uname='atu', clip=False)
     numunit(s, 1028, 606, 180, CP_SCORE(2), '점', size=36, usize=16, color=GRAY, ucolor=MUTE, vname='bt', uname='btu', clip=False)
     s.foot2(FOOT, 7)
-    return reg(s, '경쟁사 비교 · 기준별 점수표 (기준 5 × 공급사 3)', '고객이 보는 기준 다섯 가지로 삼성과 경쟁사 둘을 점수로 나란히 비교할 때', 'competition', 'why', ['competitors', 'products'])
+    return reg(s, '경쟁사 비교 · 기준별 점수표 (기준 5 × 공급사 3)', '고객이 보는 기준 다섯 가지로 삼성과 경쟁사 둘을 점수로 나란히 비교할 때', 'competition', 'why', ['competitors', 'products'], extra={'retired': 'L_TOC_MI43'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 CP_WIN = [('5', '개 솔루션 · 한 공급사', '메뉴판 · 공조 · 주문 단말을 한 공급사에서', P['counter'], 'space', (5, 3, 2)),
           ('6', '개 공간 · 한 번에 제안', '주방부터 홀까지 매장 전체를 한 번에', P['store'], 'space', (5, 3, 2)),
@@ -499,7 +499,7 @@ def cp_win():
             s.t(x + 22, y, 150, nm, 16, 800, col, 1.3, name=f'n{i}_{k}', nowrap=True)
             s.t(x + 172, y - 1, W - 194, DOTS(n), 17, 700, dc, 1.3, name=f'd{i}_{k}', nowrap=True, align='right', extra='letter-spacing: 0.14em')
     s.foot2(FOOT, 7)
-    return reg(s, '경쟁사 비교 · 차별점 3 (사진 + 숫자 + 비교 점)', '경쟁사와 다른 점 세 가지를 사진 · 숫자와 점수 점으로 보여 줄 때', 'competition', 'why', ['competitors', 'images'])
+    return reg(s, '경쟁사 비교 · 차별점 3 (사진 + 숫자 + 비교 점)', '경쟁사와 다른 점 세 가지를 사진 · 숫자와 점수 점으로 보여 줄 때', 'competition', 'why', ['competitors', 'images'], extra={'retired': 'L_TOC_MI43'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 def cp_pos():
     s = TT('L_TOC_CPPOS'); s.head2('01 · 당사의 이해 · 경쟁사 비교', '통합 관리와 확장성, 두 축에서 삼성의 위치')
@@ -528,7 +528,7 @@ def cp_pos():
         s.num2(838, y + 10, k + 1, d=28, size=13)
         s.t(988, y + 16, 204, st, 19, 800, INK, 1.45, name=f'st{k}', clamp=3)
     s.foot2(FOOT, 7)
-    return reg(s, '경쟁사 비교 · 포지셔닝 맵 (두 축 + 이유 3)', '두 축 위에 삼성 · 경쟁사 · 현재 방식의 자리를 그리고, 앞서는 이유 셋을 사진으로 보여 줄 때', 'competition', 'why', ['competitors', 'images'])
+    return reg(s, '경쟁사 비교 · 포지셔닝 맵 (두 축 + 이유 3)', '두 축 위에 삼성 · 경쟁사 · 현재 방식의 자리를 그리고, 앞서는 이유 셋을 사진으로 보여 줄 때', 'competition', 'why', ['competitors', 'images'], extra={'retired': 'L_TOC_MI43'})  # 시장 분석 (MI) 표준 7세트로 대체(2026-12-10) — HTML 은 남긴다(저장된 제안서는 칸 번호로 값을 찾는다)
 
 # ------------------------------------------------------------------ 파생 목차: 요구사항 · 사양 · 비용 · 일정 · 수량 · 요약 · 효과 · 파일럿
 def rfp():
@@ -1018,6 +1018,7 @@ def build():
     for n in (2, 3, 4): cv_bird(n)  # 제품 제안 (CV) — 버티컬 조감도(버티컬 2–4곳) · 버티컬별 제안(공간 1–6곳), 2026-12-08
     for shape, ks in CV_SHAPES.items():  # 버티컬별 제안 — 그림 모양(세로형 · 정사각형 · 가로형) × 공간 수(실제로 나오는 것만), 2026-12-08 2차 · 3차
         for k in ks: cv_prop(shape, k)
+    import mi; mi.build(reg)  # 시장 분석 (MI) 표준 7세트 21장 + 1-1 키워드형(2026-12-10, build/toc/mi.py)
     return META, HTML, SLOTS
 
 if __name__ == '__main__':

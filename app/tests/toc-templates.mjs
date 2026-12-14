@@ -26,7 +26,8 @@ const SERVICE = /^L_VS_SOL_SVC/; // 표준 제안서 솔루션 파트 안의 서
 // 표준에 없는 목차 — 간지 다음 장들의 레이아웃
 const FAMILY = {
   // value: 고객/공간 시나리오(2026-11-17) — 표준 조감도 + 활용 맵(공간 2–10곳) + 공간별 시나리오(공간 3곳 · 2곳 장)
-  ua: /^L_TOC_(UAPROF|UAREGION|UAPAIN|TRLINE|TRSHARE|TRSTAT|TRKEY|CPSCORE|CPWIN|CPPOS)$/, value: /^L_(VS_BIRD_[SB]\d+|TOC_SCN_S[23]|TOC_SCN_MAP([2-9]|10))$/,
+  // ua: 시장 분석 (MI) 표준 7세트(2026-12-10) — 21장 + 1-1 키워드형(옛 MI 장 10종은 은퇴)
+  ua: /^L_TOC_MI(11K?|12|13|21|22|23|31|32|33|41|42|43|51|52|53|61|62|63|71|72[AB])$/, value: /^L_(VS_BIRD_[SB]\d+|TOC_SCN_S[23]|TOC_SCN_MAP([2-9]|10))$/,
   svc: /^L_(TOC_SVC_(SAC|MOBILE)|SUB_(PAIN|VALUE3|COMPARE|PKG[34]|CARE4|BLUEPASS|TERMS|PAY3))$/, // 서비스 제안 — 삼성케어플러스 + 구독 갈래(2026-11-17)
   pspec: /^L_TOC_PSPEC$/,
 };
@@ -115,6 +116,9 @@ test('every template × industry composes: 표지 · 목차 → 목차마다 간
         const div = fills[k];
         assert.ok(isDiv(div.f), `${s.id} ${g.name} opens with a divider`);
         assert.equal(div.t[1], `${pad(i + 1)} / ${pad(t.tocs.length)}`, `${s.id} ${g.name} chapter`);
+        if (g.toc === 'pspec') {
+          assert.ok([1, 2, 3].some(n => div.img[0].src === `/assets/spec-covers/${v.g.toLowerCase()}-${n}.webp`), s.id);
+        }
         assert.equal(div.t[2], g.name.slice(3), `${s.id} divider title`);
         const rows = +div.f.slice(-1);
         for (let r = 0; r < rows; r++) {
@@ -259,25 +263,16 @@ test('제품 제안서: 표준 제안서에서 Overview · 업종 솔루션 · �
   }
 });
 
-test('경쟁사 비교 장: 새 장 3종(점수표 · 차별점 · 포지셔닝) · 예시가 다 차고 점수 합이 맞다 · 표준 장 역할 번호도 새 번호', () => {
-  const G = M.tocContent().g;
+test('벤치마크형(SET 4): 업계 도입 현황 → Best Practice → Gap 분석 · 업종 견본이 차고 덱 고객 이름으로 · 표준 장 역할 번호도 새 번호', () => {
   for (const v of M.tocVerticals()) {
-    // 경쟁사 비교 세 장을 고른 덱 — 구성(표준 제안서 확장형)에 MI 장을 골라 조립한다
-    const made = M.composeSample({ tid: 'stdx', vid: v.id, cust: 'T 고객', ua: ['matrix', 'win', 'map'], V: {} }); const fills = made.fills;
-    const ua = made.flow.find((g) => g.name.endsWith('당사의 이해'));
-    assert.deepEqual(ua.slides.slice(1).map((x) => x.f), ['L_TOC_CPSCORE', 'L_TOC_CPWIN', 'L_TOC_CPPOS'], v.id);
-    const k0 = fills.findIndex((x) => x.f === 'L_TOC_CPSCORE');
-    const [score, win, pos] = [fills[k0], fills[k0 + 1], fills[k0 + 2]];
-    const S = M.TOC_SLOTS.L_TOC_CPSCORE.t; const cs = G[M.tocContent().v[v.id].g].cs;
-    assert.equal(cs.rows.length, 5, v.id);
-    const total = (i) => String(Math.round(cs.rows.reduce((a, r) => a + r[3][i], 0) / 25 * 100));
-    assert.equal(score.t[S.st], total(0)); assert.equal(score.t[S.at], total(1)); assert.equal(score.t[S.bt], total(2));
-    assert.ok(+score.t[S.st] > +score.t[S.at] && +score.t[S.st] > +score.t[S.bt], v.id + ' 삼성 점수가 가장 높다');
-    for (const [name, i] of Object.entries(S)) if (!['logo', 'foot', 'conf', 'hc', 'tl', 'stu', 'atu', 'btu', 'hs', 'ha', 'hb'].includes(name)) assert.ok(score.t[i], `${v.id} score ${name}`);
-    const W = M.TOC_SLOTS.L_TOC_CPWIN.t;
-    for (let i = 0; i < 3; i++) assert.ok(win.t[W['v' + i]] && win.t[W['tt' + i]], `${v.id} win ${i}`);
-    assert.equal(Object.keys(win.img).length, 3); assert.equal(Object.keys(pos.img).length, 4);
-    for (const im of [...Object.values(score.img), ...Object.values(win.img), ...Object.values(pos.img)]) assert.ok(im.src && im.src !== '/assets/toc/icons/blank.png', v.id);
+    const made = M.composeSample({ tid: 'stdx', vid: v.id, cust: 'T 고객', ua: 's4', V: {} }); const fills = made.fills;
+    const ua = made.flow.find((g) => g.toc === 'ua');
+    assert.deepEqual(ua.slides.slice(1).map((x) => x.f), ['L_TOC_MI41', 'L_TOC_MI42', 'L_TOC_MI43'], v.id);
+    for (const f of ['L_TOC_MI41', 'L_TOC_MI42', 'L_TOC_MI43']) {
+      const o = fills.find((x) => x.f === f); assert.ok(o, v.id + ' ' + f);
+      assert.match(o.t[M.TOC_SLOTS[f].t.eb], /^\d{2} · 당사의 이해 · /, v.id + ' 눈썹');
+      for (const x of Object.values(o.t)) assert.doesNotMatch(String(typeof x === 'object' ? x.html : x), /\[0+\]|\[확인 필요\]/, v.id + ' 자리표시 없음');
+    }
   }
   for (const t of M.TOC_TEMPLATES) for (const v of M.tocVerticals().slice(0, 6)) {
     const s = M.ensureTocScenario(t.id, v.id);
@@ -367,64 +362,47 @@ test('서비스 제안 — 갈래: 삼성케어플러스 SAC · 비즈니스(내
   assert.ok(M.ensureTocScenario('std', 'fb_qsr').flow.some((g) => g.slides.some((x) => x.f === 'L_VS_SOL_SVCSAC')));
 });
 
-test('시장 분석(MI) — 정해진 흐름 없는 장 10종 · 사업장 지역 분석(권역 여섯 · 합계 · 읽을 것 둘) · 과제의 숫자 칸 · 흐름 셋', () => {
-  // 장 — 고객사 분석(현황 지표 · 사업장 지역 분석 · 과제) · 업종 트렌드 넷 · 경쟁사 비교 셋
-  assert.deepEqual(Object.keys(M.UA_KINDS), ['prof', 'region', 'pain', 'line', 'share', 'stat', 'key', 'matrix', 'win', 'map']);
+test('시장 분석(MI) 표준 7세트 — 21장 + 키워드형 · 칸 번호 고정 · 업종 12묶음 견본 · 덱 고객 이름 · 고객 숫자 줄 · 세트 · 옛 이름', () => {
+  // 장 종류 — 세트마다 셋(1-1 은 키워드형이 하나 더, 7-2 는 A 자가 자산형 · B 개발 · 시공형)
+  assert.deepEqual(Object.keys(M.UA_KINDS), ['mi11', 'mi11k', 'mi12', 'mi13', 'mi21', 'mi22', 'mi23', 'mi31', 'mi32', 'mi33', 'mi41', 'mi42', 'mi43',
+    'mi51', 'mi52', 'mi53', 'mi61', 'mi62', 'mi63', 'mi71', 'mi72a', 'mi72b', 'mi72']);
+  const titles = new Set();
   for (const v of M.tocVerticals()) {
     const all = M.tocUaSheets(v.id);
-    assert.deepEqual(all.map((x) => x.kind), Object.keys(M.UA_KINDS), v.id);
-    for (const x of all) assert.match(x.f, FAMILY.ua, x.f);
-    // 업종 기본 내용 — 사업장 지역 분석: 권역 이름은 그대로, 수 · 합계는 자리표시(제안 때 고객이 준 수치로 채우고 없으면 비운다)
-    const r = all.find((x) => x.kind === 'region'); const T = M.TOC_SLOTS.L_TOC_UAREGION.t;
-    assert.deepEqual(M.UA_REGIONS.map((_, i) => r.ov.t[T['rn' + i]]), ['수도권', '강원', '충청', '영남', '호남', '제주'], v.id);
-    for (let i = 0; i < 6; i++) assert.equal(r.ov.t[T['rv' + i]], '[00]곳', v.id);
-    assert.equal(r.ov.t[T.tv], '[00]'); assert.ok(r.ov.t[T.tl] && r.ov.t[T.it0] && r.ov.t[T.il0] && r.ov.t[T.it1] && r.ov.t[T.il1] && r.ov.img[M.TOC_SLOTS.L_TOC_UAREGION.img.ph], v.id);
-    // 사업장을 부르는 말은 업종마다 — 합계 이름 · 제목 · 읽을 것이 그 말로(매장 · 영업점 · 단지 …). 업종 이름과 겹쳐 '은행 영업점의 사업장' 같은 말이 되지 않는다
-    const site = M.siteWord({ id: v.id, g: v.g });
-    assert.equal(r.ov.t[T.tl], '전국 ' + site, v.id); assert.ok(r.ov.t[T.title].startsWith('전국 ' + site) && r.ov.t[T.it0].startsWith(site), v.id);
-    assert.doesNotMatch(r.ov.t[T.title], /의 사업장이/, v.id);
-    // 과제의 숫자 칸은 있으면 넣고 없으면 비우는 칸 — 업종 기본 내용에서는 빈칸(자리표시를 두지 않는다: 숫자가 없어도 서는 장이다)
-    const p = all.find((x) => x.kind === 'pain'); const P = M.TOC_SLOTS.L_TOC_UAPAIN.t;
-    for (let i = 0; i < 3; i++) { assert.equal(p.ov.t[P['pv' + i]], '', v.id); assert.ok(p.ov.t[P['pt' + i]] && p.ov.t[P['pl' + i]], v.id); }
+    assert.equal(all.length, 21, v.id);   // 7-2 는 그 업종 묶음의 유형 하나만
+    assert.equal(all.filter((x) => /^mi72[ab]$/.test(x.kind)).length, 1, v.id);
+    for (const x of all) { assert.match(x.f, FAMILY.ua, x.f); assert.match(x.label, /^MI \d-\d · /, x.f); }
+    titles.add(all.find((x) => x.kind === 'mi11').ov.t[M.TOC_SLOTS.L_TOC_MI11.t.title] || '(기본)');
   }
-  const siteOf = (id) => M.siteWord({ id, g: M.tocVerticals().find((x) => x.id === id).g });
-  assert.deepEqual(['fb_cafe', 'fn_bank', 'rs_apt', 'md_tertiary', 'md_clinic', 'ed_k12', 'mf_logistics', 'of_hq', 'ad_ooh'].map(siteOf), ['매장', '영업점', '단지', '병원', '의원', '학교', '물류센터', '사업장', '매체']);
-  assert.equal(M.siteWord(null), '사업장'); assert.equal(M.siteWord({ id: 'new_vertical', g: 'ZZ' }), '사업장');
-  // 이미 만든 제안서의 값이 그대로 맞게 — 다시 그린 장도 예전 칸 번호 그대로(새 칸은 꼬리말 뒤)
-  assert.deepEqual(M.TOC_SLOTS.L_TOC_UAPAIN.t, { eb: 0, title: 1, pt0: 3, pl0: 4, pt1: 6, pl1: 7, pt2: 9, pl2: 10, logo: 11, foot: 12, conf: 13, pv0: 14, pv1: 15, pv2: 16 });
-  assert.deepEqual(M.TOC_SLOTS.L_TOC_UAPROF.t, { eb: 0, title: 1, lb0: 2, vl0: 3, un0: 4, lb1: 5, vl1: 6, un1: 7, lb2: 8, vl2: 9, un2: 10, lb3: 11, vl3: 12, un3: 13, logo: 14, foot: 15, conf: 16 });
-  assert.deepEqual(M.TOC_SLOTS.L_TOC_UAPROF.img, { ph: 0, ic0: 1, ic1: 2, ic2: 3, ic3: 4 });
-  assert.deepEqual(M.TOC_SLOTS.L_TOC_TRKEY.t, { eb: 0, title: 1, kw0: 3, kl0: 4, kw1: 6, kl1: 7, kw2: 9, kl2: 10, logo: 11, foot: 12, conf: 13 });
-  // 고객의 숫자만 담는 칸과 그 숫자에 딸린 칸 — 샘플을 다른 고객의 제안서로 옮길 때 요구사항에 없는 숫자를 줄째 걷는다(숫자 · 단위 · 이름 · 아이콘)
-  assert.deepEqual(M.customerFigureCells('L_TOC_UAPROF'), [3, 6, 9, 12]);
-  assert.deepEqual(M.customerFigureCells('L_TOC_UAREGION'), [3, 5, 7, 9, 11, 13, 15]);
-  assert.deepEqual(M.customerFigureCells('L_TOC_UAPAIN'), [14, 15, 16]);
-  assert.deepEqual(M.customerFigureCells('L_TOC_TRKEY'), []); assert.deepEqual(M.customerFigureCells('L_VS_SPACE'), []); assert.equal(M.customerFigureRows('L_VS_SPACE'), null);
-  const profRows = M.customerFigureRows('L_TOC_UAPROF');
-  assert.equal(profRows.need, 2); assert.deepEqual(profRows.rows[0], { value: 3, text: [4, 2], img: [1], core: true }); assert.equal(profRows.rows.length, 4); // 값 3 · 단위 4 · 이름 2 · 아이콘 1
-  const regionRows = M.customerFigureRows('L_TOC_UAREGION');
-  assert.equal(regionRows.need, 2); assert.deepEqual(regionRows.rows[0], { value: 3, text: [2], img: [], core: true });   // 권역 수 3 · 권역 이름 2
-  assert.deepEqual(regionRows.rows.at(-1), { value: 15, text: [16, 14], img: [], core: false });                           // 합계 15 · 단위 16 · 이름 14 — 합계만으로는 지도가 서지 않는다
-  assert.equal(M.customerFigureRows('L_TOC_UAPAIN').need, 0);                                                              // 과제 장은 숫자가 없어도 선다
-  // 흐름 셋 — 이름 · 장 순서. 셋의 장은 모두 MI 장이고, 셋 id 로도 장 목록으로도 조립한다
-  assert.deepEqual(M.UA_SETS.map((s) => s.id), ['site', 'spread', 'one', 'rival', 'brief', 'trend']);
-  for (const s of M.UA_SETS) { assert.ok(s.name && s.when && s.kinds.length, s.id); for (const k of s.kinds) assert.ok(M.UA_KINDS[k], s.id + ' ' + k); assert.deepEqual(M.uaKinds(s.id), s.kinds); }
-  assert.deepEqual(M.uaKinds(['pain', 'key']), ['pain', 'key']); assert.equal(M.uaKinds('nope'), null); assert.equal(M.uaKinds(undefined), null);
-  assert.equal(M.composeSample({ tid: 'pain', vid: 'fb_cafe', cust: 'T 고객', ua: 'nope', V: {} }), null, '없는 흐름 셋');
-  // 고객 자료(샘플 시나리오) — 여러 사업장 셋: 현황 지표 → 사업장 지역 분석 → 과제, 값은 그대로(사업장이 없는 권역은 이름도 비운다)
-  const made = M.composeSample({ tid: 'pain', vid: 'fb_cafe', cust: 'T 고객', ua: 'site', V: {
-    prof: ['T 고객, 전국 30곳을 운영합니다', [['전국 매장', '곳', 'store', '30'], ['직영', '곳', 'home', '10'], ['가맹', '곳', 'users', '20'], ['메뉴 변경', '회', 'calendar', '6']]],
-    region: { title: 'T 고객 매장은 수도권에 몰려 있습니다', label: '전국 매장', total: 30, unit: '곳', regions: [18, null, 4, 8, '', 0], insights: [['수도권이 60%입니다', '시범은 수도권에서 시작합니다'], ['영남이 그다음입니다', '2차로 넓힙니다']] },
-    pains: [['과제 하나', '설명 하나', M.tocContent().v.fb_cafe.sp[0].ph, '9일'], ['과제 둘', '설명 둘', M.tocContent().v.fb_cafe.sp[1].ph, '12%'], ['과제 셋', '설명 셋', M.tocContent().v.fb_cafe.sp[2].ph, '3억 원']] } });
-  const ua = made.flow.find((g) => g.toc === 'ua');
-  assert.deepEqual(ua.slides.slice(1).map((x) => x.f), ['L_TOC_UAPROF', 'L_TOC_UAREGION', 'L_TOC_UAPAIN']);
-  const at = (f) => made.fills.find((o) => o.f === f);
-  const R = M.TOC_SLOTS.L_TOC_UAREGION.t; const reg = at('L_TOC_UAREGION');
-  assert.deepEqual(['title', 'tl', 'tv', 'tu', 'it0', 'il0', 'it1', 'il1'].map((k) => reg.t[R[k]]), ['T 고객 매장은 수도권에 몰려 있습니다', '전국 매장', '30', '곳', '수도권이 60%입니다', '시범은 수도권에서 시작합니다', '영남이 그다음입니다', '2차로 넓힙니다']);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => [reg.t[R['rn' + i]], reg.t[R['rv' + i]]]), [['수도권', '18곳'], ['', ''], ['충청', '4곳'], ['영남', '8곳'], ['', ''], ['제주', '0곳']]);
-  const P = M.TOC_SLOTS.L_TOC_UAPAIN.t; const pain = at('L_TOC_UAPAIN');
-  assert.deepEqual([0, 1, 2].map((i) => [pain.t[P['pv' + i]], pain.t[P['pt' + i]]]), [['9일', '과제 하나'], ['12%', '과제 둘'], ['3억 원', '과제 셋']]);
-  const F = M.TOC_SLOTS.L_TOC_UAPROF.t; const prof = at('L_TOC_UAPROF');
-  assert.deepEqual(['title', 'lb0', 'vl0', 'un0', 'lb3', 'vl3', 'un3'].map((k) => prof.t[F[k]]), ['T 고객, 전국 30곳을 운영합니다', '전국 매장', '30', '곳', '메뉴 변경', '6', '회']);
-  assert.ok(made.flow.every((g) => g.deck || LIST_PARTS.includes(g.toc)), '단계마다 관리자 파트 키');
+  assert.ok(titles.size >= 12, '업종 12묶음마다 다른 견본');   // 호텔은 레이아웃에 구운 견본(덮어쓰는 값 없음)
+  // 이미 만든 제안서의 값이 그대로 맞게 — 칸 번호를 바꾸지 않는다(새 칸은 맨 뒤에)
+  assert.deepEqual(M.TOC_SLOTS.L_TOC_MI11.t, { eb: 0, title: 1, code: 2, cn0: 3, kw0: 4, v0: 5, u0: 6, l0: 7, cn1: 8, kw1: 9, v1: 10, u1: 11, l1: 12, cn2: 13, kw2: 14, v2: 15, u2: 16, l2: 17,
+    il: 18, it0: 19, in0: 20, it1: 21, in1: 22, it2: 23, in2: 24, src: 25, conf: 26 });
+  assert.deepEqual(M.TOC_SLOTS.L_TOC_MI11.img, { ph0: 0, ph1: 1, ph2: 2, cut: 3 });
+  assert.equal(M.TOC_SLOTS.L_TOC_MI13.t.nq, 19); assert.equal(M.TOC_SLOTS.L_TOC_MI13.t.src, 34);
+  // 고객 숫자 줄 — 샘플을 다른 고객의 제안서로 옮길 때 요구사항에 없는 숫자를 줄째 걷는다
+  const T12 = M.TOC_SLOTS.L_TOC_MI12.t;
+  const r12 = M.customerFigureRows('L_TOC_MI12');
+  assert.equal(r12.need, 4); assert.deepEqual(r12.rows[0], { value: T12.k0v, text: [T12.k0u, T12.k0m], img: [], core: true });
+  assert.equal(M.customerFigureRows('L_TOC_MI71').need, 3); assert.equal(M.customerFigureRows('L_TOC_MI72A').need, 3);
+  assert.equal(M.customerFigureRows('L_TOC_MI11'), null);   // 시장 근거 장 — 고객 숫자 없음
+  // 세트 — SET 1 … SET 7, 장 셋씩(7-2 는 업종 유형으로 정함)
+  assert.deepEqual(M.UA_SETS.map((s) => s.id), ['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
+  for (const s of M.UA_SETS) { assert.ok(s.name.startsWith('SET ') && s.when && s.kinds.length >= 2, s.id); for (const k of s.kinds) assert.ok(M.UA_KINDS[k], s.id + ' ' + k); assert.deepEqual(M.uaKinds(s.id), s.kinds); }
+  // 옛 장 종류 · 흐름 셋 이름은 새 장으로(관리자가 저장한 구성이 그대로 와도 조립이 멈추지 않게)
+  assert.deepEqual(M.uaKinds(['prof', 'key']), ['mi71', 'mi11k']); assert.deepEqual(M.uaKinds('site'), ['mi71', 'mi31']); assert.deepEqual(M.uaKinds('rival'), ['mi41', 'mi42', 'mi43']);
+  assert.equal(M.uaKinds('nope'), null); assert.equal(M.uaKinds(undefined), null);
+  assert.equal(M.composeSample({ tid: 'pain', vid: 'fb_cafe', cust: 'T 고객', ua: 'nope', V: {} }), null, '없는 세트');
+  // 프로파일형 — 7-2 는 업종 묶음 견본의 유형(외식 A · 병원 B), 더미 고객 이름은 덱 고객 이름으로
+  for (const [vid, f72] of [['fb_cafe', 'L_TOC_MI72A'], ['md_hospital', 'L_TOC_MI72B'], ['ht_large', 'L_TOC_MI72B'], ['fn_bank', 'L_TOC_MI72A']]) {
+    const made = M.composeSample({ tid: 'stdx', vid, cust: 'T 고객', ua: 's7', V: {} });
+    const ua = made.flow.find((g) => g.toc === 'ua');
+    assert.deepEqual(ua.slides.slice(1).map((x) => x.f), ['L_TOC_MI71', f72], vid);
+    const prof = made.fills.find((o) => o.f === 'L_TOC_MI71');
+    const text = Object.values(prof.t).map((x) => (typeof x === 'object' ? x.html : String(x))).join(' ');
+    if (vid !== 'ht_large') assert.ok(text.includes('T 고객'), vid + ' 덱 고객 이름');
+  }
+  const pain = M.composeSample({ tid: 'pain', vid: 'fb_cafe', cust: 'T 고객', ua: 's3', V: {} });
+  assert.deepEqual(pain.flow.find((g) => g.toc === 'ua').slides.slice(1).map((x) => x.f), ['L_TOC_MI31', 'L_TOC_MI32', 'L_TOC_MI33']);
+  assert.ok(pain.flow.every((g) => g.deck || LIST_PARTS.includes(g.toc)), '단계마다 관리자 파트 키');
 });

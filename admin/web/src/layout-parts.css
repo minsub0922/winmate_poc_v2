@@ -102,6 +102,8 @@
 .lpx-branch-h b{font-size:12px;font-weight:700;color:#24333d;white-space:nowrap}
 .lpx-branch-h em{font-style:normal;font-size:10px;color:#7d909b;white-space:nowrap}
 
+.lpx-spec-covers{grid-column:1/-1}
+
 .lpx-card[data-part="sol"]{border:0;background:#f1f4f8}
 .lpx-card[data-part="sol"] .lpx-node{box-shadow:none}
 .lpx-card[data-part="sol"] .lp-frame,

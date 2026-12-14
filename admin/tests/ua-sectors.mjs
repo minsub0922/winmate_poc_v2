@@ -30,8 +30,10 @@ const flows = M.partFlows(M.toc, { FILLS: M.FILLS, FILL_CUSTOMER: M.FILL_CUSTOME
 const curated = M.curateParts(flows);
 const UA = curated.parts.find(p => p.key === 'ua');
 const names = Object.fromEntries(verts.map(v => [v.id, v.nm]));
-const KINDS = ['prof', 'region', 'pain', 'line', 'share', 'stat', 'key', 'matrix', 'win', 'map'];
-const SHEETS = { prof: 'L_TOC_UAPROF', region: 'L_TOC_UAREGION', pain: 'L_TOC_UAPAIN', line: 'L_TOC_TRLINE', share: 'L_TOC_TRSHARE', stat: 'L_TOC_TRSTAT', key: 'L_TOC_TRKEY', matrix: 'L_TOC_CPSCORE', win: 'L_TOC_CPWIN', map: 'L_TOC_CPPOS' };
+// 2026-12-10 시장 분석 (MI) 표준 7세트(사용자 지시 「기존 mi 레이아웃은 다 제거하고 대체해」) — 21장(+ 1-1 키워드형), 7-2 는 업종 묶음의 유형(A · B) 하나
+const KINDS = ['mi11', 'mi11k', 'mi12', 'mi13', 'mi21', 'mi22', 'mi23', 'mi31', 'mi32', 'mi33', 'mi41', 'mi42', 'mi43', 'mi51', 'mi52', 'mi53', 'mi61', 'mi62', 'mi63', 'mi71'];
+const fOf = k => 'L_TOC_MI' + k.slice(2).toUpperCase();
+const kindsOf = id => [...KINDS, book.sheets(id).at(-1).kind];
 
 test('업종 묶음 — 세부 업종 44곳이 꼭 한 묶음에, 묶음은 크게(12)', () => {
   const all = book.clusters.flatMap(c => c.verticals);
@@ -44,26 +46,26 @@ test('업종 묶음 — 세부 업종 44곳이 꼭 한 묶음에, 묶음은 크�
   assert.notEqual(of('ed_univ'), of('of_hq'), '학교와 오피스는 다른 묶음');
 });
 
-test('장 — 실제 덱이 쓰는 MI 장 10종 그대로(고객사 분석 3 · 업종 트렌드 4 · 경쟁사 비교 3), 목록에만 있는 장은 없다', () => {
+test('장 — MI 표준 7세트 21장(7-2 는 그 묶음의 유형 하나) · 묶음 = 세트 · 앱 레이아웃 목록의 장', () => {
   for (const c of book.clusters) {
     const sheets = book.sheets(c.id);
-    assert.deepEqual(sheets.map(x => x.kind), KINDS, c.id);
-    assert.deepEqual(sheets.map(x => x.f), KINDS.map(k => SHEETS[k]), c.id);
-    for (const x of sheets) assert.ok(M.TOC_HTML[x.f], x.f + ' 앱 레이아웃 목록의 장');
-    assert.deepEqual(sheets.map(x => x.group), ['고객사 분석', '고객사 분석', '고객사 분석', '업종 트렌드', '업종 트렌드', '업종 트렌드', '업종 트렌드', '경쟁사 비교', '경쟁사 비교', '경쟁사 비교']);
-    assert.deepEqual(sheets.slice(0, 3).map(x => x.label), ['현황 지표', '사업장 지역 분석', '과제']);
+    assert.equal(sheets.length, 21, c.id);
+    assert.deepEqual(sheets.slice(0, -1).map(x => x.kind), KINDS, c.id);
+    assert.match(sheets.at(-1).kind, /^mi72[ab]$/, c.id);
+    assert.deepEqual(sheets.map(x => x.f), kindsOf(c.id).map(fOf), c.id);
+    for (const x of sheets) { assert.ok(M.TOC_HTML[x.f], x.f + ' 앱 레이아웃 목록의 장'); assert.match(x.label, /^MI \d-\d · /, x.f); assert.match(x.group, /^SET [1-7] · /, x.f); }
+    assert.deepEqual([...new Set(sheets.map(x => x.group))], M.toc.UA_SETS.map(s => s.name), c.id + ' 세트 순서');
   }
   assert.equal(fs.existsSync(root + 'admin/web/src/ua-catalog.json'), false, '업종 묶음 전용 장 목록은 없앴다');
 });
 
-test('내용은 업종마다 — 같은 틀에 그 묶음 대표 업종의 제목 · 지표 이름 · 사진', () => {
-  const title = id => book.sheets(id).find(x => x.kind === 'prof').ov.t[String(M.TOC_SLOTS.L_TOC_UAPROF.t.title)];
-  const titles = book.clusters.map(c => title(c.id));
-  assert.equal(new Set(titles).size, titles.length, '현황 지표의 제목이 묶음마다 다르다');
-  const photo = id => book.sheets(id).find(x => x.kind === 'prof').ov.img[String(M.TOC_SLOTS.L_TOC_UAPROF.img.ph)];
+test('내용은 업종마다 — 같은 틀에 그 묶음 더미 고객의 제목 · 사진(호텔은 레이아웃에 구운 견본)', () => {
+  const T = M.TOC_SLOTS.L_TOC_MI11; const I = M.TOC_SLOTS.L_TOC_MI71.img;
+  const titles = book.clusters.map(c => book.sheets(c.id).find(x => x.kind === 'mi11').ov.t[String(T.t.title)] || '(호텔 기본)');
+  assert.equal(new Set(titles).size, titles.length, '1-1 제목이 묶음마다 다르다');
+  const photo = id => book.sheets(id).find(x => x.kind === 'mi71').ov.img[String(I.ph)] || '(호텔 기본)';
   assert.ok(new Set(book.clusters.map(c => photo(c.id))).size >= 10, '대표 사진도 묶음마다');
-  const labels = id => { const s = book.sheets(id).find(x => x.kind === 'prof'); return [0, 1, 2, 3].map(i => s.ov.t[String(M.TOC_SLOTS.L_TOC_UAPROF.t['lb' + i])]); };
-  assert.notDeepEqual(labels('FB'), labels('HT'));
+  assert.ok(book.clusters.filter(c => c.id !== 'HT').every(c => Object.keys(book.sheets(c.id).find(x => x.kind === 'mi23').ov.img).length >= 3), '2-3 인물 · 사례 사진도 업종마다');
 });
 
 test('한 카드에 같은 사진을 두 번 쓰지 않는다 — 뒤에 나온 같은 사진은 그 업종의 다른 공간 사진으로', () => {
@@ -74,30 +76,19 @@ test('한 카드에 같은 사진을 두 번 쓰지 않는다 — 뒤에 나온 
     repeated += all.length - new Set(all).size;
   }
   assert.equal(repeated, 0, '겹친 사진 ' + repeated);
-  // 현장 사진 목록을 주지 않으면 그 업종의 공간 사진만으로 가린다(모자라면 그대로)
-  assert.ok(M.ua.sectorBook(M.toc).sheets('FB').length === 10);
+  assert.equal(M.ua.sectorBook(M.toc).sheets('FB').length, 21, '현장 사진 목록을 주지 않아도 장은 그대로');
 });
 
-test('숫자 — 고객마다 다른 숫자는 자리표시([00] → 화면에서는 00), 그런 장에 zero 표식', () => {
-  const sheets = book.sheets('FB');
-  assert.deepEqual(sheets.filter(x => x.zero).map(x => x.kind), ['prof', 'region', 'pain', 'line', 'share', 'stat']);
-  // 과제마다의 숫자 칸은 있으면 넣고 없으면 비우는 칸 — 앱의 기본 내용에서는 빈칸이고(자리표시 없음), 목록의 미리보기만 그 자리를 00 으로 보여 준다
-  const P = M.TOC_SLOTS.L_TOC_UAPAIN.t; const appPain = M.toc.tocUaSheets(book.byId.FB.vid).find(x => x.kind === 'pain');
-  assert.deepEqual([0, 1, 2].map(i => appPain.ov.t[P['pv' + i]]), ['', '', '']);
-  assert.deepEqual([0, 1, 2].map(i => sheets.find(x => x.kind === 'pain').ov.t[P['pv' + i]]), ['[00]', '[00]', '[00]']);
-  const region = sheets.find(x => x.kind === 'region'); const T = M.TOC_SLOTS.L_TOC_UAREGION.t;
-  assert.deepEqual(M.toc.UA_REGIONS.map((_, i) => region.ov.t[String(T['rn' + i])]), ['수도권', '강원', '충청', '영남', '호남', '제주']);
-  assert.ok(M.toc.UA_REGIONS.every((_, i) => /^\[00\]/.test(region.ov.t[String(T['rv' + i])])));
-  // 그 00 이 무엇으로 채워지는지 — 고객사 분석은 고객이 준 수치(없으면 비움), 업종 트렌드는 시장 조사. 구독 장의 「직접 입력」과 다르다
+test('숫자 — 견본에 자리표시가 없다(출처가 없으면 칸의 대체 모양) · 장마다 드는 세트', () => {
+  for (const c of book.clusters) for (const x of book.sheets(c.id)) {
+    assert.equal(x.zero, false, `${c.id} ${x.f} 자리표시`);
+    for (const v of Object.values(x.ov.t)) assert.doesNotMatch(String(typeof v === 'object' ? v.html : v), /\[0+\]|\[확인 필요\]/, `${c.id} ${x.f}`);
+  }
   const slots = M.ua.withSector(UA, book, 'FB', names).slots;
   const by = Object.fromEntries(slots.filter(x => x.kind).map(x => [x.kind, x]));
-  for (const k of ['prof', 'region', 'pain']) { assert.equal(by[k].zeroLabel, '숫자 00 · 고객 수치', k); assert.match(by[k].zeroNote, /고객이 준 수치로 채우고, 없으면 비움/); }
-  for (const k of ['line', 'share', 'stat']) { assert.equal(by[k].zeroLabel, '숫자 00 · 시장 조사', k); assert.match(by[k].zeroNote, /시장 조사로 찾은 값/); }
-  for (const k of ['key', 'matrix', 'win', 'map']) assert.equal(by[k].zeroLabel, undefined, k);
-  // 장마다 드는 흐름 셋 — 구성이 고르지 않는 장(사업장 지역 분석)도 어디에 쓰이는지 보인다
-  assert.deepEqual(by.region.inSets, ['여러 사업장', '확산']);
-  assert.deepEqual(by.prof.inSets, ['여러 사업장', '확산', '한 사업장', '경쟁 입찰', '한 장']);
-  assert.deepEqual(by.map.inSets, []);
+  assert.deepEqual(by.mi11.inSets, ['SET 1 · Outside-In 표준형']); assert.deepEqual(by.mi11k.inSets, ['SET 1 · Outside-In 표준형'], '키워드형은 1-1 의 세트');
+  assert.deepEqual(by.mi72a.inSets, ['SET 7 · 프로파일형'], '외식 묶음은 7-2 A');
+  assert.match(by.mi42.content, /출처가 있을 때만/);
 });
 
 test('목록 정의 — 시장 분석(MI)은 골라 쓰는 장(sector): 차례 번호 없음 · 실제 덱 반영 전 표식 없음', () => {
@@ -108,40 +99,38 @@ test('목록 정의 — 시장 분석(MI)은 골라 쓰는 장(sector): 차례 �
   assert.doesNotMatch(src, /p\.sector && <em className="lpx-defined"/, '실제 덱이 쓰는 장이다');
 });
 
-test('묶음을 고르면 — 간지 + MI 장 10종(그 업종의 내용) · 흐름 셋', () => {
+test('묶음을 고르면 — 간지 + MI 21장(그 업종의 내용) · 세트 7', () => {
   for (const c of book.clusters) {
     const p = M.ua.withSector(UA, book, c.id, names);
-    assert.deepEqual(p.slots.map(x => x.fam), ['L_VS_DIV', ...KINDS.map(k => SHEETS[k])], c.id);
+    assert.deepEqual(p.slots.map(x => x.fam), ['L_VS_DIV', ...kindsOf(c.id).map(fOf)], c.id);
     assert.equal(p.cluster.id, c.id); assert.deepEqual(p.cluster.verticals.map(v => v.nm), c.verticals.map(v => names[v]));
     for (const x of p.slots.slice(1)) { assert.equal(x.sector, c.id); assert.ok(x.ov && x.ov.t && x.ov.img, x.f); assert.ok(x.role && x.group && x.content, x.f); assert.deepEqual(x.n, { min: 1, max: 1 }); }
-    assert.deepEqual(p.sheets, { min: 2, max: 11 }, '간지 + 고른 장 — 적어도 한 장');
-    assert.deepEqual(p.sets.map(s => s.id), M.toc.UA_SETS.map(s => s.id));
+    assert.deepEqual(p.sheets, { min: 2, max: 22 }, '간지 + 고른 장 — 적어도 한 장');
+    assert.deepEqual(p.sets.map(s => s.id), ['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
   }
-  // 없는 묶음 id 는 첫 묶음 · 책이 없으면 기다린다
   assert.equal(M.ua.withSector(UA, book, 'zz', names).cluster.id, 'FB');
   assert.equal(M.ua.withSector(UA, null, 'FB', names).pending, true);
   assert.equal(M.ua.withSector({ key: 'why', slots: [] }, book, 'FB', names).cluster, undefined, 'MI 가 아닌 파트는 그대로');
 });
 
-test('쓰는 구성 — 장마다 그 장을 고른 구성(어느 구성도 고르지 않은 장은 비어 있다: 사업장 지역 분석)', () => {
+test('쓰는 구성 — 장마다 그 장을 고른 구성(어느 구성도 고르지 않은 장은 비어 있다: 정책 · 규제형)', () => {
   const p = M.ua.withSector(UA, book, 'FB', names);
   const of = f => p.slots.find(x => x.fam === f).tpls;
-  assert.deepEqual(of('L_TOC_UAPROF'), ['stdx', 'pain']);
-  assert.deepEqual(of('L_TOC_UAPAIN'), ['spacex', 'pain']);
-  assert.deepEqual(of('L_TOC_TRLINE'), ['detail', 'stdx']);
-  assert.deepEqual(of('L_TOC_UAREGION'), []);
+  assert.deepEqual(of('L_TOC_MI71'), ['stdx']);
+  assert.deepEqual(of('L_TOC_MI31'), ['spacex', 'pain']);
+  assert.deepEqual(of('L_TOC_MI11'), ['detail', 'stdx']);
+  assert.deepEqual(of('L_TOC_MI51'), []);
 });
 
-test('흐름 셋 — 이름 · 장 순서(샘플 시나리오가 고른다) · 셋의 장은 모두 MI 장', () => {
+test('세트 — 이름 · 장 순서(샘플 시나리오가 고른다) · 세트의 장은 모두 MI 장 · 샘플이 일곱 세트를 다 쓴다', () => {
   const p = M.ua.withSector(UA, book, 'FB', names);
-  assert.deepEqual(p.sets.map(s => [s.id, s.steps.map(x => x.kind).join('>')]), [['site', 'prof>region>pain'], ['spread', 'prof>region'], ['one', 'prof>pain>key'], ['rival', 'prof>matrix>win'], ['brief', 'prof'], ['trend', 'line>share>stat>key']]);
-  for (const s of p.sets) { assert.ok(s.name && s.when, s.id); for (const x of s.steps) assert.ok(KINDS.includes(x.kind) && x.label && x.label !== x.kind, s.id + ' ' + x.kind); }
-  assert.deepEqual(M.toc.uaKinds('site'), ['prof', 'region', 'pain']); assert.deepEqual(M.toc.uaKinds(['key']), ['key']); assert.equal(M.toc.uaKinds('nope'), null);
-  // 샘플 시나리오가 실제로 쓰는 셋
+  assert.deepEqual(p.sets.map(s => [s.id, s.steps.map(x => x.kind).join('>')]),
+    [['s1', 'mi11>mi12>mi13'], ['s2', 'mi21>mi22>mi23'], ['s3', 'mi31>mi32>mi33'], ['s4', 'mi41>mi42>mi43'], ['s5', 'mi51>mi52>mi53'], ['s6', 'mi61>mi62>mi63'], ['s7', 'mi71>mi72']]);
+  for (const s of p.sets) { assert.ok(s.name && s.when, s.id); for (const x of s.steps) assert.ok(x.label && x.label !== x.kind && /^MI \d-\d/.test(x.label), s.id + ' ' + x.kind); }
+  assert.deepEqual(M.toc.uaKinds('s3'), ['mi31', 'mi32', 'mi33']); assert.deepEqual(M.toc.uaKinds(['mi11k']), ['mi11k']); assert.equal(M.toc.uaKinds('nope'), null);
   const spec = JSON.parse(fs.readFileSync(root + 'app/data/sample_scenarios.json', 'utf8')).samples;
   const used = new Set(spec.map(x => x.ua).filter(u => typeof u === 'string'));
-  assert.deepEqual([...used].sort(), ['brief', 'one', 'rival', 'site', 'spread']);
-  for (const u of used) assert.ok(M.toc.UA_SETS.some(s => s.id === u), u);
+  assert.deepEqual([...used].sort(), ['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
 });
 
 test('미리보기에 업종 내용 얹기 — 글 칸 · 그림 칸, 자리표시 [00] 은 00 으로, 숫자 00 고치기가 다시 손대지 않게 표시', () => {

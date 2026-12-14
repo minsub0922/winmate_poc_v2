@@ -14,7 +14,9 @@
 // 샘플 버티컬 시나리오(표준 제안서 44종을 뺀 나머지)도 이 구성으로 조립한다 — composeSample(구성 × 업종 × 고객 자료), 생성 app/scripts/build_sample_scenarios.mjs.
 // 내용: toc_content.json (build/toc/build_content.py — 업종별 과제 · 공간 · 사양, 업종 묶음별 당사의 이해 · KPI · 실행 단계)
 // 장: toc_layouts.js (L_TOC_*) — 칸 이름 → 번호는 TOC_SLOTS. 간지 칸 번호는 L_VS_DIV_R<n> 규칙(아래 divider).
+import { specCoverFor } from './spec_covers.js';
 import { TOC_SLOTS } from './toc_layouts.js';
+import MI from './mi_sets.json' with { type: 'json' };
 import { SUBS_SLOTS, SUBS_HTML } from './subs_layouts.js';
 import { SC } from './scenarios.js';
 import { FILLS, FILL_CUSTOMER } from './scenario_fills.js';
@@ -33,9 +35,9 @@ let CONTENT = null; let LOADING = null;
 // std: 같은 이름의 표준 제안서 목차 — 그 장을 그대로 옮겨 쓴다.
 export const TOCS = {
   overview: { name: 'Overview', type: 'overview', std: 'overview', goal: '삼성 AI 비즈니스를 Device · Solution · Service 한 장으로' },
-  // 시장 분석(MI) — 정해진 흐름 없이 구성 · 고객에 따라 장을 고른다: 고객사 분석(현황 지표 · 사업장 지역 분석 · 과제) · 업종 트렌드(추이 · 구성비 · 지표 · 키워드) · 경쟁사 비교(점수 · 차별점 · 포지셔닝).
-  //   흐름이 필요한 경우(샘플 시나리오)에는 흐름 셋(UA_SETS)에서 고른다
-  ua: { name: '당사의 이해', type: 'customer', goal: '고객사 · 업종 트렌드 · 경쟁 구도를 먼저 짚는다' },
+  // 시장 분석(MI) — 표준 7세트 21장(사용자 지시 2026-12-10): 구성 · 고객에 따라 장을 고르고, 흐름이 필요하면 세트(UA_SETS — SET 1 Outside-In 표준형 … SET 7 프로파일형)에서 고른다.
+  //   장마다 칸의 고정/채움 · 흐름(시장 근거 조사 · 숫자 출처 확인)은 app/data/mi_layouts.json
+  ua: { name: '당사의 이해', type: 'customer', goal: '고객의 시장 · 현장 · 전략을 먼저 짚는다' },   // 시장 분석 (MI) 표준 7세트(2026-12-10)
   needs: { name: 'AI {업종}', type: 'value', std: 'needs', goal: '고객 니즈 셋을 삼성 AI 기술과 핵심 제안으로 잇는다' },
   space: { name: '공간별 제안', type: 'products', std: 'space', goal: '조감도로 공간을 펼치고 공간마다 놓일 대표 제품을 보여 준다' },
   // 제품 제안 (CV)(관리자 목록 이름 · 사용자 지시 2026-12-08) — 크로스 버티컬 구성에서 제품 제안 자리에 서는 파트. 유형 · 색 · 아이콘은 제품 제안과 같다.
@@ -72,7 +74,7 @@ export const TOC_TEMPLATES = [
   { id: 'detail', name: '상세 제안', deck: '상세 제안', hue: 'violet', req: 'std', strategy: 'value', ending: 'workshop',
     // 2026-11-17(사용자 지시): 상세 제안에는 제품 제안 · 솔루션 제안 · 서비스 제안 대신 고객/공간 시나리오 — 공간마다 제품이 놓이고 솔루션 · 서비스는 여러 공간이 함께 쓴다
     desc: '시장 분석과 고객/공간 시나리오로 짚는 양식 — 개요 → 시장 분석 → 가치 제안 → 고객/공간 시나리오(공간마다 제품 · 솔루션 · 서비스) → 유관 사례 → Why Samsung → 제품 스펙',
-    tocs: ['overview', 'ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['line', 'share', 'stat', 'key'],
+    tocs: ['overview', 'ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['mi11', 'mi12', 'mi13'],
     sub: '시장에서 출발해 제품 스펙까지', when: '시장 근거와 삼성을 골라야 할 이유까지 필요한 제안 — 의사결정자 보고 · 경쟁 · 투자 검토', related: [] },
   // ── 크로스 버티컬(CV · 사용자 지시 2026-12-08) — 요구사항이 서로 다른 업종의 시설 여러 곳을 한꺼번에 다룰 때만 쓰는 구성(복합단지: 백화점 · 병원 · 호텔 …).
   //   "이에 대해서는 먼저 기본 제안만 제공" — 기본 제안의 제품 제안 자리에 제품 제안 (CV)를 둔다. cross: 조합 키(버티컬 id 를 '-' 로 이은 글)로 조립한다 —
@@ -85,17 +87,17 @@ export const TOC_TEMPLATES = [
     keepCover: true, desc: '고객 니즈별 AI 제안 · 공간별 대표 제품 · 솔루션을 표준 순서로 보여 주고 제품 사양으로 닫는 기본 양식', tocs: ['overview', 'needs', 'space', 'sol', 'case', 'why', 'pspec'],
     sub: '업종 표준 구성 그대로', related: [] },
   { id: 'stdx', name: '표준 제안서 확장형', deck: '표준 제안', hue: 'blue', req: 'std', strategy: 'value', ending: 'workshop', keepCover: true,
-    desc: '표준 제안서의 Overview 자리에 당사의 이해(고객사 · 트렌드 · 경쟁)를 넣은 양식', tocs: ['ua', 'needs', 'space', 'sol', 'case', 'why', 'pspec'], ua: ['prof', 'line', 'key', 'matrix'],
+    desc: '표준 제안서의 Overview 자리에 당사의 이해(고객사 · 트렌드 · 경쟁)를 넣은 양식', tocs: ['ua', 'needs', 'space', 'sol', 'case', 'why', 'pspec'], ua: ['mi71', 'mi11', 'mi43'],
     sub: '고객을 먼저 이해하고, 공간마다 답합니다', related: ['bs_account_inspire', 'bs_account_episode', 'bs01', 'bs02', 'bs03', 'bs04', 'bs05', 'bs10', 'bs12'] }, // 연결 샘플 = 이 구성 그대로 조립한 샘플(app/data/sample_scenarios.json)
   // ── 아래 구성은 「전체 파트」 목록의 파트만으로 짰다(사용자 지시 2026-11-16).
   { id: 'space', name: '공간 가치형 제안서', deck: '공간 가치 제안', hue: 'teal', req: 'std', strategy: 'space', ending: 'workshop',
     desc: '공간을 이용자 여정으로 엮어 장면마다 쓰이는 솔루션 기능을 보여 주고, 이어서 그 솔루션을 하나씩 풀어 주는 양식', tocs: ['overview', 'value', 'sol', 'case', 'why', 'pspec'],
     sub: '공간마다 이어지는 이용자의 하루', related: [] },
   { id: 'spacex', name: '공간 가치형 제안서 확장형', deck: '공간 가치 제안', hue: 'teal', req: 'std', strategy: 'space', ending: 'workshop',
-    desc: '공간 가치형 제안서의 Overview 자리에 당사의 이해를 넣은 양식', tocs: ['ua', 'value', 'sol', 'case', 'why', 'pspec'], ua: ['pain', 'share', 'key', 'map'],
+    desc: '공간 가치형 제안서의 Overview 자리에 당사의 이해를 넣은 양식', tocs: ['ua', 'value', 'sol', 'case', 'why', 'pspec'], ua: ['mi31', 'mi61', 'mi62'],
     sub: '업종의 흐름에서 출발한 공간 경험', related: ['bs_account_paulbassett', 'bs17'] },
   { id: 'pain', name: '과제 해결형 제안서', deck: '과제 해결 제안', hue: 'violet', req: 'renew', strategy: 'pain', ending: 'pilot',
-    desc: '고객 과제에서 출발해 세 가지 핵심 제안으로 답하고, 그 제안이 공간에서 이어지는 장면으로 보여 주는 양식', tocs: ['ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['pain', 'prof'],
+    desc: '고객 과제에서 출발해 세 가지 핵심 제안으로 답하고, 그 제안이 공간에서 이어지는 장면으로 보여 주는 양식', tocs: ['ua', 'needs', 'value', 'case', 'why', 'pspec'], ua: ['mi31', 'mi32', 'mi33'],
     sub: '현장의 과제에서 출발한 해법', related: ['bs06', 'bs07', 'bs08', 'bs09'] },
   { id: 'build', name: '구축형 제안서', deck: '구축 제안', hue: 'teal', req: 'new', strategy: 'space', ending: 'scope',
     desc: '공간마다 놓일 대표 제품과 함께 쓰는 솔루션으로 구축 범위를 보여 주고, 제품 사양으로 닫는 양식', tocs: ['space', 'sol', 'case', 'why', 'pspec'],
@@ -226,7 +228,7 @@ function sheet(f, role, row) {
     t(name, v) { const i = S.t[name]; if (i != null && v != null) o.t[i] = typeof v === 'string' && v.includes('<br>') ? { html: v } : v; return api; },
     img(name, src, kind) {
       const i = S.img[name]; if (i == null) return api;
-      o.img[i] = src ? { src, fit: kind === 'cut' || kind === 'icon' ? 'contain' : 'cover', keep: true } : { src: BLANK, fit: 'contain', keep: true };
+      o.img[i] = src ? { src, fit: kind === 'cut' || kind === 'icon' || kind === 'person' ? 'contain' : 'cover', keep: true } : { src: BLANK, fit: 'contain', keep: true };
       return api;
     },
     /** 그림 칸을 자리째 비운다 — keep 없이 빈 그림을 넣으면 칸의 바탕 · 여백까지 지워져 보이지 않는다(Slide.jsx applyOverrides). 흰 칸이 빈 자리로 남지 않게 */
@@ -392,50 +394,28 @@ export function crossPartFor(tid, key, plan) {
   const d = divider({ no, total, title: name, sub: `${n}개 버티컬 — 버티컬마다 건물 한 채, 공간마다 놓이는 제품`, rows, photo: div.img && div.img[0] ? div.img[0].src : null, page: page0 });
   return [{ f: d.o.f, role: d.role, ov: { t: d.o.t, img: d.o.img } }, ...sheets.map((x) => ({ f: x.o.f, role: x.role, ov: { t: x.o.t, img: x.o.img } }))];
 }
-const UA = {
-  // 현황 지표 — 값은 고객 자료(V.prof: [제목, [[이름, 단위, 아이콘, 값] × 4], 사진])가 있으면 그 값, 없으면 자리표시 [00](제안 때 채운다)
-  prof: (V, G, c, D) => { const [title, items, photo] = V.prof || G.pf; const s = sheet('L_TOC_UAPROF', '고객사 분석 · 현황 지표').t('eb', c.eb('고객사 분석')).t('title', V.prof && title ? title : `${D.cust}, 지금 이런 규모로 움직입니다`).img('ph', photo || V.cover);
-    items.forEach(([lb, un, ic, vl], i) => s.t('lb' + i, lb).t('vl' + i, vl || '[00]').t('un' + i, un).img('ic' + i, `/assets/toc/icons/ui-${ic}.png`, 'icon')); return s; },
-  // 사업장 지역 분석 — 권역 여섯 곳(지도 위 자리는 장에 고정 — build/toc/layouts.py KR_REGIONS 와 같은 순서) · 전국 합계 · 읽을 것 둘.
-  //   값은 고객 자료(V.region: { title, label, total, unit, regions: [수 × 6 — 없는 권역은 null], insights: [[제목, 한 줄] × 2], photo })가 있으면 그 값, 없으면 자리표시 [00]
-  //   고객 자료가 없을 때의 이름 · 제목 · 읽을 것은 그 업종이 사업장을 부르는 말로(siteWord — 매장 · 영업점 · 단지 · 병원 …)
-  region: (V, G, c, D) => { const R = V.region || {}; const unit = R.unit || '곳'; const site = siteWord(V);
-    const s = sheet('L_TOC_UAREGION', '고객사 분석 · 사업장 지역 분석').t('eb', c.eb('고객사 분석')).t('title', R.title || `전국 ${site}${josa(site, '이', '가')} 어디에 얼마나 있는지 봅니다`).img('ph', R.photo || (V.sp[0] && V.sp[0].ph) || V.cover);
-    UA_REGIONS.forEach((nm, i) => { const v = R.regions ? R.regions[i] : undefined; const on = !R.regions || (v != null && v !== ''); s.t('rn' + i, on ? nm : '').t('rv' + i, !R.regions ? `[00]${unit}` : on ? `${v}${unit}` : ''); });
-    s.t('tl', R.label || `전국 ${site}`).t('tv', R.total != null ? String(R.total) : '[00]').t('tu', unit);
-    (R.insights || regionRead(site)).slice(0, 2).forEach(([t, l], k) => s.t('it' + k, t).t('il' + k, l)); return s; },
-  pain: (V, G, c, D) => { const s = sheet('L_TOC_UAPAIN', '고객사 분석 · 과제 3').t('eb', c.eb('고객사 분석')).t('title', V.painTitle || `${D.cust}${josa(D.cust, '이', '가')} 풀어야 할 세 가지 과제`);
-    // 과제마다 숫자 하나(pv) — 있으면 넣고 없으면 비우는 칸: 고객 자료(샘플 시나리오)의 과제는 준 숫자 그대로, 그 밖에는 빈칸.
-    //   자리표시([00])를 두지 않는다 — 숫자가 없어도 서는 장이라, 자리표시가 있으면 화면이 「채우지 못한 장」으로 보고 확인 표시를 붙이거나 다른 레이아웃으로 바꾸려 한다.
-    //   실제 제안서에서는 서버 구성기가 고객이 말한 수치가 있을 때만 이 칸에 넣는다(composer/auto.py OPTIONAL_FIGURES)
-    V.pains.forEach(([t, l, ph, fig], i) => s.t('pt' + i, t).t('pl' + i, l).img('ph' + i, ph).t('pv' + i, fig || '')); return s; },
-  line: (V, G, c) => { const [title, chart, sd] = G.tl; const s = sheet('L_TOC_TRLINE', '업종 트렌드 · 연도별 추이').t('eb', c.eb('업종 트렌드')).t('title', title).t('ct', chart).t('sd', sd);
-    for (let k = 0; k < 6; k++) s.t('v' + k, '[00]'); return s; },
-  share: (V, G, c) => { const [title, center, labels] = G.ts; const s = sheet('L_TOC_TRSHARE', '업종 트렌드 · 구성비').t('eb', c.eb('업종 트렌드')).t('title', title).t('cl', center);
-    labels.forEach((x, k) => s.t('lb' + k, x).t('vl' + k, '[00]%')); return s; },
-  stat: (V, G, c) => { const [title, items] = G.tt; const s = sheet('L_TOC_TRSTAT', '업종 트렌드 · 핵심 지표 3').t('eb', c.eb('업종 트렌드')).t('title', title);
-    items.forEach(([lb, un], i) => s.t('lb' + i, lb).t('vl' + i, '[00]').t('un' + i, un).img('ph' + i, V.sp[(i + 1) % V.sp.length].ph)); return s; },
-  key: (V, G, c) => { const [title, items] = G.tk; const s = sheet('L_TOC_TRKEY', '업종 트렌드 · 키워드 3').t('eb', c.eb('업종 트렌드')).t('title', title);
-    items.forEach(([kw, ln], i) => s.t('kw' + i, kw).t('kl' + i, ln).img('ph' + i, V.sp[(i + 2) % V.sp.length].ph)); return s; },
-  // 경쟁사 비교 — 경쟁사는 익명(유형만), 점수(●○ 5점)와 경쟁사 메모는 예시 값(build/toc/content_compete.py) · 삼성 칸은 이 업종 대표 제품 · 솔루션
-  matrix: (V, G, c) => { const cs = G.cs; const P = V.pp;
-    const s = sheet('L_TOC_CPSCORE', '경쟁사 비교 · 기준별 점수').t('eb', c.eb('경쟁사 비교')).t('title', G.cm[0]).img('pc', P.cut, 'cut').t('hsp', P.nm).t('hat', cs.a).t('hbt', cs.b);
-    cs.rows.forEach(([cr, ic, sv, [x, y, z], na, nb], r) => s.img('ci' + r, CPI(ic), 'icon').t('cr' + r, cr).t(`s${r}d`, DOTS(x)).t('s' + r, sv)
-      .t(`a${r}d`, DOTS(y)).t('a' + r, na).t(`b${r}d`, DOTS(z)).t('b' + r, nb));
-    return s.t('st', cpTotal(cs.rows, 0)).t('at', cpTotal(cs.rows, 1)).t('bt', cpTotal(cs.rows, 2)); },
-  win: (V, G, c, D) => { const cs = G.cs; const P = V.pp; const k = specKey(P);
-    const s = sheet('L_TOC_CPWIN', '경쟁사 비교 · 차별점 3').t('eb', c.eb('경쟁사 비교')).t('title', `${D.cust}${josa(D.cust, '이', '가')} 삼성을 고르는 세 가지 이유`);
-    const items = [[String(V.nsol), '개 솔루션 · 한 공급사', cs.win[0], spPhotos(V, 1, [V.cover])[0], 'space', [5, 3, 2]],
-      [String(V.sp.length), '개 공간 · 한 번에 제안', cs.win[1], V.cover, 'space', [5, 3, 2]],
-      [k ? k.v : '', k ? k.u : '', k ? `${P.nm} ${k.lb}` : P.nm, P.cut, 'cut', [5, 4, 3]]];
-    items.forEach(([v, u, tt, ph, kind, dots], i) => { s.t('v' + i, v).t('u' + i, u).t('tt' + i, tt).img('ph' + i, ph, kind);
-      ['삼성', '경쟁사 A', '경쟁사 B'].forEach((nm, j) => s.t(`n${i}_${j}`, nm).t(`d${i}_${j}`, DOTS(dots[j]))); });
-    return s; },
-  map: (V, G, c) => { const [title, ax, ay, pos] = G.cp; const P = V.pp;
-    const s = sheet('L_TOC_CPPOS', '경쟁사 비교 · 포지셔닝').t('eb', c.eb('경쟁사 비교')).t('title', title).t('ax', ax).t('ay', ay).img('pc', P.cut, 'cut');
-    const ph = spPhotos(V, 3, [V.cover, spPhotos(V, 1, [V.cover])[0]]);
-    pos.forEach((x, k) => s.t('st' + k, x).img('ph' + k, ph[k])); return s; },
-};
+// 시장 분석 (MI) 표준 7세트(사용자 지시 2026-12-10 — 「기존 mi 레이아웃은 다 제거하고 대체해」). 옛 MI 장(UAPROF · UAREGION · UAPAIN · TR* · CP*)은 은퇴(저장된 제안서는 그대로 열린다).
+//   장 = build/toc/mi.py (L_TOC_MI11 … L_TOC_MI72B · 1-1 키워드형 L_TOC_MI11K) · 칸마다 고정/채움 · 장별 흐름 = app/data/mi_layouts.json(build/toc/mi_spec.py)
+//   세트 · 장 이름 · 고객 숫자 줄 = mi_sets.json. 견본 = toc_content.json mi[업종 묶음] — 업종 12묶음 더미 고객(이름 · 숫자는 모두 예시)을 칸 이름으로 넣고,
+//   더미 고객 이름은 이 덱의 고객 이름으로 바꾼다. 실제 제안서는 서버 구성기가 장별 흐름으로 채운다(시장 근거 조사 · 숫자 출처 확인 · 인물 누끼).
+//   업종 묶음 = 관리자 「전체 파트」 MI 업종 드롭다운과 같은 12묶음(admin/web/src/ua-sectors.js MI_CLUSTERS).
+const MI_GROUP_OF = { FB: 'FB', RT: 'RT', SV: 'RT', OE: 'RT', HT: 'HT', TP: 'CU', VN: 'CU', SF: 'CU', RG: 'CU', AD: 'MA', MB: 'MA', OF: 'OF', RS: 'RS', ID: 'RS', ED: 'ED', PB: 'PB', MI: 'PB', MD: 'MD', MF: 'MF', FN: 'FN' };
+export const miCluster = (V) => (V && MI_GROUP_OF[V.g]) || 'HT';
+const miBook = (V) => { const M = (CONTENT && CONTENT.mi) || {}; return M[miCluster(V)] || M.HT || { sheets: {}, kind: 'B' }; };
+function miSheet(k, V, c, D) {
+  const K = MI.kinds[k]; const book = miBook(V); const ov = (book.sheets || {})[K.f] || { t: {}, img: {} };
+  const s = sheet(K.f, K.name).t('eb', c.eb(K.topic));
+  const swap = (v) => (typeof v === 'string' && book.cust && D && D.cust && D.cust !== book.cust ? v.split(book.cust).join(D.cust) : v);
+  for (const [n, v] of Object.entries(ov.t || {})) s.t(n, swap(v));
+  for (const [n, x] of Object.entries(ov.img || {})) s.img(n, x.src, x.kind);
+  return s;
+}
+/** 7-2 — 프로젝트 유형(A 자가 자산형 · B 개발 · 시공형): 샘플 고객 자료(V.mi72)가 정하면 그것, 아니면 그 업종 묶음 견본의 유형 */
+const mi72Kind = (V) => (V && V.mi72 === 'A' ? 'mi72a' : V && V.mi72 === 'B' ? 'mi72b' : (miBook(V).kind === 'A' ? 'mi72a' : 'mi72b'));
+const UA = Object.fromEntries(Object.keys(MI.kinds).map((k) => [k, (V, G, c, D) => miSheet(k, V, c, D)]));
+/** 옛 MI 장 종류 · 흐름 셋 이름 → 새 장(관리자가 저장한 구성 · 예전 구성 값이 그대로 와도 조립이 멈추지 않게) */
+const LEGACY_UA = { prof: ['mi71'], region: ['mi71'], pain: ['mi31'], line: ['mi11'], share: ['mi11'], stat: ['mi11'], key: ['mi11k'], matrix: ['mi43'], win: ['mi43'], map: ['mi43'],
+  site: ['mi71', 'mi31'], spread: ['mi71'], one: ['mi11', 'mi12', 'mi13'], rival: ['mi41', 'mi42', 'mi43'], brief: ['mi13'], trend: ['mi11'] };
 const CPI = (k) => `/assets/toc/icons/cp-${k}.png`;
 /** 업종 공간 사진 n장 — 서로 다르고, 가능하면 avoid에 없는 것부터 (모자라면 겹쳐도 채움) */
 const spPhotos = (V, n, avoid = []) => { const all = [...new Set(V.sp.map((x) => x.ph).filter(Boolean))]; const out = all.filter((x) => !avoid.includes(x));
@@ -454,28 +434,17 @@ const SITE_BY_GROUP = { FB: '매장', RT: '매장', SV: '매장', OE: '매장', 
 const SITE_BY_VERTICAL = { ht_stay: '지점', vn_stadium: '경기장', vn_cinema: '극장', tp_museum: '전시관', of_cowork: '지점', ed_k12: '학교', ed_academy: '학원', pb_agency: '청사', md_clinic: '의원', md_ltc: '요양 시설', mf_factory: '공장', mf_logistics: '물류센터' };
 export const siteWord = (V) => (V && (SITE_BY_VERTICAL[V.id] || SITE_BY_GROUP[V.g])) || '사업장';
 const regionRead = (site) => [[`${site}${josa(site, '이', '가')} 몰린 권역부터 시작합니다`, '가장 많은 권역에서 먼저 검증하고 같은 절차로 넓힙니다'], ['권역마다 같은 기준으로 운영합니다', '본사가 전 권역의 화면과 설비를 한곳에서 봅니다']];
-export const UA_KINDS = { prof: '고객사 분석 · 현황 지표', region: '고객사 분석 · 사업장 지역 분석', pain: '고객사 분석 · 과제', line: '업종 트렌드 · 연도별 추이', share: '업종 트렌드 · 구성비', stat: '업종 트렌드 · 핵심 지표', key: '업종 트렌드 · 키워드', matrix: '경쟁사 비교 · 기준별 점수', win: '경쟁사 비교 · 차별점 3', map: '경쟁사 비교 · 포지셔닝' };
-const UA_GROUP = { prof: '고객사 분석', region: '고객사 분석', pain: '고객사 분석', line: '업종 트렌드', share: '업종 트렌드', stat: '업종 트렌드', key: '업종 트렌드', matrix: '경쟁사 비교', win: '경쟁사 비교', map: '경쟁사 비교' };
+export const UA_KINDS = { ...Object.fromEntries(Object.entries(MI.kinds).map(([k, x]) => [k, x.name])), mi72: 'MI 7-2 · 프로젝트(현장) 프로파일' };
+const UA_GROUP = { ...Object.fromEntries(Object.entries(MI.kinds).map(([k, x]) => [k, x.topic])), mi72: '프로젝트 프로파일' };
 /** 시장 분석(MI) 흐름 셋 — MI 의 장은 정해진 흐름이 없다(구성 · 고객에 따라 고른다 — 구성의 ua). 샘플 시나리오처럼 흐름이 필요할 때 골라 쓰는 묶음(사용자 지시 2026-12-02).
  *  kinds: 장 종류의 순서 · when: 쓰는 경우. 관리자 「전체 파트」의 시장 분석 (MI) 카드가 이 목록을 보여 준다 */
-export const UA_SETS = [
-  { id: 'site', name: '여러 사업장', kinds: ['prof', 'region', 'pain'], when: '매장 · 지점이 여러 곳인 고객' },
-  { id: 'spread', name: '확산', kinds: ['prof', 'region'], when: '시범에서 확인한 숫자와 넓힐 권역' },
-  { id: 'one', name: '한 사업장', kinds: ['prof', 'pain', 'key'], when: '사업장이 한 곳인 고객' },
-  { id: 'rival', name: '경쟁 입찰', kinds: ['prof', 'matrix', 'win'], when: '공급사를 나란히 비교할 때' },
-  { id: 'brief', name: '한 장', kinds: ['prof'], when: '첫 미팅 · 심의' },
-  { id: 'trend', name: '업종 트렌드', kinds: ['line', 'share', 'stat', 'key'], when: '시장 자료로 열 때' },
-];
+export const UA_SETS = MI.sets.map((x) => ({ id: x.id, name: x.name, kinds: x.kinds, when: x.when }));
 /** ua 값(흐름 셋 id | 장 종류 목록) → 장 종류 목록 */
 // 고객의 숫자만 담는 칸(단위는 옆 칸)과 그 숫자에 딸린 칸 — 현황 지표의 값(+ 단위 · 이름 · 아이콘), 사업장 지역 분석의 권역 수(+ 권역 이름)와 합계(+ 단위 · 이름), 과제의 숫자.
 //   샘플을 다른 고객의 제안서로 옮길 때(services/proposal-chat/sample-adapt.js) 요구사항이 말하지 않은 숫자를 줄째 걷는다.
 //   need: 숫자가 본문인 장에 남아야 하는 줄 수(core 줄만 센다) — 그보다 적게 남으면 그 장을 뺀다(숫자 없는 지표 판 · 지도는 전할 것이 없다.
 //   서버 구성기도 고객이 말한 지표가 둘보다 적으면 현황 지표 장을 쓰지 않는다 — composer/auto.py). 과제 장은 숫자가 없어도 선다(need 0)
-const FIGURE_ROWS = {
-  L_TOC_UAPROF: { need: 2, rows: [0, 1, 2, 3].map((i) => ({ value: 'vl' + i, text: ['un' + i, 'lb' + i], img: ['ic' + i], core: true })) },
-  L_TOC_UAREGION: { need: 2, rows: [...UA_REGIONS.map((_, i) => ({ value: 'rv' + i, text: ['rn' + i], img: [], core: true })), { value: 'tv', text: ['tu', 'tl'], img: [], core: false }] },
-  L_TOC_UAPAIN: { need: 0, rows: [0, 1, 2].map((i) => ({ value: 'pv' + i, text: [], img: [], core: true })) },
-};
+const FIGURE_ROWS = MI.figures;
 /** 그 장의 고객 숫자 줄 — { need, rows: [{ value: 숫자 칸, text: [함께 비우는 글 칸], img: [함께 숨기는 그림 칸], core }] } · 그런 장이 아니면 null */
 export function customerFigureRows(f) {
   const spec = FIGURE_ROWS[f]; const S = spec && TOC_SLOTS[f]; if (!S) return null;
@@ -483,8 +452,11 @@ export function customerFigureRows(f) {
   return { need: spec.need, rows: spec.rows.filter((r) => T[r.value] != null).map((r) => ({ value: T[r.value], text: r.text.filter((k) => T[k] != null).map((k) => T[k]), img: r.img.filter((k) => I[k] != null).map((k) => I[k]), core: r.core })) };
 }
 export const customerFigureCells = (f) => { const spec = customerFigureRows(f); return spec ? spec.rows.map((r) => r.value) : []; };
-export const uaKinds = (ua) => (typeof ua === 'string' ? (UA_SETS.find((x) => x.id === ua) || {}).kinds : ua) || null;
-B.ua = (V, G, T, c, D) => (T.ua || ['prof']).map((k) => { const s = UA[k](V, G, c, D); s.role = UA_KINDS[k]; s.row = UA_GROUP[k]; return s; });
+export const uaKinds = (ua) => {
+  const list = typeof ua === 'string' ? ((UA_SETS.find((x) => x.id === ua) || {}).kinds || LEGACY_UA[ua]) : ua;
+  return list ? [...new Set(list.flatMap((k) => (UA[k] || k === 'mi72' ? [k] : LEGACY_UA[k] || [])))] : null;
+};
+B.ua = (V, G, T, c, D) => (uaKinds(T.ua) || ['mi13']).map((k0) => { const k = k0 === 'mi72' ? mi72Kind(V) : k0; const s = UA[k](V, G, c, D); s.role = UA_KINDS[k]; s.row = UA_GROUP[k]; return s; });
 B.pspec = (V, G, T, c) => {
   const P = V.pp;
   const s = sheet('L_TOC_PSPEC', 'Spec · 핵심 숫자 3 + 사양 8', '핵심 사양').t('eb', c.eb()).t('title', `${P.nm}, 핵심 사양`).t('nm', P.nm).t('md', P.model || '').img('img', P.cut, 'cut');
@@ -604,7 +576,7 @@ function subSheets(V, G, T, c, D) {
   ];
 }
 const divSub = (key, V, T, D) => {
-  if (key === 'ua') { const g = [...new Set((T.ua || ['prof']).map((k) => UA_GROUP[k]))]; const w = g.join(' · '); return `${w}${ro(w)} 먼저 이해합니다`; }
+  if (key === 'ua') { const g = [...new Set((uaKinds(T.ua) || ['mi13']).map((k) => UA_GROUP[k]))].slice(0, 3); const w = g.join(' · '); return `${w}${ro(w)} 먼저 이해합니다`; }
   if (key === 'value') return `${V.sp.length}개 공간 — 공간마다 제품과 솔루션 · 서비스`;
   if (key === 'spacecv' && D.cross) return `${D.cross.list.length}개 버티컬 — 버티컬마다 건물 한 채, 공간마다 놓이는 제품`;
   return TOCS[key].sub || TOCS[key].goal;
@@ -666,7 +638,8 @@ function composeDeck(T, V, G, D) {
     const subLike = c.key === 'svc' && sheets.some((x) => x.o && /^L_SUB_/.test(x.o.f));
     const own = subLike ? new Set([SUB_PIC.grid, ...SUB_PIC.care, SUB_PIC.engineer, ...sheetPics()]) : c.key === 'value' || c.key === 'ua' ? new Set(sheetPics()) : null;
     const photo = p.divPhoto ? p.divPhoto : subLike ? pickPhoto(tight ? subSpare : [], [...subSpare, ...SUB_PIC.spare], own) : pickPhoto(pref, [], own);
-    const items = [divider({ no: c.no, total, title: c.name, sub: p.divSub || divSub(c.key, V, T, D), rows, photo, page: divPage })];
+    const coverPhoto = c.key === SPEC_TOC ? specCoverFor(V, T.id) || photo : photo;
+    const items = [divider({ no: c.no, total, title: c.name, sub: p.divSub || divSub(c.key, V, T, D), rows, photo: coverPhoto, page: divPage })];
     for (const s of sheets) {
       if (s.std) {
         const o = retag(s.std.o, { no: c.no, total, off: 0, foot0: D.foot, foot, page: s.pg, rename: s.rename });
@@ -810,5 +783,6 @@ export function tocDeckChoices(T, extra = null) {
 export function tocUaSheets(vid) {
   const C = CONTENT; const V = C && C.v[vid]; const D = stdDeck(vid); if (!V || !D) return [];
   const G = C.g[V.g]; const c = ctxOf('ua', 1, D); const foot = `${D.cust} · ${D.ai} ${TPL.stdx.deck}서`;
-  return Object.keys(UA).map((k) => { const s = UA[k](V, G, c, D).t('foot', foot); return { kind: k, label: UA_KINDS[k], f: s.o.f, ov: { t: s.o.t, img: s.o.img } }; });
+  const own = mi72Kind(V); // 7-2 는 그 업종 묶음의 유형(A · B) 하나만
+  return Object.keys(UA).filter((k) => !/^mi72[ab]$/.test(k) || k === own).map((k) => { const s = UA[k](V, G, c, D).t('foot', foot); return { kind: k, label: UA_KINDS[k], f: s.o.f, ov: { t: s.o.t, img: s.o.img } }; });
 }

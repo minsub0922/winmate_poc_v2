@@ -29,7 +29,11 @@ body[data-admin-show=true] [data-admin-slot][data-admin-fixed=true]{outline:2px 
 [contenteditable=true]:focus{outline:3px solid rgba(37,99,235,.55)!important;outline-offset:2px}
 [data-admin-fixed=true][contenteditable=true]:focus{outline-color:rgba(217,119,6,.6)!important}
 [data-admin-hover=true]{outline:3px solid #2563eb!important;outline-offset:2px;box-shadow:inset 0 0 0 2000px rgba(37,99,235,.12)!important}
-[data-admin-hover=true][data-admin-fixed=true]{outline-color:#d97706!important;box-shadow:inset 0 0 0 2000px rgba(245,158,11,.16)!important}`;
+[data-admin-hover=true][data-admin-fixed=true]{outline-color:#d97706!important;box-shadow:inset 0 0 0 2000px rgba(245,158,11,.16)!important}
+body[data-admin-show=true] [data-admin-slot][data-kind=person]{outline:2px dashed rgba(13,148,136,.9);box-shadow:inset 0 0 0 2000px rgba(13,148,136,.07)}
+[data-admin-hover=true][data-kind=person]{outline-color:#0d9488!important;box-shadow:inset 0 0 0 2000px rgba(13,148,136,.14)!important}`;
+// 인물 칸(slot.person: 'full' 전신 · 'upper' 상반신)은 사진 칸과 다른 종류다 — 청록 테두리 + 「인물 · 전신/상반신」 표식. AI 가 사진으로 바꾸지 않는 칸이라 AI 잠금 버튼은 없다(사용자 지시 2026-12-14)
+const PERSON = { full: '인물 · 전신', upper: '인물 · 상반신' };
 
 const query = (doc, s) => doc.querySelector(s.kind === 't' ? `[data-tb="${s.id}"]:not([data-img])` : `[data-img="${s.id}"]`);
 const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -191,10 +195,12 @@ export function RegionSheet({ html, title, slots, fixedOf, textOf, onText, onSet
       onMouseDown={down} onPointerMove={e => { if (!drag.current) move(e); }} onPointerLeave={() => { if (!drag.current) release(); }}/>
     <div className="lr-overlay">
       {visible.map(s => { const b = boxes[slotKey(s)]; return <span key={slotKey(s)} className="lr-lock" style={{ left: (b.x + b.w) * scale - 8, top: b.y * scale - 9 }} aria-hidden="true"><Glyph d={LOCK} size={9}/></span>; })}
-      {act && at && <button type="button" className={'lr-lockbtn' + (locked ? ' on' : '')} data-slot={active} aria-pressed={locked} aria-label={hint} style={at}
+      {(slots || []).filter(s => s.person && boxes[slotKey(s)] && (showAll || active === slotKey(s))).map(s => { const b = boxes[slotKey(s)];
+        return <span key={'p' + slotKey(s)} className="lr-person" data-person={s.person} style={{ left: b.x * scale + 3, top: b.y * scale + 3 }}>{PERSON[s.person] || PERSON.full}</span>; })}
+      {act && at && !act.person && <button type="button" className={'lr-lockbtn' + (locked ? ' on' : '')} data-slot={active} aria-pressed={locked} aria-label={hint} style={at}
         onPointerEnter={() => { hold(); setTip(true); }} onPointerLeave={() => { release(); setTip(false); }} onFocus={() => setTip(true)} onBlur={() => setTip(false)}
         onMouseDown={e => e.preventDefault()} onClick={() => onSet(act, !locked)}><Glyph d={locked ? LOCK : UNLOCK} size={12}/></button>}
-      {act && at && tip && <span className="lr-tip" role="tooltip" style={{ left: at.left + BTN, top: at.top >= 28 ? at.top - 26 : at.top + BTN + 5 }}>{hint}</span>}
+      {act && at && !act.person && tip && <span className="lr-tip" role="tooltip" style={{ left: at.left + BTN, top: at.top >= 28 ? at.top - 26 : at.top + BTN + 5 }}>{hint}</span>}
     </div>
     {children}
   </div>;

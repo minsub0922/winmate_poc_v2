@@ -88,6 +88,8 @@ def _auto(*, grounded=False):
             install_orchestrator(auto)  # 파트 orchestrator — 장마다 파트 지시 → 장의 흐름 → 파트 검토 · 다시 쓰기
             from ..item_mask import install as install_mask
             install_mask(auto)  # 프롬프트에 제품 코드 · (그 솔루션 장이 아니면) 솔루션 이름 없음 — 표식으로 묻고 이름으로 돌려받음
+            from ..mi_flow import install as install_mi
+            install_mi(auto)  # 시장 분석 (MI) 표준 장의 흐름 — 맨 바깥(파트 검토 · 다시 쓰기 뒤에 빈 줄 · 출처 줄을 정한다): app/api/poc/mi_flow.py
         return auto
 
 
@@ -125,6 +127,9 @@ def _auto_body(body: dict) -> dict:
     market = body.get('market')
     if market is not None and (not isinstance(market, dict) or not isinstance(market.get('sheets'), list) or len(market['sheets']) > 12):
         raise BadRequest('market.sheets 는 업종 트렌드 장 견본 목록(12개 이하)이어야 합니다.')
+    mi = body.get('mi')   # 시장 분석 (MI) 대체 장의 이 업종 견본(1-1 키워드형) — app/api/poc/mi_flow.py clean_alts
+    if mi is not None and (not isinstance(mi, dict) or not isinstance(mi.get('alts'), dict) or len(mi['alts']) > 6):
+        raise BadRequest('mi.alts 는 시장 분석 대체 장 견본(6개 이하)이어야 합니다.')
     pics = body.get('used_pictures')
     if pics is not None and (not isinstance(pics, list) or len(pics) > 800 or not all(isinstance(x, str) and len(x) <= 600 for x in pics)):
         raise BadRequest('used_pictures 는 사진 주소 목록(800개 이하)이어야 합니다.')
@@ -135,7 +140,7 @@ def _auto_body(body: dict) -> dict:
         raise BadRequest(str(exc)) from None
     return {'template': {k: str(v)[:300] for k, v in (tpl or {}).items() if isinstance(v, (str, int))}, 'parts': body.get('parts'),
             'space_plan': body.get('space_plan'), 'requirement_context': body.get('requirement_context'), 'used_layouts': body.get('used_layouts') or [],
-            'used_pictures': pics or [], 'market': market, 'layout_inputs': layout_inputs}
+            'used_pictures': pics or [], 'market': market, 'layout_inputs': layout_inputs, **({'mi': mi} if mi else {})}
 
 
 def _parts(raw: Any) -> List[dict]:
@@ -227,6 +232,8 @@ def run_auto(job: Job, pr: dict, body: dict, plan: Any, *, engine=None, settings
 
     def research(spec: dict, want: list) -> dict:
         return market_research.trend_sheets(spec, want, provider, cancel=job.check_cancel, log=job.log)
+    # 시장 분석 (MI) 표준 장: 근거 묶음 그대로(검증 · 감사까지) — 장마다 칸에 거는 일은 구성기의 MI 흐름이 한다(app/api/poc/mi_flow.py)
+    research.collect = lambda spec: market_research.collect(spec, provider, cancel=job.check_cancel, log=job.log)
     try:
         out = auto.run_auto(pr, body, llm, emit=job.emit, log=job.log, check_cancel=job.check_cancel, workers=cfg['workers'], verify=cfg['verify'],
                             market=research if searchable else None)

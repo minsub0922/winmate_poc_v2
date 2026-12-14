@@ -505,7 +505,7 @@ def layout_preview(html, manifest):
             if not self.blocked: self.out.append('&#'+name+';')
     parser=Rewrite();parser.feed(html)
     csp="default-src 'none'; img-src 'self' https: data:; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'none'; connect-src 'none'"
-    return '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'"><style>html,body{margin:0;width:1280px;height:720px;overflow:hidden}*{box-sizing:border-box}</style></head><body>'+''.join(parser.out)+'</body></html>'
+    return '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'"><style>html,body{margin:0;width:1280px;height:720px;overflow:hidden}*{box-sizing:border-box}[data-blank="hide"]:empty{display:none!important}</style></head><body>'+''.join(parser.out)+'</body></html>'
 
 
 def resource_bytes(item, thumb=False, original=False):

@@ -35,7 +35,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from . import layout_cells, layout_elements
+from . import layout_cells, layout_elements, mi_layouts
 from . import layout_library as live
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -110,18 +110,22 @@ ALWAYS = tuple(s['key'] for s in BASE_SOURCES if s.get('always'))
 MODULES = {
     'collect': {'label': '입력 정리', 'kind': 'code', 'order': 0, 'single': True, 'fixed': True, 'prompt': False},
     'bind': {'label': 'DSS · 근거 데이터 채우기', 'kind': 'code', 'order': 1, 'single': True, 'fixed': True, 'prompt': False},
-    'write': {'label': '문구 작성', 'kind': 'llm', 'stage': 'auto_part_fill', 'order': 2, 'single': True, 'prompt': True, 'tools': True, 'loop': '빠진 칸만 다시'},
-    'split': {'label': '요소 나누기', 'kind': 'code', 'order': 3, 'single': True, 'prompt': False, 'group': 'fanout'},
-    'element': {'label': '요소별 작성', 'kind': 'llm', 'stage': 'auto_unit_fill', 'order': 4, 'single': True, 'prompt': True, 'tools': True, 'group': 'fanout', 'fanout': True},
-    'merge': {'label': '모으기 · 제목', 'kind': 'llm', 'stage': 'auto_frame_fill', 'order': 5, 'single': True, 'prompt': True, 'group': 'fanout', 'loop': '겹침 · 섞임 칸만 다시'},
-    'shorten': {'label': '칸 길이 맞춤', 'kind': 'llm', 'stage': 'auto_part_shorten', 'order': 6, 'single': True, 'prompt': False},
-    'agent': {'label': '사용자 정의 단계', 'kind': 'llm', 'stage': 'auto_flow_agent', 'order': 7, 'single': False, 'prompt': True, 'tools': True, 'loop': '도구 호출 → 결과 → 수정',
+    # 시장 분석 (MI): 장이 원하는 시장 근거(시장 수치 · 법 · 날짜)를 조사 · 감사해 칸에 잠근다 — app/api/poc/mi_flow.py · market_research.py
+    'research': {'label': '시장 근거 조사', 'kind': 'code', 'stage': 'mi_research', 'order': 2, 'single': True, 'prompt': True, 'loop': '근거가 모자라면 대체 모양 · 장 빼기'},
+    'write': {'label': '문구 작성', 'kind': 'llm', 'stage': 'auto_part_fill', 'order': 3, 'single': True, 'prompt': True, 'tools': True, 'loop': '빠진 칸만 다시'},
+    'split': {'label': '요소 나누기', 'kind': 'code', 'order': 4, 'single': True, 'prompt': False, 'group': 'fanout'},
+    'element': {'label': '요소별 작성', 'kind': 'llm', 'stage': 'auto_unit_fill', 'order': 5, 'single': True, 'prompt': True, 'tools': True, 'group': 'fanout', 'fanout': True},
+    'merge': {'label': '모으기 · 제목', 'kind': 'llm', 'stage': 'auto_frame_fill', 'order': 6, 'single': True, 'prompt': True, 'group': 'fanout', 'loop': '겹침 · 섞임 칸만 다시'},
+    'shorten': {'label': '칸 길이 맞춤', 'kind': 'llm', 'stage': 'auto_part_shorten', 'order': 7, 'single': True, 'prompt': False},
+    'agent': {'label': '사용자 정의 단계', 'kind': 'llm', 'stage': 'auto_flow_agent', 'order': 8, 'single': False, 'prompt': True, 'tools': True, 'loop': '도구 호출 → 결과 → 수정',
               'react': True},
-    'pictures': {'label': '사진 고르기', 'kind': 'llm', 'stage': 'auto_image', 'order': 8, 'single': True, 'prompt': True, 'loop': '검증 후 다시 고르기'},
-    'verify': {'label': '사실 · 요구 검수', 'kind': 'llm', 'stage': 'auto_part_verify', 'order': 9, 'single': True, 'prompt': False, 'loop': '고친 뒤 1회 재검수'},
-    'lock': {'label': 'AI 잠금 영역 유지', 'kind': 'code', 'order': 10, 'single': True, 'fixed': True, 'prompt': False},
+    # 시장 분석 (MI): 숫자 칸마다 출처(고객 입력 · 시장 근거 · 사례 · 계산)를 확인 — 출처 없는 숫자는 지우고 칸의 대체 모양으로, 최소 조건을 못 채우면 장을 뺀다
+    'figures': {'label': '숫자 출처 확인', 'kind': 'code', 'order': 9, 'single': True, 'prompt': False, 'loop': '대체 모양 → 그래도 모자라면 장 빼기'},
+    'pictures': {'label': '사진 고르기', 'kind': 'llm', 'stage': 'auto_image', 'order': 10, 'single': True, 'prompt': True, 'loop': '검증 후 다시 고르기'},
+    'verify': {'label': '사실 · 요구 검수', 'kind': 'llm', 'stage': 'auto_part_verify', 'order': 11, 'single': True, 'prompt': False, 'loop': '고친 뒤 1회 재검수'},
+    'lock': {'label': 'AI 잠금 영역 유지', 'kind': 'code', 'order': 12, 'single': True, 'fixed': True, 'prompt': False},
     # every flow ends here (app/api/poc/layout_final.py): matching · duplicates · the layout's form, observe → reason → act → observe
-    'final': {'label': '최종 점검', 'kind': 'llm', 'stage': 'auto_final_check', 'order': 11, 'single': True, 'fixed': True, 'prompt': False, 'react': True,
+    'final': {'label': '최종 점검', 'kind': 'llm', 'stage': 'auto_final_check', 'order': 13, 'single': True, 'fixed': True, 'prompt': False, 'react': True,
               'loop': '관찰 → 판단 · 도구 → 고침 → 다시 관찰 (최대 3회)'},
 }
 REACT = tuple(m for m, s in MODULES.items() if s.get('react'))   # steps that run observe → reason → act loops; every flow has 'final'
@@ -130,7 +134,7 @@ FANOUT = ('split', 'element', 'merge')   # written element by element — all th
 SPLIT_KINDS = ('generic', 'space', 'scn', 'tech', 'journey')   # market (market.py) · spec data · chrome sheets are written whole
 KIND_LABELS = {'cover': '표지', 'toc': '목차', 'divider': '간지', 'bird': '조감도', 'map': '공간 맵', 'space': '공간별 제품', 'scn': '공간 시나리오',
                'scnmap': '활용 맵', 'solution': '솔루션', 'case': '도입 사례', 'dss': '개요', 'static': '고정 장', 'bom': 'BOM', 'tech': '핵심 기술',
-               'spec': '제품 스펙', 'journey': '고객 여정', 'market': '시장 · 트렌드', 'generic': '일반'}
+               'spec': '제품 스펙', 'journey': '고객 여정', 'market': '시장 · 트렌드', 'mi': '시장 분석 (MI)', 'generic': '일반'}
 DATA_ONLY = ('spec',)   # simple product spec sheets: product data, no requirement context needed
 REQ_SOURCES = {'products': 'product_ids', 'solutions': 'solution_ids', 'cases': 'case_ids', 'spaces': 'space_list', 'industry': 'industry',
                'customer': 'customer_name', 'kpis': 'kpis', 'challenges': 'challenges', 'users': 'users', 'competitors': 'competitors',
@@ -142,7 +146,7 @@ KIND_INPUTS = {
     'bird': ['birdseye', 'space_list', 'product_ids'], 'map': ['space_list', 'product_ids'], 'space': ['space_list', 'product_ids'],
     'scn': ['space_list', 'space_uses'], 'scnmap': ['space_list', 'space_uses', 'solution_ids'], 'solution': ['solution_ids'],
     'case': ['case_ids'], 'dss': ['industry'], 'bom': ['product_ids'], 'tech': ['solution_ids'], 'spec': ['product_ids'],
-    'journey': ['space_list', 'solution_ids'], 'market': ['industry', 'market_evidence'],
+    'journey': ['space_list', 'solution_ids'], 'market': ['industry', 'market_evidence'], 'mi': ['industry'],
 }
 MODE_INPUTS = {'product': 'product_ids', 'solution': 'solution_ids', 'case': 'case_ids', 'section': 'section_index'}
 FIXED_MODES = ('fixed', 'section', 'pick')
@@ -454,6 +458,8 @@ def default_fixed(f: str) -> bool:
 
 def kind_of(f: str, meta: dict) -> str:
     """the composer's sheet kinds (composer/auto.py slide_kind), read from the layout id and catalog entry."""
+    if f.startswith('L_TOC_MI') and mi_layouts.layout(f):   # 시장 분석 (MI) 표준 7세트 — 장마다 정한 흐름(app/data/mi_layouts.json)
+        return 'mi'
     if re.match(r'^L_VS_DIV_R\d$', f):
         return 'divider'
     if f == 'L_VS_TOC' or f.startswith('L_TOC_INDEX'):
@@ -575,6 +581,8 @@ def base_flow(f: str, meta: dict, slots: list, fill: str = 'inherit') -> dict:
     writing = text_ai and not whole_fixed and kind not in ('static',)
     if kind != 'static' and not whole_fixed and slots and all(m in FIXED_MODES for m in modes):
         writing = False
+    if kind == 'mi':
+        return _mi_flow(f, meta, slots, whole_fixed, modes)
     srcs = {s['key']: s for s in BASE_SOURCES}
     want = {}   # key → required
 
@@ -628,6 +636,53 @@ def base_flow(f: str, meta: dict, slots: list, fill: str = 'inherit') -> dict:
     nodes.append({'id': 'final', 'module': 'final'})
     return {'inputs': inputs, 'nodes': nodes, 'kind': kind, 'writing': writing, 'whole_fixed': whole_fixed, 'modes': sorted(set(modes)),
             'elements': elements}
+
+
+# 시장 분석 (MI): 칸 출처 → 흐름 입력 — 고객 입력은 추출한 고객 숫자 · 사실, 시장 근거는 감사 통과 근거, 사례 · 제품은 고른 품목
+MI_SRC_INPUTS = {'C': ('customer_figures', 'kpis', 'site_scale', 'current_setup', 'schedule', 'budget'), 'R': ('industry', 'market_evidence'),
+                 'K': ('case_ids',), 'P': ('product_ids', 'solution_ids'), 'S': ('section_index',), 'A': ('requirement_points',)}
+MI_IMG_INPUTS = {'I': ('industry', 'used_pictures'), 'KI': ('case_ids', 'used_pictures'), 'PI': ('product_ids',), 'HF': ('used_pictures',), 'HU': ('used_pictures',)}   # HF · HU: 인물 칸(전신 · 상반신)
+MI_REQUIRED = ('industry', 'market_evidence', 'case_ids', 'section_index')
+
+
+def _mi_flow(f: str, meta: dict, slots: list, whole_fixed: bool, modes: list) -> dict:
+    """MI 장의 기본 흐름 — 장마다 정한 단계(mi_layouts.json flow)와 칸 출처에서 나온 입력"""
+    sp = mi_layouts.layout(f)
+    srcs = {s['key']: s for s in BASE_SOURCES}
+    want = {}
+
+    def need(key, required=False):
+        if key in srcs:
+            want[key] = want.get(key, False) or required
+    for key in ALWAYS:
+        need(key, True)
+    need('industry', True)
+    need('requirement_points')
+    for c in sp['cells'].values():
+        for key in MI_SRC_INPUTS.get(c['src'], ()):
+            need(key, key in MI_REQUIRED)
+    for im in sp['imgs'].values():
+        for key in MI_IMG_INPUTS.get(im['src'], ()):
+            need(key)
+    for r in meta.get('req') or []:
+        if r in REQ_SOURCES:
+            need(REQ_SOURCES[r])
+    order = [s['key'] for s in BASE_SOURCES]
+    inputs = [_input(srcs[k], want[k]) for k in sorted(want, key=lambda k: (k not in ALWAYS, order.index(k)))]
+    params = [i['param'] for i in inputs]
+    nodes = []
+    for n in sp['flow']:
+        node = {'id': n['id'], 'module': n['module']}
+        if MODULES[n['module']].get('prompt'):
+            node['prompt'] = n.get('prompt') or ''
+            if n['module'] == 'research':
+                node['reads'] = [p for p in params if p in ('industry', 'market_evidence')]
+            elif n['module'] == 'pictures':
+                node['reads'] = [p for p in params if p in ('space_list', 'product_ids', 'solution_ids', 'case_ids', 'industry', 'used_pictures')]
+            else:
+                node['reads'] = [p for p in params if p != 'used_pictures']
+        nodes.append(node)
+    return {'inputs': inputs, 'nodes': nodes, 'kind': 'mi', 'writing': True, 'whole_fixed': whole_fixed, 'modes': sorted(set(modes)), 'elements': None}
 
 
 def representative(f: str, layouts: dict) -> str:
@@ -814,7 +869,7 @@ def _step(db, objects, do):
 LIB = 'app/data/runtime/composer/library.json'
 
 
-def logic_for(kind: str, flow: dict, modes) -> dict:
+def logic_for(kind: str, flow: dict, modes, f: str = None) -> dict:
     """what each step reads (DB · objects) and does in the composer, for this sheet — shown in the step popup.
     `builtin` are the lookups the step already makes inside the pipeline (tool calls of the code, not editable)."""
     src = {i['source'] for i in flow['inputs']}
@@ -850,8 +905,34 @@ def logic_for(kind: str, flow: dict, modes) -> dict:
         builtin_bind += ['evidence_search', 'web_search']
     if kind in ('dss', 'static'):
         bind.append(_step('app/web/src/domain/templates/fixed_content.json', 'parts · sheets', '업종 덱 장 그대로'))
+    sp = mi_layouts.layout(f) if kind == 'mi' and f else None
+    if sp:
+        bind.append(_step('app/data/mi_layouts.json › layouts[f].cells', '칸마다 출처 — ' + ' · '.join(sorted({mi_layouts.load()['sources'].get(c['src'], c['src']) for c in sp['cells'].values()})),
+                          '고정(F) 칸은 그대로 · 사례(K) 칸은 그 카드의 사례 기록에서 코드가 넣음(결과 숫자는 그 고객에게서 나온 결과만) · 장을 세우는 고객 숫자 줄은 고객이 쓴 숫자 · 단위 · 곁의 말'))
+    figures = []
+    if sp:
+        for n_ in sp.get('need') or []:
+            figures.append(_step('이 장의 숫자 칸 ' + _span(n_['idx']), f"출처({mi_layouts.load()['sources'].get(n_['src'], n_['src'])})로 선 칸 수",
+                                 f"{n_['min']}칸 이상이면 장을 씀 · 못 채우면 " + ('대체 장(' + str(sp.get('alt')) + ')' if n_.get('else') == 'alt' else '장을 빼고 파트 노트에 이유')))
+        fb = mi_layouts.load().get('fallbacks') or {}
+        for kind_, label in fb.items():
+            ids = [c['i'] for c in sp['cells'].values() if c.get('num') and c.get('fallback') == kind_]
+            if ids:
+                figures.append(_step('숫자 칸 ' + _span(ids), '출처 없는 숫자', label))
+        # 쓴 뒤 — 두 번(쓰기 뒤 · 파트의 맨 마지막: 파트 검수의 고침 · 최종 점검 뒤). app/api/poc/mi_flow.py after_fill
+        figures.append(_step('쓴 뒤 · 파트의 맨 마지막(두 번)', '칸 값 · 고객이 쓴 숫자(숫자 · 단위 · 곁의 말) · 요구서 글' + (' · 숫자 줄 ' + str(len(sp.get('rows') or [])) + '개' if sp.get('rows') else ''),
+                             '출처 없는 숫자 · 고객이 쓰지 않은 말 · 요구서에 없는 인용을 비움 → 닫음(뒤 단계가 다시 채우지 못함) · 값이 빈 줄의 단위 · 이름 비움 · 장을 세우는 칸이 비면 알림'))
+        figures.append(_step('app/data/layout_capacity.json › layouts[f]', '칸마다 실제 화면에서 잰 양(한 줄의 글자 · 줄 수)', '쓰는 한도 = 잰 양 · 마지막에 넘치는 글은 낱말 경계에서 줄이고 확인할 점으로 남김'))
+    research = []
+    if sp and sp.get('research'):
+        r = sp['research']
+        research = [_step('app/api/poc/market_research.py — 동적 검색 · 원문 대조 · 감사', '업종 · 이 장의 근거 요구: ' + r['about'][:80], 'plan_topics → 검색 → 거르기 → 추출 → 검증 → 감사(업계 전체 범위만)'),
+                    _step('app/data/runtime/research/evidence.db', '근거(값 · 단위 · 인용 · 출처 · 날짜)', '같은 업종 근거 재사용 · 고객사 이름은 검색어에 넣지 않음'),
+                    _step('이 장의 근거 칸 ' + _span([sp['cells'][n]['i'] for n in sp['cells'] if sp['cells'][n]['src'] == 'R']), f"고른 근거 {r['n']}개", '칸 값 잠금(lock) · 칸마다 출처(ev)')]
     return {
         'collect': {'steps': collect, 'builtin': []},
+        'research': {'steps': research, 'builtin': ['evidence_search', 'web_search']},
+        'figures': {'steps': figures or [_step('이 장의 숫자 칸', '출처', '출처 없는 숫자는 지움')], 'builtin': []},
         'bind': {'steps': bind, 'builtin': list(dict.fromkeys(builtin_bind))},
         'write': {'steps': [_step('칸 묶음 작성 호출 (auto_part_fill) — 장마다 칸 8개 이하 · 카드 칸은 함께 · 동시에',
                                   '이 장의 요구 · 이 장 항목의 자료 · 장 목적 · 이 장 지시 · 이 장 입력 · 도구 결과 · 칸(i · max) — 프롬프트 3,200자 이하',
@@ -868,7 +949,10 @@ def logic_for(kind: str, flow: dict, modes) -> dict:
                             _step('장 전체 칸 (auto_frame_fill)', '요소 결과 · 이 장 지시', 'llm.json → 제목 · 부제')], 'builtin': []},
         'shorten': {'steps': [_step('파트 작성 결과', 'max 를 넘은 칸(s · i · v)', 'llm.json → 줄인 문구(사실 · 모델 · 수량 보존)')], 'builtin': []},
         'agent': {'steps': [_step('이 장 (작성 뒤)', 'AI 칸(i · v · max) · 읽는 입력 · 도구 목록', 'llm.json → calls(도구 · 질의) → 도구 결과 → items(i · v)')], 'builtin': []},
-        'pictures': {'steps': [_step(LIB + ' › images', '사진(src · desc · kind · 업종 · 공간 · 크기)', 'pictures.candidates(규칙 거르기 · 칸 비율) → auto_image 고르기 → auto_image_verify')],
+        'pictures': {'steps': [_step(LIB + ' › images', '사진(src · desc · kind · 업종 · 공간 · 크기)', 'pictures.candidates(규칙 거르기 · 칸 비율) → auto_image 고르기 → auto_image_verify')]
+                     + ([_step('app/data/mi_people.json · 고른 제품', '인물 칸 · 제품 컷 곁의 글(이해관계자 · 이용자 유형 · 지표 이름)',
+                               '인물은 그 글이 말하는 사람의 역할로 코드가 고름(전신 · 상반신 종류 그대로 · 한 장에 한 번) · 제품 컷은 그 글이 말하는 종류의 고른 제품')]
+                        if sp and any(im.get('of') for im in (sp.get('imgs') or {}).values()) else []),
                      'builtin': ['image_search']},
         'verify': {'steps': [_step('칸 묶음 검수 호출 (auto_part_verify) — 장마다 칸 12개 이하 · 동시에',
                                    '그 칸들의 실제 값 · 그 장이 답할 요구(원문) · 그 장 항목의 자료 — 프롬프트 3,200자 이하',
@@ -936,6 +1020,12 @@ def io_for(kind: str, flow: dict, slots: list, elements=None, whole_fixed: bool 
             io = {'in': {p: t for p, t in types.items() if next((i['source'] for i in flow['inputs'] if i['param'] == p), p) in keys},
                   'out': {'bind': 'object — 이 장의 제품 · 솔루션 · 사례 · 공간', 'facts': 'object — DSS 근거(사양 · 기능 · 성과)',
                           **({'lock': f'{{i: string}} — 코드가 정한 칸 {_span(data)}'} if data else {})}}
+        elif m == 'research':
+            io = {'in': {**reads(n), 'want': 'object — 이 장의 근거 요구(무엇 · 몇 개 · 칸 대응)'},
+                  'out': {'lock': '{i: string} — 근거 칸(잠금, 문구 단계가 바꾸지 않음)', 'ev': '{i: object[]} — 칸마다 출처(제목 · 주소 · 인용 · 날짜)'}}
+        elif m == 'figures':
+            io = {'in': {'t': 'object — 쓴 문구', 'facts': 'object — 고객 숫자 · 시장 근거 · 사례 결과 · 계산 값'},
+                  'out': {'t': '{i: string} — 출처 없는 숫자를 지운 칸 · 대체 모양', 'drop': 'boolean — 최소 조건을 못 채우면 장을 뺌'}}
         elif m == 'write':
             io = {'in': {**reads(n), 'cells': f'object[] — AI 칸 {len(ai)}(i · max · 칸의 일)', 'lock': 'object — 정해진 칸(쓰지 않음)', **tools(n)},
                   'out': {'t': f'{{i: string}} — 칸 {_span(ai)}'}}
@@ -978,7 +1068,7 @@ def view(f: str) -> dict:
     return {'rev': state['rev'], **value, 'kind_label': KIND_LABELS.get(value['kind'], value['kind']), 'sources': sources(state), 'cells': cells_view(f, state),
             'modules': MODULES, 'groups': GROUPS, 'supply': SUPPLY, 'types': list(TYPES), 'always': list(ALWAYS), 'data_only': value['kind'] in DATA_ONLY,
             'tools': tools(state), 'tool_types': {k: {'label': v['label'], 'collections': v.get('collections', {})} for k, v in TOOL_TYPES.items()},
-            'logic': logic_for(value['kind'], value['flow'], value['modes']), 'decision': _decision_view(f, value),
+            'logic': logic_for(value['kind'], value['flow'], value['modes'], f), 'decision': _decision_view(f, value),
             'io': io_for(value['kind'], value['flow'], _sheet(f)[2], value.get('elements'), value['whole_fixed'], source_map(state))}
 
 

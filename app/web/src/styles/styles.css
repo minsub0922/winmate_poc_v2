@@ -538,6 +538,8 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
   /* layouts were drawn against the page defaults — pin them so a container (hover card, popup, card meta …) can't leak its own text styles in */
   font: 400 var(--measure-14px)/1.5 var(--sans); letter-spacing: normal; text-align: left; text-transform: none; white-space: normal; word-break: normal; overflow-wrap: normal; }
 .slide-wait { position: absolute; inset: 0; background: linear-gradient(var(--measure-90deg), var(--surface-3), var(--surface-2), var(--surface-3)); }
+/* 비면 자리째 숨는 칸(알약 · 도장 — 레이아웃이 data-blank="hide" 로 표시, build/toc/mi.py): 글이 없을 때 빈 바탕만 남지 않게. 관리자 미리보기 문서(admin/resources.py)에도 같은 규칙 */
+[data-tb][data-blank="hide"]:empty { display: none !important; }
 .slide-edit [data-tb] { cursor: text; border-radius: var(--radius-3px); transition: box-shadow var(--measure-1s); }
 .slide-edit [data-tb]:hover { box-shadow: 0 0 0 var(--measure-2px) var(--color-20-40-160-55); }
 .slide-edit [data-tb][contenteditable="true"] { box-shadow: 0 0 0 var(--measure-3px) var(--color-1428a0); background: var(--color-234-238-251-9); outline: none; }
@@ -743,7 +745,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .fix-chip i { width: 8px; height: 8px; border-radius: 2px; background: var(--fix-c); }
 .fix-chip b { font-weight: var(--weight-700); }
 .fix-fixed { --fix-c: #6b7280; } .fix-section { --fix-c: #1d4ed8; } .fix-product { --fix-c: #0f766e; }
-.fix-solution { --fix-c: #6d28d9; } .fix-case { --fix-c: #b45309; } .fix-ai { --fix-c: #16a34a; } .fix-pick { --fix-c: #be185d; }
+.fix-solution { --fix-c: #6d28d9; } .fix-case { --fix-c: #b45309; } .fix-ai { --fix-c: #16a34a; } .fix-pick { --fix-c: #be185d; } .fix-person { --fix-c: #0891b2; }
 .fix-toggle { display: inline-flex; align-items: center; gap: var(--space-6px); font-size: var(--text-12px); cursor: pointer; }
 .slide-fix [data-fix], .slide-fix [data-tb]:not([data-fix]), .slide-fix [data-img]:not([data-fix]) { outline: calc(2px / var(--k, 1)) solid var(--fix-c); outline-offset: calc(1px / var(--k, 1)); }
 .slide-fix [data-fix="fixed"] { --fix-c: #6b7280; background-color: rgba(107, 114, 128, .12); }
@@ -753,6 +755,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0; }
 .slide-fix [data-fix="case"] { --fix-c: #b45309; background-color: rgba(180, 83, 9, .10); }
 .slide-fix [data-tb]:not([data-fix]), .slide-fix [data-img]:not([data-fix]) { --fix-c: #16a34a; outline-style: dashed; }
 .slide-fix [data-fix="pick"] { --fix-c: #be185d; background-color: rgba(190, 24, 93, .10); }
+.slide-fix [data-fix="person"] { --fix-c: #0891b2; background-color: rgba(8, 145, 178, .10); } /* 인물 칸 — 사진 칸과 다른 종류(전신 · 상반신 인물만) */
 /* 칸 목록 — 고정 대상 · 변경 대상 (tplkit.jsx SlotModePanel) */
 .fix-list summary { cursor: pointer; font-size: var(--text-12px); color: var(--ink-2, #4b5563); }
 .fix-list summary b { font-weight: var(--weight-700); }

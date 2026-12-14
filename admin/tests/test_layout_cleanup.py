@@ -102,7 +102,7 @@ def test_cleanup_preserves_original_html_and_protected_geometry(client):
         assert hashlib.sha256(html[f].encode()).hexdigest() == item['htmlSha256'], f
         if item.get('replacement'):
             assert not layouts[item['replacement']].get('retired')
-    assert len(html) == 1531  # 1,043 existing sheets + 162 common solution sheets + 326 industry product sheets
+    assert len(html) == 1553  # 1,043 existing sheets + 162 common solution sheets + 326 industry product sheets + 시장 분석 (MI) 표준 22 (2026-12-10)
     assert all(f in layouts for f in plan['protected'])
 
 
@@ -110,7 +110,7 @@ def test_agent_inventory_counts_structures_and_accepts_archived_aliases(client):
     from app.api.poc import knowledge
     result = knowledge.verify_bundle(knowledge.bundle())
     assert result['counts_ok']
-    assert result['counts']['layouts_active'] == 848
+    assert result['counts']['layouts_active'] == 837
     assert result['errors'] == []
     assert result['warnings'] == []
 

@@ -221,11 +221,20 @@ def main():
     out['order'] = [v['id'] for v in PROD['verticals']]
     out['subs'] = subs_common()
     out['sx'] = use_names()
+    import mi  # 시장 분석 (MI) 표준 7세트 — 업종 12묶음 견본(칸 이름 → 값, 2026-12-10)
+    out['mi'] = {code: mi.samples(code) for code in mi.CONTENT}
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('verticals', len(out['v']), 'bytes', os.path.getsize(OUT))
     return out
 
 if __name__ == '__main__':
+    if '--mi' in sys.argv:   # 시장 분석 (MI) 업종 견본만 다시 쓴다 — 다른 값(업종 44 · 구독 …)은 파일에 있는 그대로 둔다(다른 작업이 고치는 중인 자료를 함께 다시 굽지 않게)
+        import mi
+        cur = json.load(open(OUT, encoding='utf-8'))
+        cur['mi'] = {code: mi.samples(code) for code in mi.CONTENT}
+        json.dump(cur, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+        print('mi', len(cur['mi']), 'bytes', os.path.getsize(OUT))
+        sys.exit(0)
     o = main()
     if len(sys.argv) > 1:
         print(json.dumps(o['v'][sys.argv[1]], ensure_ascii=False, indent=1)[:6000])

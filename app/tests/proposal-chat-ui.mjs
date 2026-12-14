@@ -188,7 +188,7 @@ async function api(route) {
     if (patchFree && body.part !== patchFree) await gate('samplePatch');
     const out = body.cells.map((c) => {
       let text = c.text;
-      if (c.must) text = '50개 매장의 메뉴를 본사에서 한 번에 바꿉니다';
+      if (c.must) text = body.part === '표지' ? '50개 매장의 메뉴를 본사에서 한 번에 바꿉니다' : ('C 버거 메뉴 운영 ' + c.i).slice(0, c.max);   // (시장 분석 (MI) 장의 AI 칸도 반드시 다시 쓴다 — 칸 길이 안에서)
       for (const w of body.excluded || []) text = text.split(' · ').filter((piece) => !piece.includes(w)).join(' · ') || '[00]';
       text = text.replace(/\d{2,}(?:여)?\s?개 매장/g, '50개 매장').replace(/\d[\d,]*\s?(대|곳)/g, '[00]$1').replace(/\d[\d.]*일(?![가-힣])/g, '[00]일');
       return { i: c.i, kind: text === c.text ? 'keep' : 'fix', text: text === c.text ? '' : text.slice(0, c.max + 20) };
@@ -914,10 +914,12 @@ try {
   assert.deepEqual(p.sampleUse.updated, []);
   assert(drawn.every((x) => x.status === 'done' && ['sample', 'fixed'].includes(x.origin) && ['ready', 'retained'].includes(x.phase)), '모든 장이 완료 상태다: ' + JSON.stringify(drawn.filter((x) => x.status !== 'done').map((x) => x.f)));
   // 요구사항이 제외한 대상(무인 운영)만 다루는 장 — 공간별 제안의 「무인 운영 존」 — 은 빠지고, 다른 장에 남은 그 낱말도 걷어 낸다.
-  //   숫자가 본문인 시장 분석 장(사업장 지역 분석 · 현황 지표)은 이 고객의 숫자가 남지 않아 빠진다(요구사항에는 매장 50곳뿐 — 권역별 수 · 지표 넷이 없다).
-  //   과제 장은 숫자 없이도 서므로 남는다
-  assert.deepEqual(p.sampleUse.dropped.map((x) => [x.f, x.reason]), [['L_VS_SPACE', '요구사항이 제외한 대상일 가능성 80%'], ['L_TOC_UAREGION', '고객이 준 숫자가 없음'], ['L_TOC_UAPROF', '고객이 준 숫자가 없음']]);
-  assert.equal(drawn.length, sample.sheets - 3); assert.equal(p.sampleUse.total, sample.sheets - 3);
+  //   숫자가 본문인 시장 분석 (MI) 장은 이 고객의 숫자가 남지 않으면 빠진다(요구사항에는 매장 50곳뿐) — 7-2 프로젝트 프로파일은 빠지고,
+  //   그 목차의 마지막 본문 장(7-1 어카운트 프로파일)은 남되 샘플 고객의 사실(프로필 값 · 소식)은 비우고 제목 · 시사점은 이 고객으로 다시 쓴다(2026-12-10)
+  assert.deepEqual(p.sampleUse.dropped.map((x) => [x.f, x.reason]), [['L_VS_SPACE', '요구사항이 제외한 대상일 가능성 80%'], ['L_TOC_MI72A', '고객이 준 숫자가 없음']]);
+  assert.equal(drawn.length, sample.sheets - 2); assert.equal(p.sampleUse.total, sample.sheets - 2);
+  const profile = drawn.find((x) => x.f === 'L_TOC_MI71');
+  assert(profile && !profile.cells.some((t) => /카페 · 베이커리|베이커리 브랜드/.test(t)), '샘플 고객(카페)의 사실이 남지 않는다: ' + JSON.stringify(profile && profile.cells.slice(0, 12)));
   assert.equal(drawn.filter((x) => x.f === 'L_VS_SPACE').length, 4, '공간 장 다섯 가운데 무인 운영 존만 빠진다'); assert(!drawn.some((x) => x.f === 'L_VS_SPACE' && x.cells.some((t) => t === '무인 운영 존')));
   const open = drawn.filter((x) => !x.fixed && !x.cover);
   assert(!open.some((x) => x.cells.some((t) => /무인/.test(t))), '제외한 대상의 낱말이 남았다: ' + JSON.stringify(open.flatMap((x) => x.cells.filter((t) => /무인/.test(t))).slice(0, 4)));
@@ -925,15 +927,15 @@ try {
   const scale = open.flatMap((x) => x.cells.flatMap((t) => t.match(/\d[\d,]*\s?(?:개 매장|곳|대)(?![가-힣A-Za-z0-9])/g) || []));
   assert(scale.every((t) => t === '50개 매장'), '남은 규모 수치: ' + JSON.stringify([...new Set(scale)]));
   assert(!allText.includes('320개 매장') && !allText.includes('320곳'), '샘플 고객의 매장 수가 남지 않는다');
-  // 시장 분석(MI)의 고객 숫자 칸 — 값만 든 칸(단위는 옆 칸)에도 샘플 고객(A 커피)의 숫자가 남지 않는다: 현황 지표 320 · 40 · 80 · 14,
-  //   사업장 지역 분석의 권역 수와 합계, 과제의 숫자. 흉내 낸 서버는 「320」 「12%」 같은 칸을 그대로 두라고 답한다 — 화면의 안전망이 걷는다(sample-adapt.js sweep)
-  const SAMPLE_FIGURES = ['320', '40', '80', '14', '172곳', '14곳', '38곳', '61곳', '29곳', '6곳', '9일', '12%', '3.3억 원'];
-  assert(!drawn.some((x) => x.f === 'L_TOC_UAPROF' || x.f === 'L_TOC_UAREGION'), '숫자가 남지 않은 숫자 장은 덱에 없다');
-  const painSheet = drawn.find((x) => x.f === 'L_TOC_UAPAIN'); assert(painSheet, '과제 장은 남는다');
-  assert.deepEqual(painSheet.cells.filter((t) => SAMPLE_FIGURES.includes(t)), [], '과제 장에 남은 샘플 고객의 숫자');
-  assert(drawn.every((x) => !x.cells.some((t) => SAMPLE_FIGURES.slice(0, 4).includes(t) || /^(?:172|38|61|29)곳$/.test(t))), '샘플 고객의 지표 · 권역 수가 어느 장에도 남지 않는다');
-  // 시장 분석 목차에는 (덱의 목차 장 ·) 간지와 과제 장이 남는다 — 본문 장이 하나도 없는 목차를 만들지 않는다
-  assert.deepEqual(p.parts.find((s) => s.layouts.some((x) => x.f === 'L_TOC_UAPAIN')).layouts.map((x) => x.f), ['L_TOC_INDEX7', 'L_VS_DIV_R1', 'L_TOC_UAPAIN']);
+  // 시장 분석 (MI) 7-1 · 7-2(2026-12-10 표준 7세트 — bs01 은 프로파일형)의 고객 숫자 — 값만 든 칸(단위는 옆 칸)에도 샘플 고객(A 커피)의 숫자가 남지 않는다:
+  //   사업 구성 61 · 27 · 12(%) · 대표 사업장 1,200 · 980 · 760(잔) · 7-2 의 180석. 흉내 낸 서버는 숫자 칸을 그대로 두라고 답한다 — 화면의 안전망이 걷는다(sample-adapt.js sweep)
+  const SAMPLE_FIGURES = ['61', '27', '12', '1,200', '980', '760', '180'];
+  assert(!drawn.some((x) => x.f === 'L_TOC_MI72A'), '숫자가 남지 않은 숫자 장은 덱에 없다');
+  const profileSheet = drawn.find((x) => x.f === 'L_TOC_MI71'); assert(profileSheet, '목차의 마지막 본문 장(7-1)은 남는다');
+  assert.deepEqual(profileSheet.cells.filter((t) => SAMPLE_FIGURES.includes(t)), [], '7-1 에 남은 샘플 고객의 숫자');
+  assert(drawn.every((x) => !x.cells.some((t) => ['1,200', '980', '760', '180석'].includes(t))), '샘플 고객의 숫자가 어느 장에도 남지 않는다');
+  // 시장 분석 목차에는 (덱의 목차 장 ·) 간지와 7-1 이 남는다 — 본문 장이 하나도 없는 목차를 만들지 않는다
+  { const fs = p.parts.find((s) => s.layouts.some((x) => x.f === 'L_TOC_MI71')).layouts.map((x) => x.f); assert.equal(fs.length, 3); assert.equal(fs[0], 'L_TOC_INDEX7'); assert.match(fs[1], /^L_VS_DIV_R\d$/); assert.equal(fs[2], 'L_TOC_MI71'); }
   // 바뀐 제품: 이름과 제품 컷
   assert(!open.some((x) => x.cells.some((t) => t.includes(sample.name[overlapping[0]]))), '바뀐 제품의 예전 이름이 남았다');
   const models = await page.evaluate(async ([a, b]) => { const { P } = await import('/src/services/catalog.js'); return [P[a].model, P[b].model]; }, [overlapping[0], mine]);

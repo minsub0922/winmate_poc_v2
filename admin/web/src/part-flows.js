@@ -147,6 +147,7 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
         const all = decks.map(d => d.runs[i]);
         const ns = all.map(x => x.fs.length); const fs = [...new Set(all.flatMap(x => x.fs))].sort(byShape);
         return { fam: r.fam, f: r.fs[0], fs, n: { min: Math.min(...ns), max: Math.max(...ns) }, repN: r.fs.length, step: i + 1, tpls: [...tpls], roles: r.roles, by: repeatBy(key, r.fam), shape: fs.length > 1 ? SHAPE_BY[r.fam] || '칸 수' : '',
+          ...(key === 'pspec' && r.fam === 'L_VS_DIV' ? { coverText: rep.sheets.find(s => s.f === r.fs[0])?.o?.t } : {}),
           fixed: fixedOf(fs), swapped: swapsOf(fs) };
       });
       const varies = slots.some(x => x.n.min !== x.n.max);
