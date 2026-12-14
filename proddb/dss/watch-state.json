@@ -107,7 +107,8 @@
    "final": "https://vxt.samsung.com/features",
    "title": "Powerful Digital Signage Features | Samsung VXT Content Management",
    "hash": "c65fe4306a8508cb9fb3626f1e46a31e010d4529af10d25d1abf1738fab75a08",
-   "seen": "8ca0b9f532c23c0f53ca06f8da1b60321c67c36e5d83eae885fddda4765d72ba"
+   "seen": "8ca0b9f532c23c0f53ca06f8da1b60321c67c36e5d83eae885fddda4765d72ba",
+   "volatile": true
   },
   "https://www.inthenews.co.kr/news/article.html?no=77608": {
    "status": 200,
@@ -233,7 +234,8 @@
    "status": 200,
    "final": "https://www.samsung.com/sec/business/construction/",
    "title": "건설 | 업종별 제안 | Samsung Business 대한민국",
-   "hash": "c9a65f85b874308031c4200247333eb7ba31de13b460848ccc74ed5300b94b9d"
+   "hash": "c9a65f85b874308031c4200247333eb7ba31de13b460848ccc74ed5300b94b9d",
+   "seen": "4abe763697c5450714b980c26ee6e5d4e2b4e6e5939d49c4df7fdc6171e2ccd8"
   },
   "https://www.samsung.com/sec/business/cooling-for-residential/all-cooling-for-residential/": {
    "status": 200,
