@@ -44,6 +44,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+from functools import lru_cache
 from typing import Dict, List, Optional, Sequence, Set
 
 from .fill import brand_ok, brand_tokens, clean_caption, plain, who
@@ -1223,6 +1224,15 @@ def _img_value(src: str, fit: str, name: str = '') -> dict:
     return v
 
 
+@lru_cache(maxsize=1)
+def _spec_cover_sets():
+    path = ROOT / 'app/web/src/domain/templates/spec_cover_labels.json'
+    with path.open(encoding='utf-8') as stream:
+        labels = json.load(stream)
+    return {group: {f'/assets/spec-covers/{group.lower()}-{i}.webp': name
+                    for i, name in enumerate(names, 1)} for group, names in labels.items()}
+
+
 # ------------------------------------------------------------------------------------------------ part
 def fill_part_images(ctx: dict, part: dict, slides: List[dict], llm, used: Registry, *, verify: bool = True, k: int = 6, pick: str = 'rank') -> None:
     """choose the pictures of one part. ``slides`` carry the final texts (``t``), the template pictures (``ex_img``) and the
@@ -1235,6 +1245,11 @@ def fill_part_images(ctx: dict, part: dict, slides: List[dict], llm, used: Regis
     IM = lib['images']
     open_slots = []  # (slide index, slot) the ranking (and the model) has to judge
     excluded = ctx.get('off_pictures', ())
+    spec_covers = {}
+    if part.get('toc') == 'pspec' or (not part.get('toc') and part.get('type') == 'spec'):
+        lead = (ctx.get('vertical') or '').split('-')[0]
+        group = (lib.get('verticals', {}).get(lead) or {}).get('group') or ctx.get('ind')
+        spec_covers = _spec_cover_sets().get(group, {})
 
     def hold(src) -> bool:
         """the slot keeps ``src``: a picture that may repeat (a product cut, an icon), or one the deck had not shown yet (now held)."""
@@ -1279,6 +1294,16 @@ def fill_part_images(ctx: dict, part: dict, slides: List[dict], llm, used: Regis
             slot['message'] = part.get('message') or ''
             fit = (slot['orig'] or {}).get('fit') if isinstance(slot['orig'], dict) else ''
             fit = fit or slot['fit'] or ('contain' if kind == 'product' else 'cover')
+            if spec_covers and sl.get('kind') == 'divider' and key == '0':
+                # Preserve the exemplar's variant when available, including on retries.
+                choices = sorted(spec_covers, key=lambda src: src != osrc)
+                cover = next((src for src in choices if hold(src)), None)
+                if cover:
+                    img[key] = _img_value(cover, 'cover', spec_covers[cover])
+                    meta[key] = {'kind': 'keep', 'why': 'spec_cover_set'}
+                else:
+                    hide(img, meta, key, {'kind': 'keep'}, 'repeat', '업종 표지 세트를 모두 사용함')
+                continue
             if kind == 'icon' and slot.get('icon'):
                 if slot['icon'] != osrc:
                     img[key] = {'src': slot['icon'], 'fit': 'contain', 'keep': True}
