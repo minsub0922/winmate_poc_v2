@@ -44,7 +44,7 @@ export const TOCS = {
   spacecv: { name: '버티컬별 제안', type: 'products', cross: true, goal: '여러 버티컬의 건물을 조감도 한 장에 펼치고, 버티컬마다 건물 안 공간에 놓이는 제품과 공간별 핵심 메시지를 보여 준다', sub: '버티컬마다 건물 한 채, 공간마다 놓이는 제품' },
   // 고객/공간 시나리오(관리자 목록 이름, 2026-11-17 다시 짬) — 조감도 → 활용 맵(솔루션 · 서비스 × 공간) → 공간마다 한 장(그 공간의 제품 + 그 공간에서 쓰는 솔루션 · 서비스). 장 고르기: scenario_plan.js
   value: { name: '공간별 가치 제안', type: 'scenario', goal: '공간마다 놓이는 제품과 그 공간에서 쓰는 솔루션 · 서비스를 보여 주고, 여러 공간이 함께 쓰는 솔루션 · 서비스를 활용 맵으로 묶는다' },
-  sol: { name: '{업종} 솔루션', type: 'solution', std: 'sol', goal: '솔루션마다 기능 · 적용 공간 · 대표 장면을 보여 준다' },
+  sol: { name: '{업종} 솔루션', type: 'solution', std: 'sol', goal: '솔루션별 소개와 구성도를 보고, 연결한 제품으로 주요 기능을 설명한다' },
   // 서비스(관리자 목록 이름 '서비스 제안') — 고른 서비스에 따라 갈래가 나뉜다(B.svc · SVC_BRANCHES): 케어 서비스 → 삼성케어플러스 SAC · 비즈니스 장(내용 고정), 구독 → 구독 흐름 8장.
   //   유형은 솔루션(파트 유형 표를 늘리지 않는다). 이 파트가 있는 구성에서는 {업종} 솔루션 파트에서 서비스 장을 뺀다(composeDeck · solWithoutServices).
   svc: { name: '서비스', type: 'solution', goal: '고른 서비스에 따라 — 삼성케어플러스 SAC · 비즈니스(고정된 내용)와 B2B 삼성 AI 구독(고민 → 효과 → 비교 → 제품 묶음 → 케어 → 구독 조건 · 결제)을 보여 준다', sub: '설치 뒤까지 삼성이 챙기는 서비스' },
@@ -257,7 +257,7 @@ function retag(o0, c) {
   return o;
 }
 /** 간지 — L_VS_DIV_R<n>: 0 고객사 로고 · 1 장 번호 · 2 제목 · 3 한 줄 · 4 라벨 · 행마다 (5+3r 번호 · 6+3r 항목 · 7+3r 쪽) · 5+3n 쪽 번호 */
-function divider({ no, total, title, sub, rows, photo, page }) {
+export function divider({ no, total, title, sub, rows, photo, page }) {
   const n = Math.max(1, Math.min(6, rows.length));
   const t = { 0: '고객사 로고', 1: `${pad(no)} / ${pad(total)}`, 2: title, 3: sub, 4: '이 장에서 다루는 것' };
   rows.slice(0, n).forEach((r, i) => { t[5 + 3 * i] = pad(i + 1); t[6 + 3 * i] = r.label; t[7 + 3 * i] = pageRange(r.from, r.to); });

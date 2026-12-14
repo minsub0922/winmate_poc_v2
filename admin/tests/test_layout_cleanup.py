@@ -102,7 +102,7 @@ def test_cleanup_preserves_original_html_and_protected_geometry(client):
         assert hashlib.sha256(html[f].encode()).hexdigest() == item['htmlSha256'], f
         if item.get('replacement'):
             assert not layouts[item['replacement']].get('retired')
-    assert len(html) == 1043  # all 1,002 prior sheets + the 27 composition-only sheets + 사업장 지역 분석 1 (2026-12-02) + 제품 제안 (CV) 13 (버티컬 조감도 3 · 버티컬별 제안 10, 2026-12-08)
+    assert len(html) == 1531  # 1,043 existing sheets + 162 common solution sheets + 326 industry product sheets
     assert all(f in layouts for f in plan['protected'])
 
 
@@ -110,6 +110,17 @@ def test_agent_inventory_counts_structures_and_accepts_archived_aliases(client):
     from app.api.poc import knowledge
     result = knowledge.verify_bundle(knowledge.bundle())
     assert result['counts_ok']
-    assert result['counts']['layouts_active'] == 371
+    assert result['counts']['layouts_active'] == 848
     assert result['errors'] == []
     assert result['warnings'] == []
+
+
+def test_saved_custom_part_with_removed_solution_scenario_can_save_other_preferences(client):
+    stale = 'L_SSET_VXT_MENU_USE'
+    old = custom_part(stale)
+    presets.save(old)
+    assert stale not in live.protected_layouts()
+    response = client.put('/api/layout-presets', json={'solutionChoices': {'vxt_menu': 'products'}})
+    assert response.status_code == 200
+    old['parts']['cp_new'] = {**old['parts']['cp_test'], 'name': '새 제품 구성'}
+    assert client.put('/api/layout-presets', json=old).status_code == 422

@@ -16,7 +16,7 @@ import { PART_CATALOG } from './part-flows.js';
 import { partArc } from './part-arc.js';
 import { PART_PALETTE, PART_ICON_GROUPS, PART_ICONS, SHADE_NAMES, lookStyle, DEFAULT_PART_COLOR, DEFAULT_PART_ICON } from '../../../app/web/src/domain/templates/part_looks.js';
 import { partColor } from '../../../app/web/src/domain/templates/part_colors.js';
-import { compositionProblems, maxParts, MIN_PARTS, SPEC_KEY, PART_NAME_MAX, MAX_PART_SHEETS } from '../../../app/web/src/domain/templates/custom_compositions.js';
+import { compositionProblems, partSheets, maxParts, MIN_PARTS, SPEC_KEY, PART_NAME_MAX, MAX_PART_SHEETS } from '../../../app/web/src/domain/templates/custom_compositions.js';
 import './layout-builder.css';
 
 /* ---------- 레이아웃 목록(앱 템플릿 라이브러리의 시트와 같은 목록 · 은퇴한 장 제외) ---------- */
@@ -229,7 +229,7 @@ function PartCreator({ K, initial, takenNames, onSave, close }) {
   const [name, setName] = useState(initial ? initial.name : '');
   const [color, setColor] = useState(initial ? initial.color : DEFAULT_PART_COLOR);
   const [icon, setIcon] = useState(initial ? initial.icon : DEFAULT_PART_ICON);
-  const [sheets, setSheets] = useState(() => (initial ? initial.sheets.map(x => ({ ...x, uid: uidOf() })) : []));
+  const [sheets, setSheets] = useState(() => (initial ? partSheets(initial).map(x => ({ ...x, uid: uidOf() })) : []));
   const [iq, setIq] = useState('');
   const [picker, setPicker] = useState(null); // 레이아웃 추가 팝업을 연 버튼
   const [lib, setLib] = useState(null);

@@ -6,10 +6,15 @@
 //   이미지 코드 = 묶음 번호 × 10000 + 묶음 안 번호 → "img/media/g1.json#37"
 // 이미지는 AVIF data URL 묶음(img/media/t.json 카드 썸네일 · g0~g2.json 갤러리)에 있고, 묶음 안 바이트 범위로 한 장씩 받는다(bgpack.js).
 import MEDIA from '../../../data/media.json' with { type: 'json' };
+import SOLUTION_MEDIA from '../../../data/solution_media.json' with { type: 'json' };
+import { stagedPhoto } from '../domain/templates/solution_photos.js';
+import sets from '../domain/templates/solution_sets.json' with { type: 'json' };
 import { registerRanges } from './packs.js';
 import { C } from './catalog.js';
 
 const addrOf = (code) => MEDIA.P[Math.floor(code / 10000)] + '#' + (code % 10000);
+const solutionSet = new Map(sets.flatMap(set => set.ids.map(id => [id, set])));
+const galleryAdditions = new Map();
 {
   const r = {};
   for (const [pi, l] of Object.entries(MEDIA.L)) { const out = []; let s = l[0]; for (let k = 1; k < l.length; k++) { out.push([s, s + l[k]]); s += l[k] + 3; } r[MEDIA.P[pi]] = out; }
@@ -50,12 +55,37 @@ export function mediaOf(type, id) {
 /** packed address of the representative thumbnail (cards · tiles), or null */
 export function mediaThumb(type, id) {
   const m = mediaOf(type, id);
-  return m ? addrOf(m.th) : null;
+  return m ? addrOf(m.th) : type === 'solution' && solutionSet.has(id) ? stagedPhoto(solutionSet.get(id)).src : null;
 }
 /** number of matched images */
 export function mediaCount(type, id) {
   const m = mediaOf(type, id);
-  return m ? m.g.length : 0;
+  return (m?.g.length || 0) + (type === 'solution' ? additionalPhotos(id, m).length : 0);
+}
+function additionalPhotos(id, existing) {
+  const set = solutionSet.get(id);
+  if (!set) return [];
+  if (galleryAdditions.has(id)) return galleryAdditions.get(id);
+  const used = new Set(existing?.g.map(row => addrOf(row[0])) || []);
+  const additions = [];
+  for (const image of SOLUTION_MEDIA[set.key].images) {
+    const src = image.local;
+    if (used.has(src)) continue;
+    used.add(src);
+    const kind = image.kind;
+    additions.push({
+      pid: src, src, desc: image.description, mk: kind, kind: MEDIA_KIND[kind],
+      w: image.width || 0, h: image.height || 0, fmt: src.startsWith('img/media/') ? 'AVIF' : src.endsWith('.jpg') ? 'JPEG' : 'WebP',
+      group: ['screen', 'diagram'].includes(kind) ? 'ui' : 'life', groupName: '솔루션 이미지', model: set.name,
+      cut: kind === 'product', white: kind === 'product', orig: image.url, page: image.page,
+      note: image.page.includes('aiibook.net') ? '삼성 e-카탈로그' : sourceNote('solution', image.page),
+    });
+  }
+  // Solutions without a legacy gallery open on the same image as their fixed introduction.
+  const hero = additions.findIndex(image => image.src === stagedPhoto(set).src);
+  if (!existing && hero > 0) additions.unshift(additions.splice(hero, 1)[0]);
+  galleryAdditions.set(id, additions);
+  return additions;
 }
 function one(type, m, e, name) {
   const [code, kc, desc, w, h, o0, pi, ecat] = e;
@@ -73,13 +103,16 @@ function one(type, m, e, name) {
 /** every matched image, gallery order (representative first, then the source's own order) — src is a packed address (PImg / slides take it as is) */
 export function mediaPhotos(type, id, name = '') {
   const m = mediaOf(type, id);
-  if (!m) return [];
-  return m.g.map((e) => one(type, m, e, name));
+  const photos = m ? m.g.map((e) => one(type, m, e, name)) : [];
+  return type === 'solution' ? photos.concat(additionalPhotos(id, m)) : photos;
 }
 /** the representative image only, from the small thumbnail pack (cheap to show next to other items) */
 export function mediaCover(type, id, name = '', note = '') {
   const m = mediaOf(type, id);
-  if (!m || !m.g[0]) return null;
+  if (!m?.g[0]) {
+    const cover = type === 'solution' && additionalPhotos(id, m)[0];
+    return cover ? { ...cover, ...(note ? { note } : {}) } : null;
+  }
   return { ...one(type, m, m.g[0], name), pid: addrOf(m.th), src: addrOf(m.th), w: 0, h: 0, ...(note ? { note } : {}) };
 }
 export const MEDIA_INFO = { generated: MEDIA.generated, counts: MEDIA.counts };

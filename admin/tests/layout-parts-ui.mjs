@@ -140,7 +140,25 @@ try {
     await c.locator('header').evaluate(h => h.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: path.join(out, 'space-routed.png') });
-    assert.match(await card('sol').locator('.lpx-sheet.repeat .lpx-cap small').innerText(), /솔루션 수만큼/);
+  });
+
+  await step('솔루션 제안 — 소개·구성도는 고정, 제품을 해제하면 제품 장만 빠진다', async () => {
+    await card('sol').getByLabel('솔루션 제안 솔루션 선택').selectOption('vxt');
+    await card('sol').getByLabel('솔루션 장표 제품 수').selectOption('1');
+    assert.ok((await layouts('sol')).includes('L_SSET_VXT_P1'));
+    await card('sol').getByLabel('솔루션 장표 제품 수').selectOption('0');
+    assert.deepEqual((await layouts('sol')).slice(1), ['L_SSET_VXT_INTRO','L_SSET_VXT_MAP','L_SSET_VXT_SYSTEM']);
+    const sol=card('sol');
+    await sol.getByLabel('솔루션 적용 업종').selectOption('fb_cafe');
+    const fixed=(await layouts('sol')).slice(0,4);
+    assert.deepEqual(fixed.slice(1), ['L_SSET_VXT_INTRO','L_SSET_VXT_MAP','L_SSET_VXT_SYSTEM']);
+    assert.deepEqual(await layouts('sol'),fixed);
+    await sol.getByLabel('솔루션 장표 제품 수').selectOption('2');
+    assert.deepEqual(await layouts('sol'), [...fixed,'L_SSET_VXT_MENU_P2']);
+    await sol.getByLabel('솔루션 적용 업종').selectOption('rt_mall');
+    assert.equal(await sol.getByLabel('솔루션 적용 구성').inputValue(), 'retail');
+    assert.deepEqual(await layouts('sol'), [...fixed,'L_SSET_VXT_RETAIL_P2']);
+
   });
 
   // 사용자 지시(2026-11-16): 업종 Map 도 공간 수에 따라 — 같은 시트를 상황에 따라 골라 쓴다. 공간 2곳부터만 다루고 2곳에서 최대 8곳까지.
@@ -455,7 +473,8 @@ try {
     assert.equal(await card('why').locator('.lpx-step.fixed svg').count(), 7);
     assert.equal(await card('why').locator('.lpx-seq i.lock').count(), 0);
     // 다른 파트도 같은 규칙 — 내용이 업종마다 바뀌는 파트에는 자물쇠가 없다
-    for (const k of ['needs', 'case', 'sol', 'ua']) assert.equal(await card(k).locator('.lpx-step.fixed, .lpx-seq i.lock').count(), 0, k);
+    assert.equal(await card('sol').locator('.lpx-sheet[data-fixed]').count(), 3);
+    for (const k of ['needs', 'case', 'ua']) assert.equal(await card(k).locator('.lpx-step.fixed, .lpx-seq i.lock').count(), 0, k);
     assert.match(await dialog.locator('.lpx-legend').innerText(), /자물쇠 = 내용 고정/);
     await c.locator('header').evaluate(h => h.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(1200);

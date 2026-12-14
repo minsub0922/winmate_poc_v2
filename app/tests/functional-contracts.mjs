@@ -1,7 +1,7 @@
 // Strict deterministic functional contracts in a real browser — no model calls, no production dummy switches.
 //
 //   group 'catalog'        10 mixed catalog data-contract cases (solutions · cases · industries · scenarios · layouts)
-//   group 'pptx'           10 render → real PPTX export → zip inspection → import-restore cases, all different layouts
+//   group 'pptx'           real PPTX export/import, editable text, native pictures and layout geometry
 //   group 'pptx-negative'  malformed / non-PPTX inputs to the import module (counted separately, minimum 5)
 //   group 'repository'     browser repositories + backup/restore (segments, links, Blob IDB templates, review doc, sims,
 //                          favourites, export format, import validation, additive restore, separate-origin restore)
@@ -50,18 +50,18 @@ if (wanted.includes('catalog')) {
   if (!setupError) try { ({ page } = await fresh()); } catch (e) { setupError = e.message; }
   const inPage = (fn, arg) => page.evaluate(fn, arg);
 
-  cat.case('C01', 'collection sizes: 17 solutions · 218 cases · 74 scenarios · 371 active layouts · products = products_db.json counts.total', async (d) => {
+  cat.case('C01', 'collection sizes: 24 catalog solutions · 218 cases · 74 scenarios · 848 active layouts · products = products_db.json counts.total', async (d) => {
     const r = await inPage(async () => {
       const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
       const b = (await import('/src/api/bootstrap.js')).getBootstrap();
-      return { solutions: c.SOLUTIONS.length, cases: c.CASES.length, scenarios: s.SCENARIOS.length, active: c.LAYOUTS.length, all: c.ALL_LAYOUTS.length,
+      return { solutions: c.SOLUTIONS.length, rowSolutions: c.ROW_SOLUTIONS.length, cases: c.CASES.length, scenarios: s.SCENARIOS.length, active: c.LAYOUTS.length, all: c.ALL_LAYOUTS.length,
         products: c.PRODUCTS.length, industries: c.INDUSTRIES.length,
         boot: { solutions: b.catalog.solutions.length, cases: b.catalog.cases.length, industries: b.catalog.industries.length } };
     });
     Object.assign(d, r);
-    eq(r.solutions, 17, 'solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 74, '샘플 버티컬 시나리오'); eq(r.active, 371, 'active layouts');
+    eq(r.boot.solutions, 24, 'catalog solutions'); eq(r.cases, 218, 'cases'); eq(r.scenarios, 74, '샘플 버티컬 시나리오'); eq(r.active, 848, 'active layouts');
     eq(r.products, JSON.parse(fs.readFileSync(new URL('../data/products_db.json', import.meta.url), 'utf8')).counts.total, 'products (declared total)');
-    eq(r.boot.solutions, r.solutions, 'bootstrap solutions'); eq(r.boot.cases, r.cases, 'bootstrap cases'); eq(r.boot.industries, r.industries, 'bootstrap industries');
+    eq(r.solutions, r.boot.solutions + r.rowSolutions, 'selectable catalog and DSS row solutions'); eq(r.boot.cases, r.cases, 'bootstrap cases'); eq(r.boot.industries, r.industries, 'bootstrap industries');
     ok(r.industries > 0 && r.all > r.active, 'industries present and retired layouts excluded from the active list');
   });
 
@@ -377,6 +377,52 @@ if (wanted.includes('pptx') || wanted.includes('pptx-negative')) {
       pptxState.layouts.push(f);
       ok(new Set(pptxState.layouts).size >= 10, `ten distinct layouts across the group (got ${new Set(pptxState.layouts).size})`);
       Object.assign(d, { pictures: reg.images, media: z.media.length, distinctLayouts: [...new Set(pptxState.layouts)] });
+    });
+    px.case('X11', 'rounded DSS pictures keep their original proportions inside a wider product field', async () => {
+      const exp=await page.evaluate(async()=>{
+        const png=await window.__strict.makePng('#006EFF',72,144,'DSS');
+        const ov={img:{0:{src:png.dataUrl,products:['qm55c'],fit:'contain',keep:true}}};
+        return window.__strict.exportDeck([{f:'L_SSET_VXT_P1',ov}]);
+      });
+      const zip=await inspectPptx(exp.b64);
+      const picture=await page.evaluate(xml=>{
+        const doc=new DOMParser().parseFromString(xml,'application/xml');
+        const pictures=[...doc.getElementsByTagName('p:pic')];
+        const pic=pictures.find(p=>p.getElementsByTagName('p:cNvPr')[0]?.getAttribute('name')==='제품 이미지 1');
+        if (!pic) return null;
+        const extent=pic.getElementsByTagName('a:ext')[0];
+        const crop=pic.getElementsByTagName('a:srcRect')[0];
+        return {ratio:Number(extent.getAttribute('cx'))/Number(extent.getAttribute('cy')),
+          rounded:pic.getElementsByTagName('a:prstGeom')[0].getAttribute('prst')==='roundRect',
+          crop:['l','t','r','b'].map(edge=>Number(crop?.getAttribute(edge) || 0))};
+      },zip.slides[0]);
+      ok(picture?.rounded,'rounded editable product image');
+      ok(Math.abs(picture.ratio-.5)<.0001,'portrait product proportions');
+      eq(picture.crop,[0,0,0,0],'full product is visible');
+    });
+    px.case('X12', 'DSS substitutions and count changes preserve all fixed solution text and picture positions in PowerPoint', async () => {
+      const result=await page.evaluate(async()=>{
+        const {solutionSheets}=await import('/src/services/solution-sets.js');
+        const {readBlocks}=await import('/src/domain/slides/Slide.jsx');
+        const choices=[['tabs11','smartmonitor'],['tabs11','tabactive5'],['smartmonitor']];
+        const slides=choices.map(products=>solutionSheets({ctx:{solutions:['dex'],products}}).find(s=>s.productIds));
+        const first=slides[0], labels=readBlocks(first.f,first.ov).filter(b=>b.fix==='fixed').map(b=>b.s);
+        return {labels,deck:await window.__strict.exportDeck(slides)};
+      });
+      eq(result.labels.length,9,'fixed headings and three feature pairs');
+      const zip=await inspectPptx(result.deck.b64);
+      const frames=await page.evaluate(({xml,labels})=>xml.map(slide=>{
+        const doc=new DOMParser().parseFromString(slide,'application/xml');
+        const shapes=[...doc.getElementsByTagName('p:sp')];
+        const scene=[...doc.getElementsByTagName('p:pic')].find(p=>
+          p.getElementsByTagName('p:cNvPr')[0].getAttribute('name').startsWith('솔루션 자료 '));
+        const text=shape=>[...shape.getElementsByTagName('a:t')].map(t=>t.textContent).join('').replace(/\s/g,'');
+        const fixed=labels.map(label=>shapes.find(shape=>text(shape)===label.replace(/\s/g,'')));
+        return [...fixed,scene].map(shape=>shape.getElementsByTagName('a:xfrm')[0].outerHTML);
+      }),{xml:zip.slides,labels:result.labels});
+      eq(frames.length,3,'three bound device selections');
+      eq(frames[1],frames[0],'two tablets and tablet/display share the authored frame');
+      eq(frames[2],frames[0],'a single display keeps the reference picture and all text in place');
     });
     reports.push(await px.run(setupError));
   }

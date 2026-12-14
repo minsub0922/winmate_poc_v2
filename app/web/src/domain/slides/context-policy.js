@@ -48,6 +48,7 @@ export const hasSavedLayoutContent = x => !!(Object.keys(x?.ov?.t || {}).length 
  */
 export const isFixedContentLayout = (x, part = null) => {
   // 대화에 올린 제안서를 우리 레이아웃으로 복원한 장 — 실제 PPT 의 내용 그대로가 이 제안서의 값이다(AI 가 다시 쓰지 않는다 · 사용자 지시 2026-11-27)
+  if (x?.solutionKey && (x.f?.startsWith('L_SSET_') || x.solutionKey === 'divider')) return true;
   if (isRestoredLayout(x?.f)) return true;
   const rule = layoutLibraryEntry(x?.f).fill;
   if (rule === 'fixed') return true;

@@ -128,6 +128,7 @@ export function partFlows(toc, fills = {}, repV = 'fb_qsr') {
     const rep = decks[0];
     const lens = decks.map(d => d.sheets.length);
     const base = { key, name: TOC.name, type: TOC.type, goal: TOC.goal, tpls: [...tpls], decks: decks.length, sheets: { min: Math.min(...lens), max: Math.max(...lens) }, rep: { tid: rep.tid, vid: rep.vid },
+      ...(key === 'sol' ? { coverPhoto: rep.sheets.find(s => familyOf(s.f) === 'L_VS_DIV')?.o?.img?.[0]?.src } : {}),
       ...(TOC.custom ? { custom: true, look: TOC.look } : {}) }; // 관리자가 직접 만든 파트(「구성 추가하기」) — 고른 색 · 아이콘
     // 장(레이아웃)마다 내용이 고정인가 — 이 파트의 모든 덱에서 그 레이아웃의 장 내용이 하나뿐이면 고정.
     //   간지는 장 번호 · 쪽 · 다루는 것 목록이 늘 바뀌므로 고정으로 세지 않는다. 겹침 방지로 사진만 바뀐 업종(swaps)은 따로 센다.

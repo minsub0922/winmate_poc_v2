@@ -48,7 +48,7 @@ function expand(q) {
 // ---------- BM25 over layouts ----------
 function docText(l) {
   const pn = PARTS[l.p] ? PARTS[l.p].label : '';
-  const ind = l.ind && IND[l.ind] ? IND[l.ind].name : '';
+  const ind = (l.inds || [l.ind]).map(code => IND[code]?.name).filter(Boolean).join(' ');
   const sol = l.sol && S[l.sol] ? S[l.sol].name : '';
   const prods = (l.prods || []).map((id) => P[id] && P[id].model).join(' ');
   return [l.name, l.name, l.name, l.when, l.when, l.g, pn, pn, l.hl, l.hl, l.sub, l.code, ind, ind, sol, sol, prods, l.txt].join(' ');
@@ -88,6 +88,8 @@ function snippet(l, query) {
   return '';
 }
 
+const matchesIndustry = (layout, industry) => layout.ind === industry || !!layout.inds?.includes(industry);
+
 /** Free-text RAG-style retrieval with reasons. */
 export function searchLayouts(query, ctx = {}, opts = {}) {
   const { base, extra } = expand(query);
@@ -97,8 +99,8 @@ export function searchLayouts(query, ctx = {}, opts = {}) {
     let s = bm25(qt, d);
     const why = [];
     if (want && d.l.p === want) { s += 2.2; why.push('목차 유형 · ' + PARTS[want].label); }
-    if (ctx.ind && d.l.ind === ctx.ind) { s += 1.2; why.push('업종 일치'); }
-    if (ctx.ind && d.l.ind && d.l.ind !== ctx.ind) s -= 1.2;
+    if (ctx.ind && matchesIndustry(d.l,ctx.ind)) { s += 1.2; why.push('업종 일치'); }
+    else if (ctx.ind && d.l.ind) s -= 1.2;
     if (d.l.sol && ctx.solutions && ctx.solutions.includes(d.l.sol)) { s += 1; why.push(S[d.l.sol].name); }
     if (s > 0.4 && (d.l.pf || 0) >= 0.3) { s += Math.min(0.6, (d.l.pf || 0) * 0.8); why.push('사진 중심'); } // 사진으로 채워지는 레이아웃을 조금 앞으로
     const mt = matchedTerms(d.l, base);
@@ -139,7 +141,7 @@ export function recommendLayouts(part, ctx = {}, limit = 20) {
     else if (type && (RELATED[type] || []).includes(l.p)) { s += 1.2; why.push('연관 목차 · ' + PARTS[l.p].label); }
     else if (hint && (l.p === hint || l.p2 === hint)) { s += 2.5; why.push('내용으로 추론 · ' + PARTS[hint].label); }
     if (ctx.ind) {
-      if (l.ind === ctx.ind) { s += 3; why.push('업종 맞춤 · ' + IND[ctx.ind].name); }
+      if (matchesIndustry(l,ctx.ind)) { s += 3; why.push('업종 맞춤 · ' + (IND[ctx.ind]?.name || ctx.ind)); }
       else if (l.ind) s -= 3;
     } else if (l.ind) s -= 0.8;
     if (l.sol) {

@@ -39,7 +39,7 @@ try {
     const box = await card.locator('.lpx-ind').boundingBox();
     assert.ok(box.x >= title.right && box.x - title.right <= 16, `이름 오른쪽 ${Math.round(box.x - title.right)}px`);
     assert.ok(box.y < title.bottom && box.y + box.height > title.top, '같은 줄');
-    assert.equal(await dialog.locator('.lpx-ind').count(), 1);
+    assert.equal(await dialog.getByRole('combobox', { name: '제안 개요 업종 선택' }).count(), 1);
     assert.equal(await card.getAttribute('data-kind'), 'industry');
     assert.match(await card.locator('.lpx-kind').innerText(), /^업종별 고정$/);
     assert.match(await card.locator('.lpx-title h4').innerText(), /실제 덱 반영 전/);

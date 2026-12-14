@@ -18,6 +18,7 @@ import { savedRequirementSummary, requirementSourceKey } from '../domain/proposa
 import { TOC_TEMPLATES, TOCS, loadTocContent, ensureTocScenario, tocVerticals, tocPresetState } from '../domain/templates/toc_templates.js';
 import './layout-presets.js'; // 관리자가 바꾼 운영 값(끄기 · 순서 · 기본 구성 · 글)을 템플릿에 덮는다
 import { partLabel, tplOf, dssVariant, partKey, registerVariants, SPEC_KEY } from '../domain/templates/part_catalog.js';
+import { solutionSheets, syncSolutionPart } from './solution-sets.js';
 import { dssLacking } from './dss.js';
 import { partLook } from '../domain/templates/part_colors.js';
 import { storyboardOf, ovOf } from '../domain/templates/scenario_storyboard.js';
@@ -218,7 +219,7 @@ export function templateParts(p, tid, vid) {
     ti += 1;
     const key = keys ? keys[ti] : null;
     return { ...part, name: key && TOCS[key] ? partLabel(key, short) : stageLabel(part.name), type: key && TOCS[key] ? TOCS[key].type : part.type,
-      goal: (key && TOCS[key] && TOCS[key].goal) || part.goal || '', layouts: [], done: true, exemplar, agent: { source: 'template', tpl: tid, vertical: vid, toc: key, ti } };
+      goal: (key && TOCS[key] && TOCS[key].goal) || part.goal || '', layouts: [], done: true, exemplar: key === 'sol' ? solutionSheets(p,null,vid) : exemplar, agent: { source: 'template', tpl: tid, vertical: vid, toc: key, ti, ...(key === 'sol' ? {solutionPhoto: exemplar.find(x=>x.f.startsWith('L_VS_DIV_'))?.ov?.img?.[0]?.src} : {}) } };
   });
   return { s, parts };
 }
@@ -262,7 +263,21 @@ async function submitAuto(pid, ids) {
     const hit = part.deck ? fresh.find((x) => x.deck) : a.toc ? body.find((x) => x.agent && x.agent.toc === a.toc) : body[a.ti];
     return hit ? hit.exemplar : [];
   };
-  const todo = p.parts.filter((s) => ids.includes(s.id));
+  const selected = p.parts.filter(s => ids.includes(s.id));
+  const solutionParts = selected.filter(s => partKey(s) === 'sol');
+  if (solutionParts.length) {
+    update(pid, draft => {
+      for (const item of solutionParts) {
+        const part = draft.parts.find(s => s.id === item.id);
+        part.agent.solutionSets = true;
+        syncSolutionPart(draft, part, uid);
+      }
+      if (selected.length === solutionParts.length) planOf(draft).status = 'done';
+    });
+    p = getProposal(pid);
+    if (selected.length === solutionParts.length) return { ok: true };
+  }
+  const todo = selected.filter(s => partKey(s) !== 'sol');
   if (!todo.length) return { ok: false, message: '레이아웃을 구성할 목차가 없어요.' };
   // 크로스 버티컬 — 제품 제안 (CV) 파트는 앱이 조립한다: 고른 제품을 버티컬마다 그 공간에 놓고 key message 를 받아 장을 짠 뒤 그 장을 견본으로 보낸다.
   //   서버는 받은 그대로 쓴다(쪽 번호 · 장 번호 · 꼬리말만 맞춘다 — fixed_content.json assembled). 조립하지 못하면 구성의 견본 장(업종 예시)을 보내지 않는다
@@ -397,6 +412,7 @@ export function partVertical(p) {
 }
 /** 파트 하나의 장(간지 포함) — 이 제안서 업종의 덱에서 그 파트의 장 [{ f, ov, role }] (콘텐츠가 먼저 로드돼 있어야 한다) */
 export function partSheets(p, key) {
+  if (key === 'sol') return solutionSheets(p);
   const tid = templateFor(p, key); const vid = partVertical(p);
   const s = tid && vid ? ensureTocScenario(tid, vid) : null;
   const T = s && tplOf(s.toc || tid);

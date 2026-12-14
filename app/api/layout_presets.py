@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -56,7 +57,7 @@ def path() -> Path:
 
 
 def empty() -> dict:
-    return {'v': VERSION, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'updated_at': None, 'updated_by': None}
+    return {'v': VERSION, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'solutionChoices': {}, 'updated_at': None, 'updated_by': None}
 
 
 def _template_id(value, label: str) -> str:
@@ -148,6 +149,30 @@ def _templates(raw, parts: dict) -> dict:
     return out
 
 
+@lru_cache(maxsize=1)
+def retired_solution_scenarios() -> re.Pattern:
+    source = ROOT / 'app/web/src/domain/templates/removed_solution_scenarios.json'
+    return re.compile(json.loads(source.read_text(encoding='utf-8')))
+
+
+@lru_cache(maxsize=1)
+def _solution_options() -> frozenset[str]:
+    source = ROOT / 'app/web/src/domain/templates/solution_contexts.json'
+    groups = json.loads(source.read_text(encoding='utf-8'))
+    return frozenset(f"{key}_{case['id']}" for key, cases in groups.items() for case in cases)
+
+
+def _solution_choices(raw) -> dict:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError('솔루션 적용 장표 선택값이 올바르지 않습니다.')
+    for key, mode in raw.items():
+        if key not in _solution_options() or mode not in ('brief', 'products', 'both'):
+            raise ValueError('등록된 솔루션 제품 구성을 선택해 주세요.')
+    return {key: 'products' for key, mode in raw.items() if mode in ('products', 'both')}
+
+
 def clean(body) -> dict:
     """저장할 값만 골라 형식을 맞춘다. 형식이 틀리면 ValueError(화면에 그대로 보인다)."""
     if not isinstance(body, dict):
@@ -198,7 +223,8 @@ def clean(body) -> dict:
     templates = _templates(body.get('templates'), parts)
     if fixed and fixed.startswith('ct_') and fixed not in templates:
         raise ValueError('기본 구성으로 정한 구성이 없습니다.')
-    return {'fixed': fixed, 'order': order, 'items': items, 'parts': parts, 'templates': templates}
+    return {'fixed': fixed, 'order': order, 'items': items, 'parts': parts, 'templates': templates,
+            'solutionChoices': _solution_choices(body.get('solutionChoices'))}
 
 
 def load() -> dict:
@@ -217,7 +243,7 @@ def load() -> dict:
 def public() -> dict:
     """앱(/api/bootstrap)에 싣는 값 — 누가 바꿨는지는 뺀다."""
     data = load()
-    return {key: data[key] for key in ('v', 'rev', 'fixed', 'order', 'items', 'parts', 'templates')}
+    return {key: data[key] for key in ('v', 'rev', 'fixed', 'order', 'items', 'parts', 'templates', 'solutionChoices')}
 
 
 def _write(value: dict, actor: str) -> dict:

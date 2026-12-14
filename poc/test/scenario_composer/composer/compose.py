@@ -15,11 +15,12 @@ part type, ranked by wording, and Gemini picks one.
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from typing import Dict, List, Optional, Sequence, Set
 
-from .library import load
+from .library import ROOT, load
 from .textsim import BM25, overlap, tokens
 
 PRODUCT_SERIES = [
@@ -27,8 +28,9 @@ PRODUCT_SERIES = [
     ['L_P1B', 'L_P2B', 'L_P3B', 'L_P4B', 'L_P5B'],
     [None, 'L_P2D', 'L_P3D', 'L_P4D', None],
 ]
-# generic solution layouts by role (intro · diagram · scene) when the customer has no matching solution
-SOL_ROLE = {'I': 'L_PH_SOL_S', 'D': 'L_PH_SA_B', 'S': 'L_PH_SO_B'}
+# generic solution layouts by role (intro · diagram) when the customer has no matching solution
+SOL_ROLE = {'I': 'L_AIS_24', 'D': 'L_PH_SA_B'}
+SOL_SCENARIO = re.compile(json.loads((ROOT / 'app/web/src/domain/templates/removed_solution_scenarios.json').read_text(encoding='utf-8')))
 
 
 def _L():
@@ -60,7 +62,9 @@ def _sol_swap(f: str, sols: Sequence[str], used: Set[str], ind: Optional[str]) -
     L = _L()
     l = L[f]
     m = re.match(r'([A-Z]+)-([IDS])', l.get('code') or '')
-    role = m.group(2) if m else 'S'
+    role = m.group(2) if m else 'I'
+    if role == 'S':
+        return None
     for s in sols:
         cands = [x for x, y in L.items() if not y.get('retired') and y.get('sol') == s and re.match(rf'[A-Z]+-{role}\b', y.get('code') or '')]
         cands.sort(key=lambda x: (0 if L[x].get('ind') == ind else 1 if not L[x].get('ind') else 2))
@@ -177,6 +181,8 @@ def adapt_slide(x: dict, part: dict, inp: dict, a: dict, used: Set[str], n_produ
     L = _L()
     ind = a.get('industry') or inp.get('ind')
     f0 = f = x['f']
+    if SOL_SCENARIO.fullmatch(f) or f not in L:
+        return {}
     why = []
     taken = used
     used = used | (reserved or set())  # an alternative must not take a layout a later slide of the plan asks for (no cascades)

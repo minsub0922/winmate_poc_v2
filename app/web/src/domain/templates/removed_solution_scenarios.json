@@ -1,0 +1,1 @@
+"^L_(?:SSET_[A-Z]+_[A-Z0-9]+_USE|PH_SO_[A-X]|PH_SOL_S|SOL02|OP_[BC]|(?:MGI|VXT|STP|BIT|LYN|KNX|KCP|DEX|CCH|HVC|SAC)_S(?:_[A-Z]+)?)$"

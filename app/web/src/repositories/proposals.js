@@ -1,6 +1,7 @@
 import { requireLogin } from '../api/session.js';
 import { browserStorage, openDatabase } from './browser.js';
 import { useSyncExternalStore } from 'react';
+import { hasSolutionScenarios, removeSolutionScenarios, renumberSolutionPart, syncSolutionPart, solutionSelectionKey } from '../services/solution-sets.js';
 import { changeProposal } from './proposal-update.js';
 import { readRequirementDraft, discardRequirementDraft } from './requirement-drafts.js';
 import { recordsJson } from './record-json.js';
@@ -77,6 +78,7 @@ function migrateCovers(list) {
   let n = 0;
   for (const p of list) {
     if (migrateRemovedLayouts(p, {pid:()=>uid('s'),kid:()=>uid('k'),lid:()=>uid('l')})) n++;
+    if (removeSolutionScenarios(p)) n++;
     if (fillSpacePhotos(p)) n++; // 공간별 제안 장의 새 공간 사진 칸(사진 1)
     if (migrateRemovedProducts(p)) n++; // 지운 제품(DSS 삭제)이 연결돼 있으면 대체 제품으로
     if (normalizeCovers(p, true)) n++;
@@ -112,7 +114,12 @@ registerCollection('proposals', {
   isReplaceable: isEmptyDraft,
   apply(records, removed) {
     // Sync fingerprints refer to received records. Migration must create a new record identity.
-    records = records.map(p => { const next = {...p,ctx:{...p.ctx}}; return migrateRemovedProducts(next) ? next : p; });
+    records = records.map(p => {
+      const stale=hasSolutionScenarios(p);
+      const next=stale?structuredClone(p):{...p,ctx:{...p.ctx}};
+      if(stale) removeSolutionScenarios(next);
+      return migrateRemovedProducts(next) || stale ? next : p;
+    });
     const gone = new Set(removed), incoming = new Map(records.map(p => [p.id, p])), previous = new Map(state.proposals.map(p => [p.id, p]));
     const proposals = state.proposals.filter(p => !gone.has(p.id)).map(p => incoming.get(p.id) || p);
     for (const p of records) {
@@ -149,6 +156,7 @@ export function sharedProposal(snapshot, preferredId) {
   if (previous?.sample && snapshot.isOwner) proposal.sample = structuredClone(previous.sample);
   let migratedId = 0;
   migrateRemovedLayouts(proposal, {pid:()=>id+'-mp'+migratedId++,kid:()=>id+'-mk'+migratedId++,lid:()=>id+'-ml'+migratedId++});
+  removeSolutionScenarios(proposal);
   fillSpacePhotos(proposal);
   migrateRemovedProducts(proposal);
   const removed = historyRemoved(id, snapshot.token);
@@ -251,6 +259,7 @@ export function cloneProposal(src) {
   delete t._share;
   delete t.sample;
   t.id = uid('p'); t.endPath = historyPath(t.id); t.createdAt = t.updatedAt = now(); t.exportedAt = null;
+  removeSolutionScenarios(t);
   normalizeCovers(t, true);
   markLayoutChanges(t, null);
   state = { ...state, proposals: [t, ...state.proposals] }; persist(); emit();
@@ -280,7 +289,21 @@ export function update(id, fn, { touch = true } = {}) { if (!requireLogin()) ret
   const original = getProposal(id);
   if (!original || (original._share && !original._share.canEdit)) return false;
   const i = state.proposals.findIndex((p) => p.id === id);
-  const draft = changeProposal(original, fn, { normalize: normalizeCovers, backgrounds: syncBg, mark: markLayoutChanges, touch, now });
+  const draft = changeProposal(original, d => {
+    fn(d);
+    removeSolutionScenarios(d);
+    const managed = d.parts.filter(part => part.agent?.solutionSets);
+    if (!managed.length) return;
+    const structure = p => JSON.stringify(p.parts.map(part => [part.id, part.name, part.layouts?.length,
+      part.agent?.solutionSets ? part.layouts.map(x => x.uid) : null]));
+    for (const part of managed) {
+      const previous=original.parts.find(p=>p.id===part.id);
+      if (previous && solutionSelectionKey(original,previous)!==solutionSelectionKey(d,part)) syncSolutionPart(d,part,uid);
+    }
+    if (structure(original) !== structure(d)) {
+      for (const part of managed) renumberSolutionPart(d, part);
+    }
+  }, { normalize: normalizeCovers, backgrounds: syncBg, mark: markLayoutChanges, touch, now });
   if (draft === original) return true;
   if (touch && original._share) restoreHistory(id, original._share.token);
   const list = state.proposals.slice(); if (i >= 0) list[i] = draft;

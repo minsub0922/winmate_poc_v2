@@ -4,6 +4,7 @@
 //   node app/scripts/layout_slot_modes.mjs            # 분류 다시 만들기 (결정적 — 같은 입력이면 같은 파일)
 //   node app/scripts/layout_slot_modes.mjs --report   # 분류 요약 · 레이아웃별 칸 목록을 output/layout-slot-modes.md 로
 //   node app/scripts/layout_slot_modes.mjs --check    # 지금 파일이 입력과 맞는지만 확인 (CI)
+//   node app/scripts/layout_slot_modes.mjs --solutions # 솔루션 세트만 갱신 (--check 와 함께 사용 가능)
 //
 // 모드 (칸에 data-fix 로 붙음 — layout_slot_modes.js)
 //   fixed     고정 — 고객이 바뀌어도 그대로인 내용 (Why Samsung · 솔루션 설명 · 구조 라벨 · SAMSUNG 로고)
@@ -40,6 +41,7 @@ const { VSTD_META, VSTD_HTML } = await imp('vertical_std_layouts.js');
 const { TOC_META, TOC_HTML, TOC_SLOTS } = await imp('toc_layouts.js');
 const { SUBS_META, SUBS_HTML, SUBS_SLOTS } = await imp('subs_layouts.js');
 const { SPATIAL_META, SPATIAL_HTML } = await imp('spatial-layouts.js');
+const { SOLUTION_META, SOLUTION_HTML, PRODUCT_TEXT_START, productTextEnd } = await imp('solution_layouts.js');
 const { ACCOUNT_META, ACCOUNT_HTML } = await imp('account_layouts.js');
 const { COVERS } = await imp('covers.js');
 const { repairLayoutBase } = await imp('layout_repairs.js');
@@ -52,8 +54,8 @@ const catalog = readJson(path.join(DATA, 'catalog.json'));
 const pdb = readJson(path.join(DATA, 'products_db.json'));
 const vsol = readJson(path.join(DATA, 'vertical_space_solution.json'));
 const base = JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(DATA, 'layouts.b64'), 'utf8').trim(), 'base64')).toString('utf8'));
-const RAW = Object.assign({}, base, COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML, ACCOUNT_HTML, TOC_HTML, SUBS_HTML);
-const META = Object.fromEntries([...catalog.layouts, ...PHOTO_META, ...STD_META, ...VSTD_META, ...SPATIAL_META, ...ACCOUNT_META, ...TOC_META, ...SUBS_META].map((l) => [l.f, l]));
+const RAW = Object.assign({}, base, COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML, SOLUTION_HTML, ACCOUNT_HTML, TOC_HTML, SUBS_HTML);
+const META = Object.fromEntries([...catalog.layouts, ...PHOTO_META, ...STD_META, ...VSTD_META, ...SPATIAL_META, ...SOLUTION_META, ...ACCOUNT_META, ...TOC_META, ...SUBS_META].map((l) => [l.f, l]));
 
 // ---------------------------------------------------------------- dictionaries
 const MODELS = new Set(), PNAMES = new Set();
@@ -163,8 +165,8 @@ const famSame = (f, i, s) => {
 };
 // labels used on many different layouts (like the PoC agent's label_freq)
 const LABEL_FREQ = new Map();
-// 구독 장(L_SUB_*)은 칸 이름으로 정하므로 빼고 센다 — 구독 품목 이름(전자칠판 · 정수기 …)이 다른 장의 라벨 빈도를 올리지 않게
-for (const f of Object.keys(SLOTS)) if (!SUBS_SLOTS[f]) for (const x of new Set(SLOTS[f].t.map((x) => x.s).filter((s) => s && s.length <= 10))) LABEL_FREQ.set(x, (LABEL_FREQ.get(x) || 0) + 1);
+// 구독·솔루션 세트는 고유 규칙으로 분류한다. 반복된 상품·기능명이 다른 장의 고정 라벨로 집계되지 않게 한다.
+for (const f of Object.keys(SLOTS)) if (!SUBS_SLOTS[f] && !SOLUTION_HTML[f]) for (const x of new Set(SLOTS[f].t.map((x) => x.s).filter((s) => s && s.length <= 10))) LABEL_FREQ.set(x, (LABEL_FREQ.get(x) || 0) + 1);
 
 // ---------------------------------------------------------------- classify
 const isEyebrow = (x, k) => x.fs <= 15 && ((x.y <= 60 && ((k === 0 && (x.ls || /^\d{1,2}\s*[·.]/.test(x.s) || x.s === x.s.toUpperCase() || x.role === 'label')) || (k === 1 && /^\d{1,2}\s*[·.]/.test(x.s))))
@@ -338,7 +340,12 @@ function classify(f) {
     else if (ui) mode = solLayout ? 'fixed' : 'solution';
     if (mode) out.img[x.i] = mode;
   });
-  const nT = t.filter((x) => x.s).length;
+  if (f.startsWith('L_SSET_')) {
+    const products = Number(/_P([1-4])$/.exec(f)?.[1] || 0);
+    out.t = Object.fromEntries(t.map(x => [x.i, products && x.i >= PRODUCT_TEXT_START && x.i < productTextEnd(products) ? 'product' : 'fixed']));
+    out.img = Object.fromEntries(img.map(x => [x.i, x.i < products ? 'product' : 'fixed']));
+  }
+  const nT = f.startsWith('L_SSET_') ? t.length : t.filter((x) => x.s).length;
   const counts = { fixed: 0, product: 0, solution: 0, case: 0, section: 0 };
   for (const m of Object.values(out.t)) counts[m]++;
   const ai = nT - Object.values(counts).reduce((a, b) => a + b, 0);
@@ -385,8 +392,15 @@ for (const g of Object.values(VARIANTS)) {
   const n = CLS[mem[0]].n, ai = n - Object.values(counts).reduce((a, b) => a + b, 0);
   for (const f of mem) CLS[f] = { t, img, n, ai, counts };
 }
-const result = {};
+const argv = process.argv.slice(2);
+const solutionOnly = argv.includes('--solutions');
+// Legacy sheets have reviewed slot classifications. A solution-only update must
+// neither rescore them against newer sample decks nor resurrect retired solution slots.
+const result = solutionOnly
+  ? Object.fromEntries(Object.entries(readJson(OUT).layouts).filter(([f]) => !f.startsWith('L_SSET_')))
+  : {};
 for (const f of order) {
+  if (solutionOnly && !SOLUTION_HTML[f]) continue;
   const c = CLS[f];
   const enc = (o) => { const g = {}; for (const [i, m] of Object.entries(o)) (g[m] = g[m] || []).push(+i); for (const m of Object.keys(g)) g[m].sort((a, b) => a - b); return g; };
   const e = { ...enc(c.t) };
@@ -403,7 +417,6 @@ const doc = {
   layouts: result,
 };
 const text = JSON.stringify(doc, null, 0).replace(/("L_[A-Za-z0-9_]+":)/g, '\n$1') + '\n';
-const argv = process.argv.slice(2);
 if (argv.includes('--check')) {
   const now = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   if (now !== text) { console.error('✗ slot_modes.json 이 입력과 다릅니다 — node app/scripts/layout_slot_modes.mjs'); process.exit(1); }

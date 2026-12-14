@@ -101,3 +101,19 @@
 .lpx-branch-h .lpx-branch-if{font-size:10px;font-weight:700;color:#8a5a12;background:#f8ecd2;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .lpx-branch-h b{font-size:12px;font-weight:700;color:#24333d;white-space:nowrap}
 .lpx-branch-h em{font-style:normal;font-size:10px;color:#7d909b;white-space:nowrap}
+
+.lpx-card[data-part="sol"]{border:0;background:#f1f4f8}
+.lpx-card[data-part="sol"] .lpx-node{box-shadow:none}
+.lpx-card[data-part="sol"] .lp-frame,
+.lp-frame[data-frame-layout^="L_SSET_"]{border:0}
+.lpx-card[data-part="sol"] .lpx-tpls{border:0;padding-top:4px}
+.lpx-card[data-part="sol"] .lpx-tpls i{background:#fff}
+.lpx-sol-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0 16px}
+.lpx-sol-controls .lpx-ind{max-width:100%;border:0;background:#fff;padding:3px 6px 3px 10px}
+.lpx-sol-controls .lpx-ind:hover{background:#eaf3ff}
+.lpx-sol-controls .lpx-ind:focus-within,
+.lpx-card[data-part="sol"] .lpx-sheet>button:focus-visible .lp-frame{outline:2px solid #006eff;outline-offset:2px;box-shadow:none}
+.lpx-sol-controls select{max-width:min(270px,64vw)}
+.lpx-pop:has([data-frame-layout^="L_SSET_"]){border:0;background:#f3f6f8}
+.lpx-detail:has([data-frame-layout^="L_SSET_"]) .lpx-when,
+.lp-zoom:has([data-frame-layout^="L_SSET_"]) .lp-zoom-when{border:0}

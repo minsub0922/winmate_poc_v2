@@ -51,7 +51,7 @@ function loadKit() {
 
 /* ---------- 운영 값(초안) ↔ 저장 형식 ---------- */
 const pure = p => ({ fixed: (p && p.fixed) || null, order: [...((p && p.order) || [])], items: structuredClone((p && p.items) || {}),
-  parts: structuredClone((p && p.parts) || {}), templates: structuredClone((p && p.templates) || {}) });
+  solutionChoices: { ...(p?.solutionChoices || {}) }, parts: structuredClone((p && p.parts) || {}), templates: structuredClone((p && p.templates) || {}) });
 /** 직접 만든 파트 · 구성(「구성 추가하기」) — 서버가 돌려주는 모양 그대로(키 순서까지 — 바꾼 값 비교) */
 const cleanParts = parts => Object.fromEntries(Object.entries(parts || {}).map(([k, d]) => [k, { name: text(d.name), color: d.color, icon: d.icon, ...(d.type ? { type: d.type } : {}),
   sheets: (d.sheets || []).map(x => ({ f: x.f, label: text(x.label) })) }]));
@@ -81,7 +81,7 @@ function normalize(draft, K) {
   const listed = (draft.order || []).filter(id => base.includes(id));
   const order = [...listed, ...base.filter(id => !listed.includes(id))];
   const fixed = draft.fixed && draft.fixed !== 'std' && base.includes(draft.fixed) && draft.fixed !== 'prod' && !(items[draft.fixed] && items[draft.fixed].enabled === false) ? draft.fixed : null;
-  return { fixed, order: same(order, base) ? [] : order, items, parts: cleanParts(draft.parts), templates: cleanTemplates(draft.templates) };
+  return { fixed, order: same(order, base) ? [] : order, items, parts: cleanParts(draft.parts), templates: cleanTemplates(draft.templates), solutionChoices: draft.solutionChoices || {} };
 }
 /** 화면에 그릴 값 — 앱과 같은 함수로 덮은 결과 */
 function buildView(K, draft) {
@@ -180,7 +180,7 @@ export function LayoutFrame({ f, title, thumb = true, patch = null, documentHtml
     return () => { alive = false; };
   }, [seen, f, thumb, libraryRevision, documentHtml]);
   const html = useMemo(() => documentHtml ?? (state.html && patch ? patch(state.html) : state.html), [state.html, patch, documentHtml]);
-  return <span className="lp-frame" ref={host}>
+  return <span className="lp-frame" data-frame-layout={f} ref={host}>
     {html && width > 0 ? <iframe title={title} tabIndex={-1} sandbox="allow-same-origin" referrerPolicy="no-referrer" srcDoc={html} style={{ transform: `scale(${width / 1280})` }}/>
       : state.error ? <span className="lp-frame-note"><Icon name="alert" size={14}/>미리보기 없음</span> : <span className="lp-frame-wait" aria-hidden="true"/>}
   </span>;
@@ -575,6 +575,12 @@ export function LayoutsPage() {
     [ids[i], ids[j]] = [ids[j], ids[i]];
     return { ...d, order: ids };
   });
+  const chooseSolution = (key, mode) => setDraft(d => {
+    const choices = { ...d.solutionChoices };
+    if (mode) choices[key] = mode;
+    else delete choices[key];
+    return { ...d, solutionChoices: choices };
+  });
   async function save() {
     setBusy(true);
     try {
@@ -595,7 +601,7 @@ export function LayoutsPage() {
   }
   const saved = server.presets;
   const savedView = normalize(pure(saved), K);
-  const customized = !!(savedView.fixed || savedView.order.length || Object.keys(savedView.items).length || Object.keys(savedView.templates).length || Object.keys(savedView.parts).length);
+  const customized = !!(savedView.fixed || savedView.order.length || Object.keys(savedView.items).length || Object.keys(savedView.templates).length || Object.keys(savedView.parts).length || Object.keys(savedView.solutionChoices).length);
   const fixed = view.list.find(x => x.fixed);
   const off = view.main.filter(x => x.off).length;
   const current = open && view.list.find(x => x.id === open.id);
@@ -627,7 +633,7 @@ export function LayoutsPage() {
     {builder && <CompositionBuilder K={K} parts={draft.parts || {}} initial={builder.id ? { id: builder.id, ...draft.templates[builder.id] } : null}
       takenNames={view.list.filter(x => x.id !== builder.id).map(x => x.name)} usedBy={key => usedBy(key, builder.id)}
       onSavePart={savePart} onDeletePart={deletePart} onDone={finishBuilder} close={() => setBuilder(null)}/>}
-    {allParts && <AllParts K={K} close={() => setAllParts(false)}/>}
+    {allParts && <AllParts K={K} choices={draft.solutionChoices} onChoice={chooseSolution} dirty={dirty} busy={busy} save={save} close={() => setAllParts(false)}/>}
     {confirm && <Modal title="기본값으로 되돌릴까요?" subtitle="끈 구성 · 순서 · 기본 구성 · 고친 글 · 연결 샘플을 모두 코드에 적힌 값으로 되돌리고, 직접 만든 구성 · 파트를 지웁니다." close={() => setConfirm(false)}
       footer={<><span className="quiet"><Icon name="info" size={14}/>되돌린 값도 사용자가 앱을 새로 열면 반영됩니다.</span><div className="button-row"><Button onClick={() => setConfirm(false)}>취소</Button><Button variant="danger" busy={busy} onClick={reset}>기본값으로 되돌리기</Button></div></>}>
       <p className="lp-confirm">저장하지 않은 변경도 함께 사라집니다. 되돌린 뒤에는 다시 설정해야 합니다.</p>

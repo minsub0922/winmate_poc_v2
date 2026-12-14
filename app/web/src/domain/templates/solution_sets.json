@@ -1,0 +1,4500 @@
+[
+  {
+    "key": "stp",
+    "ids": [
+      "stpro"
+    ],
+    "name": "SmartThings Pro",
+    "summary": "여러 사업장의 기기와 에너지 사용량을 한 대시보드에서 살피고 공간별 운전을 자동화합니다.",
+    "features": [
+      "공간별 기기 조회",
+      "자동화 규칙",
+      "에너지 사용 분석"
+    ],
+    "categories": [
+      "시스템에어컨",
+      "공기청정기",
+      "스마트 LCD 사이니지"
+    ],
+    "products": [
+      "ac360",
+      "wf4way",
+      "qm55c",
+      "purifier"
+    ],
+    "samples": [
+      {
+        "id": "qm55c",
+        "name": "스마트 사이니지 QM55C",
+        "model": "QM55C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 500nit · 4K UHD · 24/7 운영"
+      },
+      {
+        "id": "wf4way",
+        "name": "무풍 4Way 카세트",
+        "model": "WindFree 4Way",
+        "src": "img/prod/g02.json#118",
+        "sc": "시스템에어컨",
+        "spec": "무풍 4방향 · 대공간 · 공기청정 옵션"
+      },
+      {
+        "id": "ac360",
+        "name": "360 카세트",
+        "model": "360 Cassette",
+        "src": "img/ac360.jpg",
+        "sc": "시스템에어컨",
+        "spec": "원형 360° 기류 · 인테리어 조화"
+      },
+      {
+        "id": "purifier",
+        "name": "비스포크 AI 공기청정기",
+        "model": "Infinite AI",
+        "src": "img/prod/g07.json#56",
+        "sc": "공기청정기",
+        "spec": "대면적 청정 · 공기질 센서 · SmartThings 연동"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/smartthingspro/",
+    "catalogPages": {
+      "297": [
+        16,
+        37,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59,
+        61,
+        65,
+        67,
+        69,
+        71,
+        75,
+        77,
+        79,
+        81,
+        83,
+        85,
+        87,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        109,
+        111,
+        113,
+        115,
+        117,
+        119,
+        121,
+        123,
+        125,
+        127,
+        129,
+        131,
+        133,
+        135,
+        137,
+        139,
+        141,
+        143,
+        145,
+        147,
+        149,
+        151,
+        153,
+        155,
+        157,
+        159,
+        161,
+        163,
+        165,
+        167,
+        169,
+        171,
+        173,
+        175,
+        177,
+        179,
+        183,
+        185,
+        187,
+        189,
+        191,
+        193,
+        195,
+        197,
+        199,
+        201,
+        203,
+        205,
+        207,
+        209,
+        211,
+        213,
+        215,
+        217,
+        219,
+        221,
+        223,
+        225,
+        227,
+        229,
+        231,
+        233,
+        235,
+        237,
+        239,
+        241,
+        243,
+        245,
+        247,
+        249,
+        251,
+        253,
+        255,
+        257,
+        259,
+        263,
+        265,
+        267,
+        269,
+        271,
+        273,
+        275,
+        277,
+        279,
+        281,
+        283,
+        285,
+        287,
+        289,
+        291,
+        293,
+        295,
+        297,
+        299,
+        301,
+        303,
+        305,
+        307,
+        309,
+        311,
+        313,
+        317,
+        319,
+        321,
+        323,
+        325,
+        327,
+        329,
+        331,
+        333,
+        335,
+        337,
+        339,
+        341,
+        343,
+        345,
+        347,
+        349,
+        351,
+        353,
+        355,
+        357,
+        359,
+        361,
+        365,
+        367,
+        369,
+        371,
+        373,
+        375,
+        377,
+        379,
+        381,
+        385,
+        387,
+        389,
+        391,
+        393,
+        395,
+        399,
+        401,
+        407,
+        409,
+        411,
+        413,
+        415,
+        417,
+        419,
+        421,
+        423,
+        425,
+        427,
+        429,
+        431,
+        433,
+        435,
+        437,
+        439,
+        441,
+        443,
+        445,
+        447,
+        449,
+        451,
+        453,
+        455,
+        457,
+        459,
+        461,
+        463,
+        465,
+        467,
+        469,
+        471,
+        473,
+        475,
+        478,
+        479,
+        481,
+        483,
+        485,
+        487,
+        489,
+        491,
+        493,
+        495,
+        497,
+        499,
+        501,
+        503,
+        505,
+        507,
+        511,
+        513,
+        515,
+        519,
+        525,
+        527,
+        529
+      ],
+      "315": [
+        16
+      ],
+      "319": [
+        3
+      ],
+      "320": [
+        3
+      ],
+      "346": [
+        4
+      ],
+      "354": [
+        1,
+        7
+      ],
+      "357": [
+        20,
+        21
+      ],
+      "358": [
+        19,
+        20
+      ],
+      "364": [
+        54,
+        95
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#95",
+      "alt": "엔터프라이즈 API 연동 구성도",
+      "source": "https://www.samsung.com/sec/business/smartthingspro/",
+      "headline": "삼성 기기와 파트너 시스템을 SmartThings Pro에 연결하는 경로",
+      "callouts": [
+        [
+          "삼성 기기",
+          "지원 기기가 SmartThings 클라우드를 통해 사업장의 관리 환경에 연결됩니다."
+        ],
+        [
+          "SmartThings Pro",
+          "대시보드에서 여러 공간의 연결 상태를 보고 자동화 규칙을 설정합니다."
+        ],
+        [
+          "파트너 시스템",
+          "지원되는 API와 연동 방식을 이용해 파트너의 시스템·기기를 연결합니다."
+        ]
+      ],
+      "title": "기기와 클라우드 연결"
+    },
+    "architecture": {
+      "left": "현장 연결 기기",
+      "inputs": [
+        [
+          "공조·가전",
+          "지점별로 연결한 냉난방기와 가전의 운전 상태를 모읍니다."
+        ],
+        [
+          "환경 센서",
+          "센서가 읽은 온도 등 공간의 변화를 자동화 조건으로 사용합니다."
+        ]
+      ],
+      "hub": "SmartThings Pro",
+      "detail": "사업장별 기기와 자동화 규칙을 한 곳에서 관리",
+      "right": "현장에서 올라오는 정보",
+      "outputs": [
+        [
+          "지점 대시보드",
+          "관리자가 사용 추이를 보고 점검할 지점을 찾습니다."
+        ],
+        [
+          "자동화 규칙",
+          "설정한 조건이 충족되면 연결 기기가 동작합니다."
+        ]
+      ],
+      "form": "facility",
+      "headline": "여러 사업장의 기기를 한 화면에서 운영합니다",
+      "transfers": [
+        "공간 상태 수집",
+        "조건별 자동화"
+      ],
+      "extra": [
+        "연결 경로",
+        "기기와 운영 화면의 연결",
+        "기기 상태 확인",
+        "제어 요청 후 연결 상태와 운전 결과를 화면에서 다시 확인합니다."
+      ]
+    },
+    "featureDetails": [
+      "인터랙티브 뷰에서 사업장 평면과 기기 위치를 보며 상태를 확인합니다.",
+      "영업시간이나 센서 값에 맞춰 연결된 기기의 전원과 운전 모드를 바꿉니다.",
+      "지점과 기기의 사용 추이를 비교해 영업시간 밖에 가동되는 설비를 찾습니다."
+    ],
+    "productLead": "영업시간에 맞춰 기기를 함께 켜고, 마감 뒤에도 켜진 설비를 지점별로 찾습니다.",
+    "productRoles": {
+      "스마트 LCD 사이니지": "매장 디스플레이 원격 운영",
+      "공기청정기": "실내 공기 관리",
+      "default": "사업장 냉난방 운전 제어"
+    },
+    "productMessages": {
+      "스마트 LCD 사이니지": "사업장별로 {화면}의 전원을 관리합니다.",
+      "purifier": "실내 공기청정 운전을 확인합니다.",
+      "wf4way": "넓은 구역에 네 방향으로 냉기를 보냅니다.",
+      "ac360": "개방된 공간에 냉기를 고르게 보냅니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mount",
+          "support": true,
+          "label": "화면 설치·거치",
+          "stage": 0,
+          "pattern": "^(?:마운트\\s*/|(?:[0-9]{4}\\s*)?무빙스탠드)",
+          "message": "화면을 설치할 위치에 맞춰 거치 구성을 정합니다."
+        },
+        {
+          "id": "display",
+          "label": "매장 화면 운영",
+          "stage": 0,
+          "categories": [
+            "스마트 LCD 사이니지"
+          ],
+          "use": "매장 화면의 전원과 동작 상태를 확인합니다."
+        },
+        {
+          "id": "air",
+          "label": "공기질 관리",
+          "stage": 1,
+          "categories": [
+            "공기청정기"
+          ],
+          "use": "공기청정기의 운전 상태를 관리합니다."
+        },
+        {
+          "id": "laundry",
+          "label": "세탁 설비",
+          "stage": 1,
+          "categories": [
+            "세탁기",
+            "건조기"
+          ],
+          "use": "세탁·건조 설비의 가동 여부를 확인합니다."
+        },
+        {
+          "id": "climate",
+          "label": "냉난방 운전",
+          "stage": 1,
+          "use": "사용 시간에 맞춰 냉난방 운전을 설정합니다."
+        }
+      ],
+      "steps": [
+        [
+          "공간에서 기기 찾기",
+          "사업장 평면에서 화면과 공조기의 위치를 짚어 운전 상태를 확인합니다."
+        ],
+        [
+          "영업시간에 맞춘 운전",
+          "개점 시각이나 센서 값을 조건으로 묶으면 여러 기기가 같은 규칙에 따라 동작합니다."
+        ],
+        [
+          "지점 간 사용량 비교",
+          "대시보드에서 시간대별 소비량을 비교해 마감 후에도 가동된 설비를 찾습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "stpro-dashboard",
+      "map": "stp-console",
+      "system": "stpro-cloud",
+      "products": "stpro-dashboard"
+    },
+    "composition": {
+      "subject": "사업장 IoT 대시보드",
+      "intro": "console",
+      "map": "rooms",
+      "equipment": "zones",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "safety",
+    "ids": [
+      "safety",
+      "sg_g000184180"
+    ],
+    "name": "SmartThings Pro 안전관리",
+    "summary": "근로자의 워치에서 보낸 SOS와 위치를 관제실이 확인하고, 필요한 조치를 다시 현장에 전달합니다.",
+    "features": [
+      "손목에서 보내는 SOS",
+      "위험 알림",
+      "조치 기록"
+    ],
+    "categories": [
+      "갤럭시 워치"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000184202",
+        "name": "갤럭시 워치 울트라2 (LTE 자급제, 47mm)",
+        "model": "SM-L715NZKAKOO",
+        "src": "img/prod/g03.json#20",
+        "sc": "갤럭시 워치",
+        "spec": "38.5 mm · 498 x 498 · Penta-Core · RAM 2"
+      },
+      {
+        "id": "ec_354_002",
+        "name": "Galaxy Watch8 LTE",
+        "model": "갤럭시 워치",
+        "src": "img/prod/g08.json#208",
+        "sc": "갤럭시 워치",
+        "spec": "본체 크기 43.7 x 46.0 x 8.6mm · 무게 34 g · 운영 체제 Wear OS Powered by Samsung · 프로세서 1.6GHz, 1.5GHz Pen"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/mobile-solution/smartthings-pro-for-safety/MD-STPSSBRSA1/",
+    "catalogPages": {
+      "354": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "devicePattern": "LTE",
+    "diagram": {
+      "src": "img/media/g0.json#135",
+      "alt": "스마트싱스 프로 안전관리 솔루션 구성도",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=7&callmode=&eclang=ko&Dir=354",
+      "headline": "작업자의 신호가 안전관리 화면에 모이는 구조",
+      "callouts": [
+        [
+          "현장 입력",
+          "워치가 작업자의 SOS와 위험 신호를 보내고, 센서는 작업 구역의 환경 정보를 제공합니다."
+        ],
+        [
+          "근로자용 앱",
+          "워치에서 경고를 받고 긴급 연락이나 현장 작업을 확인합니다."
+        ],
+        [
+          "관리자 화면",
+          "관제 담당자는 작업 구역과 작업자의 상태를 함께 보고 대응할 대상을 찾습니다."
+        ]
+      ],
+      "title": "안전관리 플랫폼 구성"
+    },
+    "architecture": {
+      "left": "현장 신호",
+      "inputs": [
+        [
+          "갤럭시 워치 LTE",
+          "근로자가 워치로 SOS를 보내거나 위험 감지 신호를 전달합니다."
+        ],
+        [
+          "환경 센서",
+          "설치한 센서가 작업 구역의 온도·습도 정보를 보냅니다."
+        ]
+      ],
+      "hub": "SmartThings Pro for Safety",
+      "detail": "근로자와 작업 구역 정보를 대시보드에 통합",
+      "right": "현장 대응",
+      "outputs": [
+        [
+          "안전 관리자",
+          "관제 화면에서 상황을 확인하고 현장에 조치를 요청합니다."
+        ],
+        [
+          "현장 근로자",
+          "워치로 위험 알림과 작업 지시를 확인합니다."
+        ]
+      ],
+      "form": "exchange",
+      "headline": "워치의 SOS가 관제실에 닿고, 조치가 현장으로 돌아갑니다",
+      "transfers": [
+        "SOS·위치 신호",
+        "위험 알림·작업 지시"
+      ]
+    },
+    "featureDetails": [
+      "근로자가 워치로 구조를 요청하면 관리자가 관제 화면에서 위치와 상황을 확인합니다.",
+      "지원되는 단말과 설정에 따라 낙상이나 온열 위험 알림을 근로자와 담당자에게 전달합니다.",
+      "관리자가 경보를 접수한 뒤 현장 연락과 후속 조치를 기록해 대응 경과를 남깁니다."
+    ],
+    "productLead": "손목에서 보낸 구조 요청을 관제실에서 위치와 함께 확인하고, 현장 대응까지 이어갑니다.",
+    "productRoles": {
+      "default": "근로자 SOS·현장 경고 수신"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "wear",
+          "label": "작업자의 SOS 발신 단말",
+          "stage": 0,
+          "use": "근로자가 손목에서 긴급 요청을 보내고 현장 알림을 받습니다."
+        }
+      ],
+      "steps": [
+        [
+          "손목에서 보내는 SOS",
+          "근로자가 워치로 구조를 요청하면 관제실에 경보와 위치 정보가 함께 전달됩니다."
+        ],
+        [
+          "위치와 경보 확인",
+          "관제 담당자가 요청을 보낸 근로자와 작업 구역을 확인해 현장에 연락합니다."
+        ],
+        [
+          "후속 조치 기록",
+          "담당자가 경보를 접수한 시점부터 조치 결과까지 남겨 대응 경과를 확인합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "safety-sos-watch",
+      "map": "safety-28",
+      "system": "safety-solution-map",
+      "products": "safety-event-log"
+    },
+    "composition": {
+      "subject": "웨어러블 현장 안전관리",
+      "intro": "dispatch",
+      "map": "response",
+      "equipment": "signal",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "biot",
+    "ids": [
+      "biot"
+    ],
+    "name": "b.IoT",
+    "summary": "건물의 냉동기·공조기·실내기와 계측 정보를 한 곳에 모아 설비 운전과 에너지 사용을 함께 봅니다.",
+    "features": [
+      "설비 계통 감시",
+      "에너지 사용 분석",
+      "경보와 운전 이력"
+    ],
+    "categories": [
+      "중앙공조",
+      "빌딩통합솔루션",
+      "시스템에어컨"
+    ],
+    "products": [
+      "dvms2",
+      "dvmchiller",
+      "vm55b"
+    ],
+    "samples": [
+      {
+        "id": "vm55b",
+        "name": "비디오월 VM55B",
+        "model": "VM55B",
+        "src": "img/prod/g07.json#159",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 초슬림 베젤 · 다면 구성"
+      },
+      {
+        "id": "dvms2",
+        "name": "DVM S2 시스템에어컨",
+        "model": "DVM S2",
+        "src": "img/bs/p-dvm-s2.png",
+        "sc": "시스템에어컨",
+        "spec": "실외기 1대에 실내기 다수 · 고효율 · 개별 제어"
+      },
+      {
+        "id": "ec_297_006",
+        "name": "SDDC-8446",
+        "model": "SDDC-8446",
+        "sc": "빌딩통합솔루션",
+        "spec": "CPU ARM Cortex32-bits Processor · 메모리 96KB RAM · 입력전원 24V AC±5%, 24V DC+20% /-10% · 소비전력 10W",
+        "src": "img/prod/g08.json#188"
+      },
+      {
+        "id": "wf1way",
+        "name": "무풍 1Way 카세트",
+        "model": "WindFree 1Way",
+        "src": "img/prod/g02.json#112",
+        "sc": "시스템에어컨",
+        "spec": "직바람 없는 무풍 냉방 · 슬림 · 객실/병실용"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/b-iot-solutions/b-iot-solution/",
+    "catalogPages": {
+      "161": [
+        2,
+        14
+      ],
+      "218": [
+        5
+      ],
+      "297": [
+        15,
+        16,
+        19,
+        21,
+        36,
+        43,
+        44,
+        45,
+        46,
+        48,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        58,
+        60,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        74,
+        76,
+        78,
+        80,
+        82,
+        84,
+        86,
+        87,
+        94,
+        166
+      ],
+      "364": [
+        6,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#181",
+      "alt": "b.IoT 빌딩 설비 연동 구성도",
+      "source": "https://www.samsung.com/sec/business/sac-solution/sac-solution-ast-bl1a/AST-BL1A/",
+      "headline": "현장 장비에서 게이트웨이와 서버를 거쳐 웹 관제로 이어집니다",
+      "callouts": [
+        [
+          "현장 장비",
+          "공조 장비와 계측기가 운전 상태와 사용량을 제공합니다."
+        ],
+        [
+          "제어 연결",
+          "설비에 맞는 제어기와 게이트웨이가 현장 데이터를 상위 시스템으로 전달합니다."
+        ],
+        [
+          "웹 관제",
+          "시설 담당자가 서버에 연결해 설비 계통, 에너지와 운전 이력을 조회합니다."
+        ]
+      ],
+      "title": "빌딩 설비 연결도"
+    },
+    "architecture": {
+      "left": "현장 설비와 계측",
+      "inputs": [
+        [
+          "공조 기기",
+          "냉동기와 실내기의 운전 상태를 건물 관리 화면으로 보냅니다."
+        ],
+        [
+          "계측기",
+          "계측한 사용량을 설비별로 모아 전력 사용 추이를 살핍니다."
+        ]
+      ],
+      "hub": "b.IoT 서버",
+      "detail": "분산 설비의 운전 정보와 제어 권한을 통합",
+      "right": "관제에서 읽는 두 계통",
+      "outputs": [
+        [
+          "설비 감시",
+          "관리자는 어떤 설비가 운전 중인지, 장애가 있는지 확인합니다."
+        ],
+        [
+          "에너지 관리",
+          "계측값을 기간별로 비교해 목표 사용량과 차이를 확인합니다."
+        ]
+      ],
+      "form": "facility",
+      "headline": "빌딩 설비의 운전 상태와 계측값을 함께 읽습니다",
+      "transfers": [
+        "운전 상태",
+        "계측 정보"
+      ],
+      "extra": [
+        "통합 관제",
+        "설비와 서버의 연결",
+        "이상 이력 조회",
+        "관리자가 경보 시각 전후의 계측값과 운전 이력을 함께 확인합니다."
+      ]
+    },
+    "featureDetails": [
+      "관제 화면에서 공조 계통과 설비별 운전 상태를 함께 살펴봅니다.",
+      "계측한 사용량을 시간대별로 비교해 과도하게 가동되는 설비를 찾습니다.",
+      "이상이 생긴 설비의 알람과 운전 기록을 함께 확인해 점검 범위를 좁힙니다."
+    ],
+    "productLead": "건물 설비의 계통도에 계측값과 경보를 모아 어느 구역을 점검할지 좁힙니다.",
+    "productRoles": {
+      "vm55b": "관제실 설비 상태 표시",
+      "default": "빌딩 공조 감시·제어"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "source",
+          "label": "열원·실외 설비",
+          "stage": 0,
+          "categories": [
+            "중앙공조"
+          ],
+          "ids": [
+            "dvms2"
+          ],
+          "pattern": "실외기|칠러|냉동기",
+          "use": "열원의 운전 상태와 계통의 경보를 확인합니다."
+        },
+        {
+          "id": "sensor",
+          "label": "현장 계측·제어",
+          "stage": 1,
+          "categories": [
+            "빌딩통합솔루션"
+          ],
+          "message": "현장 계통에서 신호를 읽거나 설비의 동작을 제어합니다."
+        },
+        {
+          "id": "console",
+          "label": "중앙 관제",
+          "stage": 2,
+          "categories": [
+            "스마트 LCD 사이니지"
+          ],
+          "use": "관제 화면에서 층별 설비 상태를 확인합니다."
+        },
+        {
+          "id": "zone",
+          "label": "구역별 공조",
+          "stage": 1,
+          "use": "구역별 공조 운전 상태를 관제에서 확인합니다.",
+          "pattern": "(?:[124]\\s*way|카세트|팬코일|\\bFCU\\b|시스템에어컨 360)"
+        }
+      ],
+      "steps": [
+        [
+          "계통별 운전 상태",
+          "관제 화면에서 냉동기와 공조기의 연결 관계를 따라가며 운전 상태를 봅니다."
+        ],
+        [
+          "구역별 에너지 추이",
+          "층과 계측 지점별 사용량을 시간대별로 비교해 가동 패턴이 다른 구역을 찾습니다."
+        ],
+        [
+          "경보에서 설비 이력까지",
+          "이상이 표시된 설비의 알람과 운전 이력을 함께 확인해 점검 대상을 좁힙니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "biot-floor-control",
+      "map": "biot-control-room",
+      "system": "biot-equipment-network",
+      "products": "biot-equipment-network"
+    },
+    "composition": {
+      "subject": "빌딩 통합 관제",
+      "intro": "plant",
+      "map": "layers",
+      "equipment": "plant",
+      "system": "plate"
+    },
+    "references": [
+      "https://www.samsung.com/sec/business/insights/case-study/img_03/"
+    ]
+  },
+  {
+    "key": "dms",
+    "ids": [
+      "sac",
+      "sg_g000183000"
+    ],
+    "name": "DMS 2.5",
+    "summary": "웹 화면에서 실내기와 환기장치를 그룹으로 제어하고, 운전 스케줄과 전력 사용을 관리합니다.",
+    "features": [
+      "실내기 그룹 제어",
+      "운전 스케줄",
+      "전력 관리"
+    ],
+    "categories": [
+      "시스템에어컨 · 멀티실내기",
+      "시스템에어컨",
+      "환기 솔루션"
+    ],
+    "products": [
+      "wf1way",
+      "wf4way",
+      "dvms2"
+    ],
+    "samples": [
+      {
+        "id": "wf1way",
+        "name": "무풍 1Way 카세트",
+        "model": "WindFree 1Way",
+        "src": "img/prod/g02.json#112",
+        "sc": "시스템에어컨",
+        "spec": "직바람 없는 무풍 냉방 · 슬림 · 객실/병실용"
+      },
+      {
+        "id": "wf4way",
+        "name": "무풍 4Way 카세트",
+        "model": "WindFree 4Way",
+        "src": "img/prod/g02.json#118",
+        "sc": "시스템에어컨",
+        "spec": "무풍 4방향 · 대공간 · 공기청정 옵션"
+      },
+      {
+        "id": "dvms2",
+        "name": "DVM S2 시스템에어컨",
+        "model": "DVM S2",
+        "src": "img/bs/p-dvm-s2.png",
+        "sc": "시스템에어컨",
+        "spec": "실외기 1대에 실내기 다수 · 고효율 · 개별 제어"
+      },
+      {
+        "id": "ac360",
+        "name": "360 카세트",
+        "model": "360 Cassette",
+        "src": "img/ac360.jpg",
+        "sc": "시스템에어컨",
+        "spec": "원형 360° 기류 · 인테리어 조화"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/sac-solution/sac-solution-aim-d01an/AIM-D01AN/",
+    "catalogPages": {
+      "297": [
+        17,
+        37,
+        397,
+        398
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#341",
+      "alt": "DMS 제어기와 SIM·전력 중계기 연동 구성",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=399&callmode=&eclang=ko&Dir=297",
+      "headline": "실내기 그룹의 운전 명령과 시간표를 DMS에서 설정합니다",
+      "callouts": [
+        [
+          "그룹 선택",
+          "운전 시간이 비슷한 실내기를 묶어 제어할 대상을 고릅니다."
+        ],
+        [
+          "시간표 설정",
+          "공간의 운영 시간에 맞는 운전 일정을 등록합니다."
+        ],
+        [
+          "중앙 관리",
+          "등록한 스케줄과 현재 상태를 확인하고 필요한 구역의 운전 조건을 조정합니다."
+        ]
+      ],
+      "title": "실내기 운전 스케줄"
+    },
+    "architecture": {
+      "left": "관리 대상",
+      "inputs": [
+        [
+          "실내기·환기장치",
+          "실내기와 환기장치의 운전 모드·온도를 확인합니다."
+        ],
+        [
+          "전력 계측",
+          "연결한 전력 계기의 사용량을 읽습니다."
+        ]
+      ],
+      "hub": "DMS 2.5",
+      "detail": "중앙에서 상태를 조회하고 운전 일정을 설정",
+      "right": "운영 기능",
+      "outputs": [
+        [
+          "운전 스케줄",
+          "관리자가 구역의 사용 시간에 맞춰 운전 일정을 지정합니다."
+        ],
+        [
+          "전력 관리",
+          "피크 제어와 전력 분배에 필요한 사용량을 확인합니다."
+        ]
+      ],
+      "form": "exchange",
+      "headline": "운전 상태를 모으고, 설정한 스케줄을 실내기로 보냅니다",
+      "transfers": [
+        "운전·전력 정보",
+        "운전 모드·스케줄"
+      ]
+    },
+    "featureDetails": [
+      "운전 중인 실내기를 찾아 그룹 단위로 모드와 설정 온도를 바꿉니다.",
+      "공간을 사용하는 요일과 시간에 맞춰 자동 운전 일정을 등록합니다.",
+      "연결한 계측기의 사용량을 바탕으로 전력 피크와 구역별 사용 내역을 살펴봅니다."
+    ],
+    "productLead": "층별 공조 일정을 등록하면 같은 시간에 쓰는 실내기를 한 그룹으로 제어할 수 있습니다.",
+    "productRoles": {
+      "default": "중앙 운전·스케줄 관리"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "plant",
+          "label": "실외기 계통",
+          "stage": 0,
+          "ids": [
+            "dvms2"
+          ],
+          "pattern": "실외기|칠러",
+          "use": "연결된 실외 계통의 운전 상태를 확인합니다."
+        },
+        {
+          "id": "vent",
+          "label": "환기 운전",
+          "stage": 1,
+          "categories": [
+            "환기 솔루션"
+          ],
+          "use": "대상 구역의 환기 운전을 제어합니다."
+        },
+        {
+          "id": "indoor",
+          "label": "그룹 제어 대상 실내기",
+          "stage": 1,
+          "use": "그룹의 운전 시간표와 설정 온도를 적용합니다."
+        }
+      ],
+      "steps": [
+        [
+          "공간별 그룹 제어",
+          "같은 시간에 쓰는 실내기를 묶어 한 번에 전원과 운전 모드를 바꿉니다."
+        ],
+        [
+          "요일별 운전 시간표",
+          "관리 화면에서 개점일과 휴무일에 맞춰 그룹별 운전 시각과 설정 온도를 정합니다."
+        ],
+        [
+          "중앙에서 결과 확인",
+          "실내기별 운전 상태와 연결한 계측기의 전력 사용 내역을 웹에서 확인합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "dms-monitor",
+      "map": "c2538-11",
+      "system": "dms-schedule",
+      "products": "dms-schedule"
+    },
+    "composition": {
+      "subject": "시스템에어컨 통합관리",
+      "intro": "ledger",
+      "map": "schedule",
+      "equipment": "schedule",
+      "system": "plant"
+    }
+  },
+  {
+    "key": "touch",
+    "ids": [
+      "s_touch"
+    ],
+    "name": "터치 중앙제어기 2.0",
+    "summary": "현장 담당자가 벽면의 터치 화면에서 실내기나 그룹을 골라 운전 상태와 일정을 조정합니다.",
+    "features": [
+      "실내기 선택",
+      "그룹 스케줄",
+      "상태와 이력"
+    ],
+    "categories": [
+      "시스템에어컨 · 멀티실내기",
+      "시스템에어컨"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "wf1way",
+        "name": "무풍 1Way 카세트",
+        "model": "WindFree 1Way",
+        "src": "img/prod/g02.json#112",
+        "sc": "시스템에어컨",
+        "spec": "직바람 없는 무풍 냉방 · 슬림 · 객실/병실용"
+      },
+      {
+        "id": "wf4way",
+        "name": "무풍 4Way 카세트",
+        "model": "WindFree 4Way",
+        "src": "img/prod/g02.json#118",
+        "sc": "시스템에어컨",
+        "spec": "무풍 4방향 · 대공간 · 공기청정 옵션"
+      },
+      {
+        "id": "ac360",
+        "name": "360 카세트",
+        "model": "360 Cassette",
+        "src": "img/ac360.jpg",
+        "sc": "시스템에어컨",
+        "spec": "원형 360° 기류 · 인테리어 조화"
+      },
+      {
+        "id": "dvms2",
+        "name": "DVM S2 시스템에어컨",
+        "model": "DVM S2",
+        "src": "img/bs/p-dvm-s2.png",
+        "sc": "시스템에어컨",
+        "spec": "실외기 1대에 실내기 다수 · 고효율 · 개별 제어"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/sac-solution/sac-solution-acm-a300bn/ACM-A300BN/",
+    "catalogPages": {
+      "297": [
+        17,
+        36,
+        94,
+        397,
+        400,
+        401
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#342",
+      "alt": "실외기·실내기와 터치중앙제어기 구성도",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=401&callmode=&eclang=ko&Dir=297",
+      "headline": "터치 제어기에서 현장 공조까지의 연결",
+      "callouts": [
+        [
+          "현장 제어기",
+          "터치 화면에서 관리할 장치나 그룹을 선택합니다."
+        ],
+        [
+          "실외기·실내기",
+          "계통을 따라 실외기와 각 실내기가 어떻게 묶였는지 확인할 수 있습니다."
+        ],
+        [
+          "설정·점검",
+          "서비스 연결을 사용해 현장 장치의 설치 상태와 제어기 설정을 점검합니다."
+        ]
+      ],
+      "title": "현장·원격 제어 화면"
+    },
+    "architecture": {
+      "left": "연결 기기",
+      "inputs": [
+        [
+          "실내기",
+          "구역별 실내기의 가동 상태를 제어기에 표시합니다."
+        ],
+        [
+          "환기 장치",
+          "연결한 환기 장치의 상태를 함께 확인합니다."
+        ]
+      ],
+      "hub": "터치 중앙제어기",
+      "detail": "현장 터치 화면에서 장치를 개별·그룹으로 제어",
+      "right": "화면 기능",
+      "outputs": [
+        [
+          "운전 제어",
+          "화면에서 대상 구역을 고르고 운전 모드와 온도를 바꿉니다."
+        ],
+        [
+          "스케줄",
+          "관리자가 구역별 사용 시간에 맞춰 운전 일정을 설정합니다."
+        ]
+      ],
+      "form": "exchange",
+      "headline": "벽면 제어기에서 구역을 골라 실내기를 조작합니다",
+      "transfers": [
+        "실내기 상태",
+        "온도·운전 설정"
+      ]
+    },
+    "featureDetails": [
+      "터치 화면에서 제어할 실내기를 찾아 전원, 운전 모드와 온도를 바꿉니다.",
+      "같은 시간에 쓰는 공간의 기기를 묶고 개점·마감 시간에 맞춰 운전합니다.",
+      "장비의 운전 상태와 알람 이력을 확인해 담당자가 점검할 구역을 찾습니다."
+    ],
+    "productLead": "현장 담당자가 벽면 터치 화면에서 필요한 구역만 찾아 온도와 운전 시간을 바꿉니다.",
+    "productRoles": {
+      "default": "구역별 공조 제어"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "outdoor",
+          "label": "연결된 실외기",
+          "stage": 0,
+          "ids": [
+            "dvms2"
+          ],
+          "pattern": "실외기",
+          "use": "터치 제어기에서 연결된 공조 계통을 확인합니다."
+        },
+        {
+          "id": "unit",
+          "label": "터치 화면의 제어 대상",
+          "stage": 1,
+          "use": "터치 제어기에서 이 실내기의 온도와 모드를 조절합니다."
+        }
+      ],
+      "steps": [
+        [
+          "제어할 구역 선택",
+          "터치 화면에서 실내기를 개별로 선택하거나 함께 쓰는 기기를 그룹으로 엽니다."
+        ],
+        [
+          "영업 시간표 적용",
+          "공간의 사용 시간에 맞춰 해당 그룹의 운전 모드와 예약 시각을 조정합니다."
+        ],
+        [
+          "이상 구역 확인",
+          "설정한 예약과 실제 운전 상태를 살피고, 알람 이력에서 점검할 기기를 찾습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "touch-wall",
+      "map": "touch-stone",
+      "system": "touch-controller-web",
+      "products": "touch-controller-web"
+    },
+    "composition": {
+      "subject": "벽면 터치 공조 제어",
+      "intro": "handset",
+      "map": "command",
+      "equipment": "console",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "wifi",
+    "ids": [
+      "s_wifi"
+    ],
+    "name": "멀티 Wi-Fi KIT",
+    "summary": "시스템에어컨에 Wi-Fi 키트를 연결하면 모바일 앱에서 실내기 상태를 보고 원격으로 제어할 수 있습니다.",
+    "features": [
+      "모바일 상태 조회",
+      "실내기별 조절",
+      "그룹 운전"
+    ],
+    "categories": [
+      "시스템에어컨 · 멀티실내기",
+      "시스템에어컨"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "wf1way",
+        "name": "무풍 1Way 카세트",
+        "model": "WindFree 1Way",
+        "src": "img/prod/g02.json#112",
+        "sc": "시스템에어컨",
+        "spec": "직바람 없는 무풍 냉방 · 슬림 · 객실/병실용"
+      },
+      {
+        "id": "wf4way",
+        "name": "무풍 4Way 카세트",
+        "model": "WindFree 4Way",
+        "src": "img/prod/g02.json#118",
+        "sc": "시스템에어컨",
+        "spec": "무풍 4방향 · 대공간 · 공기청정 옵션"
+      },
+      {
+        "id": "ac360",
+        "name": "360 카세트",
+        "model": "360 Cassette",
+        "src": "img/ac360.jpg",
+        "sc": "시스템에어컨",
+        "spec": "원형 360° 기류 · 인테리어 조화"
+      },
+      {
+        "id": "dvms2",
+        "name": "DVM S2 시스템에어컨",
+        "model": "DVM S2",
+        "src": "img/bs/p-dvm-s2.png",
+        "sc": "시스템에어컨",
+        "spec": "실외기 1대에 실내기 다수 · 고효율 · 개별 제어"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/sac-solution/sac-solution-aim-h04n/AIM-H04N/",
+    "catalogPages": {
+      "297": [
+        21,
+        36,
+        94
+      ]
+    },
+    "architecture": {
+      "left": "설치 공간",
+      "inputs": [
+        [
+          "시스템에어컨",
+          "연결한 실내기의 가동 상태를 앱에서 확인합니다."
+        ],
+        [
+          "Wi-Fi 키트",
+          "키트를 통해 실내기와 무선 네트워크를 연결합니다."
+        ]
+      ],
+      "hub": "멀티 Wi-Fi KIT",
+      "detail": "지원 실내기를 SmartThings에 연결",
+      "right": "앱 제어",
+      "outputs": [
+        [
+          "개별·그룹 제어",
+          "앱에서 실내기 한 대 또는 그룹을 선택해 제어합니다."
+        ],
+        [
+          "예약 운전",
+          "공간을 사용할 시간에 맞춰 운전 일정을 지정합니다."
+        ]
+      ],
+      "form": "exchange",
+      "headline": "실내기와 스마트폰 사이를 Wi-Fi 키트가 연결합니다",
+      "transfers": [
+        "실내기 운전 정보",
+        "개별·그룹 제어"
+      ]
+    },
+    "featureDetails": [
+      "스마트폰에서 연결된 실내기의 전원과 현재 운전 상태를 확인합니다.",
+      "현장에 가지 않아도 필요한 공간의 설정 온도와 운전 모드를 바꿉니다.",
+      "함께 쓰는 실내기를 묶어 여러 공간의 공조를 한 번에 조작합니다."
+    ],
+    "productLead": "모바일 앱에서 공조 상태를 확인하고 같은 시간에 사용하는 실내기를 함께 조절합니다.",
+    "productRoles": {
+      "default": "앱에서 냉난방 상태 확인"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "outdoor",
+          "label": "연결할 실외기 계통",
+          "stage": 0,
+          "ids": [
+            "dvms2"
+          ],
+          "pattern": "실외기",
+          "use": "키트에 연결할 실외기 계통을 확인합니다."
+        },
+        {
+          "id": "indoor",
+          "label": "앱에서 조절할 실내기",
+          "stage": 1,
+          "use": "모바일 앱에서 실내기의 운전 상태를 확인합니다."
+        }
+      ],
+      "steps": [
+        [
+          "앱에서 상태 조회",
+          "Wi-Fi 키트에 연결된 실내기를 스마트폰에서 찾아 전원과 운전 상태를 봅니다."
+        ],
+        [
+          "필요한 공간만 조절",
+          "현장에 가지 않고도 선택한 실내기의 온도와 냉난방 모드를 바꿉니다."
+        ],
+        [
+          "실내기 묶음 운전",
+          "같이 쓰는 실내기를 한 그룹으로 묶어 구역을 오가며 조작하는 일을 줄입니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "wifi-connected-room",
+      "map": "wifi-room-control",
+      "products": "wifi-connected-room"
+    },
+    "composition": {
+      "subject": "모바일 공조 제어",
+      "intro": "handset",
+      "map": "bridge",
+      "equipment": "desk"
+    }
+  },
+  {
+    "key": "sthome",
+    "ids": [
+      "smartthings"
+    ],
+    "name": "스마트싱스 홈",
+    "summary": "입주자가 SmartThings 앱에서 방별로 연결된 가전을 보고, 생활 리듬에 맞춘 루틴을 실행합니다.",
+    "features": [
+      "우리 집 기기",
+      "생활 루틴",
+      "에너지 확인"
+    ],
+    "categories": [
+      "냉장고",
+      "에어드레서",
+      "세탁기",
+      "식기세척기"
+    ],
+    "products": [
+      "bi_fridge",
+      "airdresser",
+      "ehs"
+    ],
+    "samples": [
+      {
+        "id": "ehs",
+        "name": "EHS 히트펌프 보일러",
+        "model": "EHS",
+        "src": "img/prod/g07.json#144",
+        "sc": "바닥난방/급탕 솔루션",
+        "spec": "전기 난방 · 영하 25℃ 성능 유지 · 고온수"
+      },
+      {
+        "id": "bi_fridge",
+        "name": "비스포크 냉장고 (빌트인)",
+        "model": "Bespoke Built-in",
+        "src": "img/bs/p-bespoke-built-in.png",
+        "sc": "냉장고",
+        "spec": "키친핏 · 패널 컬러 맞춤"
+      },
+      {
+        "id": "airdresser",
+        "name": "비스포크 에어드레서",
+        "model": "AirDresser",
+        "src": "img/prod/g07.json#38",
+        "sc": "에어드레서",
+        "spec": "의류 관리 · 살균 · 탈취"
+      },
+      {
+        "id": "bi_dish",
+        "name": "비스포크 AI 식기세척기",
+        "model": "Bespoke AI Dishwasher",
+        "src": "img/prod/g06.json#83",
+        "sc": "식기세척기",
+        "spec": "빌트인 · 자동 문열림 건조"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/construction/",
+    "catalogPages": {},
+    "diagram": {
+      "src": "img/media/g0.json#161",
+      "alt": "스마트싱스 클라우드 연결 가전 공간",
+      "source": "https://www.samsung.com/sec/business/telecommunication/",
+      "headline": "세대 안에서 홈 IoT를 조작하는 접점",
+      "callouts": [
+        [
+          "세대 내 기기",
+          "거실의 가전과 냉난방 기기가 제어 대상입니다."
+        ],
+        [
+          "클라우드",
+          "SmartThings Cloud가 연동한 기기와 사용자 화면을 연결합니다."
+        ],
+        [
+          "사용자 제어",
+          "입주자는 기기별로 상태를 보거나 상황에 맞는 루틴을 실행합니다."
+        ]
+      ],
+      "title": "세대별 맵 뷰"
+    },
+    "architecture": {
+      "left": "세대 내 연결 지점",
+      "inputs": [
+        [
+          "냉난방·생활가전",
+          "방을 선택해 연결한 에어컨과 생활가전의 상태를 봅니다."
+        ],
+        [
+          "홈 IoT 설비",
+          "연동 가능한 조명과 세대 설비를 생활 공간별로 묶습니다."
+        ]
+      ],
+      "hub": "SmartThings",
+      "detail": "연결된 기기와 생활 루틴 관리",
+      "right": "입주자가 사용하는 기능",
+      "outputs": [
+        [
+          "공간별 조회",
+          "앱이나 TV에서 방을 선택해 작동 중인 기기를 찾습니다."
+        ],
+        [
+          "생활 루틴",
+          "외출·귀가 등 생활 조건에 맞춰 연결 기기의 동작을 묶습니다."
+        ]
+      ],
+      "form": "facility",
+      "headline": "방별 기기를 확인하고 생활 루틴으로 묶습니다",
+      "transfers": [
+        "세대 가전",
+        "홈 IoT 설비"
+      ],
+      "extra": [
+        "세대 연결",
+        "기기와 앱의 연결 상태",
+        "외출 후 확인",
+        "입주자가 앱에서 작동 중인 기기를 확인하고 필요한 방만 조작합니다."
+      ]
+    },
+    "featureDetails": [
+      "방을 선택하면 연결된 가전과 홈 IoT 기기의 상태를 한 곳에서 확인합니다.",
+      "외출이나 귀가처럼 반복하는 상황에 맞춰 여러 기기의 동작을 묶습니다.",
+      "지원 기기의 사용량을 앱에서 확인하고 생활 패턴에 맞게 운전 방식을 조정합니다."
+    ],
+    "productLead": "입주자가 방별 가전 상태를 보고, 외출이나 귀가 때 반복하는 동작을 묶어 실행합니다.",
+    "productRoles": {
+      "냉장고": "주방 냉장 상태 확인",
+      "에어드레서": "세대 의류 관리",
+      "식기세척기": "주방 기기 상태 확인",
+      "세탁기": "세탁 운전 상태 확인",
+      "ehs": "세대 냉난방 관리",
+      "default": "세대 내 가전 연동"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "kitchen",
+          "label": "주방 가전",
+          "stage": 0,
+          "categories": [
+            "냉장고",
+            "식기세척기"
+          ],
+          "use": "주방에서 사용하는 가전의 동작 상태를 확인합니다."
+        },
+        {
+          "id": "care",
+          "label": "의류·세탁 관리",
+          "stage": 1,
+          "categories": [
+            "세탁기",
+            "에어드레서",
+            "건조기"
+          ],
+          "use": "세탁·의류 관리 기기의 운전 상태를 봅니다."
+        },
+        {
+          "id": "heat",
+          "label": "난방·급탕",
+          "stage": 1,
+          "use": "세대 안의 난방과 급탕 상태를 확인합니다."
+        }
+      ],
+      "steps": [
+        [
+          "방별 기기 상태",
+          "SmartThings 앱에서 방을 열면 연결된 가전의 전원과 동작 상태를 볼 수 있습니다."
+        ],
+        [
+          "생활 리듬에 맞는 루틴",
+          "외출이나 귀가 같은 조건에 여러 기기의 동작을 연결해 매번 따로 조작하는 일을 줄입니다."
+        ],
+        [
+          "에너지 사용 확인",
+          "지원 기기의 사용량을 살펴보고 자주 쓰는 시간대에 맞춰 운전 방식을 조정합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "home-apartment-app",
+      "map": "home-floor-view",
+      "system": "home-floor-view",
+      "products": "home-floor-view"
+    },
+    "composition": {
+      "subject": "세대 내 기기 연결",
+      "intro": "zones",
+      "map": "rooms",
+      "equipment": "zones",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "vxt",
+    "ids": [
+      "vxt"
+    ],
+    "name": "Samsung VXT",
+    "summary": "하나의 클라우드에서 콘텐츠를 만들고, 여러 지점의 사이니지에 맞춰 배포합니다.",
+    "features": [
+      "VXT Canvas",
+      "재생목록과 스케줄",
+      "원격 화면 관리"
+    ],
+    "categories": [
+      "스마트 LCD 사이니지"
+    ],
+    "products": [
+      "qm55c",
+      "qm43c",
+      "kiosk"
+    ],
+    "samples": [
+      {
+        "id": "qm55c",
+        "name": "스마트 사이니지 QM55C",
+        "model": "QM55C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 500nit · 4K UHD · 24/7 운영"
+      },
+      {
+        "id": "qm43c",
+        "name": "스마트 사이니지 QM43C",
+        "model": "QM43C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "43\" · 500nit · 4K UHD"
+      },
+      {
+        "id": "kiosk",
+        "name": "삼성 키오스크 KM24C",
+        "model": "KM24C",
+        "src": "img/km24c-front.png",
+        "sc": "키오스크",
+        "spec": "24\" · 세로형 터치 · 결제 주변기기 연동"
+      },
+      {
+        "id": "qm65c",
+        "name": "스마트 사이니지 QM65C",
+        "model": "QM65C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "65\" · 500nit · 4K UHD · 24/7 운영"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/display/vxt-solution/",
+    "catalogPages": {
+      "236": [
+        2,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#55",
+      "alt": "VXT 클라우드에서 지점 6곳 사이니지로 배포",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=5&callmode=&eclang=ko&Dir=236",
+      "headline": "콘텐츠와 재생 시간을 클라우드에서 정하면 지점의 플레이어에 반영됩니다",
+      "callouts": [
+        [
+          "콘텐츠 선택",
+          "VXT 라이브러리의 콘텐츠를 골라 재생할 순서대로 목록을 만듭니다."
+        ],
+        [
+          "재생 시간 편성",
+          "요일과 시간을 지정해 같은 디스플레이에도 시간대별로 다른 콘텐츠를 편성합니다."
+        ],
+        [
+          "대상 화면 배포",
+          "연결한 지점과 디스플레이를 골라 배포하고 원격으로 상태를 확인합니다."
+        ]
+      ],
+      "title": "클라우드 재생 편성"
+    },
+    "architecture": {
+      "left": "클라우드에서 준비",
+      "inputs": [
+        [
+          "VXT Canvas",
+          "템플릿으로 메뉴나 안내 화면을 만들고 미리 봅니다."
+        ],
+        [
+          "재생 일정",
+          "콘텐츠 순서와 요일·시간을 편성합니다."
+        ]
+      ],
+      "hub": "VXT 클라우드",
+      "detail": "하나의 웹 워크스페이스에서 콘텐츠와 연결된 화면을 함께 관리합니다.",
+      "right": "지점에서 재생",
+      "outputs": [
+        [
+          "VXT Player",
+          "등록한 매장 화면이 배정받은 콘텐츠를 재생합니다."
+        ],
+        [
+          "원격 화면 관리",
+          "본사가 화면 상태를 확인하고 설정을 조정합니다."
+        ]
+      ],
+      "form": "broadcast",
+      "headline": "웹에서 만든 콘텐츠가 클라우드를 거쳐 지점별 VXT Player로 배포됩니다",
+      "transfers": [
+        "콘텐츠 편성",
+        "플레이어에 배포"
+      ]
+    },
+    "featureDetails": [
+      "템플릿에 메뉴 사진과 가격을 넣고, 배포하기 전에 완성된 화면을 미리 봅니다.",
+      "콘텐츠를 재생할 지점과 시간을 정합니다. 아침 메뉴와 오후 메뉴도 같은 화면에 다르게 편성할 수 있습니다.",
+      "본사에서 지점별 화면 상태를 보고 전원이나 입력 소스를 원격으로 조정합니다."
+    ],
+    "productLead": "본사에서 만든 콘텐츠를 지점별로 예약 배포하고, 현장 화면의 상태까지 클라우드에서 확인합니다.",
+    "productRoles": {
+      "키오스크": "매장 안내·주문 콘텐츠 표시",
+      "default": "화면별 재생 목록 송출"
+    },
+    "productMessages": {
+      "스마트 LCD 사이니지": "{화면}에 지정한 재생 목록을 띄웁니다.",
+      "키오스크": "키오스크에서 매장 안내를 보여줍니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mount",
+          "support": true,
+          "label": "화면 설치·거치",
+          "stage": 0,
+          "pattern": "^(?:마운트\\s*/|(?:[0-9]{4}\\s*)?무빙스탠드)",
+          "message": "화면을 설치할 위치에 맞춰 거치 구성을 정합니다."
+        },
+        {
+          "id": "interactive",
+          "label": "현장 안내 키오스크",
+          "stage": 1,
+          "categories": [
+            "키오스크"
+          ],
+          "use": "키오스크에서 배포한 매장 안내를 재생합니다."
+        },
+        {
+          "id": "screen",
+          "label": "지점별 재생 화면",
+          "stage": 1,
+          "use": "선택한 화면이 지점별 재생목록을 받습니다."
+        }
+      ],
+      "steps": [
+        [
+          "VXT Canvas로 콘텐츠 제작",
+          "템플릿에 사진과 가격을 배치하고, 현장에서 보일 화면을 배포 전에 미리 확인합니다."
+        ],
+        [
+          "지점·시간별 재생목록",
+          "같은 콘텐츠도 지점별로 다르게 편성합니다. 매장 화면은 예약한 시각에 다음 재생목록으로 전환됩니다."
+        ],
+        [
+          "원격 화면 관리",
+          "본사에서 지점별 화면 상태를 보고 필요한 화면의 전원이나 입력 소스를 원격으로 조정합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "vxt-cloud-city",
+      "map": "vxt-publishing",
+      "system": "vxt-scheduler",
+      "products": "vxt-menu-canvas"
+    },
+    "composition": {
+      "subject": "클라우드 사이니지",
+      "intro": "cloud",
+      "map": "publishing",
+      "equipment": "publish",
+      "system": "plate"
+    },
+    "references": [
+      "https://www.samsung.com/sec/business/display-solution/display-solution-etc30-vxtcms/ETC30-VXTCMS/",
+      "https://www.samsung.com/us/business/display-solutions/samsung-vxt/"
+    ]
+  },
+  {
+    "key": "magic",
+    "ids": [
+      "magicinfo"
+    ],
+    "name": "MagicINFO",
+    "summary": "MagicINFO Author에서 만든 콘텐츠를 서버에 편성하고, 재생 기기와 송출 결과를 함께 관리합니다.",
+    "features": [
+      "MagicINFO Author",
+      "MagicINFO Server",
+      "데이터 연동"
+    ],
+    "categories": [
+      "스마트 LCD 사이니지"
+    ],
+    "products": [
+      "qm55c",
+      "qm65c",
+      "qm43c",
+      "oh55a",
+      "vm55b",
+      "thewall"
+    ],
+    "samples": [
+      {
+        "id": "qm55c",
+        "name": "스마트 사이니지 QM55C",
+        "model": "QM55C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 500nit · 4K UHD · 24/7 운영"
+      },
+      {
+        "id": "vm55b",
+        "name": "비디오월 VM55B",
+        "model": "VM55B",
+        "src": "img/prod/g07.json#159",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 초슬림 베젤 · 다면 구성"
+      },
+      {
+        "id": "oh55a",
+        "name": "옥외형 사이니지 OH55A-S",
+        "model": "OH55A-S",
+        "src": "/assets/spatial-originals/oh55a-front.png",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 3,500nit(최대 4,000) · IP56 · IK10 · 직사광선 대응"
+      },
+      {
+        "id": "qm65c",
+        "name": "스마트 사이니지 QM65C",
+        "model": "QM65C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "65\" · 500nit · 4K UHD · 24/7 운영"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/display-solution/display-solution-bwmip70pa/BW-MIP70PA/",
+    "catalogPages": {
+      "168": [
+        3
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#3",
+      "alt": "콘텐츠·기기 통합 관리 구성도",
+      "source": "https://www.samsung.com/sec/business/display-solution/display-solution-bwmip70pa/BW-MIP70PA/",
+      "headline": "MagicINFO에서 콘텐츠 제작, 장치 관리, 데이터 연동을 함께 구성합니다",
+      "callouts": [
+        [
+          "콘텐츠 관리",
+          "Author에서 레이아웃을 만들고 서버에서 재생목록과 일정을 편성합니다."
+        ],
+        [
+          "장치 관리",
+          "대상 디스플레이의 상태를 확인하고 필요한 설정을 원격으로 적용합니다."
+        ],
+        [
+          "데이터 연동",
+          "연결한 데이터의 값이 바뀌면 연동해 둔 콘텐츠 영역도 함께 갱신됩니다."
+        ]
+      ],
+      "title": "콘텐츠·장치·데이터 관리"
+    },
+    "architecture": {
+      "left": "콘텐츠 소스",
+      "inputs": [
+        [
+          "MagicINFO Author",
+          "콘텐츠를 여러 영역으로 나눠 재생할 이미지와 영상을 배치합니다."
+        ],
+        [
+          "미디어 파일",
+          "서버에 파일을 등록해 여러 재생 목록에서 사용할 수 있게 합니다."
+        ]
+      ],
+      "hub": "MagicINFO Server",
+      "detail": "플레이리스트·재생 일정과 기기를 통합 관리",
+      "right": "사이니지 재생 예시",
+      "outputs": [
+        [
+          "단일 화면",
+          "한 대의 사이니지에 지정한 재생 목록을 일정에 맞춰 송출합니다."
+        ],
+        [
+          "비디오월",
+          "여러 패널이 한 화면처럼 보이도록 비디오월용 콘텐츠를 편성합니다."
+        ]
+      ],
+      "form": "broadcast",
+      "headline": "서버에서 정한 일정에 따라 사이니지가 재생합니다",
+      "transfers": [
+        "콘텐츠 등록",
+        "재생 일정"
+      ]
+    },
+    "featureDetails": [
+      "이미지와 영상을 화면의 각 영역에 배치해 사이니지 콘텐츠를 제작합니다.",
+      "기기별 재생목록과 일정을 편성하고 서버에서 배포 상태를 확인합니다.",
+      "연결한 가격이나 안내 값이 바뀔 때 해당 콘텐츠에 변경 내용을 반영합니다."
+    ],
+    "productLead": "콘텐츠를 한 번 제작해 화면별 일정으로 배포하고, 각 매체의 재생 결과를 확인합니다.",
+    "productRoles": {
+      "default": "편성된 사이니지 콘텐츠 재생",
+      "vm55b": "여러 패널에 대형 콘텐츠 표시",
+      "oh55a": "옥외 홍보 콘텐츠 재생"
+    },
+    "productMessages": {
+      "vm55b": "여러 패널을 연결해 영상을 크게 띄웁니다.",
+      "oh55a": "실외에서도 보이도록 옥외 광고를 재생합니다.",
+      "스마트 LCD 사이니지": "{화면}에 편성한 콘텐츠를 재생합니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mount",
+          "support": true,
+          "label": "화면 설치·거치",
+          "stage": 0,
+          "pattern": "^(?:마운트\\s*/|(?:[0-9]{4}\\s*)?무빙스탠드)",
+          "message": "화면을 설치할 위치에 맞춰 거치 구성을 정합니다."
+        },
+        {
+          "id": "wall",
+          "label": "연속 화면 · 비디오월",
+          "stage": 1,
+          "ids": [
+            "vm55b",
+            "thewall"
+          ],
+          "pattern": "비디오월|비디오 월|The Wall|더 월",
+          "use": "다중 패널에 편성한 영상을 이어서 재생합니다."
+        },
+        {
+          "id": "outside",
+          "label": "옥외 송출 화면",
+          "stage": 1,
+          "ids": [
+            "oh55a"
+          ],
+          "pattern": "옥외|아웃도어",
+          "use": "야외 관람 위치에 맞는 홍보 영상을 재생합니다."
+        },
+        {
+          "id": "display",
+          "label": "단독 송출 화면",
+          "stage": 1,
+          "use": "지정된 시간에 매장의 안내 영상을 재생합니다."
+        }
+      ],
+      "steps": [
+        [
+          "화면에 맞춘 제작",
+          "MagicINFO Author에서 사진과 영상을 배치해 매체의 비율에 맞는 콘텐츠를 만듭니다."
+        ],
+        [
+          "매체별 송출 일정",
+          "서버에서 단독 화면과 비디오월에 다른 재생목록을 배정하고 송출 일정을 정합니다."
+        ],
+        [
+          "재생 결과 확인",
+          "기기별 재생 상태를 확인하고 가격처럼 연동된 값이 바뀌면 화면 콘텐츠에 반영합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "magic-editor-to-screen",
+      "map": "magic-shopfront",
+      "system": "magic-management",
+      "products": "magic-editor-to-screen"
+    },
+    "composition": {
+      "subject": "사이니지 콘텐츠·장치 관리",
+      "intro": "workbench",
+      "map": "playback",
+      "equipment": "wall",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "lynk",
+    "ids": [
+      "lynk"
+    ],
+    "name": "LYNK Cloud",
+    "summary": "호텔은 객실 TV를 원격으로 관리하고, 투숙객은 TV 리모컨으로 호텔 안내와 룸서비스 메뉴를 열어봅니다.",
+    "features": [
+      "객실 콘텐츠",
+      "TV 원격 관리",
+      "투숙 정보 연동"
+    ],
+    "categories": [
+      "호텔TV"
+    ],
+    "products": [
+      "hoteltv",
+      "hoteltv43"
+    ],
+    "samples": [
+      {
+        "id": "hoteltv",
+        "name": "호텔 TV 55\" (HBU)",
+        "model": "HG55BU",
+        "src": "img/bs/p-hg55bu.png",
+        "sc": "호텔TV",
+        "spec": "55\" · LYNK Cloud 연동 · 웰컴 화면 · 미러링"
+      },
+      {
+        "id": "hoteltv43",
+        "name": "호텔 TV 43\"",
+        "model": "HG43BU",
+        "src": "img/bs/p-hg43bu.png",
+        "sc": "호텔TV",
+        "spec": "43\" · 병실·소형 객실용"
+      },
+      {
+        "id": "sg_g000183984",
+        "name": "호텔 TV HU7000F 시리즈",
+        "model": "HG43U700FNFXKR",
+        "src": "img/prod/g00.json#105",
+        "sc": "호텔TV",
+        "spec": "43형 · 4 K (3,840 x 2,160)"
+      },
+      {
+        "id": "sg_g000183978",
+        "name": "호텔 TV HU8000F 시리즈",
+        "model": "HG43U800FNFXKR",
+        "src": "img/prod/g00.json#108",
+        "sc": "호텔TV",
+        "spec": "43형 · 4 K (3,840 x 2,160)"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/tv-vd-solution/tv-solition-bw-hdlt11a/BW-HDLT11A/",
+    "catalogPages": {
+      "319": [
+        13
+      ],
+      "320": [
+        13
+      ],
+      "364": [
+        63,
+        75
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#239",
+      "alt": "프런트 PMS 정보→객실 TV 웰컴 메시지",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=59&callmode=&eclang=ko&Dir=360",
+      "headline": "호텔 시스템 정보가 객실 TV 화면으로 이어지는 과정",
+      "callouts": [
+        [
+          "PMS 연동",
+          "호텔 운영 시스템에서 사용할 수 있는 객실·투숙 정보를 연동합니다."
+        ],
+        [
+          "객실 콘텐츠",
+          "LYNK Cloud가 객실에 맞는 웰컴 메시지와 호텔 서비스 화면을 편성합니다."
+        ],
+        [
+          "객실 TV",
+          "객실 TV에 배정된 환영 안내와 호텔 서비스 메뉴가 표시됩니다."
+        ]
+      ],
+      "title": "객실 TV 콘텐츠 배포"
+    },
+    "architecture": {
+      "left": "호텔 시스템",
+      "inputs": [
+        [
+          "호텔 콘텐츠",
+          "객실 TV에 표시할 시설 안내와 룸서비스 메뉴를 준비합니다."
+        ],
+        [
+          "PMS 연동",
+          "호환되는 호텔 관리 시스템에서 객실 정보를 연결합니다."
+        ]
+      ],
+      "hub": "LYNK Cloud",
+      "detail": "호텔 TV의 콘텐츠와 기기 상태를 중앙에서 관리",
+      "right": "객실에서 보는 화면",
+      "outputs": [
+        [
+          "환영 화면",
+          "연동한 투숙 정보를 사용해 객실 TV에 환영 문구를 표시합니다."
+        ],
+        [
+          "호텔 서비스",
+          "투숙객이 리모컨으로 시설 안내나 룸서비스 메뉴를 찾아봅니다."
+        ]
+      ],
+      "form": "broadcast",
+      "headline": "객실에 맞는 환영 화면과 호텔 서비스를 편성합니다",
+      "transfers": [
+        "콘텐츠·객실 정보",
+        "객실 TV 배포"
+      ]
+    },
+    "featureDetails": [
+      "환영 화면, 호텔 시설 안내, 룸서비스 메뉴를 웹에서 편집해 객실 TV에 배포합니다.",
+      "객실에 들어가지 않고도 관리 화면에서 지원 TV의 전원·음량·입력 설정을 바꿉니다.",
+      "호환되는 호텔 관리 시스템과 연동해 투숙 정보에 맞는 환영 문구를 표시합니다."
+    ],
+    "productLead": "프런트에서 객실 안내와 TV 설정을 일괄 관리하고, 투숙객은 리모컨으로 서비스를 찾습니다.",
+    "productRoles": {
+      "default": "투숙객용 안내·서비스 표시"
+    },
+    "productMessages": {
+      "호텔TV": "객실 TV에서 호텔 소식과 서비스를 안내합니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "tv",
+          "label": "객실 콘텐츠를 받는 TV",
+          "stage": 1,
+          "use": "투숙객이 리모컨으로 객실 서비스 메뉴를 엽니다."
+        }
+      ],
+      "steps": [
+        [
+          "호텔 안내 직접 편성",
+          "웹에서 환영 문구와 시설 안내, 룸서비스 메뉴를 편집해 호텔의 객실 화면을 구성합니다."
+        ],
+        [
+          "객실 그룹별 배포",
+          "객실 유형별로 안내 메뉴와 채널을 나눠 보내 투숙객이 필요한 서비스를 찾게 합니다."
+        ],
+        [
+          "객실 밖에서 TV 관리",
+          "직원이 객실에 들어가지 않고도 지원 TV의 전원과 음량, 입력 설정을 조정합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "lynk-room-service",
+      "map": "lynk-properties",
+      "system": "lynk-menu-publishing",
+      "products": "lynk-room-service"
+    },
+    "composition": {
+      "subject": "호텔 객실 TV 클라우드",
+      "intro": "room",
+      "map": "distribution",
+      "equipment": "room",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "knox",
+    "ids": [
+      "knoxsuite",
+      "sg_g000183450"
+    ],
+    "name": "Samsung Knox",
+    "summary": "갤럭시의 보안 기반 위에서 기업 단말을 등록하고, 업무용 앱과 사용 정책을 관리합니다.",
+    "features": [
+      "기기 보안",
+      "기업 단말 등록",
+      "앱과 정책 관리"
+    ],
+    "categories": [
+      "갤럭시 탭",
+      "스마트폰"
+    ],
+    "products": [
+      "tabs11",
+      "tabactive5",
+      "xcover7"
+    ],
+    "samples": [
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "xcover7",
+        "name": "갤럭시 엑스커버7 프로",
+        "model": "SM-G766",
+        "src": "img/prod/g07.json#165",
+        "sc": "스마트폰",
+        "spec": "러기드 · PTT 버튼 · 바코드 스캔(Knox Capture)"
+      },
+      {
+        "id": "galaxyA",
+        "name": "갤럭시 A 시리즈 (전용 에디션)",
+        "model": "Galaxy A",
+        "src": "img/prod/g09.json#213",
+        "sc": "스마트폰",
+        "spec": "파트너 전용 에디션 · 키즈/시니어 UI 커스터마이징"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/mobile-solution/mobile-knoxsolution/MI-KX-OSK-SBC/",
+    "catalogPages": {},
+    "diagram": {
+      "src": "img/media/g0.json#247",
+      "alt": "Knox Manage 콘솔과 다중 플랫폼 단말",
+      "source": "https://www.samsung.com/sec/business/government/",
+      "headline": "Knox Manage에서 등록된 단말과 사용자를 살피고 업무 앱과 정책을 배포합니다",
+      "callouts": [
+        [
+          "기기 상태",
+          "등록된 기기 수와 연결 상태, 조치가 필요한 기기를 확인합니다."
+        ],
+        [
+          "사용자 그룹",
+          "조직별 사용자와 그룹을 확인하고 관리할 단말을 구분합니다."
+        ],
+        [
+          "앱과 프로필",
+          "그룹에 배정한 업무 앱과 정책 프로필의 적용 대상을 확인합니다."
+        ]
+      ],
+      "title": "단말 관리 대시보드"
+    },
+    "architecture": {
+      "left": "기업 IT",
+      "inputs": [
+        [
+          "관리자 정책",
+          "업무에 허용할 앱과 기기 사용 정책을 관리 콘솔에서 지정합니다."
+        ],
+        [
+          "등록 기기",
+          "관리 대상인 기업용 단말을 등록하고 적용할 정책을 정합니다."
+        ]
+      ],
+      "hub": "Knox 관리 콘솔",
+      "detail": "라이선스에 맞는 설정·배포·관리 기능 운영",
+      "right": "업무 단말",
+      "outputs": [
+        [
+          "갤럭시 스마트폰",
+          "배포한 정책에 맞춰 스마트폰의 업무 영역과 앱을 관리합니다."
+        ],
+        [
+          "갤럭시 탭",
+          "공용 태블릿에 필요한 앱과 사용 설정을 일괄 적용합니다."
+        ]
+      ],
+      "form": "broadcast",
+      "headline": "조직의 정책을 업무용 스마트폰과 태블릿에 배포합니다",
+      "transfers": [
+        "기기·정책 등록",
+        "관리 정책"
+      ]
+    },
+    "featureDetails": [
+      "하드웨어부터 운영체제까지 이어지는 Knox 보안 기능으로 단말의 업무 데이터를 보호합니다.",
+      "도입한 단말을 관리 환경에 등록하고 조직에서 정한 초기 구성을 적용합니다.",
+      "관리자는 사용하는 Knox 서비스에 따라 앱 배포와 기기 사용 설정을 원격으로 관리합니다."
+    ],
+    "productLead": "직원 단말과 공용 단말에 업무 앱과 정책을 나눠 배포하고, 적용 상태를 중앙에서 봅니다.",
+    "productRoles": {
+      "default": "업무용 단말 등록·관리"
+    },
+    "productMessages": {
+      "갤럭시 탭": "공용 태블릿에 업무 앱과 정책을 배포합니다.",
+      "스마트폰": "직원 휴대 단말의 업무 영역을 관리합니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "phone",
+          "label": "휴대 업무 단말",
+          "stage": 1,
+          "categories": [
+            "스마트폰"
+          ],
+          "use": "직원 휴대 단말에 업무 앱과 정책을 적용합니다."
+        },
+        {
+          "id": "tablet",
+          "label": "관리 대상 태블릿",
+          "stage": 1,
+          "use": "관리 콘솔에서 공용 태블릿에 정책을 배포합니다."
+        }
+      ],
+      "steps": [
+        [
+          "기업 단말 등록",
+          "조직에 등록한 갤럭시를 사용자와 용도에 따라 그룹으로 나눠 초기 설정을 적용합니다."
+        ],
+        [
+          "업무 앱과 정책 배포",
+          "관리 콘솔에서 앱과 접근 정책을 필요한 그룹에 보내 단말별 반복 설정을 줄입니다."
+        ],
+        [
+          "정책 적용 확인",
+          "등록한 기기의 상태와 정책 적용 결과를 살펴 관리가 필요한 단말을 확인합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "knox-protected-device",
+      "map": "knox-8",
+      "system": "knox-manage-dashboard",
+      "products": "knox-manage-dashboard"
+    },
+    "composition": {
+      "subject": "기업용 모바일 보안",
+      "intro": "fleet",
+      "map": "fleet",
+      "equipment": "console",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "health",
+    "ids": [
+      "sg_g000183915"
+    ],
+    "name": "삼성헬스 솔루션",
+    "summary": "갤럭시 워치와 삼성 헬스의 활동 기록을 이용자 동의에 따라 파트너 앱의 건강 프로그램에 연결합니다.",
+    "features": [
+      "워치 측정과 활동 기록",
+      "동의한 데이터",
+      "파트너 프로그램"
+    ],
+    "categories": [
+      "갤럭시 워치"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "watch",
+        "name": "갤럭시 워치",
+        "model": "Galaxy Watch8",
+        "src": "img/prod/g09.json#215",
+        "sc": "갤럭시 워치",
+        "spec": "근무자 안전 알림 · 생체 신호 · Knox 관리"
+      },
+      {
+        "id": "sg_g000184207",
+        "name": "갤럭시 워치9 (블루투스, 40mm)",
+        "model": "SM-L340NZEAKOO",
+        "src": "img/prod/g03.json#14",
+        "sc": "갤럭시 워치",
+        "spec": "34 mm · 438 x 438 · Penta-Core · RAM 2"
+      },
+      {
+        "id": "sg_g000184203",
+        "name": "갤럭시 워치9 (블루투스, 44mm)",
+        "model": "SM-L350NZKAKOO",
+        "src": "img/prod/g03.json#17",
+        "sc": "갤럭시 워치",
+        "spec": "37.3 mm · 480 x 480 · Penta-Core · RAM 2"
+      },
+      {
+        "id": "sg_g000184202",
+        "name": "갤럭시 워치 울트라2 (LTE 자급제, 47mm)",
+        "model": "SM-L715NZKAKOO",
+        "src": "img/prod/g03.json#20",
+        "sc": "갤럭시 워치",
+        "spec": "38.5 mm · 498 x 498 · Penta-Core · RAM 2"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/mobile-solution/samsunghealth-mi101shss/MI-101SHSS/",
+    "catalogPages": {
+      "318": [
+        12
+      ],
+      "325": [
+        6
+      ]
+    },
+    "architecture": {
+      "left": "사용자 기록",
+      "inputs": [
+        [
+          "갤럭시 워치",
+          "활동과 센서 측정값을 워치에서 기록합니다."
+        ],
+        [
+          "삼성 헬스",
+          "공유할 건강 기록 항목을 사용자가 확인합니다."
+        ]
+      ],
+      "hub": "데이터 접근 동의",
+      "detail": "앱이 요청한 항목을 사용자가 선택합니다. Data SDK는 허용한 범위에서 기록을 제공합니다.",
+      "right": "파트너 서비스",
+      "outputs": [
+        [
+          "건강 프로그램",
+          "허용한 기록으로 프로그램 참여자의 활동을 확인합니다."
+        ],
+        [
+          "리워드 챌린지",
+          "참여자가 협업 프로그램의 활동 목표와 실적을 봅니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "사용자가 허용한 건강 기록만 파트너 앱으로 전달됩니다",
+      "transfers": [
+        "권한 요청",
+        "동의한 기록"
+      ]
+    },
+    "featureDetails": [
+      "지원되는 갤럭시 워치에서 체성분을 측정하고, 운동 기록을 삼성 헬스에서 확인합니다.",
+      "파트너 앱은 Samsung Health Data SDK를 통해 이용자가 허용한 항목을 읽습니다.",
+      "연동한 활동 기록으로 참여자가 챌린지 목표와 자신의 실적을 확인할 수 있습니다."
+    ],
+    "productLead": "워치에 기록한 활동을 이용자 동의에 따라 공유해 파트너 프로그램에서 진행 상황을 봅니다.",
+    "productRoles": {
+      "default": "참여자 활동 기록"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "watch",
+          "label": "활동을 기록하는 워치",
+          "stage": 0,
+          "use": "참여자가 손목에서 활동을 기록해 운동 이력을 확인합니다."
+        }
+      ],
+      "steps": [
+        [
+          "손목에서 활동 기록",
+          "지원되는 워치에서 운동을 기록하거나 체성분을 측정하고 삼성 헬스에서 이력을 봅니다."
+        ],
+        [
+          "공유할 항목 선택",
+          "이용자가 허용한 항목만 파트너 앱이 Samsung Health Data SDK를 통해 읽습니다."
+        ],
+        [
+          "목표와 기록 비교",
+          "파트너 프로그램이 연동한 활동 기록을 보여줘 참여자가 자신의 목표와 실적을 확인합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "health-watch-measure",
+      "map": "c3281-3",
+      "products": "health-watch-measure"
+    },
+    "composition": {
+      "subject": "동의 기반 건강 데이터 연동",
+      "intro": "gate",
+      "map": "gate",
+      "equipment": "measure"
+    },
+    "references": [
+      "https://www.samsung.com/sec/business/insights/case-study/golfzon_cloud/"
+    ]
+  },
+  {
+    "key": "class",
+    "ids": [
+      "s_class",
+      "sg_g000184264"
+    ],
+    "name": "갤럭시 클래스룸",
+    "summary": "교사는 학생 단말의 수업 화면을 한눈에 보고, 필요한 자료를 보내거나 같은 화면을 함께 봅니다.",
+    "features": [
+      "학급 화면 보기",
+      "화면 공유",
+      "수업 집중"
+    ],
+    "categories": [
+      "갤럭시 탭"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "sg_g000184284",
+        "name": "갤럭시 탭 S12+ (Wi-Fi)",
+        "model": "SM-X840NZAAKOO",
+        "src": "img/prod/g02.json#171",
+        "sc": "갤럭시 탭",
+        "spec": "320.4mm · 2800 x 1752 (WQXGA+) · Octa-Core · RAM 12 GB"
+      },
+      {
+        "id": "sg_g000184280",
+        "name": "갤럭시 탭 S12+ 5G",
+        "model": "SM-X846NZAAKOO",
+        "src": "img/prod/g02.json#174",
+        "sc": "갤럭시 탭",
+        "spec": "320.4mm · 2800 x 1752 (WQXGA+) · Octa-Core · RAM 12 GB"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/mobile-solution/Knox-Classroom",
+    "catalogPages": {},
+    "architecture": {
+      "left": "교사와 수업 준비",
+      "inputs": [
+        [
+          "교사용 기기",
+          "교사용 단말에서 수업 자료를 고르고 참여 기기를 확인합니다."
+        ],
+        [
+          "수업 그룹",
+          "같은 수업에 참여할 학생 단말을 하나의 그룹으로 묶습니다."
+        ]
+      ],
+      "hub": "Knox Classroom",
+      "detail": "교사와 학생 기기의 수업 환경 연결",
+      "right": "학생 단말",
+      "outputs": [
+        [
+          "수업 자료 열람",
+          "학생은 교사가 공유한 자료를 자신의 단말에서 열어 봅니다."
+        ],
+        [
+          "수업 집중 모드",
+          "수업 중에는 교사가 정한 화면 잠금·음소거 설정을 적용합니다."
+        ]
+      ],
+      "form": "broadcast",
+      "headline": "교사 화면에서 학생 단말에 수업 자료를 공유합니다",
+      "transfers": [
+        "수업 자료",
+        "교실 화면 공유"
+      ]
+    },
+    "featureDetails": [
+      "교사용 대시보드에서 수업에 참여한 기기와 학생 화면을 확인합니다.",
+      "교사가 설명하는 자료와 필기를 학생 단말에 공유해 같은 내용을 보며 수업합니다.",
+      "필요할 때 화면 잠금이나 음소거를 적용하고 다음 활동에서 다시 해제합니다."
+    ],
+    "productLead": "교사가 학급 화면을 보며 자료를 공유하고, 설명에 집중할 때는 학생 단말을 함께 제어합니다.",
+    "productRoles": {
+      "default": "수업 자료 공유·열람"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "tablet",
+          "label": "수업 자료를 공유할 태블릿",
+          "stage": 1,
+          "use": "학생이 교사가 보낸 자료를 열고 수업 화면을 공유합니다."
+        }
+      ],
+      "steps": [
+        [
+          "학급 화면 한눈에 보기",
+          "교사용 대시보드에서 수업에 참여한 단말과 학생 화면을 함께 확인합니다."
+        ],
+        [
+          "설명과 자료 공유",
+          "교사가 연 자료와 필기를 학생 단말로 보내 같은 화면을 보며 수업을 이어갑니다."
+        ],
+        [
+          "집중할 시간 관리",
+          "설명이 필요한 순간에는 화면 잠금이나 음소거를 적용하고 다음 활동에서 해제합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "classroom-monitor",
+      "map": "classroom-share",
+      "products": "classroom-share"
+    },
+    "composition": {
+      "subject": "교사·학생 화면 연결",
+      "intro": "fleet",
+      "map": "distribution",
+      "equipment": "publish"
+    }
+  },
+  {
+    "key": "bookee",
+    "ids": [
+      "s_bookee"
+    ],
+    "name": "갤럭시 북 엔터프라이즈 에디션",
+    "summary": "조직의 운영체제 이미지와 BIOS 설정을 출고 전에 적용해, 업무용 갤럭시 북을 같은 환경으로 배포합니다.",
+    "features": [
+      "기업 이미지 적용",
+      "보안 구성",
+      "배포 후 관리"
+    ],
+    "categories": [
+      "노트북"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000184216",
+        "name": "갤럭시 북6 EE (35.6cm) Core™ Ultra 5 / 512GB NVMe SSD, Copilot+ PC",
+        "model": "NT741BJG-KR515",
+        "src": "img/prod/g03.json#38",
+        "sc": "노트북",
+        "spec": "1920 x 1200 (WUXGA) · Intel® Core™ Ultra 5 processor 325 · RAM 16 GB · 512 GB"
+      },
+      {
+        "id": "sg_g000184217",
+        "name": "갤럭시 북6 EE (35.6cm) Core™ Ultra 7 / 512GB NVMe SSD, Copilot+ PC",
+        "model": "NT742BJG-KR735",
+        "src": "img/prod/g03.json#41",
+        "sc": "노트북",
+        "spec": "1920 x 1200 (WUXGA) · RAM 32 GB · 512 GB"
+      },
+      {
+        "id": "sg_g000184215",
+        "name": "갤럭시 북6 EE (40.6cm) Core™ Ultra 7 / 512GB NVMe SSD, Copilot+ PC",
+        "model": "NT761BJG-KR735",
+        "src": "img/prod/g03.json#44",
+        "sc": "노트북",
+        "spec": "1920 x 1200 (WUXGA) · Intel® Core™ Ultra 7 processor 355 · RAM 32 GB · 512 GB"
+      },
+      {
+        "id": "ec_362_001",
+        "name": "갤럭시 북6 엔터프라이즈 에디션",
+        "model": "NT761BJG-KR715",
+        "src": "img/prod/g08.json#215",
+        "sc": "노트북",
+        "spec": "운영체제 Windows 11 Pro · 메모리 16 GB LPDDR5X On Board"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/mobile/galaxy-book-configuration-services/",
+    "catalogPages": {
+      "362": [
+        2,
+        3,
+        4
+      ]
+    },
+    "devicePattern": "엔터프라이즈 에디션|Enterprise Edition|북6 EE",
+    "architecture": {
+      "left": "기업 요청",
+      "inputs": [
+        [
+          "기업 OS 이미지",
+          "사내 업무에 필요한 OS 이미지를 지정합니다."
+        ],
+        [
+          "BIOS·자산 태그",
+          "적용할 BIOS 설정과 기업 자산 식별값을 정합니다."
+        ]
+      ],
+      "hub": "출고 전 맞춤 설정",
+      "detail": "기업별로 요청한 설정을 업무용 PC에 적용",
+      "right": "도입 절차",
+      "outputs": [
+        [
+          "갤럭시 북 EE",
+          "출고 전에 지정한 설정을 적용한 PC를 받습니다."
+        ],
+        [
+          "IT 담당자",
+          "자산 정보를 대조한 뒤 임직원에게 단말을 배포합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "기업의 표준 설정을 출고 전에 업무용 PC에 담습니다",
+      "transfers": [
+        "사양·이미지 지정",
+        "설정된 PC 인수"
+      ]
+    },
+    "featureDetails": [
+      "조직에서 쓰는 운영체제 이미지와 설정을 지정해 반복 설치 작업을 줄입니다.",
+      "지원 모델의 하드웨어 보안 기능과 기업의 단말 보안 정책을 함께 검토합니다.",
+      "Intel vPro 지원 구성에서는 IT 담당자가 배포한 PC의 상태를 원격으로 관리할 수 있습니다."
+    ],
+    "productLead": "부서 표준 이미지와 BIOS 설정을 출고 전에 적용해 직원이 지급받은 PC를 바로 준비할 수 있습니다.",
+    "productRoles": {
+      "default": "기업 표준 업무 환경 배포"
+    },
+    "productMessages": {
+      "sg_g000184216": "16GB 메모리로 기본 업무 앱을 실행합니다.",
+      "sg_g000184217": "32GB 메모리로 여러 앱을 함께 씁니다.",
+      "sg_g000184215": "40.6cm 화면에 업무 문서를 나란히 엽니다.",
+      "ec_362_001": "Windows 11 Pro로 업무 환경을 구성합니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "pc",
+          "label": "기업 이미지를 배포할 업무용 PC",
+          "stage": 1,
+          "use": "기업 표준 이미지를 적용해 직무별 PC를 준비합니다."
+        }
+      ],
+      "steps": [
+        [
+          "직무별 업무 환경",
+          "부서에서 사용할 운영체제와 공통 앱을 표준 이미지로 정해 반복 설치 작업을 줄입니다."
+        ],
+        [
+          "출고 전 설정 적용",
+          "대상 PC에 지정한 이미지와 BIOS 설정을 적용해 직원에게 같은 기준의 환경을 제공합니다."
+        ],
+        [
+          "배포 이후 원격 관리",
+          "Intel vPro 지원 구성에서는 IT 담당자가 지급한 PC의 상태를 원격으로 확인할 수 있습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "book-ee-hardware",
+      "map": "galaxy-book-work",
+      "products": "galaxy-book-config"
+    },
+    "composition": {
+      "subject": "기업용 PC 사전 구성",
+      "intro": "process",
+      "map": "pipeline",
+      "equipment": "ledger"
+    },
+    "references": [
+      "https://samsung.aiibook.net/b2b/catImage/362/002.jpg",
+      "https://www.samsung.com/sec/business/notebook/galaxy-book6-nt761bjg-kr735/NT761BJG-KR735/"
+    ]
+  },
+  {
+    "key": "dex",
+    "ids": [
+      "dex"
+    ],
+    "name": "Samsung DeX",
+    "summary": "갤럭시를 외부 화면에 연결하면 휴대전화의 문서와 앱을 키보드·마우스로 이어서 사용할 수 있습니다.",
+    "features": [
+      "모바일에서 데스크톱으로",
+      "외부 화면 연결",
+      "여러 창에서 작업"
+    ],
+    "categories": [
+      "모니터",
+      "갤럭시 탭"
+    ],
+    "products": [
+      "tabs11",
+      "smartmonitor"
+    ],
+    "samples": [
+      {
+        "id": "smartmonitor",
+        "name": "스마트 모니터 M8",
+        "model": "S32DM80",
+        "src": "/assets/spatial-originals/smartmonitor-m8-front.png",
+        "sc": "모니터",
+        "spec": "32\" · 4K · 스마트 TV 기능 · 웹캠"
+      },
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "sg_g000183527",
+        "name": "뷰피니티 S6 S60UD QHD USB-C (LS32D604U)",
+        "model": "LS32D604UAKXKR",
+        "src": "img/prod/g01.json#10",
+        "sc": "모니터",
+        "spec": "32형 · QHD (2,560 x 1,440) · 350 cd/㎡"
+      }
+    ],
+    "source": "https://www.samsung.com/us/business/solutions/samsung-dex/",
+    "catalogPages": {
+      "300": [
+        12
+      ],
+      "303": [
+        17,
+        21
+      ],
+      "316": [
+        10
+      ],
+      "328": [
+        6
+      ],
+      "364": [
+        86
+      ]
+    },
+    "architecture": {
+      "left": "모바일 작업",
+      "inputs": [
+        [
+          "지원 갤럭시",
+          "지원 단말에서 문서나 업무 앱을 엽니다."
+        ],
+        [
+          "자료 선택",
+          "회의에서 함께 볼 자료를 선택합니다."
+        ]
+      ],
+      "hub": "DeX 연결",
+      "detail": "모바일 앱을 데스크톱 작업 환경에 배치",
+      "right": "외부 디스플레이",
+      "outputs": [
+        [
+          "모니터·TV",
+          "외부 디스플레이에서 열린 앱과 자료를 확인합니다."
+        ],
+        [
+          "입력 장치",
+          "키보드와 마우스로 창을 전환하고 내용을 입력합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "갤럭시에서 실행한 앱을 외부 화면으로 확장합니다",
+      "transfers": [
+        "지원 기기 연결",
+        "데스크톱 화면"
+      ]
+    },
+    "featureDetails": [
+      "이동 중 사용하던 지원 앱을 DeX 환경에서 큰 화면으로 이어서 엽니다.",
+      "지원 기기와 디스플레이의 유선 또는 무선 연결 방식을 확인합니다.",
+      "큰 화면에 문서와 업무 앱을 나란히 열고 키보드와 마우스로 편집합니다."
+    ],
+    "productLead": "이동 중 열었던 문서를 외부 화면에서 이어 보고, 키보드와 마우스로 여러 앱을 함께 씁니다.",
+    "productRoles": {
+      "모니터": "데스크톱 작업 화면 표시",
+      "smartmonitor": "데스크톱 작업 화면 표시",
+      "default": "업무 앱 실행·화면 출력"
+    },
+    "productMessages": {
+      "모니터": "{화면}에서 모바일 문서를 검토합니다.",
+      "갤럭시 탭": "태블릿의 앱을 데스크톱 창으로 엽니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mount",
+          "support": true,
+          "label": "화면 설치·거치",
+          "stage": 0,
+          "pattern": "^(?:마운트\\s*/|(?:[0-9]{4}\\s*)?무빙스탠드)",
+          "message": "화면을 설치할 위치에 맞춰 거치 구성을 정합니다."
+        },
+        {
+          "id": "mobile",
+          "label": "업무 앱을 실행할 갤럭시",
+          "stage": 0,
+          "categories": [
+            "갤럭시 탭",
+            "스마트폰"
+          ],
+          "use": "갤럭시에서 업무 앱을 실행하고 DeX로 연결합니다."
+        },
+        {
+          "id": "screen",
+          "label": "DeX를 표시할 외부 화면",
+          "stage": 1,
+          "use": "외부 화면에 DeX 데스크톱과 앱 창을 표시합니다."
+        }
+      ],
+      "steps": [
+        [
+          "모바일 문서 이어 열기",
+          "갤럭시에서 열었던 문서와 지원 앱을 DeX 환경으로 이어서 엽니다."
+        ],
+        [
+          "외부 화면으로 확장",
+          "지원 기기와 모니터를 유선 또는 무선으로 연결하면 외부 화면에 데스크톱이 표시됩니다."
+        ],
+        [
+          "여러 창에서 편집",
+          "문서와 참고 자료를 나란히 열고 키보드와 마우스로 확인과 편집을 이어갑니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "dex-desk",
+      "map": "dex-desktop",
+      "products": "dex-desk"
+    },
+    "composition": {
+      "subject": "갤럭시 데스크톱 작업환경",
+      "intro": "workbench",
+      "map": "bridge",
+      "equipment": "desk"
+    },
+    "references": [
+      "https://www.samsung.com/us/business/solutions/samsung-dex/"
+    ]
+  },
+  {
+    "key": "counthru",
+    "ids": [
+      "sg_g000183012"
+    ],
+    "name": "CounThru 통합출력관리",
+    "summary": "관리 화면 한 곳에서 여러 프린터의 상태와 토너 잔량을 보고, 장비별 이용·장애 기록을 조회합니다.",
+    "features": [
+      "장비 현황",
+      "소모품과 장애",
+      "운영 보고서"
+    ],
+    "categories": [
+      "디지털복합기",
+      "일반 프린터/복합기"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000181555",
+        "name": "A3 컬러 디지털 복합기 MX6 시리즈 25 ppm SL-G256X",
+        "model": "SL-G256X",
+        "src": "img/prod/g04.json#151",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 25매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181544",
+        "name": "A3 흑백 디지털 복합기 MX6 시리즈 30 ppm SL-G306K",
+        "model": "SL-G306K",
+        "src": "img/prod/g04.json#154",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 30매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181539",
+        "name": "A3 컬러 디지털 복합기 MX9 시리즈 40 ppm SL-G409X",
+        "model": "SL-G409X",
+        "src": "img/prod/g04.json#157",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi · RAM HDD 백업 · 분당 최대 40매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000183918",
+        "name": "흑백 레이저 프린터 50ppm",
+        "model": "SL-M5010ND",
+        "sc": "일반 프린터/복합기",
+        "spec": "최대 1,200 x 1,200 dpi 인쇄 해상도 · 분당 최대 50 매 (A4 기준)",
+        "src": "img/prod/g04.json#184"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/printing-solution/printing-solution-etc30-mps/ETC30-MPS/",
+    "catalogPages": {},
+    "diagram": {
+      "src": "img/media/g0.json#346",
+      "alt": "통합출력관리 시스템 구성도",
+      "source": "https://www.samsung.com/sec/business/printing-solution/printing-solution-etc30-mps/ETC30-MPS/",
+      "headline": "가동률과 장애 유형을 보고서로 확인해 다음 점검 대상을 정합니다",
+      "callouts": [
+        [
+          "가동률 보고서",
+          "기간을 지정하고 장비별 가동률을 조회합니다."
+        ],
+        [
+          "장애 유형별 집계",
+          "오류 종류와 발생 건수를 살펴 어떤 장비에 문제가 반복되는지 확인합니다."
+        ],
+        [
+          "점검 대상 선정",
+          "장비별 사용량과 장애 이력을 함께 검토해 소모품 보충과 점검 순서를 정합니다."
+        ]
+      ],
+      "detailSrc": "/assets/solution-sets/counthru-diagram-detail.webp",
+      "title": "장비 가동률과 장애 보고서"
+    },
+    "architecture": {
+      "left": "출력 자원",
+      "inputs": [
+        [
+          "네트워크 프린터",
+          "장비별 가동 상태와 출력량을 관리 서버에 전달합니다."
+        ],
+        [
+          "복합기",
+          "복합기의 장애 신호와 소모품 잔량을 전달합니다."
+        ]
+      ],
+      "hub": "CounThru 서버",
+      "detail": "장비 정보를 수집해 관리 화면과 보고서에 반영",
+      "right": "관리 업무",
+      "outputs": [
+        [
+          "장애·소모품 대응",
+          "담당자가 점검·토너 보충이 필요한 장비를 찾습니다."
+        ],
+        [
+          "이용 보고",
+          "장비별 출력량과 가동 현황을 보고서에서 비교합니다."
+        ]
+      ],
+      "form": "exchange",
+      "headline": "출력 장비의 상태를 모아 점검 대상을 찾습니다",
+      "transfers": [
+        "상태·장애·토너",
+        "관리 설정·배포"
+      ]
+    },
+    "featureDetails": [
+      "네트워크에 등록된 프린터와 복합기를 목록에서 찾아 장비 상태를 조회합니다.",
+      "토너 잔량과 장애 정보를 확인해 필요한 소모품과 방문 점검을 준비합니다.",
+      "가동률과 장애 유형을 기간별로 살펴 장비별 운영 내역을 비교합니다."
+    ],
+    "productLead": "프린터별 토너와 장애 상태를 한곳에서 비교해 방문 점검에 필요한 소모품을 준비합니다.",
+    "productRoles": {
+      "default": "출력 장비 상태·토너 조회"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mfp",
+          "label": "통합 관제 복합기",
+          "stage": 0,
+          "categories": [
+            "디지털복합기"
+          ],
+          "pattern": "복합기",
+          "use": "복합기의 토너 잔량과 장애 이력을 관리 화면에서 봅니다."
+        },
+        {
+          "id": "print",
+          "label": "통합 관제 프린터",
+          "stage": 0,
+          "use": "네트워크 프린터의 상태와 출력량을 조회합니다."
+        }
+      ],
+      "steps": [
+        [
+          "설치 지점별 장비 현황",
+          "네트워크에 등록한 프린터와 복합기를 지점별로 찾아 현재 장비 상태를 조회합니다."
+        ],
+        [
+          "토너와 장애 함께 확인",
+          "토너 잔량과 오류 상태를 함께 확인해 방문 전에 필요한 소모품과 점검 대상을 정합니다."
+        ],
+        [
+          "기간별 운영 보고서",
+          "장비별 이용량과 장애 유형을 기간별로 비교해 반복해서 점검하는 장비를 찾습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "counthru-live-status",
+      "map": "c2039-0",
+      "system": "counthru-reports",
+      "products": "counthru-live-status"
+    },
+    "composition": {
+      "subject": "네트워크 출력 장비 관제",
+      "intro": "screens",
+      "map": "records",
+      "equipment": "ledger",
+      "system": "ledger"
+    }
+  },
+  {
+    "key": "secuthru",
+    "ids": [
+      "sg_g000183013"
+    ],
+    "name": "SecuThru 출력 보안",
+    "summary": "PC에서 보낸 인쇄 작업은 사용자 인증을 거쳐 복합기에서 출력되고, 관리자는 출력 기록을 조회합니다.",
+    "features": [
+      "사용자 인증",
+      "문서 식별",
+      "출력 기록"
+    ],
+    "categories": [
+      "디지털복합기"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000181555",
+        "name": "A3 컬러 디지털 복합기 MX6 시리즈 25 ppm SL-G256X",
+        "model": "SL-G256X",
+        "src": "img/prod/g04.json#151",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 25매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181544",
+        "name": "A3 흑백 디지털 복합기 MX6 시리즈 30 ppm SL-G306K",
+        "model": "SL-G306K",
+        "src": "img/prod/g04.json#154",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 30매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181539",
+        "name": "A3 컬러 디지털 복합기 MX9 시리즈 40 ppm SL-G409X",
+        "model": "SL-G409X",
+        "src": "img/prod/g04.json#157",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi · RAM HDD 백업 · 분당 최대 40매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181549",
+        "name": "A3 흑백 디지털 복합기 MX9 시리즈 50 ppm SL-G509K",
+        "model": "SL-G509K",
+        "src": "img/prod/g04.json#160",
+        "sc": "디지털복합기",
+        "spec": "600 x 600 dpi · RAM HDD 백업 · 분당 최대 50매 (A4 기준)"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/printing-solution/printing-solution-etc30-pss/ETC30-PSS/",
+    "catalogPages": {},
+    "diagram": {
+      "src": "img/media/g0.json#345",
+      "alt": "사원증 인증 출력 흐름 구성도",
+      "source": "https://www.samsung.com/sec/business/printing-solution/printing-solution-etc30-pss/ETC30-PSS/",
+      "headline": "등록 여부에 따라 달라지는 인쇄 경로",
+      "callouts": [
+        [
+          "인쇄 요청",
+          "사용자가 PC에서 인쇄를 요청하면 인증 서버가 등록 정보를 확인합니다."
+        ],
+        [
+          "인증 통과",
+          "인증이 완료되면 지정한 복합기에서 설정된 방식으로 문서를 출력합니다."
+        ],
+        [
+          "인증 실패",
+          "서버에서 사용자를 인증할 수 없으면 해당 작업의 출력을 보류합니다."
+        ]
+      ],
+      "detailSrc": "/assets/solution-sets/secuthru-diagram-detail.webp",
+      "title": "사용자 인증과 인쇄 경로"
+    },
+    "architecture": {
+      "left": "출력 요청",
+      "inputs": [
+        [
+          "사용자 PC",
+          "사용자가 PC에서 문서 인쇄를 요청합니다."
+        ],
+        [
+          "사용자 인증",
+          "서버가 요청한 사용자의 등록·인증 정보를 확인합니다."
+        ]
+      ],
+      "hub": "SecuThru",
+      "detail": "인증 정책에 따라 출력 작업 관리",
+      "right": "출력·기록",
+      "outputs": [
+        [
+          "인증 복합기",
+          "사용자 확인을 마치면 지정한 장비에서 인쇄합니다."
+        ],
+        [
+          "관리자",
+          "장비와 사용자별 출력 이력을 확인합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "등록 사용자의 문서가 인증을 거쳐 출력됩니다",
+      "transfers": [
+        "인쇄 요청",
+        "인증된 작업"
+      ]
+    },
+    "featureDetails": [
+      "사원증이나 계정 등 설정한 방식으로 사용자를 확인한 뒤 작업을 처리합니다.",
+      "정책에 따라 출력물에 워터마크나 사용자 정보를 표시해 문서를 구분합니다.",
+      "관리자가 사용자와 장비별 인쇄 이력을 조회해 문서 출력을 추적합니다."
+    ],
+    "productLead": "PC에서 보낸 문서는 복합기 앞에서 본인을 확인한 뒤 출력되며, 작업 이력을 조회할 수 있습니다.",
+    "productRoles": {
+      "default": "사용자 인증 후 문서 출력"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "release",
+          "label": "본인 인증 후 출력할 복합기",
+          "stage": 1,
+          "use": "복합기에서 본인이 인증한 작업을 골라 출력합니다."
+        }
+      ],
+      "steps": [
+        [
+          "인쇄 작업 보관",
+          "사용자가 PC에서 보낸 문서를 출력 대기 상태로 두어 수령 전에 종이가 쌓이지 않게 합니다."
+        ],
+        [
+          "복합기 앞 본인 인증",
+          "사용자는 복합기에서 설정된 사원증이나 계정으로 인증하고 자신의 대기 작업을 선택합니다."
+        ],
+        [
+          "문서 수령과 추적",
+          "인증한 문서를 현장에서 수령하고, 관리자는 사용자와 장비별 출력 내역을 조회합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "c2039-3",
+      "map": "c2039-2",
+      "system": "secuthru-authentication",
+      "products": "secuthru-authentication"
+    },
+    "composition": {
+      "subject": "사용자 인증 출력",
+      "intro": "gate",
+      "map": "gate",
+      "equipment": "process",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "pos",
+    "ids": [
+      "partnerapp"
+    ],
+    "name": "파트너 주문·결제",
+    "summary": "테이블에서 고른 메뉴가 주문 앱으로 접수되고, 카운터에서는 주문 금액을 확인해 결제를 진행합니다.",
+    "features": [
+      "테이블 오더",
+      "주문 접수",
+      "결제 연동"
+    ],
+    "categories": [
+      "갤럭시 탭"
+    ],
+    "products": [
+      "kiosk",
+      "qm43c"
+    ],
+    "samples": [
+      {
+        "id": "qm43c",
+        "name": "스마트 사이니지 QM43C",
+        "model": "QM43C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "43\" · 500nit · 4K UHD"
+      },
+      {
+        "id": "kiosk",
+        "name": "삼성 키오스크 KM24C",
+        "model": "KM24C",
+        "src": "img/km24c-front.png",
+        "sc": "키오스크",
+        "spec": "24\" · 세로형 터치 · 결제 주변기기 연동"
+      },
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/restaurant-business/",
+    "catalogPages": {
+      "229": [
+        30
+      ],
+      "297": [
+        465
+      ],
+      "303": [
+        20
+      ],
+      "308": [
+        14
+      ]
+    },
+    "architecture": {
+      "left": "주문 접점",
+      "inputs": [
+        [
+          "테이블 단말",
+          "고객이 테이블에서 메뉴와 수량을 선택합니다."
+        ],
+        [
+          "카운터 단말",
+          "직원이 주문 내역을 받아 확인합니다."
+        ]
+      ],
+      "hub": "파트너 주문·결제 앱",
+      "detail": "가맹점에서 사용하는 주문 서비스와 기기 연결",
+      "right": "매장 업무",
+      "outputs": [
+        [
+          "매장 POS",
+          "접수된 주문과 금액을 매장 POS에서 확인합니다."
+        ],
+        [
+          "결제 단말",
+          "매장에서 지원하는 방식으로 주문 금액을 결제합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "테이블의 주문이 매장 접수와 결제로 이어집니다",
+      "transfers": [
+        "메뉴·수량 전달",
+        "주문 금액 확인"
+      ]
+    },
+    "featureDetails": [
+      "손님이 테이블의 태블릿에서 메뉴와 수량을 골라 주문을 보냅니다.",
+      "직원은 카운터 단말에서 들어온 주문을 확인하고 매장 업무를 이어갑니다.",
+      "매장에서 사용하는 파트너 앱과 결제 장비의 지원 방식에 맞춰 결제를 처리합니다."
+    ],
+    "productLead": "테이블과 키오스크에서 들어온 주문을 카운터에서 확인하고, 결제까지 이어갑니다.",
+    "productRoles": {
+      "키오스크": "매장 주문 입력",
+      "스마트 LCD 사이니지": "메뉴·가격 표시",
+      "default": "테이블 주문 접수"
+    },
+    "productMessages": {
+      "갤럭시 탭": "테이블에서 고객의 주문을 받습니다.",
+      "키오스크": "고객이 직접 메뉴를 고르고 주문합니다.",
+      "스마트 LCD 사이니지": "{화면}에 메뉴와 가격을 띄웁니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "sign",
+          "label": "메뉴를 표시할 화면",
+          "stage": 0,
+          "categories": [
+            "스마트 LCD 사이니지"
+          ],
+          "use": "선택한 화면에 메뉴와 금액을 표시합니다."
+        },
+        {
+          "id": "kiosk",
+          "label": "셀프 주문 단말",
+          "stage": 1,
+          "categories": [
+            "키오스크"
+          ],
+          "use": "고객이 메뉴와 수량을 직접 선택합니다."
+        },
+        {
+          "id": "tablet",
+          "label": "주문을 접수할 태블릿",
+          "stage": 1,
+          "use": "태블릿에서 주문을 입력해 카운터에 전달합니다."
+        }
+      ],
+      "steps": [
+        [
+          "주문 전 메뉴 안내",
+          "고객이 주문 위치에서 메뉴와 가격을 확인하고 주문할 항목을 고릅니다."
+        ],
+        [
+          "고객이 직접 주문 입력",
+          "테이블 태블릿이나 키오스크에서 메뉴와 수량을 정해 매장의 주문 앱으로 보냅니다."
+        ],
+        [
+          "카운터 주문 처리",
+          "직원이 접수된 주문을 확인하고 매장의 파트너 앱 및 결제 장비에 맞춰 결제를 진행합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "pos-payment",
+      "map": "restaurant-table-order",
+      "products": "pos-order-panel"
+    },
+    "composition": {
+      "subject": "테이블 주문과 카운터 결제",
+      "intro": "handset",
+      "map": "checkout",
+      "equipment": "process"
+    }
+  },
+  {
+    "key": "hospital",
+    "ids": [
+      "s_hospital"
+    ],
+    "name": "병원 안내·업무 솔루션",
+    "summary": "대기실 화면은 진료 순서를 안내하고, 진료실 태블릿은 의료진의 설명과 환자의 전자 동의를 돕습니다.",
+    "features": [
+      "전자 동의서",
+      "진료 대기",
+      "원내 안내"
+    ],
+    "categories": [
+      "스마트 LCD 사이니지",
+      "갤럭시 탭"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "qm55c",
+        "name": "스마트 사이니지 QM55C",
+        "model": "QM55C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "55\" · 500nit · 4K UHD · 24/7 운영"
+      },
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "qm43c",
+        "name": "스마트 사이니지 QM43C",
+        "model": "QM43C",
+        "src": "img/prod/g07.json#156",
+        "sc": "스마트 LCD 사이니지",
+        "spec": "43\" · 500nit · 4K UHD"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/hospital/",
+    "catalogPages": {},
+    "architecture": {
+      "left": "환자 안내",
+      "inputs": [
+        [
+          "원무·접수 정보",
+          "예약·대기 정보를 안내 화면에 반영합니다."
+        ],
+        [
+          "의료진 설명",
+          "진료 설명에 쓸 자료와 전자 동의서를 준비합니다."
+        ]
+      ],
+      "hub": "병원 안내·모바일 업무",
+      "detail": "공용 화면은 안내에, 개인 단말은 설명과 동의에 사용합니다.",
+      "right": "진료실 업무",
+      "outputs": [
+        [
+          "대기실 사이니지",
+          "환자가 진료 순서와 목적지를 확인합니다."
+        ],
+        [
+          "진료실 태블릿",
+          "환자가 설명을 듣고 전자 동의서에 서명합니다."
+        ]
+      ],
+      "form": "parallel",
+      "headline": "대기 안내와 전자 동의는 서로 다른 접점에서 이뤄집니다",
+      "transfers": [
+        "예약·대기 정보",
+        "설명·서명"
+      ],
+      "extra": [
+        "이동 안내",
+        "층별 위치 정보",
+        "진료실과 검사실의 위치",
+        "안내 표시",
+        "이동 경로",
+        "환자가 다음 방문 장소와 층을 확인합니다."
+      ]
+    },
+    "featureDetails": [
+      "의료진이 태블릿으로 내용을 설명하고 환자는 같은 화면에서 동의서에 서명합니다.",
+      "대기실 화면에 접수 정보와 순서를 표시해 환자가 자신의 차례를 확인합니다.",
+      "공용 화면에서 방문할 진료과와 이동 경로를 안내합니다."
+    ],
+    "productLead": "진료 순서는 대기실 화면에, 설명 자료와 동의서는 진료실 태블릿에 맞춰 제공합니다.",
+    "productRoles": {
+      "갤럭시 탭": "개별 설명·전자 동의",
+      "default": "대기 순서·위치 안내"
+    },
+    "productMessages": {
+      "스마트 LCD 사이니지": "{화면}에 대기 순서와 위치를 띄웁니다.",
+      "tabs11": "S펜으로 동의서에 직접 서명합니다.",
+      "tabactive5": "이동하며 진료 자료를 확인합니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "mount",
+          "support": true,
+          "label": "화면 설치·거치",
+          "stage": 0,
+          "pattern": "^(?:마운트\\s*/|(?:[0-9]{4}\\s*)?무빙스탠드)",
+          "message": "화면을 설치할 위치에 맞춰 거치 구성을 정합니다."
+        },
+        {
+          "id": "sign",
+          "label": "대기 안내 화면",
+          "stage": 0,
+          "categories": [
+            "스마트 LCD 사이니지"
+          ],
+          "use": "대기실에서 진료 순서와 이동 경로를 안내합니다."
+        },
+        {
+          "id": "tablet",
+          "label": "설명·서명용 태블릿",
+          "stage": 1,
+          "use": "환자와 문서를 읽고 화면에서 동의서에 서명합니다."
+        }
+      ],
+      "steps": [
+        [
+          "대기실 호출 안내",
+          "공용 화면에 진료 순서와 위치를 표시해 환자가 자신의 차례와 이동할 곳을 확인합니다."
+        ],
+        [
+          "의료진과 자료 열람",
+          "의료진과 환자가 태블릿에서 같은 자료를 보며 진료 내용과 동의 항목을 확인합니다."
+        ],
+        [
+          "설명 직후 전자 서명",
+          "환자가 내용을 확인한 동의서에 같은 단말에서 서명해 설명과 동의 절차를 이어갑니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "c76-0",
+      "map": "c16-5",
+      "products": "c76-0"
+    },
+    "composition": {
+      "subject": "진료 안내와 전자 동의",
+      "intro": "gate",
+      "map": "clinical",
+      "equipment": "process"
+    }
+  },
+  {
+    "key": "field",
+    "ids": [
+      "s_field"
+    ],
+    "name": "현장 업무 솔루션",
+    "summary": "작업자는 현장용 단말에서 물품을 식별하고 점검 결과를 남기며, 필요한 순간에 담당자를 호출합니다.",
+    "features": [
+      "물품 식별",
+      "작업 연락",
+      "현장 점검"
+    ],
+    "categories": [
+      "갤럭시 탭",
+      "스마트폰"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "xcover7",
+        "name": "갤럭시 엑스커버7 프로",
+        "model": "SM-G766",
+        "src": "img/prod/g07.json#165",
+        "sc": "스마트폰",
+        "spec": "러기드 · PTT 버튼 · 바코드 스캔(Knox Capture)"
+      },
+      {
+        "id": "ec_300_002",
+        "name": "갤럭시 엑스커버7 프로 Enterprise Edition",
+        "model": "스마트폰",
+        "src": "img/prod/g08.json#204",
+        "sc": "스마트폰",
+        "spec": ""
+      },
+      {
+        "id": "sg_g000183751",
+        "name": "갤럭시 탭 액티브5 프로 5G",
+        "model": "SM-X356NZGAKOO",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "255.4 mm · 1920 x 1200 (WUXGA) · Octa-Core · RAM 6GB"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/manufacture/",
+    "catalogPages": {
+      "300": [
+        12
+      ],
+      "303": [
+        20
+      ]
+    },
+    "devicePattern": "액티브|엑스커버|Active|XCover",
+    "architecture": {
+      "left": "물류 작업",
+      "inputs": [
+        [
+          "상품·자재 바코드",
+          "단말 카메라나 리더로 입출고할 물품의 코드를 읽습니다."
+        ],
+        [
+          "현장 작업자",
+          "작업자가 현장 점검 결과를 남기거나 담당자를 호출합니다."
+        ]
+      ],
+      "hub": "현장용 모바일 단말",
+      "detail": "스캔 장비·앱을 현장 업무에 맞게 구성",
+      "right": "현장 연락",
+      "outputs": [
+        [
+          "업무 앱",
+          "물품 식별값을 해당 작업 건에 입력합니다."
+        ],
+        [
+          "현장 담당자",
+          "업무 연락을 받고 필요한 조치를 공유합니다."
+        ]
+      ],
+      "form": "parallel",
+      "headline": "물품 식별과 현장 연락의 경로를 나눠 구성합니다",
+      "transfers": [
+        "식별값 입력",
+        "호출·점검 결과"
+      ],
+      "extra": [
+        "현장 점검",
+        "작업 점검표",
+        "설비별 확인 항목을 조회",
+        "결과 기록",
+        "점검 이력",
+        "작업자가 남긴 점검 결과를 다음 교대조가 확인합니다."
+      ]
+    },
+    "featureDetails": [
+      "단말 카메라나 별도 리더로 자재 라벨을 읽어 작업 앱에 입력합니다.",
+      "지원 통신 앱을 이용해 현장에서 담당자를 호출하고 상황을 전달합니다.",
+      "점검 항목을 단말에서 보고 확인한 결과를 작업 기록에 바로 남깁니다."
+    ],
+    "productLead": "작업자가 자재를 식별하고 설비 앞에서 점검 결과를 입력해 현장 기록을 바로 공유합니다.",
+    "productRoles": {
+      "default": "현장 스캔·점검 업무"
+    },
+    "productMessages": {
+      "갤럭시 탭": "설비 앞에서 점검표를 열고 기록합니다.",
+      "스마트폰": "현장을 이동하며 자재 코드를 읽습니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "hand",
+          "label": "이동 중 기록할 휴대 단말",
+          "stage": 0,
+          "categories": [
+            "스마트폰"
+          ],
+          "use": "현장을 이동하며 자재·작업 대상 코드를 읽습니다."
+        },
+        {
+          "id": "work",
+          "label": "점검표를 다룰 현장 태블릿",
+          "stage": 1,
+          "use": "설비 앞에서 점검 내용을 기록해 공유합니다."
+        }
+      ],
+      "steps": [
+        [
+          "작업 대상 식별",
+          "단말 카메라나 별도 리더로 자재 라벨을 읽어 작업 앱에서 대상 품목을 확인합니다."
+        ],
+        [
+          "설비 앞에서 점검",
+          "현장 단말로 점검표를 열어 확인한 항목과 작업 결과를 그 자리에서 기록합니다."
+        ],
+        [
+          "상황과 이력 전달",
+          "작업 기록과 사진을 담당자에게 보내고 필요한 경우 지원 통신 앱으로 현장 상황을 알립니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "rugged-inspection",
+      "map": "field-scan",
+      "products": "c2463-6"
+    },
+    "composition": {
+      "subject": "현장 단말로 작업 기록",
+      "intro": "dispatch",
+      "map": "workstations",
+      "equipment": "signal"
+    }
+  },
+  {
+    "key": "meeting",
+    "ids": [
+      "s_meeting"
+    ],
+    "name": "핸들리 회의실 예약",
+    "summary": "회의실 입구의 갤럭시 탭에서 빈 시간을 확인하고, 그 자리에서 예약과 체크인을 진행합니다.",
+    "features": [
+      "예약 현황",
+      "즉석 예약",
+      "체크인"
+    ],
+    "categories": [
+      "갤럭시 탭"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "tabs11",
+        "name": "갤럭시 탭 S11 울트라",
+        "model": "SM-X930",
+        "src": "img/prod/g07.json#168",
+        "sc": "갤럭시 탭",
+        "spec": "14.6\" · S펜 · DeX · Knox 보안"
+      },
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "sg_g000184284",
+        "name": "갤럭시 탭 S12+ (Wi-Fi)",
+        "model": "SM-X840NZAAKOO",
+        "src": "img/prod/g02.json#171",
+        "sc": "갤럭시 탭",
+        "spec": "320.4mm · 2800 x 1752 (WQXGA+) · Octa-Core · RAM 12 GB"
+      },
+      {
+        "id": "sg_g000184280",
+        "name": "갤럭시 탭 S12+ 5G",
+        "model": "SM-X846NZAAKOO",
+        "src": "img/prod/g02.json#174",
+        "sc": "갤럭시 탭",
+        "spec": "320.4mm · 2800 x 1752 (WQXGA+) · Octa-Core · RAM 12 GB"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/insights/case-study/appnote_handly/",
+    "catalogPages": {
+      "197": [
+        8
+      ]
+    },
+    "architecture": {
+      "left": "회의실 입구",
+      "inputs": [
+        [
+          "현재 상태 확인",
+          "회의실 앞 단말에서 지금 쓸 수 있는 시간을 봅니다."
+        ],
+        [
+          "즉석 예약",
+          "사용할 시간대를 선택해 현장에서 예약합니다."
+        ]
+      ],
+      "hub": "핸들리 예약 서비스",
+      "detail": "회의실별 일정과 이용 상태 관리",
+      "right": "공간 이용",
+      "outputs": [
+        [
+          "현장 체크인",
+          "예약한 회의실에서 체크인해 입실을 표시합니다."
+        ],
+        [
+          "운영자 조회",
+          "예약 내역과 실제 이용 현황을 대조합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "회의실 앞에서 빈 시간을 예약하고 입실을 확인합니다",
+      "transfers": [
+        "시간대 선택",
+        "예약 상태 반영"
+      ]
+    },
+    "featureDetails": [
+      "입구 단말에서 현재 사용 여부와 다음 예약 시간을 확인합니다.",
+      "비어 있는 시간대를 선택해 단말에서 바로 회의실을 예약합니다.",
+      "이용자가 입실을 확인하면 운영자는 예약 내역과 실제 이용 현황을 대조할 수 있습니다."
+    ],
+    "productLead": "회의실 입구에서 빈 시간을 찾아 바로 예약하고 체크인해, 예약과 실제 이용을 함께 확인합니다.",
+    "productRoles": {
+      "default": "회의실 상태 표시·체크인"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "door",
+          "label": "출입구의 예약·체크인 단말",
+          "stage": 1,
+          "use": "입구에서 회의실 예약을 확인하고 체크인합니다."
+        }
+      ],
+      "steps": [
+        [
+          "문 앞에서 일정 확인",
+          "입구 화면에 현재 사용 여부와 다음 예약을 표시해 회의실이 빈 시간을 찾습니다."
+        ],
+        [
+          "즉석 예약과 체크인",
+          "이용자는 비어 있는 시간대를 골라 예약하고 회의실에 들어갈 때 이용을 확인합니다."
+        ],
+        [
+          "실제 이용 현황 조회",
+          "운영자는 회의실별 예약표와 체크인 내역을 함께 보며 다음 일정을 확인합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "meeting-at-door",
+      "map": "meeting-console",
+      "products": "meeting-checkin"
+    },
+    "composition": {
+      "subject": "회의실 입구 예약 단말",
+      "intro": "ledger",
+      "map": "schedule",
+      "equipment": "schedule"
+    }
+  },
+  {
+    "key": "capture",
+    "ids": [
+      "knoxcapture"
+    ],
+    "name": "Knox Capture",
+    "summary": "갤럭시 카메라가 읽은 바코드를 업무 앱의 입력란으로 보내 별도 리더나 수기 입력을 줄입니다.",
+    "features": [
+      "카메라로 판독",
+      "스캔 프로필",
+      "업무 앱에 입력"
+    ],
+    "categories": [
+      "스마트폰",
+      "갤럭시 탭"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "tabactive5",
+        "name": "갤럭시 탭 액티브5 프로",
+        "model": "SM-X350",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "IP68 · MIL-STD · 장갑 터치 · 교체형 배터리"
+      },
+      {
+        "id": "xcover7",
+        "name": "갤럭시 엑스커버7 프로",
+        "model": "SM-G766",
+        "src": "img/prod/g07.json#165",
+        "sc": "스마트폰",
+        "spec": "러기드 · PTT 버튼 · 바코드 스캔(Knox Capture)"
+      },
+      {
+        "id": "ec_300_002",
+        "name": "갤럭시 엑스커버7 프로 Enterprise Edition",
+        "model": "스마트폰",
+        "src": "img/prod/g08.json#204",
+        "sc": "스마트폰",
+        "spec": ""
+      },
+      {
+        "id": "sg_g000183751",
+        "name": "갤럭시 탭 액티브5 프로 5G",
+        "model": "SM-X356NZGAKOO",
+        "src": "img/prod/g02.json#210",
+        "sc": "갤럭시 탭",
+        "spec": "255.4 mm · 1920 x 1200 (WUXGA) · Octa-Core · RAM 6GB"
+      }
+    ],
+    "source": "https://www.samsungknox.com/ko/solutions/it-solutions/knox-capture",
+    "catalogPages": {},
+    "devicePattern": "액티브|엑스커버|Active|XCover",
+    "architecture": {
+      "left": "현장 입력",
+      "inputs": [
+        [
+          "상품 바코드",
+          "작업자가 상품이나 포장의 바코드에 카메라를 맞춥니다."
+        ],
+        [
+          "스캔 프로필",
+          "사용할 앱과 스캔 방식을 지정합니다."
+        ]
+      ],
+      "hub": "Knox Capture",
+      "detail": "지원 갤럭시의 카메라로 바코드를 읽어 입력",
+      "right": "업무 활용",
+      "outputs": [
+        [
+          "현장 앱",
+          "판독한 식별값을 업무 앱의 입력 칸에 전달합니다."
+        ],
+        [
+          "현장 담당자",
+          "스캔한 코드로 작업 내역과 실물을 대조합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "카메라가 읽은 바코드를 현장 앱 입력란에 전달합니다",
+      "transfers": [
+        "바코드 판독",
+        "식별값 입력"
+      ]
+    },
+    "featureDetails": [
+      "상자나 상품 라벨에 카메라를 맞춰 지원되는 바코드를 읽습니다.",
+      "관리자가 대상 앱과 바코드 유형에 맞는 프로필을 만들어 단말에 배포합니다.",
+      "읽은 식별값이 지정한 입력란에 들어가 입출고나 재고 확인을 이어갈 수 있습니다."
+    ],
+    "productLead": "갤럭시 카메라로 읽은 바코드를 지정한 업무 앱에 직접 입력해 품목 번호를 다시 적는 일을 줄입니다.",
+    "productRoles": {
+      "default": "카메라 스캔·업무 앱 입력"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "scan",
+          "label": "휴대형 바코드 스캐너",
+          "stage": 0,
+          "categories": [
+            "스마트폰"
+          ],
+          "use": "카메라로 읽은 바코드를 업무 앱에 입력합니다."
+        },
+        {
+          "id": "work",
+          "label": "스캔·대조용 태블릿",
+          "stage": 0,
+          "use": "현장에서 바코드를 읽고 작업 목록과 대조합니다."
+        }
+      ],
+      "steps": [
+        [
+          "단말 카메라로 판독",
+          "작업자가 상자나 상품 라벨에 갤럭시 카메라를 맞추면 지원되는 바코드를 읽습니다."
+        ],
+        [
+          "업무 앱별 스캔 규칙",
+          "관리자가 앱에 맞는 코드 유형과 입력 규칙을 프로필로 만들어 대상 단말에 배포합니다."
+        ],
+        [
+          "업무 입력란에 바로 전달",
+          "읽은 식별값이 지정한 필드에 들어가 입출고나 재고 확인을 그대로 이어갈 수 있습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "capture-camera-to-code",
+      "map": "capture-app-profile",
+      "products": "capture-app-profile"
+    },
+    "composition": {
+      "subject": "카메라 바코드 스캔",
+      "intro": "handset",
+      "map": "scanner",
+      "equipment": "signal"
+    },
+    "references": [
+      "https://docs.samsungknox.com/admin/knox-capture/overview/",
+      "https://www.samsung.com/sec/business/manufacture/"
+    ]
+  },
+  {
+    "key": "cold",
+    "ids": [
+      "coldchain"
+    ],
+    "name": "삼성 콜드체인 시스템",
+    "summary": "판매대와 저장고에 필요한 온도를 기준으로 냉장 장비와 콘덴싱 유닛을 구성합니다.",
+    "features": [
+      "진열과 보관",
+      "콘덴싱 유닛",
+      "시운전"
+    ],
+    "categories": [
+      "콜드체인 시스템"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000182050",
+        "name": "인버터 콘덴싱유닛",
+        "model": "AQ020CXRDBC1",
+        "src": "img/prod/g02.json#138",
+        "sc": "콜드체인 시스템",
+        "spec": "고효율 & 저소음 운전"
+      },
+      {
+        "id": "ec_297_641",
+        "name": "유닛쿨러 BSU (부성)",
+        "model": "BSU-020E",
+        "src": "img/prod/g08.json#79",
+        "sc": "콜드체인 시스템",
+        "spec": "고내온도(℃) M -10 / L -25 · 휜피치(mm) 6.5 / 8.0 · 풍량(cmm) 37 ~ 200"
+      },
+      {
+        "id": "ec_297_642",
+        "name": "COLOMBO (아르네코리아)",
+        "model": "VTC0969DP",
+        "src": "img/prod/g08.json#80",
+        "sc": "콜드체인 시스템",
+        "spec": "높이(mm) 1,900 · 길이(mm) 900 / 1,200 / 1,500 / 1,800 · 깊이(mm) 760 · 온도(℃) +2 /+8"
+      },
+      {
+        "id": "sg_g000182053",
+        "name": "인버터 콘덴싱유닛",
+        "model": "AQ040CXRDHC1",
+        "src": "img/prod/g02.json#141",
+        "sc": "콜드체인 시스템",
+        "spec": "고효율 & 저소음 운전"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/cold_chain_system/all-cold_chain_system/",
+    "catalogPages": {
+      "218": [
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#304",
+      "alt": "콜드체인 · 에어컨을 b.IoT로 묶는 관리 구성도",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=13&callmode=&eclang=ko&Dir=360",
+      "headline": "판매 공간의 냉장 설비와 점포 공조는 쓰임에 따라 나눠 구성합니다",
+      "callouts": [
+        [
+          "냉장 진열",
+          "진열할 상품과 보관 온도에 맞춰 쇼케이스를 구성합니다."
+        ],
+        [
+          "냉동 장비",
+          "쇼케이스나 저장고의 부하에 맞는 콘덴싱 유닛과 실내 장비를 연결합니다."
+        ],
+        [
+          "매장 공조",
+          "고객 공간의 냉난방 계통과 식품의 저온 보관 계통을 구분해 운전합니다."
+        ]
+      ],
+      "title": "매장 냉장·공조 설비 배치"
+    },
+    "architecture": {
+      "left": "판매·보관 공간",
+      "inputs": [
+        [
+          "냉장 쇼케이스",
+          "진열할 상품과 매장의 쇼케이스 냉장 조건을 확인합니다."
+        ],
+        [
+          "저온 저장고",
+          "저장고에 보관할 식품의 목표 온도와 냉동 부하를 정합니다."
+        ]
+      ],
+      "hub": "콘덴싱 유닛",
+      "detail": "매장 부하에 맞춰 냉동 사이클 운전",
+      "right": "부하에 따른 설비 구성",
+      "outputs": [
+        [
+          "판매 공간",
+          "진열할 상품과 쇼케이스에 필요한 냉장 조건을 정합니다."
+        ],
+        [
+          "후방 저장 공간",
+          "보관 온도와 부하에 맞는 저온 설비와 유닛을 선정합니다."
+        ]
+      ],
+      "form": "facility",
+      "headline": "판매대와 저장고의 냉동 부하를 구분합니다",
+      "transfers": [
+        "진열 냉장",
+        "저온 보관"
+      ],
+      "extra": [
+        "냉매 배관",
+        "실내 장비와 실외 유닛",
+        "시운전 확인",
+        "설치 후 목표 온도에 도달하는지 확인하고 각 구역의 운전 상태를 점검합니다."
+      ]
+    },
+    "featureDetails": [
+      "쇼케이스와 후방 저장고를 구분해 각 공간이 유지해야 할 온도를 정합니다.",
+      "냉장·냉동 부하에 맞춰 유닛을 선정하고 인버터 운전으로 냉동 용량을 조절합니다.",
+      "설치한 장비의 운전 상태와 목표 온도 도달 여부를 구역별로 확인합니다."
+    ],
+    "productLead": "저장고와 판매대의 목표 온도를 나눠 냉매 공급부터 보관·진열까지 한 계통으로 구성합니다.",
+    "productRoles": {
+      "default": "냉장·냉동 설비 구성",
+      "sg_g000182050": "냉동 회로에 냉매 공급",
+      "sg_g000182053": "냉동 회로에 냉매 공급",
+      "ec_297_641": "저장고 내부 공기 냉각",
+      "ec_297_642": "상품을 냉장 상태로 진열"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "condense",
+          "label": "냉매를 공급하는 실외 유닛",
+          "stage": 0,
+          "ids": [
+            "sg_g000182050",
+            "sg_g000182053"
+          ],
+          "pattern": "콘덴싱|응축|실외기",
+          "use": "실외 유닛이 저장·진열 설비에 냉매를 공급합니다."
+        },
+        {
+          "id": "enclosure",
+          "label": "저장고 외벽·출입구",
+          "stage": 1,
+          "pattern": "저장고.*(?:패널|도어)",
+          "message": "저장 공간의 벽체 또는 출입구를 구성합니다."
+        },
+        {
+          "id": "duct",
+          "label": "저장 구역 냉기 분배",
+          "stage": 1,
+          "pattern": "덕트",
+          "message": "저장 구역 안으로 냉기를 분배합니다."
+        },
+        {
+          "id": "cool",
+          "label": "저장고 냉각 장비",
+          "stage": 1,
+          "ids": [
+            "ec_297_641"
+          ],
+          "pattern": "유닛\\s*쿨러",
+          "use": "저장고 내부의 공기를 냉각합니다."
+        },
+        {
+          "id": "case",
+          "label": "상품 진열·보관 장비",
+          "stage": 2,
+          "use": "판매·보관 조건에 맞춰 상품을 냉장 진열합니다."
+        }
+      ],
+      "steps": [
+        [
+          "부하에 맞춘 냉매 공급",
+          "저장고와 판매대에 필요한 냉동 부하를 기준으로 실외 유닛의 냉매 공급 범위를 정합니다."
+        ],
+        [
+          "저장 구역 온도 유지",
+          "상품별 보관 온도와 공간 크기에 맞춰 저장고의 공기를 냉각하고 운전 상태를 확인합니다."
+        ],
+        [
+          "판매대 냉장 진열",
+          "판매 구역의 진열 방식과 목표 온도에 맞춰 상품을 보관하고 진열합니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "cold-condensing-unit",
+      "map": "cold-equipment",
+      "system": "cold-store-section",
+      "products": "cold-store-section"
+    },
+    "composition": {
+      "subject": "쇼케이스와 저온 저장",
+      "intro": "zones",
+      "map": "circuits",
+      "equipment": "plant",
+      "system": "plate"
+    },
+    "references": [
+      "https://samsung.aiibook.net/b2b/access/ecatalogt.php?Dir=218&start=2"
+    ]
+  },
+  {
+    "key": "hvac",
+    "ids": [
+      "hvac"
+    ],
+    "name": "삼성 통합공조",
+    "summary": "층별 실내기의 개별공조와 건물 공용 열원을 함께 구성해, 서로 다른 냉난방 수요를 관리합니다.",
+    "features": [
+      "실내 구역",
+      "공용 열원",
+      "통합 관제"
+    ],
+    "categories": [
+      "중앙공조",
+      "시스템에어컨"
+    ],
+    "products": [
+      "dvms2",
+      "dvmchiller"
+    ],
+    "samples": [
+      {
+        "id": "dvms2",
+        "name": "DVM S2 시스템에어컨",
+        "model": "DVM S2",
+        "src": "img/bs/p-dvm-s2.png",
+        "sc": "시스템에어컨",
+        "spec": "실외기 1대에 실내기 다수 · 고효율 · 개별 제어"
+      },
+      {
+        "id": "dvmchiller",
+        "name": "DVM 칠러",
+        "model": "DVM Chiller",
+        "src": "img/prod/g07.json#141",
+        "sc": "중앙공조",
+        "spec": "모듈형 칠러 · 중앙 공조 · 혼합 축열"
+      },
+      {
+        "id": "wf1way",
+        "name": "무풍 1Way 카세트",
+        "model": "WindFree 1Way",
+        "src": "img/prod/g02.json#112",
+        "sc": "시스템에어컨",
+        "spec": "직바람 없는 무풍 냉방 · 슬림 · 객실/병실용"
+      },
+      {
+        "id": "wf4way",
+        "name": "무풍 4Way 카세트",
+        "model": "WindFree 4Way",
+        "src": "img/prod/g02.json#118",
+        "sc": "시스템에어컨",
+        "spec": "무풍 4방향 · 대공간 · 공기청정 옵션"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/central-air-conditionings/all-central-air-conditionings/",
+    "catalogPages": {
+      "161": [
+        2,
+        3
+      ]
+    },
+    "diagram": {
+      "src": "img/media/g0.json#315",
+      "alt": "개별공조+중앙공조 건물 단면 구성도",
+      "source": "https://samsung.aiibook.net/b2b/access/ecatalogt.php?catimage=&start=2&callmode=&eclang=ko&Dir=161",
+      "headline": "건물 단면에서 개별공조 구역과 중앙공조 계통을 연결합니다",
+      "callouts": [
+        [
+          "개별공조",
+          "층과 공간의 사용 시간에 맞춰 실내기와 실외기 계통을 구성합니다."
+        ],
+        [
+          "중앙공조",
+          "공용 부하에는 냉동기·공조기 등 중앙 열원 계통을 연결합니다."
+        ],
+        [
+          "통합 운영",
+          "두 계통의 연결 상태와 운전 이력을 관제해 건물 전체의 냉난방을 관리합니다."
+        ]
+      ],
+      "title": "건물 공조 계통도"
+    },
+    "architecture": {
+      "left": "구역별 공조 설비",
+      "inputs": [
+        [
+          "개별공조",
+          "사용 시간과 냉난방 수요가 다른 실내 구역을 구분합니다."
+        ],
+        [
+          "중앙공조",
+          "기계실의 냉동기와 공조기가 맡는 공용 열원 부하를 확인합니다."
+        ]
+      ],
+      "hub": "b.IoT",
+      "detail": "개별·중앙 공조 설비를 한 건물 안에서 통합 관제",
+      "right": "설비별 운영 범위",
+      "outputs": [
+        [
+          "실내 구역 제어",
+          "공간의 사용 시간과 냉난방 부하에 맞춰 실내기를 운전합니다."
+        ],
+        [
+          "공용 열원 관리",
+          "공조기와 냉동기의 상태를 확인하고 건물 공용 부하를 관리합니다."
+        ]
+      ],
+      "form": "facility",
+      "headline": "개별공조와 중앙공조를 건물 단위로 통합합니다",
+      "transfers": [
+        "개별공조",
+        "중앙공조"
+      ],
+      "extra": [
+        "운영 접점",
+        "현장 설비와 관리실",
+        "운전 이력 확인",
+        "시설팀이 열원과 구역의 운전 상태를 함께 보고 점검 순서를 정합니다."
+      ]
+    },
+    "featureDetails": [
+      "입주 공간마다 사용 시간과 부하가 다른 구역을 나눠 실내기를 운전합니다.",
+      "냉동기와 공조기가 담당하는 공용 구역과 기계실 설비를 구성합니다.",
+      "연결한 설비를 b.IoT에서 함께 살피며 운전 상태와 점검 대상을 확인합니다."
+    ],
+    "productLead": "공용 공간은 중앙 열원으로, 입주 공간은 실별 공조로 나눠 서로 다른 운전 시간에 대응합니다.",
+    "productRoles": {
+      "중앙공조": "중앙 열원·공조 운전",
+      "default": "구역별 냉난방 운전"
+    },
+    "productMessages": {
+      "dvms2": "여러 실내기를 하나의 실외기에 연결합니다.",
+      "dvmchiller": "여러 공조 구역에 중앙 열원을 공급합니다.",
+      "wf1way": "객실이나 병실의 냉방을 개별 조절합니다.",
+      "wf4way": "넓은 공간에 네 방향으로 냉기를 보냅니다."
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "central",
+          "label": "중앙 열원·공조",
+          "stage": 0,
+          "categories": [
+            "중앙공조"
+          ],
+          "use": "여러 구역에 필요한 냉난방 열원을 공급합니다."
+        },
+        {
+          "id": "outdoor",
+          "label": "개별공조 실외 계통",
+          "stage": 1,
+          "ids": [
+            "dvms2"
+          ],
+          "pattern": "실외기",
+          "use": "실내기 그룹을 실외 계통에 연결합니다."
+        },
+        {
+          "id": "room",
+          "label": "실내 구역별 공조",
+          "stage": 2,
+          "use": "실내 공간의 사용 시간에 맞춰 냉난방합니다.",
+          "pattern": "(?:[124]\\s*way|카세트|팬코일|\\bFCU\\b|시스템에어컨 360)"
+        }
+      ],
+      "steps": [
+        [
+          "공용 구역 열원 운영",
+          "냉동기와 공조기가 담당할 공용 구역을 나눠 건물의 중앙 냉난방 계통을 구성합니다."
+        ],
+        [
+          "층별 공조 계통 분리",
+          "실외기와 실내기를 층별로 연결해 입주 공간마다 다른 운전 시간과 부하에 대응합니다."
+        ],
+        [
+          "실별 운전과 통합 관제",
+          "실내기는 필요한 구역만 운전하고 연결한 설비의 상태와 점검 대상은 b.IoT에서 살핍니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "hvac-rooftop-chillers",
+      "map": "c42-3",
+      "system": "hvac-building-systems",
+      "products": "hvac-building-systems"
+    },
+    "composition": {
+      "subject": "개별공조와 중앙 열원",
+      "intro": "screens",
+      "map": "mechanical",
+      "equipment": "plant",
+      "system": "plate"
+    }
+  },
+  {
+    "key": "unmanned",
+    "ids": [
+      "unmanned"
+    ],
+    "name": "무인 과금 · 셀프 출력",
+    "summary": "사용자가 공용 PC와 복합기에서 작업을 선택하고 요금을 결제한 뒤 직접 출력물을 받습니다.",
+    "features": [
+      "작업 선택",
+      "이용 요금 결제",
+      "셀프 출력"
+    ],
+    "categories": [
+      "디지털복합기"
+    ],
+    "products": [],
+    "samples": [
+      {
+        "id": "sg_g000181555",
+        "name": "A3 컬러 디지털 복합기 MX6 시리즈 25 ppm SL-G256X",
+        "model": "SL-G256X",
+        "src": "img/prod/g04.json#151",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 25매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181544",
+        "name": "A3 흑백 디지털 복합기 MX6 시리즈 30 ppm SL-G306K",
+        "model": "SL-G306K",
+        "src": "img/prod/g04.json#154",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi (속도 감소) · RAM HDD 백업 · 분당 최대 30매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181539",
+        "name": "A3 컬러 디지털 복합기 MX9 시리즈 40 ppm SL-G409X",
+        "model": "SL-G409X",
+        "src": "img/prod/g04.json#157",
+        "sc": "디지털복합기",
+        "spec": "1,200x1,200 dpi · RAM HDD 백업 · 분당 최대 40매 (A4 기준)"
+      },
+      {
+        "id": "sg_g000181549",
+        "name": "A3 흑백 디지털 복합기 MX9 시리즈 50 ppm SL-G509K",
+        "model": "SL-G509K",
+        "src": "img/prod/g04.json#160",
+        "sc": "디지털복합기",
+        "spec": "600 x 600 dpi · RAM HDD 백업 · 분당 최대 50매 (A4 기준)"
+      }
+    ],
+    "source": "https://www.samsung.com/sec/business/insights/case-study/reference-PRINTCAFE/",
+    "catalogPages": {},
+    "architecture": {
+      "left": "이용 접점",
+      "inputs": [
+        [
+          "사용자",
+          "PC에서 인쇄할 문서를 선택합니다."
+        ],
+        [
+          "복합기 터치 패널",
+          "복합기 패널에서 인쇄·복사 기능을 선택합니다."
+        ]
+      ],
+      "hub": "파트너 과금 단말",
+      "detail": "복합기 작업과 과금 단말을 연동",
+      "right": "복합기 출력",
+      "outputs": [
+        [
+          "작업 실행",
+          "결제한 조건에 따라 인쇄·복사를 실행합니다."
+        ],
+        [
+          "결과 수령",
+          "이용자가 복합기에서 출력물을 직접 수령합니다."
+        ]
+      ],
+      "form": "sequence",
+      "headline": "셀프 출력은 작업 선택에서 요금 결제와 수령까지 이어집니다",
+      "transfers": [
+        "출력 조건",
+        "결제된 작업"
+      ]
+    },
+    "featureDetails": [
+      "공용 PC나 복합기에서 출력할 문서와 인쇄 설정을 선택합니다.",
+      "연결된 파트너 과금 단말에서 작업 금액을 확인하고 결제합니다.",
+      "결제를 마친 작업이 복합기에서 실행되면 사용자가 출력물을 수령합니다."
+    ],
+    "productLead": "직원이 상주하지 않아도 이용자가 직접 문서를 선택하고 결제한 작업을 현장에서 수령합니다.",
+    "productRoles": {
+      "default": "셀프 인쇄·복사"
+    },
+    "equipment": {
+      "groups": [
+        {
+          "id": "pickup",
+          "label": "결제 후 수령할 출력 장비",
+          "stage": 2,
+          "use": "결제한 문서를 지정한 매수만큼 현장에서 출력합니다."
+        }
+      ],
+      "steps": [
+        [
+          "파일과 출력 조건 선택",
+          "이용자가 공용 PC나 복합기에서 문서를 열고 용지와 매수 등 출력 조건을 정합니다."
+        ],
+        [
+          "작업 금액 확인·결제",
+          "연결된 파트너 과금 단말에서 선택한 조건의 금액을 확인하고 결제합니다."
+        ],
+        [
+          "승인된 문서 수령",
+          "결제가 끝난 작업이 지정한 복합기에서 실행돼 이용자가 그 자리에서 출력물을 받습니다."
+        ]
+      ]
+    },
+    "photos": {
+      "intro": "self-print-station",
+      "map": "c116-3",
+      "products": "self-print-station"
+    },
+    "composition": {
+      "subject": "셀프 출력과 과금",
+      "intro": "gate",
+      "map": "command",
+      "equipment": "process"
+    }
+  }
+]

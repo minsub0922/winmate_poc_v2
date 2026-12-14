@@ -72,7 +72,8 @@ def protected_layouts(root=ROOT, layouts=None):
     except FileNotFoundError:
         custom = {'parts': {}}
     for part in custom['parts'].values():
-        protected.update(sheet['f'] for sheet in part['sheets'])
+        protected.update(sheet['f'] for sheet in part['sheets']
+                         if not layout_presets.retired_solution_scenarios().fullmatch(sheet['f']))
     layouts = base(root)[1] if layouts is None else layouts
     for f in list(protected):
         parent = layouts.get(f, {}).get('variantOf')

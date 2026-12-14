@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-10",
   "policy": "구성 참조는 삭제 금지. 미참조 항목과 구조 중복을 목록에서 삭제하며 원본 ID·HTML·저장본은 보존한다.",
   "protected": {
     "L_C01": [
@@ -15,6 +15,1470 @@
       "std",
       "stdx",
       "subs"
+    ],
+    "L_SSET_BIOT_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MALL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MALL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MALL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MALL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MUSEUM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MUSEUM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MUSEUM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_MUSEUM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_OFFICEPEAK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_OFFICEPEAK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_OFFICEPEAK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_OFFICEPEAK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_PLANT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_PLANT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_PLANT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_PLANT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BIOT_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_FACULTY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_FACULTY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_FACULTY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_FACULTY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_ONBOARD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_ONBOARD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_ONBOARD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_ONBOARD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_PUBLIC_P1": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_PUBLIC_P2": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_PUBLIC_P3": [
+      "part:sol"
+    ],
+    "L_SSET_BOOKEE_PUBLIC_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_INBOUND_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_INBOUND_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_INBOUND_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_INBOUND_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_PARTS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_PARTS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_PARTS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_PARTS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_SHELF_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_SHELF_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_SHELF_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CAPTURE_SHELF_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_ACADEMY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_ACADEMY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_ACADEMY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_ACADEMY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LAB_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LAB_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LAB_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LAB_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LESSON_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LESSON_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LESSON_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_LESSON_P4": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_CLASS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_KITCHEN_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_KITCHEN_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_KITCHEN_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_KITCHEN_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_MARKET_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_MARKET_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_MARKET_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_MARKET_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_WAREHOUSE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_WAREHOUSE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_WAREHOUSE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COLD_WAREHOUSE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_OFFICE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_OFFICE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_OFFICE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_OFFICE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_PRESS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_PRESS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_PRESS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_PRESS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_SCHOOL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_SCHOOL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_SCHOOL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_SCHOOL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_COUNTHRU_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_BOARD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_BOARD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_BOARD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_BOARD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_DESK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_DESK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_DESK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_DESK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_REVIEW_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_REVIEW_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_REVIEW_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DEX_REVIEW_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_ASSEMBLY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_ASSEMBLY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_ASSEMBLY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_ASSEMBLY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_DORM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_DORM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_DORM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_DORM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_HOSPITAL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_HOSPITAL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_HOSPITAL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_HOSPITAL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_TENANT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_TENANT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_TENANT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_DMS_TENANT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_LINE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_LINE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_LINE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_LINE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_PICK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_PICK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_PICK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_PICK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_SERVICE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_SERVICE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_SERVICE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_FIELD_SERVICE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_FITNESS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_FITNESS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_FITNESS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_FITNESS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_REHAB_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_REHAB_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_REHAB_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_REHAB_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_SENIOR_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_SENIOR_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_SENIOR_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HEALTH_SENIOR_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_CONSENT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_CONSENT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_CONSENT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_CONSENT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_VISIT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_VISIT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_VISIT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_VISIT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_WARD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_WARD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_WARD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HOSPITAL_WARD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_CAMPUS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_CAMPUS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_CAMPUS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_CAMPUS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_HOSPITAL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_HOSPITAL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_HOSPITAL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_HOSPITAL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_MIXED_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_MIXED_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_MIXED_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_MIXED_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_P1": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_P2": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_P3": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_P4": [
+      "part:sol"
+    ],
+    "L_SSET_HVAC_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_DEMO_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_DEMO_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_DEMO_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_DEMO_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FIELD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FIELD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FIELD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FIELD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FINANCE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FINANCE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FINANCE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_FINANCE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_SCHOOL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_SCHOOL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_SCHOOL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_SCHOOL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_STORE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_STORE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_STORE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_STORE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_KNOX_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_DORM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_DORM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_DORM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_DORM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_STAY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_STAY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_STAY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_STAY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_WARD_P1": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_WARD_P2": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_WARD_P3": [
+      "part:sol"
+    ],
+    "L_SSET_LYNK_WARD_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_BROADCAST_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_BROADCAST_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_BROADCAST_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_BROADCAST_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_FACADE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_FACADE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_FACADE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_FACADE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_MUSEUM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_MUSEUM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_MUSEUM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_MUSEUM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_RAIL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_RAIL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_RAIL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_RAIL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MAGIC_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_HQ_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_HQ_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_HQ_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_HQ_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SEMINAR_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SEMINAR_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SEMINAR_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SEMINAR_P4": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SHARED_P1": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SHARED_P2": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SHARED_P3": [
+      "part:sol"
+    ],
+    "L_SSET_MEETING_SHARED_P4": [
+      "part:sol"
+    ],
+    "L_SSET_POS_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_POS_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_POS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_POS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_POS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_POS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_POS_QUICK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_POS_QUICK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_POS_QUICK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_POS_QUICK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_POS_TABLE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_POS_TABLE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_POS_TABLE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_POS_TABLE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_POS_VENUE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_POS_VENUE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_POS_VENUE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_POS_VENUE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_LOGISTICS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_LOGISTICS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_OUTDOOR_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_OUTDOOR_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_RAIL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_RAIL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SAFETY_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_BANK_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_BANK_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_BANK_P3": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_BANK_P4": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_CLINIC_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_CLINIC_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_CLINIC_P3": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_CLINIC_P4": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_P3": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_P4": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_RESEARCH_P1": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_RESEARCH_P2": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_RESEARCH_P3": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_RESEARCH_P4": [
+      "part:sol"
+    ],
+    "L_SSET_SECUTHRU_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_ROUTINE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_ROUTINE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_ROUTINE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_ROUTINE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_SHOWROOM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_SHOWROOM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_SHOWROOM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_SHOWROOM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_STUDIO_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_STUDIO_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_STUDIO_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_STUDIO_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STHOME_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_STP_GUESTROOM_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STP_GUESTROOM_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STP_GUESTROOM_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STP_GUESTROOM_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STP_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_STP_LAUNDRY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STP_LAUNDRY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STP_LAUNDRY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STP_LAUNDRY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STP_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OFFICE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OFFICE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OFFICE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OFFICE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OPENING_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OPENING_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OPENING_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STP_OPENING_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STP_P1": [
+      "part:sol"
+    ],
+    "L_SSET_STP_P2": [
+      "part:sol"
+    ],
+    "L_SSET_STP_P3": [
+      "part:sol"
+    ],
+    "L_SSET_STP_P4": [
+      "part:sol"
+    ],
+    "L_SSET_STP_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_GOLF_P1": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_GOLF_P2": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_GOLF_P3": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_GOLF_P4": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_LODGE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_LODGE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_LODGE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_LODGE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_P1": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_P2": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_P3": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_P4": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_STUDY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_STUDY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_STUDY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_STUDY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_TOUCH_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_CAMPUS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_CAMPUS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_CAMPUS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_CAMPUS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_COPY_P1": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_COPY_P2": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_COPY_P3": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_COPY_P4": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_P1": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_P2": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_P3": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_P4": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_PRINTSHOP_P1": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_PRINTSHOP_P2": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_PRINTSHOP_P3": [
+      "part:sol"
+    ],
+    "L_SSET_UNMANNED_PRINTSHOP_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_CAMPUS_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_CAMPUS_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_CAMPUS_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_CAMPUS_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_EVENT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_EVENT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_EVENT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_EVENT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_MENU_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_MENU_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_MENU_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_MENU_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_RETAIL_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_RETAIL_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_RETAIL_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_RETAIL_P4": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_SYSTEM": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_WAITING_P1": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_WAITING_P2": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_WAITING_P3": [
+      "part:sol"
+    ],
+    "L_SSET_VXT_WAITING_P4": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_CLINIC_P1": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_CLINIC_P2": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_CLINIC_P3": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_CLINIC_P4": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_DINING_P1": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_DINING_P2": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_DINING_P3": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_DINING_P4": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_HOUSE_P1": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_HOUSE_P2": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_HOUSE_P3": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_HOUSE_P4": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_INTRO": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_MAP": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_P1": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_P2": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_P3": [
+      "part:sol"
+    ],
+    "L_SSET_WIFI_P4": [
+      "part:sol"
     ],
     "L_SUB_BLUEPASS": [
       "basic",
@@ -3529,6 +4993,50 @@
     "L_ZP_D": {
       "reason": "unused",
       "htmlSha256": "35939dcab30eece8caf76dcf54a8beb00e1bb0422dad4e959eeaba57ecdb9e94"
+    },
+    "L_CCH_S_RT": {
+      "reason": "unused",
+      "htmlSha256": "36836aa07044f07e55de0dfd0b446c3b52f908d7f5c4c8876c116ab8522be6ab"
+    },
+    "L_HVC_S_HT": {
+      "reason": "unused",
+      "htmlSha256": "3d19adf5ee661ece1085956710080ff27ed699a7251a3b7c223b92b126f390c8"
+    },
+    "L_KCP_S_LG": {
+      "reason": "unused",
+      "htmlSha256": "d27ab2b8874ff431c10ff3e703eeb1e25c2841427ec9089c96275f759442b40a"
+    },
+    "L_KNX_S_FD": {
+      "reason": "unused",
+      "htmlSha256": "e3f41c47e29d71be3e13e4be9d4d7ac37ffe388f03a85adad8634a8de12ef169"
+    },
+    "L_LYN_S_HT": {
+      "reason": "unused",
+      "htmlSha256": "fa004cfce8d880fce9a61ac8e64f14ce51818dcfe3bb38f5b35622093146ff7d"
+    },
+    "L_PH_SOL_S": {
+      "reason": "unused",
+      "htmlSha256": "7c2f8f8292583f8f2c42c7f2fd26bd0e6a79cd96186bea88eb11407fe869484d"
+    },
+    "L_PH_SO_B": {
+      "reason": "unused",
+      "htmlSha256": "e4ce57f81666cafcca717dd22e013956893edb907902395b5991009f9c51f09c"
+    },
+    "L_SAC_S_GF": {
+      "reason": "unused",
+      "htmlSha256": "518f616ddc937a665e130a63d9a2551e6f19c2cb7238bf07d9b38f1754e52d1f"
+    },
+    "L_STP_S_GF": {
+      "reason": "unused",
+      "htmlSha256": "81f90653e022997b4c7b1e9f83e7a256d529f6f81ccbe70efb0c20a1cb33c2bc"
+    },
+    "L_STP_S_OF": {
+      "reason": "unused",
+      "htmlSha256": "a3b93620f2f42689190650a0bad19785c054ea169df9e73b026a034e99c10695"
+    },
+    "L_VXT_S_RT": {
+      "reason": "unused",
+      "htmlSha256": "78604f6e81b0108f7880571f5898dc85a3dd21ad8ee6854846cf78aae23ad33c"
     }
   }
 }

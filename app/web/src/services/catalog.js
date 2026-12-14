@@ -11,6 +11,7 @@ import { VSTD_META, VSTD_HTML } from '../domain/templates/vertical_std_layouts.j
 import { TOC_META, TOC_HTML } from '../domain/templates/toc_layouts.js';
 import { SUBS_META, SUBS_HTML } from '../domain/templates/subs_layouts.js';
 import { SPATIAL_META, SPATIAL_HTML } from '../domain/templates/spatial-layouts.js';
+import { SOLUTION_META, SOLUTION_HTML } from '../domain/templates/solution_layouts.js';
 import { ACCOUNT_META, ACCOUNT_HTML } from '../domain/templates/account_layouts.js';
 import PROPOSAL_PHOTOS from '../domain/templates/proposal_photo_assets.json' with {type:'json'};
 import ACCOUNT_PHOTOS from '../domain/templates/account_photo_assets.json' with {type:'json'};
@@ -32,7 +33,14 @@ const RETIRED_ALL = { ...RETIRED_R4, ...RETIRED_EXTRA }; // retired_extra.js —
 for (const [f, to] of Object.entries(RETIRED_ALL)) if (REMOVED_SET.has(to)) REMOVED_SET.add(f);
 export const REMOVED_LAYOUT_SET = REMOVED_SET;
 export const RETIRED = Object.fromEntries(Object.entries(RETIRED_ALL).filter(([f]) => !REMOVED_SET.has(f)));
-export const ALL_LAYOUTS = [...CATALOG.layouts, ...PHOTO_META, ...STD_META, ...VSTD_META, ...SPATIAL_META, ...ACCOUNT_META, ...TOC_META, ...SUBS_META];
+// Detailed proposal verticals include specialties with no corresponding broad catalog industry.
+const industryCodes = new Set(CATALOG.industries.map(industry => industry.code));
+const solutionLayouts = SOLUTION_META.map(layout => {
+  if (!layout.inds) return layout;
+  const inds = layout.inds.filter(code => industryCodes.has(code));
+  return {...layout, inds, ind: inds[0] || null};
+});
+export const ALL_LAYOUTS = [...CATALOG.layouts, ...PHOTO_META, ...STD_META, ...VSTD_META, ...SPATIAL_META, ...solutionLayouts, ...ACCOUNT_META, ...TOC_META, ...SUBS_META];
 for(const layout of ALL_LAYOUTS){if(layout.f==='L_C01')layout.name='표지 A · 대표 이미지';if(layout.f==='L_C02')layout.name='표지 B · 와이드 이미지';}
 for (const l of ALL_LAYOUTS) if (RETIRED[l.f]) l.retired = RETIRED[l.f];
 // 삭제한 장은 뺀 장과 같은 길로 목록 · 검색 · 추천 · 개수에서 빠진다 ('removed'는 대체 장 id가 아니다)
@@ -256,7 +264,7 @@ export async function loadLayoutHtml() {
   }
   // 후보 장의 내용 조각 — 대표 장의 틀에 끼워 그린다 (layout_variants.js fillHoles)
   PIECES = (await import('../domain/templates/layout_variant_pieces.json')).default.pieces; // (브라우저 전용 — Vite가 JSON을 모듈로 바꿔 준다)
-  HTML = Object.assign(JSON.parse(text), COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML, ACCOUNT_HTML, TOC_HTML, SUBS_HTML);
+  HTML = Object.assign(JSON.parse(text), COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML, SOLUTION_HTML, ACCOUNT_HTML, TOC_HTML, SUBS_HTML);
   return HTML;
 }
 let PIECES = null;

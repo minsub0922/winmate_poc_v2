@@ -9,6 +9,7 @@ export async function compositionLayoutUsage(root) {
   const require = createRequire(path.join(root, 'app/web/package.json'));
   const built = await require('esbuild').build({
     stdin: { resolveDir: path.join(root, 'app/web/src'), contents: `
+      export { SOLUTION_META } from './domain/templates/solution_layouts.js';
       export * as toc from './domain/templates/toc_templates.js';
       export { FILLS, FILL_CUSTOMER } from './domain/templates/scenario_fills.js';
       export { partFlows, curateParts } from '../../../admin/web/src/part-flows.js';` },
@@ -32,6 +33,7 @@ export async function compositionLayoutUsage(root) {
   for (const x of M.toc.tocUaSheets(M.toc.tocVerticals()[0].id)) add(x.f, 'part:ua');
   for (const [name, part] of [['space-sheets', 'space'], ['spec-sheets', 'pspec']])
     for (const s of read(`admin/web/src/${name}.json`).sheets) add(s.f, 'part:' + part);
+  for (const sheet of M.SOLUTION_META) add(sheet.f, 'part:sol');
   // Capacity variants are required even when today's example decks don't reach that size.
   for (let n = 4; n <= 10; n++) add('L_TOC_INDEX' + n, 'composition:index');
   for (let n = 1; n <= 6; n++) add('L_VS_DIV_R' + n, 'composition:divider');

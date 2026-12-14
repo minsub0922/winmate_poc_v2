@@ -18,12 +18,13 @@ const { COVERS } = await import(src('domain/templates/covers.js'));
 const { PHOTO_HTML } = await import(src('domain/templates/photo_layouts.js'));
 const { STD_HTML } = await import(src('domain/templates/std_layouts.js'));
 const { VSTD_HTML } = await import(src('domain/templates/vertical_std_layouts.js'));
+const { SOLUTION_HTML } = await import(src('domain/templates/solution_layouts.js'));
 const { SPATIAL_HTML } = await import(src('domain/templates/spatial-layouts.js'));
 const { repairLayoutHtml, repairLayoutUnmarked } = await import(src('domain/templates/layout_repairs.js'));
 const { markSlotModes } = await import(src('domain/templates/layout_slot_modes.js'));
 const { fillHoles } = await import(src('domain/templates/layout_variants.js'));
 const pieces = read('app/web/src/domain/templates/layout_variant_pieces.json').pieces;
-const html = Object.assign(JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root, 'app/data/layouts.b64'), 'utf8'), 'base64'))), COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML);
+const html = Object.assign(JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(root, 'app/data/layouts.b64'), 'utf8'), 'base64'))), COVERS, PHOTO_HTML, STD_HTML, VSTD_HTML, SPATIAL_HTML, SOLUTION_HTML);
 const drawnHtml = (f) => {
   const c = cat.CANON_OF[f];
   return c && c !== f && pieces[f] && html[c] ? markSlotModes(f, fillHoles(repairLayoutUnmarked(c, html[c]), pieces[f])) : repairLayoutHtml(f, html[f]);

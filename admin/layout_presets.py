@@ -71,7 +71,7 @@ def layout_presets_router(store: Callable[[], object], actor: Callable[[], str],
             # 직접 만든 파트 · 구성을 모르는 화면(이 기능 전에 연 관리자 탭 · 다른 시험)이 저장해도 지워지지 않게 — 칸이 없으면 저장된 값 그대로
             if isinstance(body, dict):
                 kept = presets.load()
-                for key in ('parts', 'templates'):
+                for key in ('parts', 'templates', 'solutionChoices'):
                     if key not in body:
                         body[key] = kept[key]
             value = presets.clean(body)
@@ -80,8 +80,12 @@ def layout_presets_router(store: Callable[[], object], actor: Callable[[], str],
         # 직접 만든 파트의 레이아웃은 실제로 있는 장이어야 한다(Agent KB 스냅샷 · 은퇴한 장은 안 된다)
         if value['parts']:
             live = {row['f'] for row in layout_library(root)['layouts']}
-            for part in value['parts'].values():
-                gone = [x['f'] for x in part['sheets'] if x['f'] not in live]
+            for key, part in value['parts'].items():
+                # Older custom definitions can retain a deleted scenario. Unrelated edits
+                # can still be saved, and the picker cannot introduce a new reference.
+                archived = {x['f'] for x in kept['parts'].get(key, {}).get('sheets', [])
+                            if presets.retired_solution_scenarios().fullmatch(x['f'])}
+                gone = [x['f'] for x in part['sheets'] if x['f'] not in live and x['f'] not in archived]
                 if gone:
                     raise HTTPException(422, f"{part['name']} 파트: 레이아웃 {', '.join(gone)} 을(를) 찾지 못했습니다.")
         saved = presets.save(value, actor())

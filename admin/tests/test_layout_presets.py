@@ -30,8 +30,8 @@ def client(tmp_path, file):
 
 
 def test_empty_until_saved(file):
-    assert presets.load() == {'v': 1, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'updated_at': None, 'updated_by': None}
-    assert presets.public() == {'v': 1, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}}
+    assert presets.load() == {'v': 1, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'solutionChoices': {}, 'updated_at': None, 'updated_by': None}
+    assert presets.public() == {'v': 1, 'rev': 0, 'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'solutionChoices': {}}
     assert not file.exists()
 
 
@@ -41,8 +41,8 @@ def test_clean_keeps_only_overrides():
         'pain': {'enabled': False, 'hint': ' 현장 과제 ', 'related': ['bs07', 'bs07', 'bs_v_ai_store_2'], 'extra': 'x'},
         'build': {}}})
     assert value == {'fixed': 'roi', 'order': ['roi', 'std'], 'items': {
-        'std': {'name': '표준 제안서 A'}, 'pain': {'enabled': False, 'hint': '현장 과제', 'related': ['bs07', 'bs_v_ai_store_2']}}, 'parts': {}, 'templates': {}}
-    assert presets.clean({}) == {'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}}
+        'std': {'name': '표준 제안서 A'}, 'pain': {'enabled': False, 'hint': '현장 과제', 'related': ['bs07', 'bs_v_ai_store_2']}}, 'parts': {}, 'templates': {}, 'solutionChoices': {}}
+    assert presets.clean({}) == {'fixed': None, 'order': [], 'items': {}, 'parts': {}, 'templates': {}, 'solutionChoices': {}}
     assert presets.clean({'items': {'roi': {'related': []}}})['items'] == {'roi': {'related': []}}  # 연결 샘플을 모두 푼 것도 바꾼 값
 
 
@@ -111,7 +111,7 @@ def test_app_bootstrap_carries_presets(file):
     scope = {'type': 'http', 'method': 'GET', 'path': '/api/bootstrap', 'headers': [], 'query_string': b'', 'app': main.app}
     with TestClient(main.app):  # lifespan: products · auth
         payload = main.bootstrap_payload(Request(scope))
-    assert payload['layout_presets'] == {'v': 1, 'rev': 1, 'fixed': 'roi', 'order': [], 'items': {'pain': {'enabled': False}}, 'parts': {}, 'templates': {}}
+    assert payload['layout_presets'] == {'v': 1, 'rev': 1, 'fixed': 'roi', 'order': [], 'items': {'pain': {'enabled': False}}, 'parts': {}, 'templates': {}, 'solutionChoices': {}}
 
 
 def test_layout_names_and_preview(client):
@@ -187,7 +187,7 @@ def test_admin_api_custom_layouts_must_exist(client):
     assert detail['custom'] == ['ct_mine01'] and detail['parts'] == ['cp_store01']
     # 직접 만든 값을 모르는 화면이 저장해도(parts · templates 칸 없음) 지워지지 않는다 — 비운 칸을 보내면 지운다
     assert http.put('/api/layout-presets', json={'fixed': 'stdx'}).json()['presets']['templates']['ct_mine01']['name'] == '매장 운영형 제안서'
-    assert http.put('/api/layout-presets', json={'parts': {}, 'templates': {}}).json()['presets']['parts'] == {}
+    assert http.put('/api/layout-presets', json={'parts': {}, 'templates': {}, 'solutionChoices': {}}).json()['presets']['parts'] == {}
     assert http.put('/api/layout-presets', json=body).status_code == 200
     gone = http.put('/api/layout-presets', json={'parts': {'cp_store01': {**PART, 'sheets': [{'f': 'L_NOPE_X'}]}}})
     assert gone.status_code == 422 and 'L_NOPE_X' in gone.json()['detail']
@@ -205,3 +205,15 @@ def test_layout_library_for_part_builder(client):
     assert {'f', 'code', 'name', 'p'} <= set(rows['L_TOC_KPI'])
     assert data['industries'] and {'code', 'name'} <= set(data['industries'][0])
     assert data['solutions'] and {'id', 'name', 'cat'} <= set(data['solutions'][0])
+
+
+def test_solution_cases_are_opt_in_and_survive_older_clients(client):
+    http, _ = client
+    choices = {'hospital_consent': 'both', 'vxt_campus': 'brief', 'vxt_menu': 'products'}
+    assert http.put('/api/layout-presets', json={'solutionChoices': choices}).status_code == 200
+    expected = {'hospital_consent': 'products', 'vxt_menu': 'products'}
+    assert presets.public()['solutionChoices'] == expected
+    assert http.put('/api/layout-presets', json={'fixed': 'stdx'}).json()['presets']['solutionChoices'] == expected
+    for invalid in ({'absent_case': 'both'}, {'hospital_consent': 'maybe'}, []):
+        assert http.put('/api/layout-presets', json={'solutionChoices': invalid}).status_code == 422
+    assert http.put('/api/layout-presets', json={'solutionChoices': {}}).json()['presets']['solutionChoices'] == {}

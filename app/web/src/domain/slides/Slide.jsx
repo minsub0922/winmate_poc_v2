@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useRef, useEffect, useState, useMemo } from 'react';
 import { redrawChart } from './charts.js';
-import { layoutHtml } from '../../services/catalog.js';
+import { layoutHtml, P } from '../../services/catalog.js';
+import { SOLUTION_SETS, SOLUTION_CONTEXTS, reflowSolutionEquipment } from '../templates/solution_layouts.js';
+import { savedProductText } from '../templates/solution_products.js';
 import { resolveImg } from '../../repositories/proposals.js';
 import { markUnits } from './evidence.js';
 import { bgUrl, loadBg } from '../../services/packs.js';
@@ -62,8 +64,13 @@ const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 export function applyOverrides(root, ov, pageNo) {
   if (!root) return;
   if (ov?.notes != null) root.querySelectorAll('[data-proposal-note="source"]').forEach(el => { el.textContent = String(ov.notes); });
+  const count=Number(root.dataset.solutionProducts);
+  const setKey=root.dataset.solutionSet;
+  const context=root.dataset.solutionContext && SOLUTION_CONTEXTS[setKey]?.find(c=>c.id===root.dataset.solutionContext);
+  const set=count && SOLUTION_SETS.find(s=>s.key===setKey);
+  const t = set && ov ? savedProductText(set,count,ov,P,context) : (ov?.t || {});
+  if (set) reflowSolutionEquipment(root,set,context,count,ov,P,t);
   hydrateFill(root); // sample photos the layout carries in packs (img/fill/*.json)
-  const t = (ov && ov.t) || {};
   for (const [i, v] of Object.entries(t)) {
     const el = root.querySelector(`[data-tb="${i}"]`);
     if (!el || v == null) continue;
@@ -101,7 +108,7 @@ export function applyOverrides(root, ov, pageNo) {
     identity(el);
     if (el.tagName === 'IMG') { put(el); el.style.objectFit = v.fit || 'cover'; continue; }
     // keep: swap only the picture inside the slot — the slot's padding · background · badge and the crop stay as the layout drew them
-    const own = v.keep ? el.querySelector('img') : null;
+    const own = v.keep || (setKey && el.hasAttribute('data-img')) ? el.querySelector('img') : null;
     if (own) { put(own); if (v.name) own.alt = v.name; if (v.fit) own.style.objectFit = v.fit; if (v.pos) own.style.objectPosition = v.pos; continue; }
     el.innerHTML = '';
     el.style.padding = '0px';

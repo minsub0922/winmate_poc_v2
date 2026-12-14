@@ -103,6 +103,26 @@ function runsOf(el, base, mapFont, keep) {
   return runs.filter((r) => r.text !== '' || (r.options && r.options.breakLine));
 }
 
+// PptxGenJS exposes rectangular and elliptical pictures. Set the native rounded
+// rectangle on the editable picture so that its crop also survives a replacement.
+async function setPictureCorners(zip, slideNumber, corners) {
+  const file = 'ppt/slides/slide' + slideNumber + '.xml';
+  const xml = new DOMParser().parseFromString(await zip.file(file).async('string'), 'application/xml');
+  const drawing = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const presentation = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+  for (const picture of xml.getElementsByTagNameNS(presentation, 'pic')) {
+    const name = picture.getElementsByTagNameNS(presentation, 'cNvPr')[0].getAttribute('name');
+    if (!corners.has(name)) continue;
+    const geometry = picture.getElementsByTagNameNS(drawing, 'prstGeom')[0];
+    geometry.setAttribute('prst', 'roundRect');
+    const adjustment = xml.createElementNS(drawing, 'a:gd');
+    adjustment.setAttribute('name', 'adj');
+    adjustment.setAttribute('fmla', 'val ' + corners.get(name));
+    geometry.getElementsByTagNameNS(drawing, 'avLst')[0].appendChild(adjustment);
+  }
+  zip.file(file, new XMLSerializer().serializeToString(xml));
+}
+
 async function addSlide(pptx, root, opts) {
   const s = pptx.addSlide();
   // ov.bg → the slide's own background picture (Format › Background), so it can't be moved by accident
@@ -116,6 +136,7 @@ async function addSlide(pptx, root, opts) {
   const els = [root, ...root.querySelectorAll('*')];
   const textDone = new Set();
   const keep = root.hasAttribute('data-keep-font');
+  const solutionSet = root.hasAttribute('data-solution-set');
   // a converted PPTX (My 템플릿) keeps rotated · flipped shapes: the upright box + rotate / flipH (other layouts are drawn axis-aligned)
   const myRoot = root.hasAttribute('data-my');
   const turn = (el) => {
@@ -158,6 +179,11 @@ async function addSlide(pptx, root, opts) {
       const columnScale=r.width/def.cols.reduce((a,v)=>a+v,0),rowScale=r.height/def.rows.reduce((a,v)=>a+v,0);
       s.addTable(rows,{...b,colW:def.cols.map(v=>v*columnScale*PX),rowH:def.rows.map(v=>v*rowScale*PX),margin:0,autoPage:false,verbose:false,
         fontFace:opts.font,fontSize:12,color:'121417',border:{type:'solid',color:'D6E3FE',pt:.5}});
+      continue;
+    }
+    if(solutionSet && el.hasAttribute('data-solution-arrow')){
+      const rotate={up:0,right:90,down:180,left:270}[el.dataset.solutionArrow];
+      s.addShape(pptx.ShapeType.triangle,{...b,rotate,fill:{color:parseColor(cs.backgroundColor).hex},line:{type:'none'}});
       continue;
     }
     if(el.hasAttribute('data-desc-native-shape')){
@@ -204,7 +230,29 @@ async function addSlide(pptx, root, opts) {
       if (d) {
         const fit = cs.objectFit === 'contain' ? 'contain' : 'cover';
         const nw = el.naturalWidth || 1, nh = el.naturalHeight || 1;
-        if (fit === 'contain') {
+        const slot = solutionSet && el.closest('[data-img]');
+        const radius = slot && parseFloat(getComputedStyle(slot).borderTopLeftRadius);
+        if (radius > 0 && r.width > 0 && r.height > 0) {
+          const scene=slot.dataset.kind==='scene';
+          const objectName = (scene ? '솔루션 자료 ' : '제품 이미지 ') + (Number(slot.dataset.img) + 1);
+          if (fit==='contain') {
+            // Export the visible artwork at its actual aspect ratio. Some Office
+            // readers stretch a rounded picture with negative contain-crop margins.
+            const scale=Math.min(b.w/nw,b.h/nh), w=nw*scale, h=nh*scale;
+            opts.corners.set(objectName, Math.round(100000 * Math.min(.5, radius*PX / Math.min(w,h))));
+            s.addImage({data:d,objectName,altText:el.alt,x:b.x+(b.w-w)/2,y:b.y+(b.h-h)/2,w,h});
+            continue;
+          }
+          opts.corners.set(objectName, Math.round(100000 * Math.min(.5, radius / Math.min(r.width, r.height))));
+          const picture={data:d,objectName,altText:el.alt,x:b.x,y:b.y,w:nw*PX,h:nh*PX,sizing:{type:fit,w:b.w,h:b.h}};
+          const focal=/^([\d.]+)% ([\d.]+)%$/.exec(cs.objectPosition);
+          if (fit==='cover' && focal && cs.objectPosition!=='50% 50%') {
+            const scale=Math.max(b.w/nw,b.h/nh);
+            picture.w=nw*scale;picture.h=nh*scale;
+            picture.sizing={type:'crop',w:b.w,h:b.h,x:(picture.w-b.w)*Number(focal[1])/100,y:(picture.h-b.h)*Number(focal[2])/100};
+          }
+          s.addImage(picture);
+        } else if (fit === 'contain') {
           const k = Math.min(r.width / nw, r.height / nh); const w = nw * k, h = nh * k;
           s.addImage({ data: d, x: b.x + (r.width - w) / 2 * PX, y: b.y + (r.height - h) / 2 * PX, w: w * PX, h: h * PX });
         } else s.addImage({ data: d, x: b.x, y: b.y, w: nw * PX, h: nh * PX, rounding, sizing: { type: 'cover', w: b.w, h: b.h } });
@@ -273,7 +321,7 @@ async function addSlide(pptx, root, opts) {
     const fs = parseFloat(cs.fontSize);
     const lh = parseFloat(cs.lineHeight);
     let x, w;
-    if (multi) { x = r.left + parseFloat(cs.paddingLeft); w = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
+    if (multi || solutionSet) { x = r.left + parseFloat(cs.paddingLeft); w = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }
     else { const pad = Math.max(6, (R0 - L0) * 0.06); w = R0 - L0 + pad; x = align === 'center' ? L0 - pad / 2 : align === 'right' ? L0 - pad : L0; }
     // A substituted desktop font can be wider than the web font. The old
     // wrap:none/fit:none shape painted past a cover column or into the next
@@ -306,6 +354,7 @@ async function addSlide(pptx, root, opts) {
 export async function exportPptx(slides, { title = 'Winmate 제안서', font = 'Noto Sans KR', onProgress } = {}) {
   const { default: PptxGenJS } = await import('pptxgenjs');
   const pptx = new PptxGenJS();
+  const roundedSlides = new Map();
   pptx.layout = 'LAYOUT_WIDE';
   pptx.title = title; pptx.company = 'Samsung Electronics'; pptx.author = 'Winmate';
   const host = document.createElement('div');
@@ -321,9 +370,12 @@ export async function exportPptx(slides, { title = 'Winmate 제안서', font = '
       await fillReady(root); // the layout's own sample photos (packed)
       // wait for images in this slide
       await Promise.all(Array.from(root.querySelectorAll('img')).map((im) => (im.complete ? 1 : new Promise((r) => { im.onload = im.onerror = r; }))));
-      const s = await addSlide(pptx, root, { font });
+      const corners = new Map();
+      const s = await addSlide(pptx, root, { font, corners });
+      if (corners.size) roundedSlides.set(i + 1, corners);
       const meta = L[sl.f];
       const sourceNotes = sl.ov?.notes != null ? [String(sl.ov.notes)] : [...root.querySelectorAll('[data-proposal-note]')].map(el => el.textContent.trim()).filter(Boolean);
+      if (root.hasAttribute('data-solution-set') && !sourceNotes.length) sourceNotes.push(...(meta?.sources || []));
       // 웹 근거(시장조사 등): 이 장의 값이 기댄 출처 · 인용 원문을 발표자 노트에 남긴다 — PPT만 받은 사람도 근거를 확인할 수 있게
       const webNotes = []; const seenWeb = new Set();
       for (const e of Object.values(sl.ev || {})) for (const src of (e && e.src) || []) {
@@ -339,11 +391,14 @@ export async function exportPptx(slides, { title = 'Winmate 제안서', font = '
     }
     const blob = await pptx.write({ outputType: 'blob' });
     const spatial = slides.map((sl,i)=>sl.ov?.spatial ? {slide:i+1,...sl.ov.spatial} : null).filter(Boolean);
-    if (!spatial.length) return blob;
+    if (!spatial.length && !roundedSlides.size) return blob;
     const zip = await JSZip.loadAsync(await blob.arrayBuffer());
-    zip.file('ppt/embeddings/winmate-spatial.json',JSON.stringify({version:1,scenes:spatial}));
-    const types = await zip.file('[Content_Types].xml').async('string');
-    zip.file('[Content_Types].xml',types.replace('</Types>','<Default Extension="json" ContentType="application/json"/></Types>'));
+    for (const [page, corners] of roundedSlides) await setPictureCorners(zip, page, corners);
+    if (spatial.length) {
+      zip.file('ppt/embeddings/winmate-spatial.json',JSON.stringify({version:1,scenes:spatial}));
+      const types = await zip.file('[Content_Types].xml').async('string');
+      zip.file('[Content_Types].xml',types.replace('</Types>','<Default Extension="json" ContentType="application/json"/></Types>'));
+    }
     return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});
   } finally { host.remove(); }
 }

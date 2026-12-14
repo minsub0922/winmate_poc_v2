@@ -14,6 +14,7 @@
 //   결과 상자 아래 '제안서 작성하기'는 구성을 하나 골라야 켜지고(꺼져 있으면 말풍선), 누르면 이 구성으로 진행할지 확인(StartConfirm)한 뒤
 //   Storyboard에 목차가 놓이고 목차별 레이아웃 자동 구성이 시작된다 — 그때 레이아웃 구성 버블은 Storyboard에서 빠진다(storyboard.jsx).
 //   진행 · 멈추기는 Storyboard 작업 카드(AgentDock), 실패한 목차는 그 목차 열의 '다시 구성'. 진행 중 작업을 이어서 따라가는 것은 LayoutFollow.
+import { solutionSheets } from '../services/solution-sets.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, Modal, toast, partHue } from './common.jsx';
@@ -119,10 +120,10 @@ function partSheets(t, key, vid) {
   return null;
 }
 const PEEK_W = 440;
-function PartPeek({ t, part, vertical, anchor, onEnter, onLeave, close }) {
+function PartPeek({ p, t, part, vertical, anchor, onEnter, onLeave, close }) {
   const box = useRef(null);
   const vid = vertical || DEMO_V;
-  const data = useMemo(() => partSheets(t, part.key, vid), [t.id, part.key, vid]);
+  const data = useMemo(() => part.key === 'sol' ? {items:solutionSheets(p,null,vid)} : partSheets(t, part.key, vid), [t.id, part.key, vid, p]);
   // 바깥이 굴러가거나(캔버스 휠 · 페이지 스크롤) 창 크기가 바뀌면 닫는다 — 목록 안을 굴리는 것은 그대로
   useEffect(() => {
     const away = (e) => { if (!(box.current && box.current.contains(e.target))) close(); };
@@ -150,7 +151,7 @@ function PartPeek({ t, part, vertical, anchor, onEnter, onLeave, close }) {
       <ol className="lyt-peek-list">
         {flow.map((x, i) => (
           <li key={x.f + i} data-layout={x.f}>
-            <div className="lyt-peek-th"><FitSlide f={x.f} ov={ovOf(data.s.id, x.first.k, x.f)} /></div>
+            <div className="lyt-peek-th"><FitSlide f={x.f} ov={x.first.ov || ovOf(data.s.id, x.first.k, x.f)} /></div>
             <div><b>{(L[x.f] && L[x.f].name) || x.f}</b>{x.unit ? <em className="lyt-peek-rep">{x.unit} × {x.n}</em> : x.n > 1 ? <em className="lyt-peek-rep">× {x.n}</em> : null}</div>
           </li>
         ))}
@@ -160,7 +161,7 @@ function PartPeek({ t, part, vertical, anchor, onEnter, onLeave, close }) {
 }
 
 /** 구성 카드의 목차 흐름 — 버블(+ 이름)에 마우스를 대면 그 목차의 레이아웃 구성이 뜨고(PartPeek) 버블이 커진다 · onPick: 버블을 눌러도 그 구성을 고른다 */
-function CardFlow({ t, parts, vertical, label, onPick }) {
+function CardFlow({ p, t, parts, vertical, label, onPick }) {
   const [on, setOn] = useState(null); // { i, el }
   const timer = useRef(0);
   const later = (fn, ms) => { clearTimeout(timer.current); timer.current = setTimeout(fn, ms); };
@@ -175,7 +176,7 @@ function CardFlow({ t, parts, vertical, label, onPick }) {
           <PartBubble part={{ type: x.type, name: x.label, done: true, look: x.look }} name={x.name} />
         </li>
       ))}
-      {on && parts[on.i] && <PartPeek t={t} part={parts[on.i]} vertical={vertical} anchor={on.el} onEnter={hold} onLeave={leave} close={() => setOn(null)} />}
+      {on && parts[on.i] && <PartPeek p={p} t={t} part={parts[on.i]} vertical={vertical} anchor={on.el} onEnter={hold} onLeave={leave} close={() => setOn(null)} />}
     </ol>
   );
 }
@@ -195,7 +196,7 @@ function TemplateCard({ p, t, short, vertical, onSample, onSelect, selected = fa
         <b title={compact ? t.name : undefined}>{t.name}</b>
         <button type="button" className="btn btn-sm lyt-sample" onClick={() => onSample(t.id)} aria-haspopup="dialog" aria-label={t.name + ' 샘플 보기'}><Icon name="eye" size={14} />샘플 보기</button>
       </div>
-      <CardFlow t={t} parts={parts} vertical={vertical} label={t.name + ' 목차 흐름 · 목차 ' + parts.length + '개'} onPick={pick} />
+      <CardFlow p={p} t={t} parts={parts} vertical={vertical} label={t.name + ' 목차 흐름 · 목차 ' + parts.length + '개'} onPick={pick} />
     </article>
   );
 }
@@ -390,7 +391,7 @@ function StartConfirm({ p, t, short, vertical, onCancel, onStart }) {
       footer={<><span className="sp" /><button className="btn" onClick={onCancel}>취소</button><button className="btn btn-primary" data-autofocus onClick={onStart}><Icon name="edit" size={15} />제안서 작성하기</button></>}>
       <div className="lyt-ask">
         <div className={'lyt-card lyt-go-flow h-' + t.hue} style={{ '--lyt-n': flow.length }}>
-          <CardFlow t={t} parts={flow} vertical={vertical} label={t.name + ' 목차 흐름 · 목차 ' + flow.length + '개'} />
+          <CardFlow p={p} t={t} parts={flow} vertical={vertical} label={t.name + ' 목차 흐름 · 목차 ' + flow.length + '개'} />
         </div>
         {swap && <p className="lyt-ask-w"><Icon name="alert" size={13} />지금 Storyboard의 목차 {parts.length}개 · 레이아웃 {nLay}장은 새 구성으로 바뀌어요{layoutBusy(p) ? ' · 진행 중인 자동 구성은 멈춰요' : ''}.</p>}
       </div>

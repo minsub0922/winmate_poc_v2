@@ -41,7 +41,8 @@ const EXPECT = {
   // 레이아웃: 691 - 324 unused - 10 duplicate representatives = 357, + 시장 분석 · 사업장 지역 분석 1(2026-12-02) = 358,
   //   + 제품 제안 (CV) 9(버티컬 조감도 3 · 버티컬별 제안 6, 2026-12-08) = 367 → 버티컬별 제안을 건물 모양별 15장으로(2026-12-08 2차) = 376 → 실제로 나오는 모양 × 공간 수 10장(3차) = 371; original HTML stays available.
   // 샘플 시나리오: 업종 표준 제안서 44 + 관리자 구성으로 조립한 샘플 30(app/data/sample_scenarios.json) = 74
-  layouts_total: Number(arg('expect-total', 999)), layouts_active: Number(arg('expect-active', 371)),
+  // 솔루션 제안 장표 488장을 추가하고 중복 공간 시나리오 11장을 은퇴시킨다.
+  layouts_total: Number(arg('expect-total', 1487)), layouts_active: Number(arg('expect-active', 848)),
   products: Number(arg('expect-products', DECLARED_PRODUCTS)), curated_products: 40, scenarios: Number(arg('expect-scenarios', 74)),
 };
 const LAYOUT_KEYS = ['f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample'];
@@ -56,11 +57,20 @@ if (OUT !== path.join(RUNTIME, 'kb') && !OUT.startsWith(RUNTIME + path.sep)) die
 
 const INPUTS = {
   catalog: path.join(DATA, 'catalog.json'), images: path.join(DATA, 'images.json'), products: path.join(DATA, 'products_db.json'),
-  media: path.join(DATA, 'media.json'), subscriptions: path.join(DATA, 'subscriptions.json'),
+  media: path.join(DATA, 'media.json'), solutionMedia: path.join(DATA, 'solution_media.json'), subscriptions: path.join(DATA, 'subscriptions.json'),
   layouts: path.join(DATA, 'layouts.b64'),
   catalogJs: path.join(SRC, 'services', 'catalog.js'), bootstrapJs: path.join(SRC, 'api', 'bootstrap.js'), clientJs: path.join(SRC, 'api', 'client.js'),
   covers: path.join(SRC, 'domain', 'templates', 'covers.js'), photo: path.join(SRC, 'domain', 'templates', 'photo_layouts.js'),
   std: path.join(SRC, 'domain', 'templates', 'std_layouts.js'), retired: path.join(SRC, 'domain', 'templates', 'retired.js'),
+  solutionLayouts: path.join(SRC, 'domain/templates/solution_layouts.js'), solutionSets: path.join(SRC, 'domain/templates/solution_sets.json'),
+  solutionContexts: path.join(SRC, 'domain/templates/solution_contexts.json'),
+  solutionPhotos: path.join(SRC, 'domain/templates/solution_photos.js'),
+  solutionMaps: path.join(SRC, 'domain/templates/solution_maps.js'),
+  solutionEditorial: path.join(SRC, 'domain/templates/solution_editorial.js'),
+  solutionEquipment: path.join(SRC, 'domain/templates/solution_equipment.js'),
+  solutionPalette: path.join(SRC, 'domain/templates/solution_palette.js'),
+  retiredSolutionScenarios: path.join(SRC, 'domain/templates/removed_solution_scenarios.json'),
+  solutionProducts: path.join(SRC, 'domain/templates/solution_products.js'),
   spatial: path.join(SRC, 'domain', 'templates', 'spatial-layouts.js'), toc: path.join(SRC, 'domain', 'templates', 'toc_layouts.js'),
   layoutCleanup: path.join(SRC, 'domain', 'templates', 'layout_cleanup.js'),
   layoutCleanupManifest: path.join(SRC, 'domain', 'templates', 'layout_cleanup_manifest.json'),
@@ -179,6 +189,7 @@ import { PHOTO_META, PHOTO_HTML } from ${spec(INPUTS.photo)};
 import { STD_META, STD_HTML } from ${spec(INPUTS.std)};
 import { VSTD_META, VSTD_HTML } from ${spec(INPUTS.standardLayouts)};
 import { SPATIAL_META, SPATIAL_HTML } from ${spec(INPUTS.spatial)};
+import { SOLUTION_HTML } from ${spec(INPUTS.solutionLayouts)};
 import { ACCOUNT_META, ACCOUNT_HTML } from ${spec(INPUTS.accountLayouts)};
 import { TOC_META, TOC_HTML } from ${spec(INPUTS.toc)};
 import { SUBS_META, SUBS_HTML } from ${spec(INPUTS.subsLayouts)};
@@ -192,7 +203,7 @@ import * as scenarios from ${spec(INPUTS.scenarios)};
 import { FILLS } from ${spec(INPUTS.scenarioFills)};
 import { LEGACY_IMG } from ${spec(INPUTS.legacyImages)};
 export { FILLS, LEGACY_IMG };
-export { catalog, COVERS, PHOTO_META, PHOTO_HTML, STD_META, STD_HTML, VSTD_META, VSTD_HTML, SPATIAL_META, SPATIAL_HTML, ACCOUNT_META, ACCOUNT_HTML, TOC_META, TOC_HTML, SUBS_META, SUBS_HTML, RETIRED_R4, repairLayoutHtml, repairLayoutUnmarked, markSlotModes, fillHoles, parseLayout, textOf, parts, scenarios };
+export { catalog, SOLUTION_HTML, COVERS, PHOTO_META, PHOTO_HTML, STD_META, STD_HTML, VSTD_META, VSTD_HTML, SPATIAL_META, SPATIAL_HTML, ACCOUNT_META, ACCOUNT_HTML, TOC_META, TOC_HTML, SUBS_META, SUBS_HTML, RETIRED_R4, repairLayoutHtml, repairLayoutUnmarked, markSlotModes, fillHoles, parseLayout, textOf, parts, scenarios };
 `;
 const primer = {
   name: 'wm-agent-primer',
@@ -234,7 +245,7 @@ const ROW_SOLUTIONS = C.ROW_SOLUTIONS_ALL || [];
 const allSet = new Set(ALL.map((l) => l.f));
 const hidden = Object.fromEntries(Object.keys(L).filter((f) => !allSet.has(f)).map((f) => [f, L[f]]));
 const raw = JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(INPUTS.layouts, 'utf8').trim(), 'base64')).toString('utf8'));
-Object.assign(raw, mod.COVERS, mod.PHOTO_HTML, mod.STD_HTML, mod.VSTD_HTML, mod.SPATIAL_HTML, mod.ACCOUNT_HTML, mod.TOC_HTML, mod.SUBS_HTML);
+Object.assign(raw, mod.COVERS, mod.PHOTO_HTML, mod.STD_HTML, mod.VSTD_HTML, mod.SPATIAL_HTML, mod.SOLUTION_HTML, mod.ACCOUNT_HTML, mod.TOC_HTML, mod.SUBS_HTML);
 const html = { ...raw };
 // 같은 레이아웃 묶음의 후보 장은 앱처럼 대표 장의 틀 + 자기 내용으로 그린다 (services/catalog.js repaired · layout_variants.json)
 const PIECES = readJson(INPUTS.layoutVariantPieces).pieces, CANON_OF = C.CANON_OF;
@@ -340,6 +351,18 @@ write('layout_examples.json.gz', zlib.gzipSync(json({ fills: mod.FILLS, backgrou
 const scenarioPhotos = [...readJson(INPUTS.proposalPhotos),...readJson(INPUTS.accountPhotos)];
 const exportedImages = readJson(INPUTS.images);
 for (const photo of scenarioPhotos) exportedImages.pids[photo.pid] = {file:photo.src,src:'case',model:photo.model,desc:photo.desc,w:photo.w,h:photo.h,page:photo.page,owner:photo.owner};
+const solutionMedia = readJson(INPUTS.solutionMedia);
+for (const set of readJson(INPUTS.solutionSets)) {
+  for (const image of solutionMedia[set.key].images) {
+    const id = 'solution.' + sha256(image.local).slice(0, 16);
+    const record = exportedImages.pids[id] ??= {
+      file: image.local, src: ['screen', 'diagram'].includes(image.kind) ? 'ui' : 'life', kind: image.kind,
+      model: set.name, desc: image.description, w: image.width || 0, h: image.height || 0,
+      page: image.page, orig: image.url, solutions: [],
+    };
+    record.solutions = [...new Set([...record.solutions, ...set.ids])];
+  }
+}
 write('images.json', Buffer.from(JSON.stringify(exportedImages)));
 write('standard_scenarios.json', fs.readFileSync(INPUTS.standard));
 write('score/criteria.json', json(criteria));

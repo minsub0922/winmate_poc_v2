@@ -6,6 +6,7 @@
 //     파트는 7개까지. (구독 솔루션 파트 subx 가 있으면 8개이던 예외는 2026-12-01 없앴다 — 구독은 서비스 제안 파트의 갈래이고, 요구사항에 따라 파트를 더하지 않는다.)
 //   규칙에 맞지 않거나 모르는 파트를 쓰는 구성은 건너뛴다(서버도 같은 규칙으로 저장 전에 막는다).
 //   이 모듈은 toc_templates.js 를 import 하지 않는다 — 레지스트리(TOCS · TPL · SC …)를 인자로 받는다(순환 import 없이).
+import { isSolutionScenario } from './removed_solution_scenarios.js';
 import { isPartColor, isPartIcon, DEFAULT_PART_COLOR, DEFAULT_PART_ICON } from './part_looks.js';
 
 export const CUSTOM_PART_ID = /^cp_[a-z0-9]{2,24}$/;
@@ -51,7 +52,7 @@ const TYPE_STAGE = {
 /** 파트 정의 → 고른 레이아웃 [{ f, label }] (형식이 맞는 것만, 20장까지) */
 export function partSheets(def) {
   const raw = def && Array.isArray(def.sheets) ? def.sheets : [];
-  return raw.map((x) => (typeof x === 'string' ? { f: x, label: '' } : x)).filter((x) => x && typeof x.f === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x.f))
+  return raw.map((x) => (typeof x === 'string' ? { f: x, label: '' } : x)).filter((x) => x && typeof x.f === 'string' && !isSolutionScenario(x.f) && /^[A-Za-z0-9_-]{1,80}$/.test(x.f))
     .slice(0, MAX_PART_SHEETS).map((x) => ({ f: x.f, label: text(x.label, 40) }));
 }
 /** 파트의 겉모습 — { color, icon } (팔레트 · 아이콘 에셋에 없는 값이면 기본값) */

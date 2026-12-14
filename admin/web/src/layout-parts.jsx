@@ -14,6 +14,8 @@ import { Modal, Button, IconButton, Loading, ErrorBox } from './components';
 import { LayoutFrame, PartIcon, Overlay, previewOf } from './layouts.jsx';
 import { partFlows, curateParts, catalogSize, KIND, KIND_ORDER, ORDERED, familyOf } from './part-flows.js';
 import { useIndustrySheet, withIndustrySheet, IndustrySelect, IndustryNote, IndustryRows, sheetCaption, sheetMeta } from './overview-industry.jsx';
+import { SOLUTION_SETS, SOLUTION_CONTEXTS, solutionSamples } from '../../../app/web/src/domain/templates/solution_layouts.js';
+import { SolutionSelect, solutionPreview } from './solution-set-select.jsx';
 import { RoutedSheets } from './space-route.jsx';
 import { partArc, arcStyle, ArcMark } from './part-arc.jsx';
 import { tint } from './part-arc.js';
@@ -276,13 +278,24 @@ function BranchHead({ b }) {
   if (!b) return null;
   return <li className="lpx-branch-h" data-branch={b.id}><span className="lpx-branch-if">{b.when} 고르면</span><b>{b.label}</b><em>{b.steps.length}장</em></li>;
 }
-function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
+function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
   const title = p0.title || K.toc.tocName(p0.key, null);
   // 업종별 고정 시트를 쓰는 파트(Overview) — 파트 이름 오른쪽 드롭다운에서 고른 업종의 시트를 그 장에 얹는다(overview-industry.jsx)
   const ind = useIndustrySheet(p0);
   // 업종 묶음마다 항목 · 장이 다른 파트(당사의 이해) — 드롭다운에서 고른 묶음의 간지 + 항목 장으로 카드를 바꾼다(ua-industry.jsx)
   const sec = useSector(K, p0);
-  const p1 = useMemo(() => (ind ? withIndustrySheet(p0, ind.sheet) : sec ? withSector(p0, sec.book, sec.id, sec.names) : p0), [p0, ind, sec]);
+  const [solution,setSolution] = useState(SOLUTION_SETS.find(s=>s.key==='vxt'));
+  const [productCount,setProductCount] = useState(2);
+  const [vertical,setVertical] = useState('');
+  const [contextId,setContextId] = useState('');
+  const context=SOLUTION_CONTEXTS[solution.key].find(c=>c.id===contextId);
+  const count=Math.min(productCount,solutionSamples(solution,context).length);
+  const chooseSolution=set=>{setSolution(set);setVertical('');setContextId('');};
+  const chooseVertical=id=>{
+    setVertical(id);
+    if(id && !context?.verticals.includes(id)) setContextId(SOLUTION_CONTEXTS[solution.key].find(c=>c.verticals.includes(id))?.id || '');
+  };
+  const p1 = useMemo(() => (ind ? withIndustrySheet(p0, ind.sheet) : sec ? withSector(p0, sec.book, sec.id, sec.names) : p0.key === 'sol' ? solutionPreview(p0,solution,count,context) : p0), [p0, ind, sec, solution, count, context]);
   const names = useMemo(() => (ind ? { ...meta, ...ind.meta } : sec ? { ...meta, ...Object.fromEntries(p1.slots.filter(x => x.meta).map(x => [x.f, x.meta])) } : meta), [meta, ind, sec, p1]);
   const p = useMemo(() => withNames(p1, names, title), [p1, names, title]);
   // 사진 계획 — 카드가 화면 가까이 오고 레이아웃 목록(meta)이 온 뒤에 세운다. 못 세우면 그대로 보여 준다.
@@ -291,7 +304,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
   useEffect(() => {
     if (!seen || !ready) return undefined;
     let alive = true;
-    if (p1.sector) { setPlan([]); return undefined; } // 시장 분석(MI): 업종 내용의 사진을 얹는다 — 겹침은 ua-sectors.js sectorBook 이 가린다
+    if (p1.sector || p1.solutionSet) { setPlan([]); return undefined; } // 시장 분석(MI): 업종 내용의 사진을 얹는다 — 겹침은 ua-sectors.js sectorBook 이 가린다
     picturePlan(p1, meta).then(x => alive && setPlan(x), () => alive && setPlan([]));
     return () => { alive = false; };
   }, [seen, ready, p1]);
@@ -309,6 +322,8 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom }) {
       </div>
       <div className="lpx-side"><KindBadge kind={p.kind}/><span className="lpx-meta">장 <b>{range(p.sheets)}</b> · 구성 <b>{p.tpls.length}</b></span></div>
     </header>
+    {p.solutionSet && <SolutionSelect set={solution} choose={chooseSolution} count={count} setCount={setProductCount}
+      vertical={vertical} chooseVertical={chooseVertical} verticals={K.toc.tocVerticals()} context={context} chooseContext={setContextId} choices={choices} onChoice={onChoice}/>}
     {numbered && <ol className="lpx-seq" aria-label="장 순서">{p.slots.map(x => <li key={x.step} title={x.full}><span>{pad(x.step)}</span>{x.fixed && p.kind !== 'fixed' && <i className="lock" title="내용 고정"><Mark kind="fixed" size={10}/></i>}{x.label}{x.times && <em>× {x.times}</em>}{x.routed ? <em>{x.by}에 따라 · 시트 {x.variants.length}종</em> : x.by && x.n.min !== x.n.max ? <em>× {x.by}</em> : x.n.min > 1 ? <em>× {x.n.min}</em> : null}{x.zero && <em className="zero">숫자 00</em>}</li>)}</ol>}
     {/* 카드에 흐름을 풀어 쓴 설명 줄은 두지 않는다 — 사용자 지시 2026-11-16 "불필요한 부연설명 다 지워 · 다른 파트도 마찬가지". 종류 표식 · 순서 줄 · 장 표시 · 상세(마우스를 대면)로만 보인다 */}
     {ind && <IndustryNote K={K} state={ind}/>}
@@ -334,7 +349,7 @@ const loadExtra = () => {
   return extraPromise;
 };
 
-export function AllParts({ K, close }) {
+export function AllParts({ K, close, choices = {}, onChoice, dirty, busy, save }) {
   const [extra, setExtra] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -359,7 +374,7 @@ export function AllParts({ K, close }) {
     return () => el.removeEventListener('scroll', off);
   }, [flows]);
   return <Modal wide close={close} title="전체 파트" subtitle="파트마다 덱에 들어가는 장 전체와 그 흐름 — 구성 × 업종 덱을 모두 조립해 세고, 파트 목록 정의로 정리했습니다. 장에 마우스를 대면 상세가 보여요."
-    footer={<><span className="quiet"><Icon name="info" size={14}/>{curated && curated.hidden.length ? `목록에서 뺀 목차 ${curated.hidden.length}개는 추천 구성에서 아직 쓰입니다. ` : ''}미리보기는 레이아웃 기본 내용입니다.</span><Button onClick={close}>닫기</Button></>}>
+    footer={<><span className="quiet"><Icon name="info" size={14}/>{curated && curated.hidden.length ? `목록에서 뺀 목차 ${curated.hidden.length}개는 추천 구성에서 아직 쓰입니다. ` : ''}미리보기는 레이아웃 기본 내용입니다.</span><div className="button-row">{dirty && <Button variant="primary" icon="check" busy={busy} onClick={save}>저장</Button>}<Button onClick={close}>닫기</Button></div></>}>
     <div className="lpx" ref={body}>
       {error ? <ErrorBox error={error} retry={() => setAttempt(n => n + 1)}/> : !flows ? <Loading/> : <>
         <div className="lpx-bar" role="toolbar" aria-label="흐름으로 거르기">
@@ -369,7 +384,7 @@ export function AllParts({ K, close }) {
         </div>
         {/* 왼쪽 파트 목록(버블 + 이름) — 누르면 그 파트 카드로 굴러 간다(part-rail.jsx, 사용자 지시 2026-11-17) */}
         <div className="lpx-main"><PartRail K={K} parts={shown} root={body}/>
-          <div className="lpx-list">{shown.map(p => <PartCard key={p.key} K={K} p={p} meta={meta} ready={metaReady} hover={setTip} zoom={setZoomed}/>)}</div>
+          <div className="lpx-list">{shown.map(p => <PartCard key={p.key} K={K} p={p} meta={meta} ready={metaReady} hover={setTip} zoom={setZoomed} choices={choices} onChoice={onChoice}/>)}</div>
         </div>
       </>}
     </div>
