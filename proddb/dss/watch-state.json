@@ -673,7 +673,8 @@
    "status": 200,
    "final": "https://www.samsungknox.com/ko/about-knox",
    "title": "Knox 정보",
-   "hash": "3c194ab89cdee41d2712c8b696aa333a2be71ef75ed9524568ae1e9dff82b9a4"
+   "hash": "3c194ab89cdee41d2712c8b696aa333a2be71ef75ed9524568ae1e9dff82b9a4",
+   "seen": "5181cae28870236a134d45c6a6962542e6e4ef49004dbbf61a5531e015053dea"
   },
   "https://www.samsungknox.com/ko/solutions/it-solutions/knox-capture": {
    "status": 200,
@@ -691,7 +692,8 @@
    "status": 200,
    "final": "https://www.samsungknox.com/ko/solutions/knox-suite",
    "title": "올인원 디바이스 관리 솔루션 | 삼성 Knox",
-   "hash": "771944e2e320fcceaca5b6e0d76d741001d98a34a50e705261143ce9295e4320"
+   "hash": "771944e2e320fcceaca5b6e0d76d741001d98a34a50e705261143ce9295e4320",
+   "seen": "4e83e51cd1579e812419bb419886e5cdeefe99329b68af79f005d4f98bbc1c35"
   }
  }
 }
