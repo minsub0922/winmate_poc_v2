@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build the 44 vertical standard proposals (scenarios · fills · story) from
 vertical_space_product.json + vertical_space_solution.json + authored content (content_*.txt)."""
-import json, re, math, glob, os, collections
+import json, re, math, glob, os, sys, collections
 import prod, sols, scene_match
 from polite import polite
 from sols import SOL, media
@@ -132,9 +132,10 @@ def parse_content():
                 assert len(f) == 10, line
                 cur['P'].append({'quote': f[1], 'tech': f[2], 'note': f[3], 'tkey': f[4], 'prop': f[5], 'head': f[6], 'sub': f[7], 'chips': [f[8], f[9]], 'subs': []})
             elif f[0] == 'S':
-                assert len(f) == 7, line
+                assert len(f) == 8, line
                 key, _, tag = f[2].partition('/')
-                cur['P'][-1]['subs'].append({'title': f[1], 'key': key, 'tag': tag or key_tag(key), 'desc': f[3], 'steps': f[4:7]})
+                # msg: 상세 장 왼쪽 메시지(desc 와 step2 를 합친 한 문장). 상세 장에는 step1(BEFORE) · step3(AFTER)만 싣는다 — desc · step2 는 msg 의 바탕 글로 남겨 둔다
+                cur['P'][-1]['subs'].append({'title': f[1], 'key': key, 'tag': tag or key_tag(key), 'desc': f[3], 'steps': f[4:7], 'msg': f[7]})
     for v in V.values():
         assert len(v['P']) == 3 and all(len(p['subs']) == 2 for p in v['P']), v['id']
     return V
@@ -334,6 +335,33 @@ def ph_pool(group):
     return [{'src': 'img/ph/' + f, 'name': PH_DESC.get('img/ph/' + f, f[:-4]), 'w': 1, 'h': 1, 'kind': 'ph'} for f in files if f.startswith(pre + '-')]
 
 
+# ------------------------------------------------------------------ 가치 제안 상세 장의 BEFORE · AFTER 사람
+sys.path.insert(0, ROOT + '/app/api')
+import vp_people as VPP  # noqa: E402 — 문장의 상황에 맞는 연출 컷 고르기(자동 구성과 같은 모듈)
+VP_ROWS = json.load(open(HERE + '/vp_people_rows.json'))['decks']   # 줄마다 골라 둔 컷(vp_people_import.mjs)
+
+
+def vp_people_of(v):
+    """표준 덱 한 벌의 상세 3장 × 2줄 × 전 · 후 → 연출 컷 id(없으면 None).
+    골라 둔 표의 문장이 지금 문장과 모두 같으면 표 그대로(작업 폴더에서 여러 차례 돌려 가장 잘 채운 배치).
+    문장을 고친 줄이 있으면 그 덱은 다시 고른다 — 문장이 같은(또는 조금만 고친) 줄은 놓여 있던 컷을 그대로 두고, 바뀐 줄만 그 문장의 상황으로."""
+    sid = 'bs_std_' + v['id']
+    table = VP_ROWS.get(sid) or {}
+    slots, same = [], True
+    for k, p in enumerate(v['P']):
+        rows = table.get(str(k + 1)) or []
+        for r, s in enumerate(p['subs']):
+            for ph, text in (('B', s['steps'][0]), ('A', s['steps'][2])):
+                was = rows[r][ph] if r < len(rows) and rows[r] else None
+                same = same and bool(was) and was['text'] == text
+                slots.append({'key': (k, r, ph), 'sheet': k, 'row': r, 'phase': ph, 'text': text, 'tag': s['tag'],
+                              'keep': was and was['id'], 'was': was and was['text'], 'fit': was and was['fit'], 'stage': was and was['key']})
+    if same:
+        return {sl['key']: sl['keep'] for sl in slots}
+    got = VPP.assign(slots, VPP.industry(v['id']), v['id'])
+    return {k: (c and c['id']) for k, c in got.items()}
+
+
 # ------------------------------------------------------------------ slide fill builder
 def fill(f, vals=None, imgs=None, r=None, raw_t=None):
     sch = SCHEMA[f]
@@ -355,7 +383,8 @@ def fill(f, vals=None, imgs=None, r=None, raw_t=None):
         if k not in sch['keys']: raise KeyError(f'{f}: no text key {k}')
         t[str(sch['keys'][k])] = v
     if raw_t: t.update({str(k): v for k, v in raw_t.items()})
-    missing = [i for i in range(sch['nT']) if not str(t.get(str(i), '')).strip()]
+    gaps = set(sch.get('gaps') or [])   # 번호만 남긴 칸(요소 없음 — layouts.B.skip)
+    missing = [i for i in range(sch['nT']) if i not in gaps and not str(t.get(str(i), '')).strip()]
     if missing:
         inv = {v: k for k, v in sch['keys'].items()}
         raise ValueError(f'{f}: missing text slots {[inv.get(i, i) for i in missing]}')
@@ -791,7 +820,7 @@ def build_vertical(v):
 
     # ---------------- 02 needs + cores
     vals = {'eb': f'02 · {ai}', 'title': clip(f'{who}의 세 가지 니즈에 삼성 AI 기술로 답합니다', 32, 1150), 'sub': clip(f'{props[0]} · {props[1]} · {props[2]} — {ai}로 바꾸는 세 가지 제안', 18, 1150),
-            'h1': clip(ai, 24, 280), **F(pg('needs'))}
+            **F(pg('needs'))}
     ims = {}
     for r, p in enumerate(v['P']):
         vals[f'q{r}'] = '“' + p['quote'] + '”'
@@ -802,16 +831,21 @@ def build_vertical(v):
         src, fit, name = key_img(p['tkey'], small=p['tkey'] in SOL)
         ims[f't{r}img'] = img(src, name, fit)
     put('needs', fill('L_VS_NEEDS', vals, ims))
+    people = vp_people_of(v)   # (장 k, 줄 r, 'B' | 'A') → 연출 컷 id | None
     for k, p in enumerate(v['P']):
-        vals = {'eb': f'02 · {ai} · {p["prop"]}', 'title': clip(p['head'], 32, 1150), 'sub': clip(p['sub'], 18, 1150), **F(pg(f'core{k}'))}
+        # 부제 자리 = 고객 요구사항: 첫 장에서 이 제안이 답하는 니즈(Q{k+1})의 목소리 그대로
+        vals = {'eb': f'02 · {ai} · {p["prop"]}', 'title': clip(p['head'], 32, 1150), 'need': '“' + p['quote'] + '”', **F(pg(f'core{k}'))}
         ims = {}
         for r, s in enumerate(p['subs']):
             vals[f'r{r}t'] = s['title']
             vals[f'r{r}tag'] = s['tag']
-            vals[f'r{r}d'] = s['desc']
-            for j in range(3): vals[f'r{r}s{j}'] = s['steps'][j]
+            vals[f'r{r}d'] = s['msg']
+            vals[f'r{r}s0'] = s['steps'][0]   # BEFORE
+            vals[f'r{r}s2'] = s['steps'][2]   # AFTER
             src, fit, name = key_img(s['key'])
             ims[f'r{r}img'] = img(src, name, fit)
+            for ph, key in (('B', 'pb'), ('A', 'pa')):   # 그 문장의 상황을 보여 주는 사람 — 맞는 연출이 없으면 일부러 비워 둔다
+                ims[f'r{r}{key}'] = VPP.picture(people[(k, r, ph)]) if people[(k, r, ph)] else VPP.empty()
         put(f'core{k}', fill(f'L_VS_CORE_{k + 1}', vals, ims))
 
     # ---------------- 03 bird + spaces + map

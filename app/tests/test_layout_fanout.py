@@ -26,7 +26,8 @@ def test_composition_sheets_have_their_designed_elements():
     assert [u['slots'] for u in needs['units']] == [[7, 8, 10, 11, 12], [14, 15, 17, 18, 19], [21, 22, 24, 25, 26]]
     assert {u['entity'] for u in needs['units']} == {'point'}
     core = elements.plan_for('L_VS_CORE_2')
-    assert [u['slots'] for u in core['units']] == [[4, 5, 6, 7, 8, 9], [11, 12, 13, 14, 15, 16]]
+    # 상세 장(2026-12-14): 줄마다 세부 제안 · 항목 · 메시지 · BEFORE · AFTER — 가운데 단계 칸(8 · 15)은 없고, 칸 2(고객 요구사항)는 코드가 옮긴다
+    assert [u['slots'] for u in core['units']] == [[4, 5, 6, 7, 9], [11, 12, 13, 14, 16]] and core['frame'] == [1]
     p3 = elements.plan_for('L_VS_SPACE_P3')
     assert [u['entity'] for u in p3['units']] == ['product'] * 3 and [u['imgs'] for u in p3['units']] == [[0], [1], [2]]
     scn = elements.plan_for('L_TOC_SCN_S2')

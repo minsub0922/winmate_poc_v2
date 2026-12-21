@@ -22,6 +22,7 @@ import { isFixedContentLayout, contextPending, LAYOUT_CONTEXT_VERSION } from '..
 import { imageProducts } from '../images.js';
 import { productImages } from '../image-library.js';
 import { catsOf } from '../space-plan.js';
+import { VP_CORE, vpNeedQuote } from '../../domain/templates/vp_people.js';
 import { dssOf } from '../dss.js';
 import { segsText } from '../../domain/proposals/table-seg.js';
 import { savedRequirementSummary } from '../../domain/proposals/requirement-summary.js';
@@ -203,6 +204,10 @@ export async function planSample(pid, sid, { signal, onStep, onParts, onPartDone
     finished.add(part.id);
     for (const it of sheets) if (it.part === part) sweep(it);
     dropBare(part);
+    // 가치 제안 상세 장의 고객 요구사항(글 칸 2)은 같은 파트 니즈 장의 고객 목소리 그대로다 — 니즈 장의 글을 고객에 맞춰 고쳤으면 상세 장도 같은 글로 맞춘다.
+    //   전 · 후 사람은 샘플 그대로 둔다(문장의 장면은 샘플과 같고 이름 · 수치만 바뀐다)
+    const needs = part.layouts.find((x) => x.f === 'L_VS_NEEDS');
+    if (needs) for (const x of part.layouts) { if (!VP_CORE.test(x.f) || !x.ov || !x.ov.t) continue; const quote = vpNeedQuote(x.f, needs.ov && needs.ov.t); if (quote) x.ov.t['2'] = quote; }
     if (!onPartDone) return;
     const pages = Object.fromEntries(deckOrder({ parts: sb.parts }).map((z, i) => [z.x.uid, i + 1]));
     onPartDone(part.id, part.layouts.map((x) => ({ uid: x.uid, f: x.f, ov: JSON.parse(JSON.stringify(x.ov || { t: {}, img: {} })), n: pages[x.uid] })));

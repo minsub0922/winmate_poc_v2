@@ -43,15 +43,16 @@ const DEFAULTS = {};
 function defaults(f) {
   if (DEFAULTS[f]) return DEFAULTS[f];
   const html = HTMLS[f]; if (!html) return null;
-  const t = {}; const img = {};
+  const t = {}; const img = {}; const kinds = {};
   for (const m of html.matchAll(/<(\w+)\b([^>]*\bdata-tb="(\d+)"[^>]*)>([\s\S]*?)<\/\1>/g)) if (!/data-img=/.test(m[2])) t[m[3]] = plain(m[4]);
   for (const m of html.matchAll(/<div\b([^>]*\bdata-img="(\d+)"[^>]*)>\s*<img\b([^>]*)>/g)) {
     const a = m[3]; const fill = /\bdata-fill="([^"]+)"/.exec(a)?.[1]; const src = /\bsrc="([^"]+)"/.exec(a)?.[1];
     const kind = /\bdata-kind="([^"]+)"/.exec(m[1])?.[1];
     // 인물 칸(person)은 누끼를 통째로 보인다(contain) — cover 로 두면 인물이 칸에 맞춰 잘린다(2026-12-14)
     img[m[2]] = { src: fill || (src && !src.startsWith('data:') ? src : ''), fit: kind === 'cut' || kind === 'icon' || kind === 'person' ? 'contain' : 'cover', keep: true };
+    kinds[m[2]] = kind || '';
   }
-  return (DEFAULTS[f] = { t, img });
+  return (DEFAULTS[f] = { t, img, kinds });
 }
 // 일부러 비우는 칸이 있는 장 — 공간별 시나리오 · 활용 맵(공간 · 솔루션 수보다 남는 줄 · 칸은 비워 보이지 않게 한다, build/toc/README.md) ·
 //   구독 제품 묶음(모델 이름이 정해지지 않은 품목 — 장의 기본 글(다른 제품의 모델)을 넣지 않는다)
@@ -65,7 +66,13 @@ function complete(o, where) {
     const s = typeof t[i] === 'string' ? t[i] : (t[i] && t[i].html) || '';
     if (!String(s).trim() && !MAY_BLANK.test(o.f)) errors.push(`${where} ${o.f}: 글 칸 ${i} 비어 있음`);
   }
-  for (const [i, v] of Object.entries(d.img)) { const x = o.img && o.img[i]; img[i] = x && x.src ? x : v; if (!img[i].src) errors.push(`${where} ${o.f}: 사진 칸 ${i} 비어 있음`); }
+  for (const [i, v] of Object.entries(d.img)) {
+    const x = o.img && o.img[i];
+    // 인물 칸은 그 문장에 맞는 연출이 없으면 일부러 비워 둔다({ hidden, intentional } — 가치 제안 상세 장의 BEFORE · AFTER 사람, vp_people) — 다른 그림 칸은 모두 차 있어야 한다
+    const blank = !!x && x.hidden === true && x.intentional === true && d.kinds[i] === 'person';
+    img[i] = blank || (x && x.src) ? x : v;
+    if (!img[i].src && !blank) errors.push(`${where} ${o.f}: 사진 칸 ${i} 비어 있음`);
+  }
   for (const i of Object.keys(o.t || {})) if (!(i in d.t)) errors.push(`${where} ${o.f}: 없는 글 칸 ${i}`);
   return { ...o, t, img };
 }

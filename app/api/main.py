@@ -134,6 +134,18 @@ def picture_items_table(response: Response):
     return picture_items.public()
 
 
+@app.post('/api/vp-people')
+async def vp_people_pick(request: Request):
+    """가치 제안 (VP) 상세 장의 BEFORE · AFTER 사람 — 문장이 말하는 상황을 보여 주는 연출 컷을 고른다(app/api/vp_people.py).
+    화면에서 한 장을 채우거나 샘플을 고객에 맞춰 고쳐 쓸 때 쓴다(자동 구성은 서버 안에서 같은 모듈을 부른다)."""
+    from . import vp_people
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail='JSON 본문이 필요합니다')
+    return vp_people.api(body if isinstance(body, dict) else {})
+
+
 @app.get('/api/layout-library')
 def live_layout_library(response: Response):
     response.headers['Cache-Control'] = 'no-store'

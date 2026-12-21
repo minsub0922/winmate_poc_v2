@@ -88,6 +88,8 @@ def _auto(*, grounded=False):
             install_orchestrator(auto)  # 파트 orchestrator — 장마다 파트 지시 → 장의 흐름 → 파트 검토 · 다시 쓰기
             from ..item_mask import install as install_mask
             install_mask(auto)  # 프롬프트에 제품 코드 · (그 솔루션 장이 아니면) 솔루션 이름 없음 — 표식으로 묻고 이름으로 돌려받음
+            from ..vp_flow import install as install_vp
+            install_vp(auto)  # 가치 제안 (VP) 상세 장 — 요구사항 인용은 니즈 장에서 옮기고, BEFORE · AFTER 사람은 마지막 문구의 상황에 맞춰 고른다(파트 검토 · 다시 쓰기 뒤): app/api/poc/vp_flow.py
             from ..mi_flow import install as install_mi
             install_mi(auto)  # 시장 분석 (MI) 표준 장의 흐름 — 맨 바깥(파트 검토 · 다시 쓰기 뒤에 빈 줄 · 출처 줄을 정한다): app/api/poc/mi_flow.py
         return auto

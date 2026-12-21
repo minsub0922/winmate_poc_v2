@@ -25,6 +25,8 @@ import { loadScenarioSheets } from './scenario-route.js';
 import { loadCrossSheets } from './cross-route.js';
 import { useSector, withSector, fillPreview, SectorSelect, SectorNote, FlowSets } from './ua-industry.jsx';
 import { imageUrl } from './layout-images.jsx';
+import { useValueIndustry, withValueIndustry, ValueIndustrySelect } from './vp-industry.jsx';
+import { vpFresh } from '../../../app/web/src/domain/templates/vp_people.js';
 import { PartRail } from './part-rail.jsx';
 import './layout-parts.css';
 
@@ -159,9 +161,10 @@ function swapPictures(html, list) {
   });
   return '<!doctype html>' + doc.documentElement.outerHTML;
 }
-/** 장 하나의 미리보기를 고치는 함수 — 사진 바꾸기 → 업종 내용 얹기(시장 분석 장: fill = { f, ov }) → 숫자 00 (모두 없으면 null) */
+/** 장 하나의 미리보기를 고치는 함수 — 사진 바꾸기 → 업종 내용 얹기(시장 분석 장: fill = { f, ov }) → 숫자 00 (모두 없으면 null)
+ *  얹는 그림 주소에는 vpFresh 로 가치 제안 연출 컷의 판을 붙인다(같은 이름으로 내용이 바뀐 그림을 브라우저가 예전 것으로 보여 주지 않게) */
 const patchFor = (zero, pics, fill = null) => (!zero && !pics && !fill ? null : html => { let h = html; if (pics) h = swapPictures(h, pics);
-  if (fill) h = fillPreview(h, fill.ov, src => (src.startsWith('/') || src.startsWith('data:') ? src : imageUrl(fill.f, src))); if (zero) h = zeroNumbers(h); return h; });
+  if (fill) h = fillPreview(h, fill.ov, src => (src.startsWith('/') || src.startsWith('data:') ? vpFresh(src) : imageUrl(fill.f, src))); if (zero) h = zeroNumbers(h); return h; });
 /** 장에 얹을 업종 내용 — 시장 분석(MI) 장만 */
 const fillOf = slot => (slot.ov ? { f: slot.f, ov: slot.ov } : null);
 /** 화면 가까이 온 뒤에 true — 카드의 사진 계획은 그때 세운다 */
@@ -298,12 +301,14 @@ function BranchHead({ b }) {
   if (!b) return null;
   return <li className="lpx-branch-h" data-branch={b.id}><span className="lpx-branch-if">{b.when} 고르면</span><b>{b.label}</b><em>{b.steps.length}장</em></li>;
 }
-function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
+function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice, fills }) {
   const title = p0.title || K.toc.tocName(p0.key, null);
   // 업종별 고정 시트를 쓰는 파트(Overview) — 파트 이름 오른쪽 드롭다운에서 고른 업종의 시트를 그 장에 얹는다(overview-industry.jsx)
   const ind = useIndustrySheet(p0);
   // 업종 묶음마다 항목 · 장이 다른 파트(당사의 이해) — 드롭다운에서 고른 묶음의 간지 + 항목 장으로 카드를 바꾼다(ua-industry.jsx)
   const sec = useSector(K, p0);
+  // 업종마다 내용(니즈 · 제안 · 전후 문장과 그 문장에 맞춘 사람)이 다른 파트(가치 제안) — 드롭다운에서 고른 업종 표준 덱의 내용을 장에 얹는다(vp-industry.jsx)
+  const vp = useValueIndustry(K, p0, fills);
   const [solution,setSolution] = useState(SOLUTION_SETS.find(s=>s.key==='vxt'));
   const [productCount,setProductCount] = useState(2);
   const [vertical,setVertical] = useState('');
@@ -315,7 +320,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
     setVertical(id);
     if(id && !context?.verticals.includes(id)) setContextId(SOLUTION_CONTEXTS[solution.key].find(c=>c.verticals.includes(id))?.id || '');
   };
-  const p1 = useMemo(() => (ind ? withIndustrySheet(p0, ind.sheet) : sec ? withSector(p0, sec.book, sec.id, sec.names) : p0.key === 'sol' ? solutionPreview(p0,solution,count,context) : p0), [p0, ind, sec, solution, count, context]);
+  const p1 = useMemo(() => (ind ? withIndustrySheet(p0, ind.sheet) : sec ? withSector(p0, sec.book, sec.id, sec.names) : vp ? withValueIndustry(p0, vp) : p0.key === 'sol' ? solutionPreview(p0,solution,count,context) : p0), [p0, ind, sec, vp, solution, count, context]);
   const names = useMemo(() => (ind ? { ...meta, ...ind.meta } : sec ? { ...meta, ...Object.fromEntries(p1.slots.filter(x => x.meta).map(x => [x.f, x.meta])) } : meta), [meta, ind, sec, p1]);
   const p = useMemo(() => withNames(p1, names, title), [p1, names, title]);
   // 사진 계획 — 카드가 화면 가까이 오고 레이아웃 목록(meta)이 온 뒤에 세운다. 못 세우면 그대로 보여 준다.
@@ -324,7 +329,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
   useEffect(() => {
     if (!seen || !ready) return undefined;
     let alive = true;
-    if (p1.sector || p1.solutionSet) { setPlan([]); return undefined; } // 시장 분석(MI): 업종 내용의 사진을 얹는다 — 겹침은 ua-sectors.js sectorBook 이 가린다
+    if (p1.sector || p1.solutionSet || p1.valueIndustry) { setPlan([]); return undefined; } // 시장 분석(MI): 업종 내용의 사진을 얹는다 — 겹침은 ua-sectors.js sectorBook 이 가린다 · 가치 제안: 그 업종 표준 덱의 사진 그대로(덱이 이미 겹치지 않게 골랐다)
     picturePlan(p1, meta).then(x => alive && setPlan(x), () => alive && setPlan([]));
     return () => { alive = false; };
   }, [seen, ready, p1]);
@@ -337,7 +342,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice }) {
     <header>
       <span className="lpx-node"><PartIcon name={p.look ? p.look.icon : part.icon}/><ArcMark arc={arc}/></span>
       <div className="lpx-title">
-        <h4>{title} {ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}<em>{part.label}</em>{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
+        <h4>{title} {ind && <IndustrySelect state={ind} partName={title}/>}{sec && <SectorSelect state={sec} partName={title}/>}{vp && <ValueIndustrySelect state={vp} partName={title}/>}<em>{part.label}</em>{p.industry && <em className="lpx-defined" title="업종별 고정 시트는 목록에서 정해 둔 것입니다. 실제 덱은 아직 세부 업종마다 같은 장(VS-DSS)에 내용을 채웁니다.">실제 덱 반영 전</em>}{p.defined && <em className="lpx-defined" title="목록에서 정해 둔 구성입니다. 실제 덱은 아직 목차가 나뉘어 있어요.">실제 덱 반영 전</em>}{p.routed && !p.defined && <em className="lpx-defined" title="제품 수에 따라 시트를 골라 쓰는 구성은 목록에서 정해 둔 것입니다. 실제 덱은 아직 제품마다 한 장(기존 시트)을 씁니다.">실제 덱 반영 전</em>}{p.spec && <em className="lpx-defined" title="제품마다 한 장 · 사양 줄 수에 맞춘 시트 3종(대표 스펙 칸 없음)은 목록에서 정해 둔 것입니다. 실제 덱은 아직 숫자 3 + 사양 8줄 고정 장(TOC-PSPEC)을 씁니다.">실제 덱 반영 전</em>}</h4>
         <p>{p.goal}</p>
       </div>
       <div className="lpx-side"><KindBadge kind={p.kind}/><span className="lpx-meta">장 <b>{range(p.sheets)}</b> · 구성 <b>{p.tpls.length}</b></span></div>
@@ -405,7 +410,7 @@ export function AllParts({ K, close, choices = {}, onChoice, dirty, busy, save }
         </div>
         {/* 왼쪽 파트 목록(버블 + 이름) — 누르면 그 파트 카드로 굴러 간다(part-rail.jsx, 사용자 지시 2026-11-17) */}
         <div className="lpx-main"><PartRail K={K} parts={shown} root={body}/>
-          <div className="lpx-list">{shown.map(p => <PartCard key={p.key} K={K} p={p} meta={meta} ready={metaReady} hover={setTip} zoom={setZoomed} choices={choices} onChoice={onChoice}/>)}</div>
+          <div className="lpx-list">{shown.map(p => <PartCard key={p.key} K={K} p={p} meta={meta} ready={metaReady} hover={setTip} zoom={setZoomed} choices={choices} onChoice={onChoice} fills={extra && extra.FILLS}/>)}</div>
         </div>
       </>}
     </div>

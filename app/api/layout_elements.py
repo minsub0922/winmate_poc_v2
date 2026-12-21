@@ -108,9 +108,11 @@ def _needs(L):
 
 
 def _core(L):
-    # 핵심 제안 상세: two rows (01 · 02) — a sub-proposal, its item (set by code), what it does, three steps
-    units = [_unit(f'r{r + 1}', f'{r + 1:02d}', [4 + 7 * r, 5 + 7 * r, 6 + 7 * r, 7 + 7 * r, 8 + 7 * r, 9 + 7 * r], [r], 'point') for r in range(2)]
-    return {'frame': [1, 2], 'units': units, 'source': 'design'}
+    # 핵심 제안 상세: two rows — a sub-proposal, its item (set by code), what the item does (one sentence), BEFORE → AFTER.
+    # (2026-12-14: the middle step cell 8 + 7r is gone; cell 2 is the customer's voice from the 니즈 sheet — copied by code (poc/vp_flow.py),
+    #  so only the title is a frame cell. The row's BEFORE · AFTER people (pictures 2 + 2r · 3 + 2r) are chosen by code from the two sentences.)
+    units = [_unit(f'r{r + 1}', f'{r + 1:02d}', [4 + 7 * r, 5 + 7 * r, 6 + 7 * r, 7 + 7 * r, 9 + 7 * r], [r], 'point') for r in range(2)]
+    return {'frame': [1], 'units': units, 'source': 'design'}
 
 
 def _space_p(f, L):

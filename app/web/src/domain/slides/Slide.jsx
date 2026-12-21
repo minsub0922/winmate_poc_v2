@@ -209,7 +209,9 @@ export function readImageSlots(f, ov) {
       }).slice(0, 16).map(({ label }) => label.textContent.trim()).filter(Boolean).join(' · ');
   };
   return Array.from(host.querySelectorAll('[data-img]')).map((e) => ({
-    i: Number(e.getAttribute('data-img')), kind: e.getAttribute('data-kind') || '', body: e.getAttribute('data-body') || '', hint: e.getAttribute('data-hint') || e.getAttribute('alt') || (e.querySelector('span') ? e.querySelector('span').textContent : ''),
+    i: Number(e.getAttribute('data-img')), kind: e.getAttribute('data-kind') || '', body: e.getAttribute('data-body') || '',
+    // 가치 제안 상세 장의 전 · 후 인물 칸: 단계(before · after)와 그 사람이 보여 주는 문장의 글 칸(vp_people.js)
+    phase: e.getAttribute('data-phase') || '', of: e.getAttribute('data-of') || '', hint: e.getAttribute('data-hint') || e.getAttribute('alt') || (e.querySelector('span') ? e.querySelector('span').textContent : ''),
     pid: e.getAttribute('data-pid') || '',
     src: (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('data-fill') || (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('src') || '',
     name: (e.matches('img') ? e : e.querySelector('img'))?.getAttribute('alt') || '',

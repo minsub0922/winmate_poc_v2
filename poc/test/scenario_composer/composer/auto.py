@@ -3181,7 +3181,7 @@ def assign_focus(ctx: dict, plan: dict, pp: dict, slides: List[dict], part: Opti
                 rows_ = _core_rows(ctx, sl, it, more, row_used) if it and not problem else []
                 sl['focus'] = focus(per[k], f'니즈 장의 {k + 1}번째 제안을 풀어 쓰는 장' + (f" — 중심 항목은 {ctx['short'].get(it) or it}" if it else '')
                                     + ' · 제목은 니즈 장의 제목과 다른 말로, 이 제안 하나를 말합니다'
-                                    + ' · 견본의 세부 제안 두 개(이름 · 대표 항목 · 세 단계 장면)는 다른 제품을 전제로 한 것입니다 — 이 장의 항목이 자료(사양 · 특징)에 적힌 대로 실제 할 수 있는 일로 '
+                                    + ' · 견본의 세부 제안 두 개(이름 · 대표 항목 · 도입 전 · 후 장면)는 다른 제품을 전제로 한 것입니다 — 이 장의 항목이 자료(사양 · 특징)에 적힌 대로 실제 할 수 있는 일로 '
                                       '세부 제안을 새로 정하고, 자료에 없는 기능(주문 받기 · 결제 · 감지 등)을 그 항목이 한다고 쓰지 않습니다'
                                     + ((' · 두 행(01 · 02)은 서로 다른 세부 제안입니다 — 행마다 이름표에 정해진 항목('
                                         + ', '.join(f"{r + 1:02d} = {ctx['short'].get(q) or q}" for r, q in enumerate(rows_))

@@ -133,13 +133,20 @@ def slots(html):
             out.append({'kind': kind, 'id': i, 'mode': a.get('data-fix') or 'ai',
                         'value': text if kind == 't' else a.get('data-fill') or im.get('data-fill') or a.get('src') or im.get('src') or '',
                         'label': a.get('data-hint') or im.get('alt') or ('텍스트 ' if kind == 't' else '이미지 ') + i,
-                        **({'person': person} if person else {})})
+                        **({'person': person} if person else {}),
+                        # 가치 제안 상세 장의 전 · 후 인물 칸(data-phase) — 그 문장의 상황을 보여 주는 연출 컷을 놓는 칸(app/api/vp_people.py)
+                        **({'phase': a['data-phase']} if person and a.get('data-phase') in ('before', 'after') else {})})
     return out
 
 
 def person_body(html, slot):
     """그 그림 칸이 인물 칸이면 종류('full' 전신 · 'upper' 상반신), 아니면 None"""
     return next((s.get('person') for s in slots(html) if s['kind'] == 'img' and s['id'] == str(slot)), None)
+
+
+def person_phase(html, slot):
+    """그 그림 칸이 가치 제안 상세 장의 전 · 후 인물 칸이면 단계('before' · 'after'), 아니면 None"""
+    return next((s.get('phase') for s in slots(html) if s['kind'] == 'img' and s['id'] == str(slot)), None)
 
 
 def lock_for(ss):

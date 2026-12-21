@@ -103,7 +103,8 @@ test('every template × industry composes: 표지 · 목차 → 목차마다 간
       fills.forEach((x, k) => {
         assert.equal(x.f, slides[k].f);
         if (x.f.startsWith('L_TOC_')) assert.ok(layouts.has(x.f), x.f);
-        for (const im of Object.values(x.img || {})) assert.ok(im && im.src, `${s.id} #${k + 1} image`);
+        // 가치 제안 상세 장의 전 · 후 인물 칸(그림 칸 2 – 5)은 그 문장에 맞는 연출이 없으면 일부러 비워 둔다({ hidden, intentional } — vp_people)
+        for (const [i, im] of Object.entries(x.img || {})) assert.ok(im && (im.src || (/^L_VS_CORE_\d$/.test(x.f) && ['2', '3', '4', '5'].includes(i) && im.hidden === true && im.intentional === true)), `${s.id} #${k + 1} image`);
         for (const val of Object.values(x.t || {})) {
           if (typeof val !== 'string') continue;
           if (t.deck !== '표준 제안') assert.ok(!val.includes('표준 제안서'), `${s.id} #${k + 1} keeps the standard deck name: ${val}`);

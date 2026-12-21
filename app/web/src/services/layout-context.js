@@ -20,6 +20,7 @@ import { TOC_SLOTS } from '../domain/templates/toc_layouts.js';
 import { loadTocContent } from '../domain/templates/toc_templates.js';
 import { hasPlaceholder, stripPlaceholders, numberOnly, unitOnly, alternativeLayouts, VALUE_LABELS } from '../domain/slides/placeholders.js';
 import { qualityIssues } from '../domain/slides/quality.js';
+import { VP_CORE, VP_CORE_SLOTS, VP_DEAD, pickVpPeople, vpNeedQuote, vpPersonOf } from '../domain/templates/vp_people.js';
 
 const compact = s => String(s || '').toUpperCase().replace(/[\s-]/g, '');
 export function layoutTextBudgets(f, ov) {
@@ -790,7 +791,41 @@ async function resolvePlaceholders(p, part, x, result, options = {}) {
  * 자리표시([00] · [확인 필요] …)는 결과에 남기지 않는다 — 채울 수 없으면 레이아웃을 바꾼다(resolvePlaceholders).
  */
 export async function personalizeLayout(p, part, x, options = {}) {
-  return resolvePlaceholders(p, part, x, await fillLayout(p, part, x, options), options);
+  return finishValueSheet(p, part, x, await resolvePlaceholders(p, part, x, await fillLayout(p, part, x, options), options), options);
+}
+
+/**
+ * 가치 제안 (VP) 장의 코드가 맡는 일 (자동 구성의 app/api/poc/vp_flow.py 와 같은 규칙 — 사용자 지시 2026-12-10 · 12-14):
+ *   · 예전 장의 칸(니즈 장 3 · 4 · 5 열 이름, 상세 장 3 · 10 줄 번호 · 8 · 15 단계 2)에 남은 값은 걷어 낸다(요소가 없는 칸).
+ *   · 상세 장의 고객 요구사항(글 칸 2) = 같은 파트 니즈 장에서 이 제안이 답하는 니즈의 고객 목소리 그대로. 니즈 장이 없으면 비운다.
+ *   · 상세 장의 BEFORE · AFTER 사람(그림 칸 2 – 5) = 그 줄의 전 · 후 문장이 말하는 상황을 보여 주는 연출 컷 — 서버가 고른다(vp_people.js pickVpPeople).
+ *     사람이 직접 고른 칸은 그대로 둔다. 서버에 묻지 못하면 지금 그림 그대로 둔다. 맞는 연출이 없는 칸은 일부러 비운다.
+ */
+async function finishValueSheet(p, part, x, result, { signal } = {}) {
+  const core = VP_CORE.test(x.f);
+  if (!result || !result.ov || (!core && x.f !== 'L_VS_NEEDS')) return result;
+  const text = v => String((v && typeof v === 'object' ? v.html : v) ?? '').replace(/<[^>]+>/g, ' ').trim();
+  const t = { ...(result.ov.t || {}) };
+  for (const k of VP_DEAD[core ? 'core' : 'needs']) delete t[k];
+  if (!core) return { ...result, ov: { ...result.ov, t } };
+  const needs = (part?.layouts || []).find(l => l.f === 'L_VS_NEEDS');
+  t['2'] = vpNeedQuote(x.f, needs?.ov?.t);
+  const manual = i => x.ov?.img?.[i]?.selectedBy === 'user' || x.ev?.['i' + i]?.by === 'user';
+  const now = { ...(x.ov?.img || {}), ...(result.ov.img || {}) };
+  const slots = Object.keys(VP_CORE_SLOTS);
+  // 이 제안서의 다른 장에 이미 놓인 연출 컷과 이 장에서 사람이 직접 고른 컷은 다시 쓰지 않는다
+  const used = [...(p.parts || []).flatMap(s => s.layouts || []).filter(l => l.uid !== x.uid).flatMap(l => Object.values(l.ov?.img || {})),
+    ...slots.filter(manual).map(i => now[i])].map(v => v?.src).filter(src => src && vpPersonOf(src));
+  const was = Object.fromEntries(Object.values(VP_CORE_SLOTS).map(at => [at.text, text(x.ov?.t?.[at.text])]));
+  const got = await pickVpPeople({ vertical: verticalOf(p)?.id || '', ind: p.ind || '', sheets: [{ f: x.f, t, img: now, was }], used }, { signal });
+  if (!got) return { ...result, ov: { ...result.ov, t } };
+  const img = { ...(result.ov.img || {}) }, ev = { ...(result.ev || {}) };
+  for (const i of slots) {
+    if (manual(i)) continue;
+    img[i] = got[0][i];
+    ev['i' + i] = { by: 'ai', at: Date.now(), reason: img[i].src ? '문장의 상황을 보여 주는 연출로 골랐습니다' : '이 문장의 상황을 보여 주는 연출이 없어 비워 두었습니다', src: [] };
+  }
+  return { ...result, ov: { ...result.ov, t, img }, ev };
 }
 
 const active=new Map(); let owners=0, unsubscribe, scheduled=false;

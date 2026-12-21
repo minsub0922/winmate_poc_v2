@@ -1,0 +1,3499 @@
+{
+ "note": "app/scripts/vertical_standard/vp_people_import.mjs 가 만든다(손으로 고치지 않는다) — 가치 제안 (VP) 상세 장의 BEFORE · AFTER 연출 컷: 문장이 말하는 상황(stages)을 그림으로 보여 주는 배경 없는 실사 사람. 표정이 아니라 동작 · 소품 · 차림으로 고른다 (화면용 요약 — 고르기 규칙 · 본보기 문장은 app/data/vp_people.json)",
+ "dir": "/assets/vp/people/upper/",
+ "body": "upper",
+ "rev": "ee007f9c",
+ "kinds": {
+  "studio": "스튜디오",
+  "single": "새 동작",
+  "new": "새 역할",
+  "scene": "여러 사람 장면"
+ },
+ "stages": {
+  "crowd": "여럿이 몰림 · 줄",
+  "wait": "앉아서 · 서서 기다림",
+  "ticket": "번호표 · 종이를 들고 갸웃",
+  "arrive": "걸어 들어옴",
+  "luggage": "캐리어를 끌고 도착 · 출발",
+  "seek": "길 · 정보를 찾음",
+  "ask": "직원과 상담 · 문의",
+  "kiosk": "화면을 눌러 주문 · 접수",
+  "look": "화면 · 무대를 바라봄",
+  "phone": "휴대폰으로 확인",
+  "rest": "편히 쉼",
+  "enjoy": "즐김 · 환호 · 인증",
+  "shop": "쇼핑",
+  "drink": "주문한 것을 받아 듦",
+  "home": "장보기 · 집안일",
+  "visit": "선물을 들고 방문",
+  "family": "가족과 함께",
+  "board": "판 · 가격표를 들고 교체",
+  "clip": "종이에 수기 기록",
+  "box": "상자 · 기기 운반",
+  "tray": "조리 · 주방 일",
+  "patrol": "현장을 돌며 점검",
+  "radio": "무전 · 통화",
+  "tablet": "태블릿으로 확인 · 기록",
+  "laptop": "노트북 업무",
+  "worry": "곤란해하며 도움을 청함",
+  "serve": "응대 · 서빙",
+  "guide": "방향 안내",
+  "lecture": "강의 · 발표",
+  "meet": "회의 · 함께 모임",
+  "fix": "수리 · 점검 출동",
+  "scan": "단말로 현장 작업",
+  "care": "돌봄 · 간호",
+  "commute": "출근 · 퇴근 · 이동",
+  "doctor": "진료"
+ },
+ "people": [
+  {
+   "id": "st-barista",
+   "name": "카페 바리스타 · 커피를 건넴",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "serve"
+   ],
+   "words": [
+    "카페 직원",
+    "매장 직원",
+    "홀 · 서빙 직원",
+    "점주 · 점장",
+    "흰 셔츠 · 검정 앞치마",
+    "테이크아웃 컵 · 카운터",
+    "커피를 건넨다"
+   ],
+   "src": "/assets/vp/people/upper/st-barista.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-owner",
+   "name": "매장 점주 · 클립보드",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "clip",
+    "patrol"
+   ],
+   "words": [
+    "점주 · 점장",
+    "매장 직원",
+    "카페 직원",
+    "미용사 · 뷰티 직원",
+    "줄무늬 셔츠 · 베이지 앞치마",
+    "클립보드",
+    "서류를 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-owner.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-poster",
+   "name": "매장 직원 · 포스터 판을 나름",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "board"
+   ],
+   "words": [
+    "카페 직원",
+    "매장 직원",
+    "홀 · 서빙 직원",
+    "조리사",
+    "미용사 · 뷰티 직원",
+    "점주 · 점장",
+    "안내 · 운영 스태프",
+    "검정 모자 · 검정 앞치마",
+    "흰 포스터 판",
+    "포스터 판을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-poster.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-puzzled",
+   "name": "손님 · 종이 가격표를 보며 갸웃",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "ticket",
+    "seek",
+    "worry"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "쇼핑 고객",
+    "시설 이용자",
+    "학생",
+    "입주민",
+    "뷰티 고객",
+    "회색 맨투맨",
+    "커피 컵 · 종이 카드",
+    "종이를 보며 갸웃한다"
+   ],
+   "src": "/assets/vp/people/upper/st-puzzled.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-kiosk",
+   "name": "고객 · 키오스크를 누름",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "kiosk"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "쇼핑 고객",
+    "시설 이용자",
+    "투숙객",
+    "환자 · 내원객",
+    "민원인",
+    "승객",
+    "관중 · 관객",
+    "운동 · 레저 이용자",
+    "방문객 · 관람객",
+    "금융 고객",
+    "학생",
+    "뷰티 고객",
+    "입주민",
+    "사무직 직원",
+    "베이지 트렌치코트",
+    "셀프 키오스크",
+    "키오스크 화면을 누른다"
+   ],
+   "src": "/assets/vp/people/upper/st-kiosk.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-supervisor",
+   "name": "슈퍼바이저 · 태블릿",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿",
+    "태블릿을 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-supervisor.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-hq",
+   "name": "본사 관리자 · 노트북",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-hq.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-courier",
+   "name": "배송 기사 · 상자를 나름",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "box"
+   ],
+   "words": [
+    "물류 작업자",
+    "IT 담당자",
+    "매장 직원",
+    "회색 작업복 · 모자",
+    "택배 상자 두 개",
+    "상자를 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-courier.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-home",
+   "name": "장 보고 돌아온 주민",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "home",
+    "arrive"
+   ],
+   "words": [
+    "입주민",
+    "투숙객",
+    "쇼핑 고객",
+    "학부모 · 보호자",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "뷰티 고객",
+    "베이지 카디건",
+    "장바구니",
+    "장바구니를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-home.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-work",
+   "name": "직장인 · 서류 가방",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "commute",
+    "arrive"
+   ],
+   "words": [
+    "사무직 직원",
+    "입주민",
+    "금융 고객",
+    "투숙객",
+    "공공 직원",
+    "행원",
+    "본사 · 운영 담당자",
+    "민원인",
+    "승객",
+    "방문객 · 관람객",
+    "관제 요원",
+    "관중 · 관객",
+    "점주 · 점장",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "시설 이용자",
+    "남색 정장 · 넥타이",
+    "서류 가방",
+    "가방을 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-work.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-commuter",
+   "name": "휴대폰을 보며 걷는 사람",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "phone",
+    "commute",
+    "arrive"
+   ],
+   "words": [
+    "보행자",
+    "입주민",
+    "시설 이용자",
+    "승객",
+    "학생",
+    "점주 · 점장",
+    "투숙객",
+    "사무직 직원",
+    "금융 고객",
+    "쇼핑 고객",
+    "남색 패딩",
+    "스마트폰 · 무선 이어폰",
+    "폰을 보며 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-commuter.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-lunch-man",
+   "name": "커피를 든 직장인(남)",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "rest",
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵",
+    "커피를 들고 옆을 본다"
+   ],
+   "src": "/assets/vp/people/upper/st-lunch-man.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-lunch-woman",
+   "name": "커피를 든 직장인(여)",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "rest",
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵",
+    "커피를 들고 옆을 본다"
+   ],
+   "src": "/assets/vp/people/upper/st-lunch-woman.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-office-worker",
+   "name": "사무직 직원 · 커피와 노트북",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "laptop",
+    "arrive"
+   ],
+   "words": [
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "IT 담당자",
+    "공공 직원",
+    "시설 이용자",
+    "입주민",
+    "투숙객",
+    "하늘색 셔츠",
+    "커피 컵 · 노트북",
+    "노트북을 끼고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-office-worker.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-banker",
+   "name": "행원 · 태블릿",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "행원",
+    "상담 · 컨설팅 직원",
+    "호텔 직원",
+    "공공 직원",
+    "교사 · 강사",
+    "남색 정장",
+    "태블릿",
+    "태블릿을 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-banker.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-factory-lead",
+   "name": "현장 관리자 · 점검표와 무전기",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "patrol",
+    "clip",
+    "radio"
+   ],
+   "words": [
+    "현장 · 안전 관리자",
+    "시설 · 설비 관리자",
+    "정비 · 점검 기사",
+    "물류 작업자",
+    "생산 · 현장 근무자",
+    "주황 안전 조끼 · 회색 작업복",
+    "클립보드 · 무전기",
+    "점검표와 무전기를 든다"
+   ],
+   "src": "/assets/vp/people/upper/st-factory-lead.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-factory-worker",
+   "name": "생산 근무자 · 공구",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "scan"
+   ],
+   "words": [
+    "생산 · 현장 근무자",
+    "정비 · 점검 기사",
+    "물류 작업자",
+    "회색 작업복 · 흰 안전모 · 보안경",
+    "전동 공구",
+    "공구를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-factory-worker.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-field-tech",
+   "name": "점검 기사 · 태블릿과 공구 가방",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "fix",
+    "tablet",
+    "patrol"
+   ],
+   "words": [
+    "정비 · 점검 기사",
+    "서비스 엔지니어",
+    "시설 · 설비 관리자",
+    "생산 · 현장 근무자",
+    "현장 · 안전 관리자",
+    "물류 작업자",
+    "남색 작업복 · 흰 안전모",
+    "태블릿 · 공구 가방",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-field-tech.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-fan",
+   "name": "환호하는 관중",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "enjoy"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "남색 유니폼 셔츠",
+    "응원 수건",
+    "주먹을 들고 환호한다"
+   ],
+   "src": "/assets/vp/people/upper/st-fan.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-usher",
+   "name": "안내 스태프 · 방향 안내",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "guide",
+    "serve"
+   ],
+   "words": [
+    "안내 · 운영 스태프",
+    "매장 직원",
+    "호텔 직원",
+    "트레이너",
+    "홀 · 서빙 직원",
+    "남색 폴로 · 모자",
+    "없음",
+    "손으로 방향을 안내한다"
+   ],
+   "src": "/assets/vp/people/upper/st-usher.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-professor",
+   "name": "강연하는 교수 · 연단",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "lecture"
+   ],
+   "words": [
+    "교사 · 강사",
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "관제 요원",
+    "남색 카디건",
+    "나무 연단",
+    "연단에서 말한다"
+   ],
+   "src": "/assets/vp/people/upper/st-professor.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-travel-couple",
+   "name": "폰을 함께 보는 여행 커플",
+   "kind": "studio",
+   "n": 2,
+   "stage": [
+    "seek",
+    "phone"
+   ],
+   "words": [
+    "투숙객",
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "보행자",
+    "캐주얼 · 백팩",
+    "스마트폰",
+    "폰을 함께 본다"
+   ],
+   "src": "/assets/vp/people/upper/st-travel-couple.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-hotel-guest",
+   "name": "가운 입은 투숙객 · 찻잔",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "rest"
+   ],
+   "words": [
+    "투숙객",
+    "흰 목욕 가운",
+    "찻잔",
+    "찻잔을 들고 쉰다"
+   ],
+   "src": "/assets/vp/people/upper/st-hotel-guest.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-biz-traveler",
+   "name": "출장 온 비즈니스 고객",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "luggage",
+    "arrive"
+   ],
+   "words": [
+    "투숙객",
+    "금융 고객",
+    "승객",
+    "사무직 직원",
+    "민원인",
+    "본사 · 운영 담당자",
+    "방문객 · 관람객",
+    "환자 · 내원객",
+    "관중 · 관객",
+    "입주민",
+    "남색 코트",
+    "(전신 컷) 캐리어",
+    "코트 차림으로 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-biz-traveler.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-selfie-couple",
+   "name": "셀카를 찍는 커플",
+   "kind": "studio",
+   "n": 2,
+   "stage": [
+    "enjoy"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "관중 · 관객",
+    "쇼핑 고객",
+    "정장 · 드레스",
+    "스마트폰",
+    "팔을 뻗어 셀카를 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/st-selfie-couple.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-nurse",
+   "name": "간호사 · 태블릿 기록",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "care",
+    "tablet"
+   ],
+   "words": [
+    "간호 · 요양 인력",
+    "하늘색 근무복",
+    "태블릿",
+    "태블릿을 보며 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-nurse.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-visitors",
+   "name": "선물을 든 어머니와 아들",
+   "kind": "studio",
+   "n": 2,
+   "stage": [
+    "visit",
+    "arrive"
+   ],
+   "words": [
+    "학부모 · 보호자",
+    "환자 · 내원객",
+    "방문객 · 관람객",
+    "학생",
+    "재킷",
+    "선물 상자 · 과일 바구니",
+    "선물을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/st-visitors.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-baby-family",
+   "name": "아기를 안은 부부",
+   "kind": "studio",
+   "n": 3,
+   "stage": [
+    "family",
+    "home",
+    "rest",
+    "arrive"
+   ],
+   "words": [
+    "입주민",
+    "투숙객",
+    "방문객 · 관람객",
+    "학부모 · 보호자",
+    "캐주얼",
+    "없음",
+    "아기를 안고 웃는다"
+   ],
+   "src": "/assets/vp/people/upper/st-baby-family.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-shopper",
+   "name": "쇼핑백을 든 고객",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "shop",
+    "arrive"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "보행자",
+    "방문객 · 관람객",
+    "투숙객",
+    "입주민",
+    "뷰티 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "베이지 코트",
+    "쇼핑백",
+    "쇼핑백을 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/st-shopper.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "st-tourist",
+   "name": "배낭을 멘 관광객 · 폰",
+   "kind": "studio",
+   "n": 1,
+   "stage": [
+    "seek",
+    "phone"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "투숙객",
+    "보행자",
+    "베이지 셔츠 · 배낭",
+    "스마트폰",
+    "폰을 들고 옆을 본다"
+   ],
+   "src": "/assets/vp/people/upper/st-tourist.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sp-popcorn-man",
+   "name": "팝콘을 든 관객",
+   "kind": "single",
+   "n": 1,
+   "stage": [
+    "enjoy",
+    "drink",
+    "arrive"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "투숙객",
+    "입주민",
+    "파란 셔츠 · 청바지",
+    "팝콘",
+    "팝콘을 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/sp-popcorn-man.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sp-drinks-woman",
+   "name": "음료 두 잔을 든 고객",
+   "kind": "single",
+   "n": 1,
+   "stage": [
+    "drink",
+    "rest",
+    "arrive"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "시설 이용자",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "투숙객",
+    "사무직 직원",
+    "아이보리 니트",
+    "음료 두 잔",
+    "음료를 양손에 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/sp-drinks-woman.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sp-bench-woman",
+   "name": "벤치에 앉아 휴대폰을 보는 고객",
+   "kind": "single",
+   "n": 1,
+   "stage": [
+    "wait",
+    "phone",
+    "rest"
+   ],
+   "words": [
+    "시설 이용자",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "환자 · 내원객",
+    "승객",
+    "방문객 · 관람객",
+    "투숙객",
+    "학생",
+    "입주민",
+    "관중 · 관객",
+    "청재킷",
+    "스마트폰 · 벤치",
+    "벤치에 앉아 폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sp-bench-woman.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-facility-engineer",
+   "name": "시설 · 공조 엔지니어 · 태블릿과 공구 가방",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "fix",
+    "tablet",
+    "patrol"
+   ],
+   "words": [
+    "서비스 엔지니어",
+    "정비 · 점검 기사",
+    "시설 · 설비 관리자",
+    "생산 · 현장 근무자",
+    "회색 작업복 · 노란 안전모",
+    "태블릿 · 공구 가방",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-facility-engineer.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-hotel-manager",
+   "name": "호텔 · 서비스 매니저 · 태블릿",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "호텔 직원",
+    "안내 · 운영 스태프",
+    "상담 · 컨설팅 직원",
+    "매장 직원",
+    "본사 · 운영 담당자",
+    "미용사 · 뷰티 직원",
+    "점주 · 점장",
+    "버건디 재킷 · 사원증",
+    "태블릿",
+    "태블릿을 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-hotel-manager.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-mart-staff",
+   "name": "마트 · 편의점 직원 · 행사 판을 나름",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "board"
+   ],
+   "words": [
+    "매장 직원",
+    "홀 · 서빙 직원",
+    "카페 직원",
+    "점주 · 점장",
+    "안내 · 운영 스태프",
+    "초록 유니폼 · 모자",
+    "흰 행사 판",
+    "행사 판을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-mart-staff.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-logi-manager",
+   "name": "물류 · 현장 관리자 · 점검표와 무전기",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "patrol",
+    "clip",
+    "radio"
+   ],
+   "words": [
+    "현장 · 안전 관리자",
+    "물류 작업자",
+    "시설 · 설비 관리자",
+    "정비 · 점검 기사",
+    "생산 · 현장 근무자",
+    "형광 조끼 · 회색 작업복",
+    "클립보드 · 무전기",
+    "점검표와 무전기를 든다"
+   ],
+   "src": "/assets/vp/people/upper/dv-logi-manager.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-care-worker",
+   "name": "요양보호사 · 태블릿 기록",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "care",
+    "tablet"
+   ],
+   "words": [
+    "간호 · 요양 인력",
+    "민트 근무복",
+    "태블릿",
+    "태블릿을 보며 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/dv-care-worker.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-desk-clerk",
+   "name": "민원 · 안내 창구 직원 · 태블릿",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "공공 직원",
+    "호텔 직원",
+    "행원",
+    "안내 · 운영 스태프",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "태블릿",
+    "태블릿을 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-desk-clerk.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-ticket-citizen",
+   "name": "번호표를 든 민원인 · 내원객",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "ticket",
+    "wait",
+    "worry"
+   ],
+   "words": [
+    "민원인",
+    "환자 · 내원객",
+    "금융 고객",
+    "승객",
+    "파란 맨투맨",
+    "번호표 · 커피 컵",
+    "번호표를 보며 갸웃한다"
+   ],
+   "src": "/assets/vp/people/upper/dv-ticket-citizen.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-vip-guest",
+   "name": "VIP 고객 · 코트",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "luggage",
+    "arrive"
+   ],
+   "words": [
+    "금융 고객",
+    "투숙객",
+    "방문객 · 관람객",
+    "관중 · 관객",
+    "승객",
+    "갈색 코트",
+    "(전신 컷) 캐리어",
+    "코트 차림으로 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-vip-guest.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-caregiver",
+   "name": "요양보호사 · 기록지",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "clip",
+    "care"
+   ],
+   "words": [
+    "간호 · 요양 인력",
+    "줄무늬 셔츠 · 앞치마",
+    "기록지 클립보드",
+    "기록지를 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-caregiver.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-senior-suit-m",
+   "name": "서류철을 든 어르신",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "ticket",
+    "arrive"
+   ],
+   "words": [
+    "어르신",
+    "금융 고객",
+    "민원인",
+    "환자 · 내원객",
+    "입주민",
+    "갈색 정장",
+    "서류철",
+    "서류철을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-senior-suit-m.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-wait-seated",
+   "name": "앉아서 기다리는 내원객 · 민원인",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "wait",
+    "phone",
+    "rest"
+   ],
+   "words": [
+    "환자 · 내원객",
+    "민원인",
+    "금융 고객",
+    "시설 이용자",
+    "뷰티 고객",
+    "식음 매장 손님",
+    "쇼핑 고객",
+    "승객",
+    "운동 · 레저 이용자",
+    "학생",
+    "학부모 · 보호자",
+    "카키 재킷",
+    "스마트폰 · 벤치",
+    "앉아서 폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/dv-wait-seated.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-line-worker",
+   "name": "생산 라인 작업자 · 점검 단말",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "scan"
+   ],
+   "words": [
+    "생산 · 현장 근무자",
+    "정비 · 점검 기사",
+    "물류 작업자",
+    "파란 작업복 · 노란 안전모",
+    "점검 단말",
+    "단말을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-line-worker.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-logi-courier",
+   "name": "물류 작업자 · 상자 운반",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "box"
+   ],
+   "words": [
+    "물류 작업자",
+    "생산 · 현장 근무자",
+    "매장 직원",
+    "남색 작업복 · 모자",
+    "상자 두 개",
+    "상자를 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/dv-logi-courier.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-facility-manager",
+   "name": "시설 관리자 · 점검표",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "patrol",
+    "clip",
+    "radio"
+   ],
+   "words": [
+    "시설 · 설비 관리자",
+    "현장 · 안전 관리자",
+    "점주 · 점장",
+    "공공 직원",
+    "남회색 조끼 · 작업 셔츠",
+    "점검표 · 무전기",
+    "점검표를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-facility-manager.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-clerk-paper",
+   "name": "사무 직원 · 출력한 서류",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "clip"
+   ],
+   "words": [
+    "사무직 직원",
+    "공공 직원",
+    "행원",
+    "호텔 직원",
+    "교사 · 강사",
+    "본사 · 운영 담당자",
+    "회색 정장",
+    "흰 서류",
+    "서류를 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-clerk-paper.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-soldier-box",
+   "name": "장병 · 상자 운반",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "box"
+   ],
+   "words": [
+    "입주민",
+    "공공 직원",
+    "물류 작업자",
+    "전투복 · 전투모",
+    "상자 두 개",
+    "상자를 들고 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/dv-soldier-box.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-soldier-towel",
+   "name": "병사 · 수건",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "enjoy"
+   ],
+   "words": [
+    "입주민",
+    "카키 반팔",
+    "수건",
+    "수건을 들고 환호한다"
+   ],
+   "src": "/assets/vp/people/upper/dv-soldier-towel.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-duty-patrol",
+   "name": "당직 근무자 · 점검표와 무전기",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "patrol",
+    "clip",
+    "radio"
+   ],
+   "words": [
+    "공공 직원",
+    "시설 · 설비 관리자",
+    "현장 · 안전 관리자",
+    "전투복 · 국방색 조끼",
+    "점검표 · 무전기",
+    "점검표와 무전기를 든다"
+   ],
+   "src": "/assets/vp/people/upper/dv-duty-patrol.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-nurse-chart",
+   "name": "간호사 · 종이 차트",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "clip",
+    "care"
+   ],
+   "words": [
+    "간호 · 요양 인력",
+    "연보라 근무복",
+    "종이 차트",
+    "종이 차트를 보며 걷는다"
+   ],
+   "src": "/assets/vp/people/upper/dv-nurse-chart.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-robe-guest",
+   "name": "가운 차림으로 쉬는 사람",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "rest"
+   ],
+   "words": [
+    "투숙객",
+    "입주민",
+    "흰 가운",
+    "찻잔",
+    "찻잔을 들고 쉰다"
+   ],
+   "src": "/assets/vp/people/upper/dv-robe-guest.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-paper-m",
+   "name": "담당자 · 출력한 서류(남)",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "clip"
+   ],
+   "words": [
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "시설 · 설비 관리자",
+    "공공 직원",
+    "행원",
+    "호텔 직원",
+    "매장 직원",
+    "교사 · 강사",
+    "남색 정장",
+    "흰 서류",
+    "서류를 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-paper-m.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "dv-manager-paper",
+   "name": "담당자 · 출력한 서류와 사원증",
+   "kind": "new",
+   "n": 1,
+   "stage": [
+    "clip"
+   ],
+   "words": [
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "행원",
+    "시설 · 설비 관리자",
+    "상담 · 컨설팅 직원",
+    "교사 · 강사",
+    "호텔 직원",
+    "회색 재킷 · 사원증",
+    "흰 서류",
+    "서류를 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/dv-manager-paper.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-queue",
+   "name": "줄을 선 사람들",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd",
+    "wait"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "쇼핑 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "승객",
+    "민원인",
+    "금융 고객",
+    "운동 · 레저 이용자",
+    "투숙객",
+    "환자 · 내원객",
+    "보행자",
+    "입주민",
+    "뷰티 고객",
+    "사무직 직원",
+    "학생",
+    "-",
+    "휴대폰 · 서류 가방 · 장바구니",
+    "세 사람이 앞뒤로 줄을 서 있다"
+   ],
+   "src": "/assets/vp/people/upper/sc-queue.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-queue-fun",
+   "name": "놀러 와서 줄을 선 사람들",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd",
+    "wait"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "쇼핑 고객",
+    "-",
+    "휴대폰 · 팝콘 · 음료",
+    "세 사람이 차례를 기다린다"
+   ],
+   "src": "/assets/vp/people/upper/sc-queue-fun.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-crowd",
+   "name": "커피를 들고 몰린 직장인들",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "시설 이용자",
+    "사무직 직원",
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "-",
+    "커피 · 노트북",
+    "직장인 셋이 커피를 들고 몰려 있다"
+   ],
+   "src": "/assets/vp/people/upper/sc-crowd.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-crowd-b",
+   "name": "커피를 들고 모인 직장인들(다르게 선 판)",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "시설 이용자",
+    "사무직 직원",
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "-",
+    "커피 · 노트북",
+    "직장인 셋이 커피를 들고 서 있다"
+   ],
+   "src": "/assets/vp/people/upper/sc-crowd-b.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-queue-park",
+   "name": "놀이공원에서 줄을 선 사람들",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd",
+    "wait"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "-",
+    "휴대폰 · 쇼핑백 · 배낭",
+    "세 사람이 차례를 기다린다"
+   ],
+   "src": "/assets/vp/people/upper/sc-queue-park.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-queue-game",
+   "name": "경기장 매점에 줄을 선 사람들",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd",
+    "wait"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "-",
+    "휴대폰 · 커피 · 서류 가방",
+    "세 사람이 차례를 기다린다"
+   ],
+   "src": "/assets/vp/people/upper/sc-queue-game.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-shoppers",
+   "name": "장을 보러 몰린 고객",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "crowd",
+    "shop"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "방문객 · 관람객",
+    "입주민",
+    "-",
+    "장바구니 · 과일 바구니 · 쇼핑백",
+    "장 보는 고객 셋이 몰려 있다"
+   ],
+   "src": "/assets/vp/people/upper/sc-shoppers.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-snack-pair",
+   "name": "팝콘과 음료를 든 관객 둘",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "drink"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "투숙객",
+    "-",
+    "팝콘 · 음료",
+    "간식을 든 두 사람이 나란히 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-snack-pair.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-ask-front",
+   "name": "프런트 직원에게 묻는 투숙객",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "luggage"
+   ],
+   "words": [
+    "투숙객",
+    "승객",
+    "방문객 · 관람객",
+    "호텔 직원",
+    "-",
+    "캐리어 · 태블릿",
+    "코트 차림 손님이 직원 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-ask-front.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-guide",
+   "name": "쪽지 든 손님에게 길을 일러 주는 안내 직원",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "guide",
+    "ticket"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "관중 · 관객",
+    "승객",
+    "시설 이용자",
+    "안내 · 운영 스태프",
+    "매장 직원",
+    "-",
+    "쪽지 · 커피",
+    "안내 직원이 손을 뻗어 길을 일러 준다"
+   ],
+   "src": "/assets/vp/people/upper/sc-guide.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-ask-paper",
+   "name": "자료를 들고 와 설명하는 직원과 고객",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "clip"
+   ],
+   "words": [
+    "매장 직원",
+    "상담 · 컨설팅 직원",
+    "호텔 직원",
+    "쇼핑 고객",
+    "방문객 · 관람객",
+    "-",
+    "서류 · 쇼핑백",
+    "직원이 서류를 들고 고객 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-ask-paper.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-paper-desk",
+   "name": "서류를 든 직원과 장 보고 들른 손님",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "clip"
+   ],
+   "words": [
+    "학부모 · 보호자",
+    "입주민",
+    "민원인",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "교사 · 강사",
+    "-",
+    "서류 · 장바구니",
+    "직원이 서류를 들고 손님 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-paper-desk.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-paper-bank",
+   "name": "서류를 든 직원과 정장 차림 손님",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "clip"
+   ],
+   "words": [
+    "금융 고객",
+    "민원인",
+    "사무직 직원",
+    "행원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "-",
+    "서류 · 서류 가방",
+    "직원이 서류를 들고 손님 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-paper-bank.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-paper-counter",
+   "name": "서류를 든 직원과 서류철을 든 어르신",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "clip"
+   ],
+   "words": [
+    "금융 고객",
+    "민원인",
+    "어르신",
+    "입주민",
+    "환자 · 내원객",
+    "행원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "-",
+    "서류 · 서류철",
+    "직원이 서류를 들고 어르신 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-paper-counter.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-foreign-front",
+   "name": "태블릿으로 외국인 손님을 응대하는 직원",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "호텔 직원",
+    "투숙객",
+    "방문객 · 관람객",
+    "안내 · 운영 스태프",
+    "-",
+    "태블릿 · 휴대폰 · 배낭",
+    "직원이 태블릿을 들고 외국인 손님 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-foreign-front.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-consult-senior",
+   "name": "태블릿으로 어르신 고객과 상담하는 직원",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "금융 고객",
+    "행원",
+    "어르신",
+    "민원인",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "-",
+    "태블릿 · 서류철",
+    "직원이 태블릿을 들고 어르신 곁에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-consult-senior.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-consult-store",
+   "name": "태블릿을 들고 고객을 응대하는 직원",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "ask",
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "매장 직원",
+    "상담 · 컨설팅 직원",
+    "점주 · 점장",
+    "쇼핑 고객",
+    "방문객 · 관람객",
+    "-",
+    "태블릿 · 쇼핑백",
+    "직원이 태블릿을 들고 고객과 나란히 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-consult-store.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-tech-visit",
+   "name": "담당자와 점검 기사",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "fix",
+    "ask"
+   ],
+   "words": [
+    "정비 · 점검 기사",
+    "서비스 엔지니어",
+    "시설 · 설비 관리자",
+    "본사 · 운영 담당자",
+    "점주 · 점장",
+    "IT 담당자",
+    "-",
+    "노트북 · 태블릿 · 공구 가방",
+    "담당자 뒤에 점검 기사가 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-tech-visit.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-delivery",
+   "name": "상자를 들여오는 기사와 담당자",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "box"
+   ],
+   "words": [
+    "IT 담당자",
+    "물류 작업자",
+    "매장 직원",
+    "점주 · 점장",
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "공공 직원",
+    "-",
+    "상자 두 개 · 노트북",
+    "기사가 상자를 들고 담당자가 뒤에 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-delivery.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-led-selfie",
+   "name": "건물 외벽 LED 앞에서 사진을 찍는 두 사람",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "쇼핑 고객",
+    "관중 · 관객",
+    "-",
+    "건물 외벽 LED · 스마트폰",
+    "외벽 LED 앞에서 셀카를 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/sc-led-selfie.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-pickup",
+   "name": "화면 쪽을 보는 직장인(여) — 주문 번호 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 주문 번호 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-pickup.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-man-soldout",
+   "name": "화면 쪽을 보는 직장인(남) — 메뉴 화면(품절 표시)",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 메뉴 화면(품절 표시)",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-man-soldout.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-newmenu",
+   "name": "화면 쪽을 보는 직장인(여) — 메뉴 화면(신메뉴 표시)",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 메뉴 화면(신메뉴 표시)",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-newmenu.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-map",
+   "name": "화면 쪽을 보는 직장인(여) — 길 안내 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 길 안내 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-map.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-home-promo",
+   "name": "화면 옆에 선 장 보는 고객 — 행사 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "home"
+   ],
+   "words": [
+    "입주민",
+    "투숙객",
+    "쇼핑 고객",
+    "학부모 · 보호자",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "뷰티 고객",
+    "베이지 카디건",
+    "장바구니 · 행사 화면",
+    "장바구니를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-home-promo.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-video",
+   "name": "화면 쪽을 보는 직장인(여) — 영상 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 영상 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-video.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-promo",
+   "name": "화면 쪽을 보는 직장인(여) — 행사 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 행사 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-promo.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-hq-notice",
+   "name": "화면 옆에서 노트북을 든 관리자 — 공지 · 소식 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 공지 · 소식 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-hq-notice.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-notice",
+   "name": "화면 쪽을 보는 직장인(여) — 공지 · 소식 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 공지 · 소식 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-notice.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-steps",
+   "name": "화면 쪽을 보는 직장인(여) — 이용 순서 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 이용 순서 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-steps.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-gallery",
+   "name": "화면 쪽을 보는 직장인(여) — 스타일 사진 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 스타일 사진 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-gallery.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-work-hotel",
+   "name": "화면 옆을 지나는 정장 차림 — 호텔 안내 화면(조식 · 체크아웃)",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "commute"
+   ],
+   "words": [
+    "사무직 직원",
+    "입주민",
+    "금융 고객",
+    "투숙객",
+    "공공 직원",
+    "행원",
+    "본사 · 운영 담당자",
+    "민원인",
+    "승객",
+    "방문객 · 관람객",
+    "관제 요원",
+    "관중 · 관객",
+    "점주 · 점장",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "시설 이용자",
+    "남색 정장 · 넥타이",
+    "서류 가방 · 호텔 안내 화면(조식 · 체크아웃)",
+    "서류 가방을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-work-hotel.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-popcorn-waittime",
+   "name": "화면 옆에서 팝콘을 든 관객 — 대기 시간 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "enjoy"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "투숙객",
+    "입주민",
+    "파란 셔츠 · 청바지",
+    "팝콘 · 대기 시간 영상",
+    "팝콘을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-popcorn-waittime.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-relic",
+   "name": "화면 쪽을 보는 직장인(여) — 유물 입체 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 유물 입체 영상",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-relic.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-lead-temp",
+   "name": "관제 화면 옆에 선 시설 담당 — 온도 · 습도 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "patrol"
+   ],
+   "words": [
+    "현장 · 안전 관리자",
+    "시설 · 설비 관리자",
+    "정비 · 점검 기사",
+    "물류 작업자",
+    "생산 · 현장 근무자",
+    "주황 안전 조끼 · 회색 작업복",
+    "클립보드 · 무전기 · 온도 · 습도 화면",
+    "점검표와 무전기를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-lead-temp.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-menu",
+   "name": "화면 쪽을 보는 직장인(여) — 메뉴 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 메뉴 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-menu.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-guide-schedule",
+   "name": "화면을 가리키며 안내하는 직원 — 일정 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "guide",
+    "serve"
+   ],
+   "words": [
+    "안내 · 운영 스태프",
+    "매장 직원",
+    "호텔 직원",
+    "트레이너",
+    "홀 · 서빙 직원",
+    "남색 폴로 · 모자",
+    "없음 · 일정 화면",
+    "화면을 손으로 가리킨다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-guide-schedule.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-shopper-promo",
+   "name": "화면 옆에 선 쇼핑객 — 행사 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "shop"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "보행자",
+    "방문객 · 관람객",
+    "투숙객",
+    "입주민",
+    "뷰티 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "베이지 코트",
+    "쇼핑백 · 행사 화면",
+    "쇼핑백을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-shopper-promo.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-hq-bigtext",
+   "name": "화면 옆에서 노트북을 든 관리자 — 큰 글씨 일정 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 큰 글씨 일정 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-hq-bigtext.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-man-menu",
+   "name": "화면 쪽을 보는 직장인(남) — 메뉴 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 메뉴 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-man-menu.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-home-schedule",
+   "name": "화면 옆에 선 장 보는 고객 — 일정 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "home"
+   ],
+   "words": [
+    "입주민",
+    "투숙객",
+    "쇼핑 고객",
+    "학부모 · 보호자",
+    "방문객 · 관람객",
+    "시설 이용자",
+    "뷰티 고객",
+    "베이지 카디건",
+    "장바구니 · 일정 화면",
+    "장바구니를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-home-schedule.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-seated-queue",
+   "name": "화면 앞 벤치에 앉아 기다리는 사람 — 대기 번호 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "wait"
+   ],
+   "words": [
+    "시설 이용자",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "환자 · 내원객",
+    "승객",
+    "방문객 · 관람객",
+    "투숙객",
+    "학생",
+    "입주민",
+    "관중 · 관객",
+    "청재킷",
+    "스마트폰 · 벤치 · 대기 번호 화면",
+    "앉아서 휴대폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-seated-queue.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-floors",
+   "name": "화면 쪽을 보는 직장인(여) — 층별 사용량 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 층별 사용량 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-floors.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-traveler-depart",
+   "name": "운행 안내 화면 옆에 선 여행객 — 운행 안내 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "luggage"
+   ],
+   "words": [
+    "투숙객",
+    "금융 고객",
+    "승객",
+    "사무직 직원",
+    "민원인",
+    "본사 · 운영 담당자",
+    "방문객 · 관람객",
+    "환자 · 내원객",
+    "관중 · 관객",
+    "입주민",
+    "남색 코트",
+    "(전신 컷) 캐리어 · 운행 안내 화면",
+    "캐리어를 끌고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-traveler-depart.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-hq-alarm",
+   "name": "화면 옆에서 노트북을 든 관리자 — 설비 알람 위치 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 설비 알람 위치 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-hq-alarm.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-staff-bigtext",
+   "name": "화면 옆에서 태블릿을 든 직원 — 큰 글씨 일정 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿 · 큰 글씨 일정 화면",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-staff-bigtext.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-worker-lines",
+   "name": "큰 화면 앞에 선 직원(노트북) — 라인 실적 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "IT 담당자",
+    "공공 직원",
+    "시설 이용자",
+    "입주민",
+    "투숙객",
+    "하늘색 셔츠",
+    "커피 컵 · 노트북 · 라인 실적 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-worker-lines.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-cold",
+   "name": "화면 쪽을 보는 직장인(여) — 저온 창고 온도 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 저온 창고 온도 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-cold.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-shopper-rates",
+   "name": "화면 옆에 선 쇼핑객 — 환율 · 금리 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "shop"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "보행자",
+    "방문객 · 관람객",
+    "투숙객",
+    "입주민",
+    "뷰티 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "베이지 코트",
+    "쇼핑백 · 환율 · 금리 화면",
+    "쇼핑백을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-shopper-rates.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-rooms",
+   "name": "화면 쪽을 보는 직장인(여) — 회의실 예약 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 회의실 예약 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-rooms.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-seated-devices",
+   "name": "화면 앞 벤치에 앉아 기다리는 사람 — 기기 연결 체험 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "wait"
+   ],
+   "words": [
+    "시설 이용자",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "환자 · 내원객",
+    "승객",
+    "방문객 · 관람객",
+    "투숙객",
+    "학생",
+    "입주민",
+    "관중 · 관객",
+    "청재킷",
+    "스마트폰 · 벤치 · 기기 연결 체험 화면",
+    "앉아서 휴대폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-seated-devices.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-woman-launch",
+   "name": "화면 쪽을 보는 직장인(여) — 신제품 출시 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 신제품 출시 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-woman-launch.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-scr-staff-temp",
+   "name": "화면 옆에서 태블릿을 든 직원 — 온도 · 습도 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿 · 온도 · 습도 화면",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-scr-staff-temp.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-stores",
+   "name": "화면 옆에서 노트북을 든 관리자 — 매장 현황 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 매장 현황 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-stores.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-shopper-brand",
+   "name": "화면 옆에 선 쇼핑객 — 브랜드 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "shop"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "보행자",
+    "방문객 · 관람객",
+    "투숙객",
+    "입주민",
+    "뷰티 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "베이지 코트",
+    "쇼핑백 · 브랜드 영상",
+    "쇼핑백을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-shopper-brand.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-selfie-brand",
+   "name": "큰 화면 앞에서 사진을 찍는 두 사람 — 브랜드 영상",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "관중 · 관객",
+    "쇼핑 고객",
+    "정장 · 드레스",
+    "스마트폰 · 브랜드 영상",
+    "휴대폰으로 사진을 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-selfie-brand.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-fan-golf",
+   "name": "큰 화면 앞에서 환호하는 사람 — 스크린골프 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "남색 유니폼 셔츠",
+    "응원 수건 · 스크린골프 화면",
+    "주먹을 들고 환호한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-fan-golf.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-usage",
+   "name": "화면 옆에서 노트북을 든 관리자 — 사용량 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 사용량 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-usage.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-selfie-offer",
+   "name": "큰 화면 앞에서 사진을 찍는 두 사람 — 객실 TV 맞춤 혜택 화면",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "관중 · 관객",
+    "쇼핑 고객",
+    "정장 · 드레스",
+    "스마트폰 · 객실 TV 맞춤 혜택 화면",
+    "휴대폰으로 사진을 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-selfie-offer.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-seated-welcome",
+   "name": "화면 앞 벤치에 앉아 기다리는 사람 — 객실 TV 환영 화면(와이파이)",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "wait"
+   ],
+   "words": [
+    "시설 이용자",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "환자 · 내원객",
+    "승객",
+    "방문객 · 관람객",
+    "투숙객",
+    "학생",
+    "입주민",
+    "관중 · 관객",
+    "청재킷",
+    "스마트폰 · 벤치 · 객실 TV 환영 화면(와이파이)",
+    "앉아서 휴대폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-seated-welcome.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-alarm",
+   "name": "화면 옆에서 노트북을 든 관리자 — 설비 알람 위치 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 설비 알람 위치 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-alarm.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-family-schedule",
+   "name": "큰 화면 앞에 선 가족 — 일정 화면",
+   "kind": "scene",
+   "n": 3,
+   "stage": [
+    "look",
+    "family"
+   ],
+   "words": [
+    "입주민",
+    "투숙객",
+    "방문객 · 관람객",
+    "학부모 · 보호자",
+    "캐주얼",
+    "없음 · 일정 화면",
+    "아이를 안고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-family-schedule.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-drinks-xr",
+   "name": "큰 화면 앞에서 음료를 든 방문객 — XR 체험존 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "drink",
+    "enjoy"
+   ],
+   "words": [
+    "식음 매장 손님",
+    "시설 이용자",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "쇼핑 고객",
+    "투숙객",
+    "사무직 직원",
+    "아이보리 니트",
+    "음료 두 잔 · XR 체험존 화면",
+    "음료를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-drinks-xr.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-selfie-art",
+   "name": "큰 화면 앞에서 사진을 찍는 두 사람 — 미디어 아트 화면",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "관중 · 관객",
+    "쇼핑 고객",
+    "정장 · 드레스",
+    "스마트폰 · 미디어 아트 화면",
+    "휴대폰으로 사진을 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-selfie-art.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-fan-sports",
+   "name": "큰 화면 앞에서 환호하는 사람 — 경기 중계 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "관중 · 관객",
+    "방문객 · 관람객",
+    "운동 · 레저 이용자",
+    "남색 유니폼 셔츠",
+    "응원 수건 · 경기 중계 화면",
+    "주먹을 들고 환호한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-fan-sports.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-man-stats",
+   "name": "화면 쪽을 보는 직장인(남) — 경기 중계 + 선수 기록 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 경기 중계 + 선수 기록 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-man-stats.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-dash",
+   "name": "화면 옆에서 노트북을 든 관리자 — 관제 · 지표 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 관제 · 지표 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-dash.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-selfie-scenery",
+   "name": "큰 화면 앞에서 사진을 찍는 두 사람 — 가상 배경 LED 월",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "enjoy",
+    "look"
+   ],
+   "words": [
+    "방문객 · 관람객",
+    "보행자",
+    "관중 · 관객",
+    "쇼핑 고객",
+    "정장 · 드레스",
+    "스마트폰 · 가상 배경 LED 월",
+    "휴대폰으로 사진을 찍는다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-selfie-scenery.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-staff-dash",
+   "name": "화면 옆에서 태블릿을 든 직원 — 관제 · 지표 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿 · 관제 · 지표 화면",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-staff-dash.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-talk-slide",
+   "name": "화면 앞 연단에서 말하는 사람 — 발표 자료 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "lecture",
+    "look"
+   ],
+   "words": [
+    "교사 · 강사",
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "관제 요원",
+    "남색 카디건",
+    "나무 연단 · 발표 자료 화면",
+    "연단에서 말한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-talk-slide.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-pair-slide",
+   "name": "화면 앞에서 이야기하는 직원 둘 — 발표 자료 화면",
+   "kind": "scene",
+   "n": 2,
+   "stage": [
+    "look",
+    "meet"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 발표 자료 화면",
+    "화면을 두고 이야기한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-pair-slide.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-staff-board",
+   "name": "화면 옆에서 태블릿을 든 직원 — 전자칠판(자료 + 판서)",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿 · 전자칠판(자료 + 판서)",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-staff-board.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-seated-meet",
+   "name": "화면 앞 벤치에 앉아 기다리는 사람 — 화상 회의 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "wait"
+   ],
+   "words": [
+    "시설 이용자",
+    "쇼핑 고객",
+    "식음 매장 손님",
+    "운동 · 레저 이용자",
+    "뷰티 고객",
+    "환자 · 내원객",
+    "승객",
+    "방문객 · 관람객",
+    "투숙객",
+    "학생",
+    "입주민",
+    "관중 · 관객",
+    "청재킷",
+    "스마트폰 · 벤치 · 화상 회의 화면",
+    "앉아서 휴대폰을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-seated-meet.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-banker-site",
+   "name": "큰 화면 앞에서 태블릿을 든 상담 직원 — 단지 조감 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet",
+    "serve"
+   ],
+   "words": [
+    "행원",
+    "상담 · 컨설팅 직원",
+    "호텔 직원",
+    "공공 직원",
+    "교사 · 강사",
+    "남색 정장",
+    "태블릿 · 단지 조감 영상",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-banker-site.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-talk-program",
+   "name": "화면 앞 연단에서 말하는 사람 — 활동 프로그램 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "lecture",
+    "look"
+   ],
+   "words": [
+    "교사 · 강사",
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "관제 요원",
+    "남색 카디건",
+    "나무 연단 · 활동 프로그램 영상",
+    "연단에서 말한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-talk-program.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-groups",
+   "name": "화면 옆에서 노트북을 든 관리자 — 모둠 결과 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 모둠 결과 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-groups.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-route",
+   "name": "화면 옆에서 노트북을 든 관리자 — 노선 현황 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 노선 현황 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-route.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-patrol-dash",
+   "name": "상황 화면 앞에 선 당직자 — 관제 · 지표 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "patrol"
+   ],
+   "words": [
+    "공공 직원",
+    "시설 · 설비 관리자",
+    "현장 · 안전 관리자",
+    "전투복 · 국방색 조끼",
+    "점검표 · 무전기 · 관제 · 지표 화면",
+    "점검표와 무전기를 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-patrol-dash.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-shopper-clinic",
+   "name": "화면 옆에 선 쇼핑객 — 시술 안내 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "shop"
+   ],
+   "words": [
+    "쇼핑 고객",
+    "보행자",
+    "방문객 · 관람객",
+    "투숙객",
+    "입주민",
+    "뷰티 고객",
+    "시설 이용자",
+    "관중 · 관객",
+    "베이지 코트",
+    "쇼핑백 · 시술 안내 화면",
+    "쇼핑백을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-shopper-clinic.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-talk-lyrics",
+   "name": "화면 앞 연단에서 말하는 사람 — 가사 · 자막 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "lecture",
+    "look"
+   ],
+   "words": [
+    "교사 · 강사",
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "관제 요원",
+    "남색 카디건",
+    "나무 연단 · 가사 · 자막 화면",
+    "연단에서 말한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-talk-lyrics.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-worker-market",
+   "name": "큰 화면 앞에 선 직원(노트북) — 시장 지표 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "IT 담당자",
+    "공공 직원",
+    "시설 이용자",
+    "입주민",
+    "투숙객",
+    "하늘색 셔츠",
+    "커피 컵 · 노트북 · 시장 지표 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-worker-market.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-charts",
+   "name": "화면 옆에서 노트북을 든 관리자 — 시세 차트 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 시세 차트 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-charts.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-senior-lyrics",
+   "name": "큰 화면 앞에 선 어르신 — 가사 · 자막 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "어르신",
+    "금융 고객",
+    "민원인",
+    "환자 · 내원객",
+    "입주민",
+    "갈색 정장",
+    "서류철 · 가사 · 자막 화면",
+    "서류철을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-senior-lyrics.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-man-multi",
+   "name": "화면 쪽을 보는 직장인(남) — 여러 카메라 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 여러 카메라 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-man-multi.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-woman-color",
+   "name": "화면 쪽을 보는 직장인(여) — 색 확인 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "뷰티 고객",
+    "베이지 블라우스 · 사원증",
+    "커피 컵 · 색 확인 화면",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-woman-color.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-floors",
+   "name": "화면 옆에서 노트북을 든 관리자 — 층별 사용량 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 층별 사용량 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-floors.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-hq-lines",
+   "name": "화면 옆에서 노트북을 든 관리자 — 라인 실적 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "laptop"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "사무직 직원",
+    "IT 담당자",
+    "시설 · 설비 관리자",
+    "관제 요원",
+    "공공 직원",
+    "상담 · 컨설팅 직원",
+    "회색 정장",
+    "노트북 · 라인 실적 화면",
+    "노트북을 끼고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-hq-lines.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-man-brand",
+   "name": "화면 쪽을 보는 직장인(남) — 브랜드 영상",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look"
+   ],
+   "words": [
+    "사무직 직원",
+    "식음 매장 손님",
+    "시설 이용자",
+    "보행자",
+    "남색 재킷 · 사원증",
+    "커피 컵 · 브랜드 영상",
+    "화면 쪽을 본다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-man-brand.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-talk-lesson",
+   "name": "화면 앞 연단에서 말하는 사람 — 강의 자료 + 영상 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "lecture",
+    "look"
+   ],
+   "words": [
+    "교사 · 강사",
+    "사무직 직원",
+    "본사 · 운영 담당자",
+    "공공 직원",
+    "관제 요원",
+    "남색 카디건",
+    "나무 연단 · 강의 자료 + 영상 화면",
+    "연단에서 말한다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-talk-lesson.webp",
+   "w": 372,
+   "h": 660
+  },
+  {
+   "id": "sc-wall-staff-alarm",
+   "name": "화면 옆에서 태블릿을 든 직원 — 설비 알람 위치 화면",
+   "kind": "scene",
+   "n": 1,
+   "stage": [
+    "look",
+    "tablet"
+   ],
+   "words": [
+    "본사 · 운영 담당자",
+    "상담 · 컨설팅 직원",
+    "시설 · 설비 관리자",
+    "사무직 직원",
+    "공공 직원",
+    "관제 요원",
+    "점주 · 점장",
+    "호텔 직원",
+    "교사 · 강사",
+    "행원",
+    "남색 재킷 · 사원증",
+    "태블릿 · 설비 알람 위치 화면",
+    "태블릿을 들고 선다"
+   ],
+   "src": "/assets/vp/people/upper/sc-wall-staff-alarm.webp",
+   "w": 372,
+   "h": 660
+  }
+ ]
+}

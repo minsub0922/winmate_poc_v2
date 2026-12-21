@@ -39,6 +39,34 @@ async function toDataUrl(src) {
     return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(b); });
   } catch (e) { return null; }
 }
+// 흑백 · 연하게 보이는 그림 — 가치 제안 상세 장의 BEFORE 인물(인물 칸의 filter: grayscale(1) · opacity .76, vertical_standard/layouts.py core).
+//   PowerPoint 그림에는 CSS 필터가 없으므로 화면에 보이는 대로 화소를 바꿔 넣는다: 밝기만 남기고(흑백) 불투명도를 곱한다.
+//   인물 칸의 그림과 그 조상(장 안쪽만 — 장 자체와 그 바깥의 화면 요소는 보지 않는다)의 grayscale · opacity 를 읽는다 — 없으면 null(그대로 내보낸다)
+function toneOf(el, root) {
+  let gray = 0, alpha = 1;
+  for (let n = el; n && n !== root && n.nodeType === 1; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    const m = /grayscale\(([\d.]+)(%?)\)/.exec(cs.filter || '');
+    if (m) gray = Math.max(gray, Math.min(1, Number(m[1]) / (m[2] ? 100 : 1)));
+    const o = parseFloat(cs.opacity);
+    if (o > 0 && o < 1) alpha *= o;
+  }
+  return gray > 0 || alpha < 1 ? { gray, alpha } : null;
+}
+async function tonedDataUrl(dataUrl, tone) {
+  try {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, c.width, c.height), d = px.data, k = tone.gray;
+    for (let i = 0; i < d.length; i += 4) {
+      const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      d[i] += (y - d[i]) * k; d[i + 1] += (y - d[i + 1]) * k; d[i + 2] += (y - d[i + 2]) * k; d[i + 3] *= tone.alpha;
+    }
+    g.putImageData(px, 0, 0);
+    return c.toDataURL('image/png');
+  } catch (e) { return dataUrl; }   // 못 바꾸면 그림은 그대로라도 낸다
+}
 // one deck uses one background — fetch it once
 const BG_CACHE = new Map();
 async function bgDataUrl(src, color = '#ffffff', effects) {
@@ -222,7 +250,9 @@ async function addSlide(pptx, root, opts) {
       continue;
     }
     if (tag === 'img') {
-      const d = await toDataUrl(el.currentSrc || el.getAttribute('src'));
+      const d0 = await toDataUrl(el.currentSrc || el.getAttribute('src'));
+      const tone = d0 && el.closest('[data-kind="person"]') ? toneOf(el, root) : null;   // 인물 칸의 그림만(다른 그림의 내보내기는 그대로)
+      const d = tone ? await tonedDataUrl(d0, tone) : d0;
       const circle = el.closest('[data-layout-shape="circle"]'), circleBox = circle?.getBoundingClientRect();
       const rounding = !!circleBox && Math.abs(circleBox.width-r.width)<1.5 && Math.abs(circleBox.height-r.height)<1.5 && Math.abs(r.width-r.height)<1.5;
       const t = d ? turn(el) : null;

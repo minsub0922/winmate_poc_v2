@@ -429,6 +429,8 @@ def layout_library_router(store, actor, root=ROOT):
     def image_related(f: str, slot: str, src: str = '', ratio: float = 0, q: str = '', offset: int = 0):
         _, meta, html, _ = data(f)
         body = live.person_body(html, slot)
+        if body and live.person_phase(html, slot):   # 가치 제안 상세 장의 전 · 후 인물 칸 — 문장의 상황을 보여 주는 연출 컷만(app/data/vp_people.json)
+            return layout_images.related_stagings(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)))
         if body:   # 인물 칸 — 사진 라이브러리가 아니라 그 칸 종류(전신 · 상반신)의 인물만(사용자 지시 2026-12-14)
             return layout_images.related_people(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)))
         layouts = inventory(root)[1]

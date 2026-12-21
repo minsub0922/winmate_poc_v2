@@ -1,0 +1,4317 @@
+{
+ "note": "표준 덱 44종 · 상세 3장 · 줄마다 BEFORE · AFTER 에 놓는 연출 컷(작업 폴더의 배치 결과 — vp_people_import.mjs). text 는 고를 때의 문장: 문장이 바뀐 줄은 build.py 가 다시 고른다. id 가 null 이면 맞는 연출이 없어 비워 둔 자리",
+ "decks": {
+  "bs_std_fb_qsr": {
+   "1": [
+    {
+     "title": "셀프 주문 키오스크",
+     "B": {
+      "text": "점심마다 계산대 앞에 줄을 섭니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 주문을 마칩니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "픽업 호출 화면",
+     "B": {
+      "text": "번호표를 들고 호명만 기다립니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면 번호를 보고 바로 받습니다",
+      "id": "sc-scr-woman-pickup",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "시간대 메뉴 전환",
+     "B": {
+      "text": "시간대마다 메뉴판을 교체합니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "메뉴 편성을 노트북으로 끝냅니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "품절 자동 반영",
+     "B": {
+      "text": "품절 메뉴를 적어 계산대에 붙입니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "품절이 화면에 바로 뜹니다",
+      "id": "sc-scr-man-soldout",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "멀티 매장 관리",
+     "B": {
+      "text": "매장마다 찾아가 일일이 점검합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "매장 상태가 화면 하나에 모입니다",
+      "id": "sc-wall-hq-stores",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "AI 에너지 절약",
+     "B": {
+      "text": "전기요금을 고지서로만 확인합니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "낭비 알림을 태블릿으로 바로 받습니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_fb_cafe": {
+   "1": [
+    {
+     "title": "디지털 메뉴보드",
+     "B": {
+      "text": "계산대 쪽지를 봐야 신메뉴를 압니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면에서 고른 신메뉴를 받습니다",
+      "id": "sc-scr-woman-newmenu",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "쇼케이스 가격표",
+     "B": {
+      "text": "가격이 바뀌면 가격판을 통째로 갈아 끼웁니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "태블릿에서 한꺼번에 바꿉니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "탭 POS 빠른 결제",
+     "B": {
+      "text": "주문 줄이 문밖까지 길어집니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "결제하자마자 커피를 받습니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "쾌적한 좌석 홀",
+     "B": {
+      "text": "더운 자리 대신 음료를 포장해 나갑니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     },
+     "A": {
+      "text": "자리에 앉아 편하게 오래 머뭅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "오픈 · 마감 자동화",
+     "B": {
+      "text": "점검표를 들고 하나씩 켜고 끕니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "켜고 끄는 대신 손님을 맞습니다",
+      "id": "st-barista",
+      "fit": "ok",
+      "key": "serve"
+     }
+    },
+    {
+     "title": "쇼케이스 온도 관리",
+     "B": {
+      "text": "고장 난 뒤에야 기사를 부릅니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "이상 알림을 본사에서 바로 받습니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_fb_rest": {
+   "1": [
+    {
+     "title": "테이블 태블릿 주문",
+     "B": {
+      "text": "주문을 직원이 일일이 받아 적습니다",
+      "id": "dv-caregiver",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "앉은 자리에서 화면으로 바로 주문합니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    },
+    {
+     "title": "전용 단말 관리",
+     "B": {
+      "text": "태블릿을 한 대씩 붙잡고 설정합니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     },
+     "A": {
+      "text": "노트북으로 한꺼번에 설정합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "홀 맞춤 냉난방",
+     "B": {
+      "text": "점심 직장인이 몰리면 홀이 금세 더워집니다",
+      "id": "sc-crowd",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "손님이 몰려도 홀이 내내 시원합니다",
+      "id": "sc-crowd-b",
+      "fit": "ok",
+      "key": "crowd"
+     }
+    },
+    {
+     "title": "공기질 자동 청정",
+     "B": {
+      "text": "냄새가 밸까 식사만 하고 일어납니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "냄새 걱정 없이 사진을 찍으며 머뭅니다",
+      "id": "st-selfie-couple",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "식자재 정온 보관",
+     "B": {
+      "text": "납품 때마다 냉장고 문이 활짝 열립니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "납품 중에도 온도가 일정합니다",
+      "id": "dv-logi-courier",
+      "fit": "ok",
+      "key": "box"
+     }
+    },
+    {
+     "title": "AI 세척 · 살균",
+     "B": {
+      "text": "손님이 밀리면 설거지가 급해집니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "살균한 식기라 아이와 와도 안심합니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ]
+  },
+  "bs_std_rt_mall": {
+   "1": [
+    {
+     "title": "외벽 랜드마크 미디어",
+     "B": {
+      "text": "기사를 불러 시즌마다 광고판을 답니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "외벽 영상이 사진 배경이 됩니다",
+      "id": "sc-led-selfie",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "아트리움 몰입 화면",
+     "B": {
+      "text": "쇼핑백을 든 채 아트리움을 지나칩니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "대형 화면 앞에 발길이 멈춥니다",
+      "id": "sc-wall-shopper-brand",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "키오스크 길찾기",
+     "B": {
+      "text": "안내 쪽지를 들고 직원에게 길을 묻습니다",
+      "id": "sc-guide",
+      "fit": "ok",
+      "key": "ask"
+     },
+     "A": {
+      "text": "안내 화면에서 길을 바로 찾습니다",
+      "id": "sc-scr-woman-map",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "실시간 행사 안내",
+     "B": {
+      "text": "행사 정보를 휴대폰으로 찾아봅니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "행사 매장이 화면에 바로 뜹니다",
+      "id": "sc-scr-home-promo",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "공조 통합 관제",
+     "B": {
+      "text": "시설 담당이 층마다 돌며 확인합니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "전 층 상태가 화면 하나에 모입니다",
+      "id": "sc-wall-staff-alarm",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "에너지 절감 제어",
+     "B": {
+      "text": "서류철을 뒤져 요금을 계산합니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "정산은 맡기고 결과만 확인합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_rt_hyper": {
+   "1": [
+    {
+     "title": "입구 행사 미디어",
+     "B": {
+      "text": "할인 쪽지를 봐야 오늘 행사를 압니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "입구 화면에 오늘 행사가 크게 뜹니다",
+      "id": "sc-scr-home-promo",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "엔드캡 상품 영상",
+     "B": {
+      "text": "판매 보고서를 보며 영상을 고릅니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "노트북에서 인기 영상으로 바꿉니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "원격 가격 교체",
+     "B": {
+      "text": "행사 가격판을 매대마다 교체합니다",
+      "id": "dv-mart-staff",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "태블릿에서 한꺼번에 바꿉니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "배터리 원격 관리",
+     "B": {
+      "text": "점검표를 들고 꺼진 가격표를 찾습니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "돌지 않아도 노트북으로 잔량을 봅니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "쇼케이스 원격 관제",
+     "B": {
+      "text": "시설 담당이 쇼케이스를 돌며 적습니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "퇴근길에도 이상 알림을 바로 받습니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "매장 공조 최적화",
+     "B": {
+      "text": "주말 오후엔 붐벼 매장이 더워집니다",
+      "id": "sc-shoppers",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "아이를 안고도 쾌적하게 둘러봅니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ]
+  },
+  "bs_std_rt_flag": {
+   "1": [
+    {
+     "title": "몰입형 체험존",
+     "B": {
+      "text": "브랜드 이야기를 안내 카드로만 읽습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "대형 영상 앞이 사진 명소가 됩니다",
+      "id": "sc-wall-selfie-brand",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "입체 쇼케이스",
+     "B": {
+      "text": "음료를 든 채 흘끗 보고 지나칩니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "입체 영상 앞에 오래 머뭅니다",
+      "id": "sc-scr-woman-video",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "태블릿 1:1 상담",
+     "B": {
+      "text": "직원이 자료를 찾아와 설명합니다",
+      "id": "sc-ask-paper",
+      "fit": "ok",
+      "key": "ask"
+     },
+     "A": {
+      "text": "태블릿으로 비교해 설명합니다",
+      "id": "sc-consult-store",
+      "fit": "ok",
+      "key": "ask"
+     }
+    },
+    {
+     "title": "진열 정보 화면",
+     "B": {
+      "text": "교체 때마다 기사를 불러 안내판을 답니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "노트북으로 진열 정보를 모두 바꿉니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "콘텐츠 원격 편성",
+     "B": {
+      "text": "매장마다 찾아가 영상을 교체합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "노트북에서 시간대별로 배포합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "매장 설비 자동화",
+     "B": {
+      "text": "점검 서류를 들고 하나씩 켭니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿을 들고 고객을 맞습니다",
+      "id": "dv-hotel-manager",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_rt_small": {
+   "1": [
+    {
+     "title": "셀프 결제 키오스크",
+     "B": {
+      "text": "출근길 손님이 계산대에 몰립니다",
+      "id": "sc-crowd",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 결제를 마칩니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "탭 POS 결제",
+     "B": {
+      "text": "할인 쿠폰을 들고 계산 차례를 기다립니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "바로 계산하고 음료를 들고 갑니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "창가 행사 화면",
+     "B": {
+      "text": "행사 포스터를 창에 붙였다 뗍니다",
+      "id": "dv-mart-staff",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "창가 화면을 보고 가게로 들어옵니다",
+      "id": "sc-scr-woman-promo",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "진열대 이페이퍼",
+     "B": {
+      "text": "가격을 적어 가며 한 장씩 바꿉니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿 앱에서 한꺼번에 바꿉니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "냉장 쇼케이스 관제",
+     "B": {
+      "text": "고장 난 뒤에야 기사를 부릅니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "이상 알림을 휴대폰으로 미리 받습니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "냉난방 원격 제어",
+     "B": {
+      "text": "외출했다가도 난방을 끄러 되돌아옵니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "밖에서도 휴대폰 앱으로 끕니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    }
+   ]
+  },
+  "bs_std_sv_unmanned": {
+   "1": [
+    {
+     "title": "좌석 선택 키오스크",
+     "B": {
+      "text": "노트북을 들고 빈자리를 찾아다닙니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "키오스크에서 좌석을 골라 결제합니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "이용 안내 화면",
+     "B": {
+      "text": "공지를 바꾸러 매장마다 찾아다닙니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "노트북으로 화면 공지를 모두 바꿉니다",
+      "id": "sc-scr-hq-notice",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "열람실 균일 냉난방",
+     "B": {
+      "text": "구석 자리는 추워 패딩을 껴입습니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "어느 자리에 앉아도 쾌적합니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    },
+    {
+     "title": "공기질 자동 관리",
+     "B": {
+      "text": "답답해 음료를 사러 자꾸 나갑니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     },
+     "A": {
+      "text": "맑은 공기에 커피 한 잔으로 오래 머뭅니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "매장 설비 원격 관리",
+     "B": {
+      "text": "고장 나면 매장마다 기사를 부릅니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "알림을 받고 원격으로 바로 조치합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "키오스크 원격 지원",
+     "B": {
+      "text": "키오스크가 멈춰 이용권을 들고도 못 들어갑니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "본사에서 원격으로 바로 고칩니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_sv_screen": {
+   "1": [
+    {
+     "title": "룸 맞춤 냉난방",
+     "B": {
+      "text": "룸이 더워 음료부터 찾습니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     },
+     "A": {
+      "text": "미리 시원해진 룸에 여유롭게 들어섭니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "실감 영상 · 사운드",
+     "B": {
+      "text": "화면이 작아 앉아서 휴대폰만 봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "대화면 앞에서 샷마다 환호합니다",
+      "id": "sc-wall-fan-golf",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "예약 · 결제 키오스크",
+     "B": {
+      "text": "빈 룸을 기다리는 줄이 깁니다",
+      "id": "sc-queue-fun",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 예약과 결제를 끝냅니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "라운지 정보 화면",
+     "B": {
+      "text": "대회 소식을 포스터로 붙여 알립니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "라운지 화면에 소식이 뜹니다",
+      "id": "sc-scr-woman-notice",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "룸 기기 자동 제어",
+     "B": {
+      "text": "마감 때 점검표를 들고 룸마다 끕니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "터치 한 번으로 전 룸을 끕니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "에너지 리포트",
+     "B": {
+      "text": "전기요금을 고지서가 와야 압니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "룸별 사용량이 화면 하나에 모입니다",
+      "id": "sc-wall-hq-usage",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ]
+  },
+  "bs_std_sv_laundry": {
+   "1": [
+    {
+     "title": "세탁 상태 알림",
+     "B": {
+      "text": "빨래가 끝나길 앉아서 기다립니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "휴대폰 알림을 받고 시간 맞춰 찾으러 갑니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "키오스크 결제",
+     "B": {
+      "text": "안내 쪽지를 봐도 결제법을 모릅니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면 안내를 따라 결제를 마칩니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "공기질 자동 청정",
+     "B": {
+      "text": "점주가 자주 들러 환기하고 점검합니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "음료를 들고 쾌적하게 기다립니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     }
+    },
+    {
+     "title": "대기 정보 화면",
+     "B": {
+      "text": "이용 순서를 몰라 두리번거립니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "이용 순서가 화면에 바로 뜹니다",
+      "id": "sc-scr-woman-steps",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "기기 원격 모니터링",
+     "B": {
+      "text": "고장 난 뒤에야 기사를 부릅니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "오류가 나면 알림이 바로 옵니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "키오스크 원격 관리",
+     "B": {
+      "text": "매장마다 들러 키오스크를 설정합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "매장 상태가 화면 하나에 모입니다",
+      "id": "sc-wall-hq-stores",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ]
+  },
+  "bs_std_sv_beauty": {
+   "1": [
+    {
+     "title": "시술석 맞춤 냉난방",
+     "B": {
+      "text": "시술석을 돌며 온도를 일일이 확인합니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "어느 자리에 앉아도 내내 편합니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    },
+    {
+     "title": "약품 냄새 청정",
+     "B": {
+      "text": "약품 냄새에 대기석을 두고 밖을 서성입니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "냄새 걱정 없이 음료를 들고 기다립니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "대기 스타일 화면",
+     "B": {
+      "text": "기다리는 내내 볼거리가 없습니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "화면에서 스타일을 보며 고릅니다",
+      "id": "sc-scr-woman-gallery",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "태블릿 맞춤 상담",
+     "B": {
+      "text": "오려 온 사진으로 겨우 설명합니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "태블릿 사진을 보여 주며 상담합니다",
+      "id": "sc-consult-store",
+      "fit": "ok",
+      "key": "ask"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "AI 수건 세탁",
+     "B": {
+      "text": "수건을 상자째 세탁소에 맡깁니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "세탁은 기계에 맡기고 예약을 챙깁니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "매장 기기 자동화",
+     "B": {
+      "text": "불을 끄러 퇴근길에 되돌아옵니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "휴대폰으로 확인하고 바로 끕니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    }
+   ]
+  },
+  "bs_std_ht_large": {
+   "1": [
+    {
+     "title": "글로벌 대면 통역",
+     "B": {
+      "text": "번역 앱을 켜고 더듬더듬 묻습니다",
+      "id": "st-tourist",
+      "fit": "ok",
+      "key": "seek"
+     },
+     "A": {
+      "text": "통역 화면으로 직원이 바로 답합니다",
+      "id": "sc-foreign-front",
+      "fit": "ok",
+      "key": "ask"
+     }
+    },
+    {
+     "title": "다국어 전화 응대",
+     "B": {
+      "text": "전화로는 안 통해 도착해서야 묻습니다",
+      "id": "dv-vip-guest",
+      "fit": "ok",
+      "key": "luggage"
+     },
+     "A": {
+      "text": "통화가 화면에 통역돼 바로 요청합니다",
+      "id": "st-travel-couple",
+      "fit": "ok",
+      "key": "seek"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "실내 냉방 자동 조절",
+     "B": {
+      "text": "일을 마치고 돌아온 방이 덥습니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "가족이 오면 방이 이미 쾌적합니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    },
+    {
+     "title": "공기질 맞춤 청정",
+     "B": {
+      "text": "방이 답답해 로비에 나와 앉습니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "가운 차림으로 맑은 공기를 누립니다",
+      "id": "dv-robe-guest",
+      "fit": "ok",
+      "key": "rest"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "고객 편의성 강화",
+     "B": {
+      "text": "안내 쪽지를 보며 주문할 곳을 찾습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "객실 주문을 직원이 바로 받습니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "고객 분석 마케팅",
+     "B": {
+      "text": "프로모션을 손님마다 따로 알립니다",
+      "id": "st-usher",
+      "fit": "ok",
+      "key": "guide"
+     },
+     "A": {
+      "text": "혜택을 TV로 받아 저녁을 즐깁니다",
+      "id": "sc-wall-selfie-offer",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ]
+  },
+  "bs_std_ht_mid": {
+   "1": [
+    {
+     "title": "로비 안내 화면",
+     "B": {
+      "text": "조식 시간을 물으러 프런트로 내려갑니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "로비 화면이 조식 시간을 알려 줍니다",
+      "id": "sc-scr-work-hotel",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "객실 웰컴 화면",
+     "B": {
+      "text": "와이파이 암호를 쪽지에서 찾습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "TV에 뜬 암호로 휴대폰을 바로 연결합니다",
+      "id": "sc-wall-seated-welcome",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "객실별 개별 냉난방",
+     "B": {
+      "text": "추운 방을 나와 짐을 끌고 옮깁니다",
+      "id": "dv-vip-guest",
+      "fit": "ok",
+      "key": "luggage"
+     },
+     "A": {
+      "text": "어느 방에서나 가운 차림으로 쉽니다",
+      "id": "dv-robe-guest",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "공실 자동 절전",
+     "B": {
+      "text": "체크아웃한 방을 점검표대로 돌며 끕니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "공실 절전을 태블릿으로 확인합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "원격 설비 모니터링",
+     "B": {
+      "text": "야간에도 설비를 돌며 점검합니다",
+      "id": "dv-facility-engineer",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "이상이 생기면 화면에 바로 뜹니다",
+      "id": "sc-wall-hq-alarm",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공용부 스케줄 제어",
+     "B": {
+      "text": "시설 담당이 점검표대로 하나씩 켭니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "알아서 켜지고 직원은 손님을 맞습니다",
+      "id": "st-barista",
+      "fit": "ok",
+      "key": "serve"
+     }
+    }
+   ]
+  },
+  "bs_std_ht_stay": {
+   "1": [
+    {
+     "title": "키오스크 셀프 체크인",
+     "B": {
+      "text": "늦게 도착해 캐리어를 끈 채 기다립니다",
+      "id": "st-biz-traveler",
+      "fit": "ok",
+      "key": "luggage"
+     },
+     "A": {
+      "text": "키오스크에서 체크인을 마칩니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "객실 태블릿 안내",
+     "B": {
+      "text": "가전 사용법을 휴대폰으로 찾습니다",
+      "id": "st-travel-couple",
+      "fit": "ok",
+      "key": "seek"
+     },
+     "A": {
+      "text": "찾아볼 것 없이 가운 차림으로 쉽니다",
+      "id": "dv-robe-guest",
+      "fit": "ok",
+      "key": "rest"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "빌트인 AI 주방",
+     "B": {
+      "text": "장을 봐 와도 보관할 곳이 없습니다",
+      "id": "st-home",
+      "fit": "ok",
+      "key": "home"
+     },
+     "A": {
+      "text": "가족과 집처럼 편히 지냅니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    },
+    {
+     "title": "세탁 · 건조 케어",
+     "B": {
+      "text": "빨래방에 앉아 끝나길 기다립니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "빨래는 맡기고 가볍게 외출합니다",
+      "id": "st-tourist",
+      "fit": "ok",
+      "key": "seek"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "객실 기기 원격 관리",
+     "B": {
+      "text": "시설 담당이 객실마다 들러 적습니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "사무실에서 태블릿으로 확인합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "공실 에너지 절감",
+     "B": {
+      "text": "체크아웃한 방을 점검표대로 돌며 끕니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "체크아웃 뒤 냉난방이 절로 꺼집니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    }
+   ]
+  },
+  "bs_std_tp_park": {
+   "1": [
+    {
+     "title": "게이트 미디어 환영",
+     "B": {
+      "text": "오늘 공연 일정을 안내지에서 찾습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "게이트 화면이 오늘 일정을 알려 줍니다",
+      "id": "sc-wall-family-schedule",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "대기열 몰입 영상",
+     "B": {
+      "text": "긴 대기 줄에서 지루하게 기다립니다",
+      "id": "sc-queue-park",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "줄 옆 영상이 기다림을 즐겁게 합니다",
+      "id": "sc-scr-popcorn-waittime",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "XR 어트랙션",
+     "B": {
+      "text": "음료를 든 채 차례만 기다립니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     },
+     "A": {
+      "text": "XR 체험존에서 기다림도 즐깁니다",
+      "id": "sc-wall-drinks-xr",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공연장 사운드",
+     "B": {
+      "text": "뒷자리에선 소리가 작아 휴대폰만 봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "뒷자리에서도 또렷이 듣고 환호합니다",
+      "id": "st-fan",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "스태프 안전 관리",
+     "B": {
+      "text": "스태프 상태를 무전으로 묻습니다",
+      "id": "dv-logi-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "위험 알림을 태블릿으로 미리 받습니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "현장 단말 관리",
+     "B": {
+      "text": "상자째 도착한 단말이 설정을 기다립니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "스태프가 바로 안내에 나섭니다",
+      "id": "st-usher",
+      "fit": "ok",
+      "key": "guide"
+     }
+    }
+   ]
+  },
+  "bs_std_tp_museum": {
+   "1": [
+    {
+     "title": "미디어 아트 전시",
+     "B": {
+      "text": "원작 대신 인쇄한 패널을 겁니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "원작 같은 영상 앞에서 사진을 남깁니다",
+      "id": "sc-wall-selfie-art",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "입체 작품 해설",
+     "B": {
+      "text": "작은 카드로만 유물 해설을 읽습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "입체 영상이 유물을 눈앞에 보여 줍니다",
+      "id": "sc-scr-woman-relic",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "다국어 도슨트 기기",
+     "B": {
+      "text": "외국인 관람객은 번역 앱으로 읽습니다",
+      "id": "st-tourist",
+      "fit": "ok",
+      "key": "seek"
+     },
+     "A": {
+      "text": "해설 태블릿을 든 직원이 맞이합니다",
+      "id": "sc-foreign-front",
+      "fit": "ok",
+      "key": "ask"
+     }
+    },
+    {
+     "title": "도슨트 기기 관리",
+     "B": {
+      "text": "반납된 태블릿을 하나씩 초기화합니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     },
+     "A": {
+      "text": "노트북에서 원격으로 초기화합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "항온항습 관제",
+     "B": {
+      "text": "시설 담당이 돌며 온습도를 적습니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "돌지 않아도 온습도가 화면에 뜹니다",
+      "id": "sc-scr-lead-temp",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공조 전문 케어",
+     "B": {
+      "text": "점검 일정을 서류철로 따로 챙깁니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "전문가가 미리 점검합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ]
+  },
+  "bs_std_vn_stadium": {
+   "1": [
+    {
+     "title": "메인 전광판",
+     "B": {
+      "text": "장면을 놓쳐 휴대폰으로 찾아봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "리플레이에 벌떡 일어나 환호합니다",
+      "id": "sc-wall-fan-sports",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "실시간 데이터 리본보드",
+     "B": {
+      "text": "기록지를 보며 일일이 입력해 띄웁니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "운영자는 노트북으로 확인만 합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "매점 셀프 주문",
+     "B": {
+      "text": "매점 줄을 서다 경기를 놓칩니다",
+      "id": "sc-queue-game",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크로 주문하고 바로 돌아옵니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "스카이박스 케어",
+     "B": {
+      "text": "전광판에는 점수만 보입니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "대화면에 중계와 기록이 함께 뜹니다",
+      "id": "sc-wall-man-stats",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "설비 통합 관제",
+     "B": {
+      "text": "설비마다 따로 돌며 상태를 적습니다",
+      "id": "st-factory-lead",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "모든 설비가 화면 하나에 모입니다",
+      "id": "sc-wall-hq-dash",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "근무자 안전 관리",
+     "B": {
+      "text": "작업자가 혼자 설비를 고치러 갑니다",
+      "id": "st-factory-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "위험 알림이 태블릿에 바로 뜹니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_vn_cinema": {
+   "1": [
+    {
+     "title": "시네마 LED 상영",
+     "B": {
+      "text": "화면이 어두워 자꾸 휴대폰에 눈이 갑니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "선명한 화면에 반해 인증샷을 남깁니다",
+      "id": "sc-wall-selfie-scenery",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "몰입 사운드",
+     "B": {
+      "text": "구석 자리에선 대사를 놓칩니다",
+      "id": "sp-popcorn-man",
+      "fit": "ok",
+      "key": "enjoy"
+     },
+     "A": {
+      "text": "구석에서도 함께 영화에 몰입합니다",
+      "id": "sc-snack-pair",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "셀프 예매 키오스크",
+     "B": {
+      "text": "주말 저녁마다 매표소 줄이 깁니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 예매와 발권을 끝냅니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "매점 메뉴보드",
+     "B": {
+      "text": "콤보 행사를 포스터로 바꿔 붙입니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "메뉴 화면을 보고 콤보를 고릅니다",
+      "id": "sc-scr-woman-menu",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "상영 스케줄 공조",
+     "B": {
+      "text": "시설 담당이 상영관마다 돌며 끕니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "노트북에 시간표만 넣으면 됩니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "공조 케어 서비스",
+     "B": {
+      "text": "고장 난 뒤에야 고치러 옵니다",
+      "id": "st-factory-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "전문가가 미리 점검합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ]
+  },
+  "bs_std_sf_fitness": {
+   "1": [
+    {
+     "title": "운동량 맞춤 냉방",
+     "B": {
+      "text": "시설 담당이 수시로 돌며 온도를 맞춥니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "돌지 않아도 온도가 알아서 맞습니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "공기질 자동 청정",
+     "B": {
+      "text": "퇴근길 직장인이 몰려 실내가 답답합니다",
+      "id": "sc-crowd",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "음료를 들고 쉬는 라운지도 상쾌합니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "워치 운동 기록",
+     "B": {
+      "text": "상담 직원이 기록을 일일이 받아 적습니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "워치 기록을 태블릿에 띄워 상담합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "맞춤 코칭 화면",
+     "B": {
+      "text": "프로그램을 스태프가 일일이 알려 줍니다",
+      "id": "st-usher",
+      "fit": "ok",
+      "key": "guide"
+     },
+     "A": {
+      "text": "화면을 짚어 프로그램을 안내합니다",
+      "id": "sc-scr-guide-schedule",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "의류 · 신발 케어",
+     "B": {
+      "text": "땀 밴 옷 위에 패딩만 걸치고 나섭니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "상쾌한 옷으로 갈아입고 출근합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    },
+    {
+     "title": "수건 대용량 세탁",
+     "B": {
+      "text": "수건을 상자째 외부 세탁에 보냅니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "센터에서 빨아 재고 걱정을 덜어 냅니다",
+      "id": "st-owner",
+      "fit": "ok",
+      "key": "clip"
+     }
+    }
+   ]
+  },
+  "bs_std_ad_ooh": {
+   "1": [
+    {
+     "title": "외벽 대형 전광판",
+     "B": {
+      "text": "광고판을 매번 새로 인쇄해 답니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "외벽 영상이 사진 배경이 됩니다",
+      "id": "sc-led-selfie",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "스트리트 사이니지",
+     "B": {
+      "text": "한낮엔 화면이 흐려 그냥 지나칩니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "또렷한 화면에 걸음을 멈춥니다",
+      "id": "sc-scr-shopper-promo",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "광고 스케줄 편성",
+     "B": {
+      "text": "일정표를 서류철로 따로 관리합니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "노트북 한 대로 편성하고 배포합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "송출 증빙 리포트",
+     "B": {
+      "text": "현장에 나가 찍은 사진을 일일이 보냅니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "재생 기록을 태블릿으로 증빙합니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "실시간 장애 알림",
+     "B": {
+      "text": "시민이 문자로 제보해야 압니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "관제 화면 알림으로 먼저 압니다",
+      "id": "sc-wall-staff-dash",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "원격 복구 · 점검",
+     "B": {
+      "text": "문제가 생기면 무전을 받고 출동합니다",
+      "id": "st-factory-lead",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "먼저 원격으로 점검한 뒤에만 출동합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ]
+  },
+  "bs_std_of_hq": {
+   "1": [
+    {
+     "title": "회의실 예약 · 체크인",
+     "B": {
+      "text": "노트북을 든 채 회의실을 찾아다닙니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "빈 회의실을 탭으로 바로 예약합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "무선 화면 공유",
+     "B": {
+      "text": "발표자만 화면을 띄워 설명합니다",
+      "id": "sc-wall-talk-slide",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "띄운 화면을 두고 함께 이야기합니다",
+      "id": "sc-wall-pair-slide",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "재실 맞춤 공조",
+     "B": {
+      "text": "사무실이 추워 패딩을 입고 일합니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "도착하면 사무실이 이미 쾌적합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    },
+    {
+     "title": "에너지 목표 관리",
+     "B": {
+      "text": "시설 담당이 사용량을 적어 모읍니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "층별 사용량이 화면에 바로 뜹니다",
+      "id": "sc-wall-hq-floors",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "업무 기기 보안",
+     "B": {
+      "text": "새 노트북 상자가 오면 한 대씩 설정합니다",
+      "id": "sc-delivery",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "설정을 마친 노트북을 바로 씁니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "출력 보안",
+     "B": {
+      "text": "출력물 더미를 뒤져 문서를 찾습니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "사원증을 대야 내 출력물이 나옵니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     }
+    }
+   ]
+  },
+  "bs_std_of_sme": {
+   "1": [
+    {
+     "title": "전자칠판 회의",
+     "B": {
+      "text": "회의 자료를 출력해 돌립니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "자료와 판서를 한 화면으로 공유합니다",
+      "id": "sc-wall-staff-board",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "DeX 화상 회의",
+     "B": {
+      "text": "화상 회의마다 노트북을 들고 옵니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "휴대폰 연결로 화상 회의를 엽니다",
+      "id": "sc-wall-seated-meet",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "자리 맞춤 냉난방",
+     "B": {
+      "text": "창가 자리는 추워 패딩을 입고 일합니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "자리마다 쾌적하게 일합니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "출퇴근 자동화",
+     "B": {
+      "text": "마지막 사람이 남아 사무실을 돌며 끕니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "불 끌 걱정 없이 제시간에 퇴근합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "노트북 사전 구성",
+     "B": {
+      "text": "새 PC 상자가 오면 종일 설정합니다",
+      "id": "sc-delivery",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "받은 노트북을 그날 바로 씁니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "모바일 원격 관리",
+     "B": {
+      "text": "오류가 나면 메모만 남기고 기다립니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "원격 지원으로 자리에서 해결합니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_of_cowork": {
+   "1": [
+    {
+     "title": "회의실 즉석 예약",
+     "B": {
+      "text": "노트북을 든 채 미팅룸을 찾아다닙니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "입구 화면에서 빈 방을 예약합니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "좌석 이페이퍼 안내",
+     "B": {
+      "text": "배치표를 뽑아 자리마다 붙입니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "앱 예약대로 좌석 표시가 바뀝니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "라운지 정보 화면",
+     "B": {
+      "text": "게시판까지 가야 소식을 압니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "라운지 화면에 소식이 뜹니다",
+      "id": "sc-scr-woman-notice",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "커뮤니티 이벤트",
+     "B": {
+      "text": "홍보 보드를 지점마다 날라 세웁니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "노트북 한 대로 모든 지점에 배포합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "호실별 요금 분배",
+     "B": {
+      "text": "고지서를 들고 호실별로 따져 나눕니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "태블릿에 나온 사용량대로 정산합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "무인 시간 절전",
+     "B": {
+      "text": "시설 담당이 공간마다 돌며 끕니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "알아서 꺼져 돌지 않고 퇴근합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    }
+   ]
+  },
+  "bs_std_rs_apt": {
+   "1": [
+    {
+     "title": "세대 통합 제어",
+     "B": {
+      "text": "쇼핑하다가도 불을 껐는지 걱정합니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "밖에서도 휴대폰 앱으로 끕니다",
+      "id": "dv-wait-seated",
+      "fit": "ok",
+      "key": "wait"
+     }
+    },
+    {
+     "title": "귀가 자동 제어",
+     "B": {
+      "text": "퇴근하면 집이 덥습니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "시원한 집에서 가족과 쉽니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "빌트인 AI 주방",
+     "B": {
+      "text": "장은 봐 왔는데 메뉴가 막막합니다",
+      "id": "st-home",
+      "fit": "ok",
+      "key": "home"
+     },
+     "A": {
+      "text": "퇴근길에 앱이 저녁 메뉴를 골라 줍니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "무풍 냉난방 · 환기",
+     "B": {
+      "text": "앉아서 미세먼지 수치만 확인합니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "창을 닫고도 맑은 공기로 쉽니다",
+      "id": "dv-robe-guest",
+      "fit": "ok",
+      "key": "rest"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "분양 홍보 미디어",
+     "B": {
+      "text": "안내문만으로는 완공 모습을 모릅니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "세대 내부가 대화면에 미리 펼쳐집니다",
+      "id": "sc-wall-banker-site",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "커뮤니티 시설 관리",
+     "B": {
+      "text": "시설마다 돌며 냉난방을 끕니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "관리실에서 태블릿으로 모두 끕니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_rs_officetel": {
+   "1": [
+    {
+     "title": "빌트인 주방",
+     "B": {
+      "text": "좁은 주방이 가전제품 상자로 찹니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "빌트인이라 장바구니만 들고 옵니다",
+      "id": "st-home",
+      "fit": "ok",
+      "key": "home"
+     }
+    },
+    {
+     "title": "세탁 · 건조 공간",
+     "B": {
+      "text": "빨래방에 앉아 끝나길 기다립니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "집에서 돌리고 가운 차림으로 쉽니다",
+      "id": "dv-robe-guest",
+      "fit": "ok",
+      "key": "rest"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "원격 냉난방 제어",
+     "B": {
+      "text": "퇴근해 돌아오면 집이 썰렁합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "퇴근길에 휴대폰 앱으로 미리 켭니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "에너지 사용 확인",
+     "B": {
+      "text": "관리비 고지서를 받고서야 놀랍니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "휴대폰 앱에서 사용량을 보고 줄입니다",
+      "id": "dv-wait-seated",
+      "fit": "ok",
+      "key": "wait"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "공용 세탁실",
+     "B": {
+      "text": "큰 빨래는 가방에 담아 멀리 갑니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "세탁실에 넣고 그 사이 커피를 사 옵니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     }
+    },
+    {
+     "title": "라운지 공지 화면",
+     "B": {
+      "text": "공지를 출력해 게시판에 붙입니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "화면 공지를 원격으로 바꿉니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_rs_senior": {
+   "1": [
+    {
+     "title": "이상 징후 알림",
+     "B": {
+      "text": "당직자가 밤마다 세대를 돌며 살핍니다",
+      "id": "dv-nurse-chart",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "낙상 알림이 뜨면 바로 찾아갑니다",
+      "id": "st-nurse",
+      "fit": "ok",
+      "key": "care"
+     }
+    },
+    {
+     "title": "건강 데이터 케어",
+     "B": {
+      "text": "복약과 활동을 기록지에 적습니다",
+      "id": "dv-caregiver",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "워치 기록이 태블릿에 쌓입니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "원격 냉난방 관리",
+     "B": {
+      "text": "시설 담당이 호출마다 올라가 켭니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "스테이션에서 태블릿으로 켭니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "가전 이상 감지",
+     "B": {
+      "text": "면회 온 가족이 열린 냉장고를 발견합니다",
+      "id": "st-visitors",
+      "fit": "ok",
+      "key": "visit"
+     },
+     "A": {
+      "text": "문 열림 알림을 바로 받습니다",
+      "id": "dv-care-worker",
+      "fit": "ok",
+      "key": "care"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "프로그램 안내 화면",
+     "B": {
+      "text": "일정표를 서류철에 넣어 방마다 돌립니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "일정을 화면에 큰 글씨로 띄웁니다",
+      "id": "sc-scr-hq-bigtext",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "커뮤니티 활동 영상",
+     "B": {
+      "text": "뒷자리에서는 강사 말을 놓칩니다",
+      "id": "st-professor",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "뒷자리까지 영상과 소리가 닿습니다",
+      "id": "sc-wall-talk-program",
+      "fit": "ok",
+      "key": "lecture"
+     }
+    }
+   ]
+  },
+  "bs_std_id_partner": {
+   "1": [
+    {
+     "title": "빌트인 일체형 주방",
+     "B": {
+      "text": "가전을 따로 사서 상자째 들입니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "태블릿으로 빌트인 주방을 보여 줍니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "연동 조리 환경",
+     "B": {
+      "text": "장은 봐 왔는데 연기 걱정에 망설입니다",
+      "id": "st-home",
+      "fit": "ok",
+      "key": "home"
+     },
+     "A": {
+      "text": "요리한 뒤에도 온 가족이 쾌적합니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "리빙 맞춤 설계",
+     "B": {
+      "text": "견적서를 업체마다 따로 받아 봅니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "가전까지 넣은 시안을 함께 봅니다",
+      "id": "sc-consult-senior",
+      "fit": "ok",
+      "key": "ask"
+     }
+    },
+    {
+     "title": "드레스룸 케어",
+     "B": {
+      "text": "옷을 쇼핑백에 담아 세탁소를 오갑니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "집에서 손질한 옷을 차려입고 나섭니다",
+      "id": "st-selfie-couple",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "태블릿 시안 상담",
+     "B": {
+      "text": "시안 파일을 집집마다 들고 갑니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿으로 비교하고 바로 견적 냅니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "상담 기기 관리",
+     "B": {
+      "text": "쇼룸마다 찾아가 하나씩 설정합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "노트북 한 대로 전 쇼룸을 관리합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_ed_univ": {
+   "1": [
+    {
+     "title": "참여형 전자칠판 수업",
+     "B": {
+      "text": "발표 자료를 출력해 들고 나옵니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "들고 온 노트북 화면을 바로 띄웁니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    },
+    {
+     "title": "대형 강당 미디어",
+     "B": {
+      "text": "뒷줄에 앉으면 화면 대신 휴대폰만 봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "뒷줄까지 대화면이 또렷합니다",
+      "id": "sc-wall-talk-slide",
+      "fit": "ok",
+      "key": "lecture"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "도서관 좌석 안내",
+     "B": {
+      "text": "빈자리를 찾아 열람실을 둘러봅니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "입구 화면에서 빈자리를 바로 찾습니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    },
+    {
+     "title": "학생식당 메뉴 화면",
+     "B": {
+      "text": "오늘의 메뉴는 줄을 서야 보입니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "화면에서 미리 고르고 바로 받아 옵니다",
+      "id": "sc-scr-man-menu",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "강의 시간표 공조",
+     "B": {
+      "text": "시설 담당이 강의실마다 돌며 켭니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "태블릿에 시간표만 넣으면 됩니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "업무 PC 사전 구성",
+     "B": {
+      "text": "새 PC 상자를 받아 한 대씩 설정합니다",
+      "id": "sc-delivery",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "설정된 노트북을 받아 바로 씁니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_ed_k12": {
+   "1": [
+    {
+     "title": "학생 기기 수업 관리",
+     "B": {
+      "text": "수업하느라 학생들 화면을 놓칩니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿에 학생 화면이 모두 뜹니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "전자칠판 수업",
+     "B": {
+      "text": "모둠 결과를 모둠마다 따로 봅니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "모둠 결과가 화면에 함께 뜹니다",
+      "id": "sc-wall-hq-groups",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "교실 냉난방 관리",
+     "B": {
+      "text": "시설 담당이 교실마다 돌며 끕니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "방과 후엔 알아서 꺼져 퇴근합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    },
+    {
+     "title": "공기질 · 환기 관리",
+     "B": {
+      "text": "창을 닫으면 답답해 수업이 힘듭니다",
+      "id": "st-professor",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "창을 닫고도 맑은 공기로 수업합니다",
+      "id": "sc-wall-talk-slide",
+      "fit": "ok",
+      "key": "lecture"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "기기 일괄 설정",
+     "B": {
+      "text": "태블릿이 상자째 오면 한 대씩 설정합니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "받은 날 바로 수업에 씁니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "원격 관리 · 업데이트",
+     "B": {
+      "text": "기사가 와서 기기를 하나씩 업데이트합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "노트북으로 한꺼번에 원격 배포합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_ed_academy": {
+   "1": [
+    {
+     "title": "전자칠판 판서 저장",
+     "B": {
+      "text": "수업이 끝나면 판서가 사라집니다",
+      "id": "st-professor",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "판서를 받아 휴대폰으로 다시 봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     }
+    },
+    {
+     "title": "태블릿 학습 관리",
+     "B": {
+      "text": "문제지를 돌리고 걷어 채점합니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿으로 풀이를 바로 확인합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "자습실 균일 냉난방",
+     "B": {
+      "text": "자리가 추워 패딩을 껴입습니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "어느 자리나 얇은 차림으로 쾌적합니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "공기질 자동 관리",
+     "B": {
+      "text": "답답해서 문제에 집중이 안 됩니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "수업 내내 머리가 맑습니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "로비 안내 화면",
+     "B": {
+      "text": "학부모가 찾아와 일정을 묻습니다",
+      "id": "sc-paper-desk",
+      "fit": "ok",
+      "key": "ask"
+     },
+     "A": {
+      "text": "로비 화면이 일정을 바로 알려 줍니다",
+      "id": "sc-scr-home-schedule",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "출력 비용 관리",
+     "B": {
+      "text": "용지를 상자째 들여놓고도 양을 모릅니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "출력량이 노트북에 한눈에 뜹니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_pb_agency": {
+   "1": [
+    {
+     "title": "민원 번호 안내",
+     "B": {
+      "text": "번호표를 뽑고 언제 될지 모릅니다",
+      "id": "dv-ticket-citizen",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "순서가 화면에 뜨니 앉아서 기다립니다",
+      "id": "sc-scr-seated-queue",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "키오스크 셀프 민원",
+     "B": {
+      "text": "서류 하나 떼려고 창구 줄을 섭니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 기다림 없이 발급받습니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "사원증 인증 출력",
+     "B": {
+      "text": "출력한 서류를 아무나 가져갑니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "공무원증을 찍어야 서류가 나옵니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     }
+    },
+    {
+     "title": "업무 기기 보안",
+     "B": {
+      "text": "기기가 상자째 오면 하나씩 설정합니다",
+      "id": "sc-delivery",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "보안 설정된 기기를 바로 씁니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "공조 · 에너지 관제",
+     "B": {
+      "text": "시설 담당이 사용량을 검침해 적습니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "사용량을 화면에서 바로 봅니다",
+      "id": "sc-scr-woman-floors",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공조 케어 서비스",
+     "B": {
+      "text": "더운 대기실에서 코트 차림으로 기다립니다",
+      "id": "st-shopper",
+      "fit": "ok",
+      "key": "shop"
+     },
+     "A": {
+      "text": "전문가가 미리 점검합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ]
+  },
+  "bs_std_pb_transport": {
+   "1": [
+    {
+     "title": "실시간 운행 안내",
+     "B": {
+      "text": "캐리어를 끌고 직원에게 지연을 묻습니다",
+      "id": "sc-ask-front",
+      "fit": "ok",
+      "key": "ask"
+     },
+     "A": {
+      "text": "묻지 않아도 지연 안내가 화면에 뜹니다",
+      "id": "sc-scr-traveler-depart",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "발권 키오스크",
+     "B": {
+      "text": "매표 창구 줄이 명절마다 깁니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 기다림 없이 발권합니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "운행 통합 관제",
+     "B": {
+      "text": "노선별 자료를 노트북에 따로 띄워 봅니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "모든 노선이 화면 하나에 모입니다",
+      "id": "sc-wall-hq-route",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "설비 알람 관제",
+     "B": {
+      "text": "역사마다 돌며 설비를 점검합니다",
+      "id": "dv-line-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "알람 위치를 단말로 받고 바로 갑니다",
+      "id": "dv-facility-engineer",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "근무자 안전 관리",
+     "B": {
+      "text": "선로 작업자와 무전으로만 연락합니다",
+      "id": "st-factory-lead",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "알림과 위치가 태블릿에 뜹니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "현장 단말 관리",
+     "B": {
+      "text": "단말을 상자째 걷어 와서 설정합니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "노트북 한 대로 일괄 설정하고 잠급니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_mi_military": {
+   "1": [
+    {
+     "title": "생활관 냉난방 관리",
+     "B": {
+      "text": "시설 담당이 생활관마다 돌며 온도를 잽니다",
+      "id": "st-factory-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "사무실에서 한꺼번에 맞춥니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "생활 가전 편의",
+     "B": {
+      "text": "빨랫감을 모아 외부 세탁에 보냅니다",
+      "id": "dv-soldier-box",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "수건까지 금방 마릅니다",
+      "id": "dv-soldier-towel",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "상황 정보 비디오월",
+     "B": {
+      "text": "무전과 구두로만 상황을 알립니다",
+      "id": "dv-duty-patrol",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "모든 상황이 화면 하나에 모입니다",
+      "id": "sc-wall-patrol-dash",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "보안 콘텐츠 운영",
+     "B": {
+      "text": "공지를 서류철에 넣어 돌려 봅니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "권한자만 화면에 바로 배포합니다",
+      "id": "sc-scr-hq-notice",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "인증 보안 출력",
+     "B": {
+      "text": "출력물을 누구나 가져갑니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "출입증을 찍어야 출력됩니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     }
+    },
+    {
+     "title": "출력 장비 관리",
+     "B": {
+      "text": "복합기가 멈춘 뒤에야 기사를 부릅니다",
+      "id": "dv-facility-engineer",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "떨어지기 전에 소모품이 먼저 옵니다",
+      "id": "dv-logi-courier",
+      "fit": "ok",
+      "key": "box"
+     }
+    }
+   ]
+  },
+  "bs_std_md_tertiary": {
+   "1": [
+    {
+     "title": "진료 대기 안내",
+     "B": {
+      "text": "번호표만 쥐고 호명을 기다립니다",
+      "id": "dv-ticket-citizen",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면에 순서가 뜨니 편히 기다립니다",
+      "id": "sc-scr-seated-queue",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "셀프 접수 · 수납",
+     "B": {
+      "text": "원무 창구 줄이 아침마다 깁니다",
+      "id": "sc-queue",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "키오스크에서 접수와 수납을 끝냅니다",
+      "id": "st-kiosk",
+      "fit": "ok",
+      "key": "kiosk"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "병상 태블릿 안내",
+     "B": {
+      "text": "문병 온 가족이 일정을 다시 물으러 옵니다",
+      "id": "st-visitors",
+      "fit": "ok",
+      "key": "visit"
+     },
+     "A": {
+      "text": "병상 태블릿을 직원이 건네 안내합니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "간호 태블릿 업무",
+     "B": {
+      "text": "종이 차트에 적고 돌아가 다시 입력합니다",
+      "id": "dv-nurse-chart",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "병상 옆에서 태블릿에 바로 기록합니다",
+      "id": "st-nurse",
+      "fit": "ok",
+      "key": "care"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "공조 · 설비 관제",
+     "B": {
+      "text": "시설 담당이 알람을 찾아 돌아다닙니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "알람 위치가 화면에 바로 뜹니다",
+      "id": "sc-scr-hq-alarm",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "의료 기기 보안 관리",
+     "B": {
+      "text": "기기가 상자째 도착해 한 대씩 설정합니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "설정을 마친 태블릿을 바로 나눠 줍니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_md_hospital": {
+   "1": [
+    {
+     "title": "대기 순서 안내",
+     "B": {
+      "text": "번호표를 뽑고 언제 부를지 모릅니다",
+      "id": "dv-ticket-citizen",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "순서가 화면에 뜨니 앉아서 기다립니다",
+      "id": "sc-scr-seated-queue",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "태블릿 접수 · 서명",
+     "B": {
+      "text": "종이 문진표를 들고 창구에 섭니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿 하나로 접수를 마칩니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "병실 개별 냉난방",
+     "B": {
+      "text": "시설 담당이 덥다는 병실마다 돌아봅니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "태블릿으로 병실 온도를 맞춥니다",
+      "id": "dv-care-worker",
+      "fit": "ok",
+      "key": "care"
+     }
+    },
+    {
+     "title": "공기질 관리",
+     "B": {
+      "text": "면회객이 몰리면 공기가 탁해집니다",
+      "id": "st-visitors",
+      "fit": "ok",
+      "key": "visit"
+     },
+     "A": {
+      "text": "맑은 공기에서 가족이 면회합니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "간호 태블릿 기록",
+     "B": {
+      "text": "종이 차트에 적고 스테이션에서 다시 씁니다",
+      "id": "dv-nurse-chart",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "병상 옆에서 태블릿에 바로 기록합니다",
+      "id": "st-nurse",
+      "fit": "ok",
+      "key": "care"
+     }
+    },
+    {
+     "title": "환자 데이터 연동",
+     "B": {
+      "text": "간병인이 운동량을 말로 묻고 적습니다",
+      "id": "dv-caregiver",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "워치 기록이 태블릿에 바로 들어옵니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  },
+  "bs_std_md_clinic": {
+   "1": [
+    {
+     "title": "대기 순서 화면",
+     "B": {
+      "text": "번호표만 쥐고 이름이 불리기를 기다립니다",
+      "id": "dv-ticket-citizen",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면에 순서가 뜨니 편히 기다립니다",
+      "id": "sc-scr-seated-queue",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "건강 정보 콘텐츠",
+     "B": {
+      "text": "시술 안내문을 일일이 뽑아 챙깁니다",
+      "id": "dv-nurse-chart",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "시술 안내가 대기실 화면에 바로 뜹니다",
+      "id": "sc-wall-shopper-clinic",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "진료실 자동 환경",
+     "B": {
+      "text": "출근하자마자 방마다 돌며 켭니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "출근하면 방마다 이미 쾌적합니다",
+      "id": "st-lunch-woman",
+      "fit": "ok",
+      "key": "rest"
+     }
+    },
+    {
+     "title": "원격 냉난방 예약",
+     "B": {
+      "text": "퇴근 뒤 끄러 다시 돌아옵니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "휴대폰 앱으로 예약하고 끕니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "태블릿 상담 · 동의서",
+     "B": {
+      "text": "인쇄한 사례집을 들고 다니며 설명합니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "태블릿으로 사례를 보이고 서명받습니다",
+      "id": "st-banker",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "진료 서류 보안",
+     "B": {
+      "text": "뽑아 둔 서류가 누구 것인지 모릅니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "누가 뽑았는지 노트북에 남습니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_md_ltc": {
+   "1": [
+    {
+     "title": "생활실 원격 냉난방",
+     "B": {
+      "text": "시설 담당이 호출마다 방까지 갑니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "스테이션에서 태블릿으로 켭니다",
+      "id": "dv-care-worker",
+      "fit": "ok",
+      "key": "care"
+     }
+    },
+    {
+     "title": "중앙 온도 제한",
+     "B": {
+      "text": "온도 설정표를 들고 방마다 다시 붙입니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "노트북에서 온도 범위를 잠가 둡니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "낙상 · 이상 알림",
+     "B": {
+      "text": "밤마다 방을 돌며 살핍니다",
+      "id": "dv-nurse-chart",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "이상 알림을 태블릿으로 바로 받습니다",
+      "id": "st-nurse",
+      "fit": "ok",
+      "key": "care"
+     }
+    },
+    {
+     "title": "요양 기록 태블릿",
+     "B": {
+      "text": "섭취량을 종이에 적고 다시 입력합니다",
+      "id": "dv-caregiver",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "침상 옆 기록이 태블릿에 바로 남습니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "오늘의 프로그램 화면",
+     "B": {
+      "text": "일정표를 뽑아 방마다 돌립니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "오늘 일정을 화면이 크게 알립니다",
+      "id": "sc-scr-staff-bigtext",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "함께하는 활동 영상",
+     "B": {
+      "text": "뒷줄에서는 강사의 말을 놓칩니다",
+      "id": "st-professor",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "뒷자리까지 영상과 소리가 닿습니다",
+      "id": "sc-wall-talk-lyrics",
+      "fit": "ok",
+      "key": "lecture"
+     }
+    }
+   ]
+  },
+  "bs_std_mf_factory": {
+   "1": [
+    {
+     "title": "낙상 · 충돌 감지",
+     "B": {
+      "text": "혼자 상자를 나르다 다쳐도 늦게 압니다",
+      "id": "dv-logi-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "알림이 오면 관리자가 바로 달려갑니다",
+      "id": "dv-logi-manager",
+      "fit": "ok",
+      "key": "patrol"
+     }
+    },
+    {
+     "title": "열 스트레스 관리",
+     "B": {
+      "text": "더운 현장에서 쉬는 시간을 놓칩니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "위험 알림을 관리자가 먼저 받습니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "MES 관제 비디오월",
+     "B": {
+      "text": "라인별 실적을 보고서로 모아 봅니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "라인 실적이 한눈에 모여 보입니다",
+      "id": "sc-wall-hq-lines",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "현장 생산 현황판",
+     "B": {
+      "text": "게시판까지 가야 목표와 실적을 압니다",
+      "id": "st-factory-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "라인 화면에 목표와 실적이 바로 뜹니다",
+      "id": "sc-scr-worker-lines",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "러기드 단말 업무",
+     "B": {
+      "text": "종이 점검표에 적고 다시 입력합니다",
+      "id": "st-factory-lead",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "현장에서 태블릿에 바로 입력합니다",
+      "id": "dv-facility-engineer",
+      "fit": "ok",
+      "key": "fix"
+     }
+    },
+    {
+     "title": "단말 보안 관리",
+     "B": {
+      "text": "노트북을 들고 다니며 하나씩 설정합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "설정된 스캐너를 받아 바로 씁니다",
+      "id": "dv-line-worker",
+      "fit": "ok",
+      "key": "scan"
+     }
+    }
+   ]
+  },
+  "bs_std_mf_logistics": {
+   "1": [
+    {
+     "title": "저온 창고 원격 관제",
+     "B": {
+      "text": "창고마다 들어가 온도를 확인합니다",
+      "id": "dv-facility-engineer",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "관제 화면에서 이상을 바로 봅니다",
+      "id": "sc-scr-woman-cold",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "고장 진단 · 출동",
+     "B": {
+      "text": "기사가 와서야 원인을 찾습니다",
+      "id": "sc-tech-visit",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "진단 결과가 노트북에 먼저 뜹니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "폰 바코드 스캔",
+     "B": {
+      "text": "전용 스캐너를 들고 다니며 읽습니다",
+      "id": "st-factory-worker",
+      "fit": "ok",
+      "key": "scan"
+     },
+     "A": {
+      "text": "방한복 입고도 휴대폰 하나로 읽습니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     }
+    },
+    {
+     "title": "현장 무전 · 호출",
+     "B": {
+      "text": "상자를 든 채 관리자를 찾아다닙니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "부르면 관리자가 바로 옵니다",
+      "id": "dv-logi-manager",
+      "fit": "ok",
+      "key": "patrol"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "작업자 안전 관리",
+     "B": {
+      "text": "안전 담당이 현장을 돌며 눈으로 살핍니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "위험 알림이 태블릿에 바로 뜹니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "단말 보증 연장",
+     "B": {
+      "text": "고장 날 때마다 수리 견적서를 받습니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "수리된 단말이 상자째 바로 돌아옵니다",
+      "id": "dv-logi-courier",
+      "fit": "ok",
+      "key": "box"
+     }
+    }
+   ]
+  },
+  "bs_std_fn_bank": {
+   "1": [
+    {
+     "title": "실시간 금리 · 환율 화면",
+     "B": {
+      "text": "금리 · 환율은 창구에 물어야 압니다",
+      "id": "sc-paper-bank",
+      "fit": "ok",
+      "key": "ask"
+     },
+     "A": {
+      "text": "객장 화면에 금리 · 환율이 바로 뜹니다",
+      "id": "sc-scr-shopper-rates",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "대기 번호 안내",
+     "B": {
+      "text": "번호표를 들고 차례만 기다립니다",
+      "id": "dv-ticket-citizen",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "예상 시간이 뜨니 편히 기다립니다",
+      "id": "sc-scr-seated-queue",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "태블릿 전자 서식",
+     "B": {
+      "text": "종이 서식마다 일일이 서명합니다",
+      "id": "dv-senior-suit-m",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "태블릿에서 설명 듣고 바로 서명합니다",
+      "id": "sc-consult-senior",
+      "fit": "ok",
+      "key": "ask"
+     }
+    },
+    {
+     "title": "금융 단말 보안",
+     "B": {
+      "text": "태블릿이 상자째 도착해 한 대씩 설정합니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "노트북 한 대로 보안 정책을 적용합니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "고객 정보 출력 보안",
+     "B": {
+      "text": "누가 뽑았는지 아무도 모릅니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "뽑은 사람과 시각이 기록에 남습니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "지점 설비 자동화",
+     "B": {
+      "text": "시설 담당이 객장을 돌며 끕니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "끄러 돌지 않고 제시간에 퇴근합니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    }
+   ]
+  },
+  "bs_std_fn_hq": {
+   "1": [
+    {
+     "title": "대화면 시장 보드",
+     "B": {
+      "text": "각자 노트북으로 지표를 따로 봅니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "대화면에 지표가 한눈에 보입니다",
+      "id": "sc-wall-worker-market",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "다중 모니터 데스크",
+     "B": {
+      "text": "노트북 한 대로 시세를 번갈아 봅니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     },
+     "A": {
+      "text": "여러 시세를 넓게 나란히 띄웁니다",
+      "id": "sc-wall-hq-charts",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "로비 브랜드 미디어",
+     "B": {
+      "text": "방문증만 받고 로비를 지나칩니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "로비 영상 앞에 발길이 멈춥니다",
+      "id": "sc-wall-man-brand",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "보안 콘텐츠 운영",
+     "B": {
+      "text": "행사마다 기사를 불러 화면을 바꿉니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     },
+     "A": {
+      "text": "콘텐츠가 일정에 맞춰 배포됩니다",
+      "id": "dv-desk-clerk",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "전자칠판 회의",
+     "B": {
+      "text": "회의록을 따로 정리해 출력해 돌립니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "판서와 자료를 한 화면에서 나눕니다",
+      "id": "sc-wall-staff-board",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "회의실 예약 관리",
+     "B": {
+      "text": "빈 회의실을 찾아 여럿이 헤맵니다",
+      "id": "sc-crowd",
+      "fit": "ok",
+      "key": "crowd"
+     },
+     "A": {
+      "text": "문 앞 화면에서 빈 회의실을 바로 잡습니다",
+      "id": "sc-scr-woman-rooms",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ]
+  },
+  "bs_std_oe_telco": {
+   "1": [
+    {
+     "title": "갤럭시 체험존",
+     "B": {
+      "text": "안내 카드만 보고 기능을 짐작합니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "직접 써 보며 연결 기능을 확인합니다",
+      "id": "sc-scr-seated-devices",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "데모 단말 관리",
+     "B": {
+      "text": "데모 단말을 매일 하나씩 초기화합니다",
+      "id": "dv-hotel-manager",
+      "fit": "ok",
+      "key": "tablet"
+     },
+     "A": {
+      "text": "노트북에서 한꺼번에 초기화합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "쇼윈도 프로모션",
+     "B": {
+      "text": "출시 때마다 포스터를 교체합니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "창가 영상에 발길이 멈춥니다",
+      "id": "sc-scr-woman-launch",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "요금제 이페이퍼",
+     "B": {
+      "text": "요금표를 뽑아 일일이 바꿉니다",
+      "id": "dv-paper-m",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "본사가 노트북으로 모두 바꿉니다",
+      "id": "st-office-worker",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "장비실 공조 관제",
+     "B": {
+      "text": "시설 담당이 장비실을 돌며 온도를 적습니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "돌지 않아도 온도가 화면에 24시간 뜹니다",
+      "id": "sc-scr-staff-temp",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공조 케어 서비스",
+     "B": {
+      "text": "한밤에도 알림에 불려 나옵니다",
+      "id": "st-commuter",
+      "fit": "ok",
+      "key": "phone"
+     },
+     "A": {
+      "text": "전문가가 미리 점검합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ]
+  },
+  "bs_std_rg_church": {
+   "1": [
+    {
+     "title": "대형 LED 화면",
+     "B": {
+      "text": "찬송가 없이는 가사를 모릅니다",
+      "id": "dv-senior-suit-m",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "뒷자리에서도 가사가 크게 보입니다",
+      "id": "sc-wall-senior-lyrics",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "공간 맞춤 사운드",
+     "B": {
+      "text": "말씀이 안 들려 앉아서 휴대폰만 봅니다",
+      "id": "sp-bench-woman",
+      "fit": "ok",
+      "key": "wait"
+     },
+     "A": {
+      "text": "함께 온 가족도 말씀을 또렷이 듣습니다",
+      "id": "st-baby-family",
+      "fit": "ok",
+      "key": "family"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "예배 시간표 공조",
+     "B": {
+      "text": "예배 전 미리 냉난방을 켜러 나옵니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     },
+     "A": {
+      "text": "태블릿에 일정만 넣으면 됩니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    },
+    {
+     "title": "공조 케어 서비스",
+     "B": {
+      "text": "시설 담당이 행사마다 미리 살핍니다",
+      "id": "dv-facility-manager",
+      "fit": "ok",
+      "key": "patrol"
+     },
+     "A": {
+      "text": "전문가가 미리 점검합니다",
+      "id": "st-field-tech",
+      "fit": "ok",
+      "key": "fix"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "전자칠판 교육",
+     "B": {
+      "text": "강의하고 영상은 따로 틉니다",
+      "id": "st-professor",
+      "fit": "ok",
+      "key": "lecture"
+     },
+     "A": {
+      "text": "강의와 영상이 한 화면에 함께 뜹니다",
+      "id": "sc-wall-talk-lesson",
+      "fit": "ok",
+      "key": "lecture"
+     }
+    },
+    {
+     "title": "방송 송출 관리",
+     "B": {
+      "text": "공지를 뽑아 들고 게시판마다 붙입니다",
+      "id": "dv-clerk-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "노트북 한 대로 송출합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ]
+  },
+  "bs_std_mb_studio": {
+   "1": [
+    {
+     "title": "LED 월 가상 세트",
+     "B": {
+      "text": "세트 패널을 장면마다 옮깁니다",
+      "id": "st-poster",
+      "fit": "ok",
+      "key": "board"
+     },
+     "A": {
+      "text": "LED 월 앞에 출연자가 바로 섭니다",
+      "id": "sc-wall-selfie-scenery",
+      "fit": "ok",
+      "key": "enjoy"
+     }
+    },
+    {
+     "title": "무대 연출 화면",
+     "B": {
+      "text": "무대 영상 순서를 큐시트로 맞춥니다",
+      "id": "dv-manager-paper",
+      "fit": "ok",
+      "key": "clip"
+     },
+     "A": {
+      "text": "담당자가 노트북으로 편성합니다",
+      "id": "st-hq",
+      "fit": "ok",
+      "key": "laptop"
+     }
+    }
+   ],
+   "2": [
+    {
+     "title": "멀티뷰 비디오월",
+     "B": {
+      "text": "화면마다 고개를 돌려 가며 봅니다",
+      "id": "st-lunch-man",
+      "fit": "ok",
+      "key": "rest"
+     },
+     "A": {
+      "text": "한 화면에서 모든 카메라를 봅니다",
+      "id": "sc-wall-man-multi",
+      "fit": "ok",
+      "key": "look"
+     }
+    },
+    {
+     "title": "정밀 모니터링",
+     "B": {
+      "text": "출력한 시안을 들고 색이 맞나 갸웃합니다",
+      "id": "st-puzzled",
+      "fit": "ok",
+      "key": "ticket"
+     },
+     "A": {
+      "text": "화면에서 정확한 색을 확인합니다",
+      "id": "sc-wall-woman-color",
+      "fit": "ok",
+      "key": "look"
+     }
+    }
+   ],
+   "3": [
+    {
+     "title": "의상 케어 대기실",
+     "B": {
+      "text": "구겨진 의상을 상자째 세탁소에 보냅니다",
+      "id": "st-courier",
+      "fit": "ok",
+      "key": "box"
+     },
+     "A": {
+      "text": "구김 없는 정장으로 바로 나섭니다",
+      "id": "st-work",
+      "fit": "ok",
+      "key": "commute"
+     }
+    },
+    {
+     "title": "스튜디오 자동 환경",
+     "B": {
+      "text": "조명 열기에 음료를 나릅니다",
+      "id": "sp-drinks-woman",
+      "fit": "ok",
+      "key": "drink"
+     },
+     "A": {
+      "text": "쾌적한 곳에서 촬영을 준비합니다",
+      "id": "st-supervisor",
+      "fit": "ok",
+      "key": "tablet"
+     }
+    }
+   ]
+  }
+ }
+}

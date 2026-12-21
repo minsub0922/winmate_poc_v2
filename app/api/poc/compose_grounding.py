@@ -736,8 +736,6 @@ def prepare_slots(auto, ctx, slides):
         if sl.get('product_cards'):
             count = len(sl['product_cards'])
             sl.setdefault('lock', {}).setdefault('1', f'선택 제품 {count}종 · 모델과 적용 범위')
-        if sl['f'] == 'L_VS_NEEDS':
-            sl.setdefault('lock', {})['4'] = '구현 수단'
         if sl.get('fixed') or sl.get('keep'):
             auto._finish_text(ctx, [sl], {})
             continue
@@ -793,16 +791,20 @@ def slot_intent(f, x):
     if role:   # 칸 설계: what this cell of this layout is for
         return role
     if f == 'L_VS_NEEDS':
-        names = {1: '전체 제목', 2: '요구 대응 개요', 4: '구현 수단 열 제목'}
+        names = {1: '전체 제목', 2: '요구 대응 개요'}
         for start in (7, 14, 21):
             names.update({start: '고객의 요구(행 주체 보존)', start + 1: '이 요구를 수행하는 제품/솔루션', start + 3: '고객에게 제안할 해결 방식',
                           start + 4: '실행 또는 검증 항목 1', start + 5: '실행 또는 검증 항목 2'})
         return names.get(i, x.get('r', '문구'))
     if f.startswith('L_VS_CORE_'):
-        names = {0: '파트 안내', 1: '이 장의 결론', 2: '적용 조건'}
+        # 상세 장(2026-12-14): 줄마다 세부 제안 · 담당 항목 · 메시지(그 항목이 하는 일 한 문장) · BEFORE(그 항목이 없을 때의 수고 · 불편) · AFTER(도입 뒤 달라진 모습).
+        # 같은 날 밤 사용자: "before/after 메시지부터 이미지까지 적절하지않아" → BEFORE 는 장면의 시작이 아니라 불편, AFTER 는 그 불편이 풀린 모습(그 자리의 인물 그림이 그 동작을 보여 준다).
+        # 칸 2 는 니즈 장의 고객 목소리 — 코드가 옮긴다(vp_flow), 가운데 단계 칸(start + 4)은 없다
+        names = {0: '파트 안내', 1: '이 장의 결론', 2: '고객 요구사항(니즈 장의 목소리 그대로)'}
         for start in (4, 11):
-            names.update({start: '해결 방식', start + 1: '담당 제품/솔루션', start + 2: '그 항목이 실제로 하는 기능',
-                          start + 3: '고객의 현재 상황', start + 4: '실행 과정', start + 5: '검증할 효과'})
+            names.update({start: '해결 방식', start + 1: '담당 제품/솔루션', start + 2: '그 항목이 실제로 하는 일 한 문장',
+                          start + 3: '도입 전(BEFORE) — 이 항목이 없을 때 사람이 겪는 수고 · 불편(누가 무엇을 하는지, 눈에 보이는 동작으로)',
+                          start + 5: '도입 후(AFTER) — 같은 일이 이 항목으로 어떻게 달라지는지(BEFORE 의 불편이 풀린 모습)'})
         return names.get(i, x.get('r', '문구'))
     if f == 'L_TOC_PILOT':
         return {1: '파일럿과 최종 승인 요청', 3: '1단계 이름', 4: '입력의 시범 범위/기간', 5: '선정·측정 계획', 6: '책임/승인',

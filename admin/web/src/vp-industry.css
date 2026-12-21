@@ -1,0 +1,6 @@
+/* 「전체 파트」 팝업 — 가치 제안 (VP) 파트의 업종 드롭다운. 모양은 다른 파트의 업종 드롭다운(.lpx-ind · .lpx-sector)과 같다 — 클래스는 따로(파트끼리 규칙 · 검사가 얽히지 않게) */
+.lpx-vp{display:inline-flex;align-items:center;gap:5px;border:1px solid #c9d8e5;border-radius:8px;background:#f5f9fc;padding:1px 3px 1px 9px;font-size:9.5px;font-weight:600;color:#6b7f92;vertical-align:middle;margin-left:4px;cursor:pointer}
+.lpx-vp select{appearance:none;-webkit-appearance:none;border:0;background:transparent;padding:4px 22px 4px 0;font-size:11px;font-weight:700;color:#2a5f8f;outline:none;cursor:pointer;font-family:inherit;max-width:190px}
+.lpx-vp::after{content:'';flex:none;width:5px;height:5px;margin:-3px 8px 0 -19px;border-right:1.6px solid #2a5f8f;border-bottom:1.6px solid #2a5f8f;transform:rotate(45deg);pointer-events:none}
+.lpx-vp:hover{border-color:#9fbbd3}
+.lpx-vp:focus-within{border-color:#2a5f8f;box-shadow:0 0 0 3px #2a5f8f22}

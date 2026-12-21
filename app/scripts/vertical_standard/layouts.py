@@ -45,6 +45,12 @@ class B:
         self.roles = {}
         self.keys, self.labels, self.ikeys, self.samples = {}, {}, {}, {}
         self.box_of = {}  # key -> (width, font px, nowrap) for one-line fit checks in the fill builder
+        self.gaps = []    # 번호만 남긴 글 칸(요소 없음) — 장을 고쳐도 남은 칸의 번호가 바뀌지 않게(저장된 제안서 · 자동 구성이 번호로 읽는다)
+
+    def skip(self, n=1):
+        """글 칸 번호 n개를 요소 없이 건너뛴다 — 예전 장에 있던 칸(열 이름 · 줄 번호 · 단계 2)의 번호를 비워 둔다"""
+        for _ in range(n):
+            self.gaps.append(self.nt); self.nt += 1
 
     def _reg(self, i, key, label, sample):
         self.samples[i] = sample
@@ -84,6 +90,20 @@ class B:
         self.parts.append(
             f'<div style="position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; box-sizing: border-box; padding: {pad}px; overflow: hidden; border-radius: {radius}px; background: {bg}; {extra}" data-slot="Photo" data-img="{i}" data-kind="{kind}" data-hint="{esc(hint)}">'
             f'<img src="{BLANK}" alt="{esc(hint)}" style="display: block; width: 100%; height: 100%; object-fit: {fit}; object-position: {pos};"></div>')
+        return i
+
+    def person(self, x, y, w, h, hint, phase, of, key=None, corner=0):
+        """인물 칸 — 사진 칸과 다른 종류(data-slot="Person" · data-kind="person" · data-body="upper" 상반신). 배경 없는 사람 그림만 놓는다(AI 사진 채우기가 건드리지 않는다).
+        phase: 'before'(도입 전 — 흑백 · 연하게) | 'after'(도입 후 — 컬러), of: 이 사람이 보여 주는 문장의 글 칸 번호(연출은 그 문장의 상황으로 고른다 — vp_people).
+        그림은 칸 안에 통째로(contain) 아래 가운데에 붙는다. 글 칸과 겹치게 놓지 않는다."""
+        i = self.ni; self.ni += 1
+        if key: self.ikeys[key] = i
+        tone = ' filter: grayscale(1); opacity: .76;' if phase == 'before' else ''
+        tone = (f' border-bottom-right-radius: {corner}px;' if corner else '') + tone      # corner = 이 칸이 붙어 있는 카드 모서리의 둥글기(그림이 모서리까지 닿아도 각지지 않게)
+        self.parts.append(
+            f'<div style="position: absolute; left: {x}px; top: {y}px; width: {w}px; height: {h}px; box-sizing: border-box; overflow: hidden; background: transparent;{tone}" '
+            f'data-slot="Person" data-img="{i}" data-kind="person" data-body="upper" data-phase="{phase}" data-of="{of}" data-hint="{esc(hint)}">'
+            f'<img src="{BLANK}" alt="{esc(hint)}" style="display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom;"></div>')
         return i
 
     def circle(self, x, y, d, label, bg=BLUE, color='#ffffff', fs=14, font=MAN, border=''):
@@ -126,7 +146,7 @@ def add(b, m):
     m['nT'], m['nI'] = b.nt, b.ni
     m['txt'] = ''
     OUT.append((m, b.html()))
-    SCHEMA[b.f] = {'keys': dict(b.keys), 'labels': dict(b.labels), 'ikeys': dict(b.ikeys), 'nT': b.nt, 'nI': b.ni, 'samples': dict(b.samples), 'box': dict(b.box_of)}
+    SCHEMA[b.f] = {'keys': dict(b.keys), 'labels': dict(b.labels), 'ikeys': dict(b.ikeys), 'nT': b.nt, 'nI': b.ni, 'samples': dict(b.samples), 'box': dict(b.box_of), 'gaps': list(b.gaps)}
 
 
 def lab(b, x, y, w, text, color=BLUE, role='label', extra=''):
@@ -216,65 +236,98 @@ def dss():
 
 
 # ------------------------------------------------------------------ 02 니즈 · 기술 · 제안 3열
+# 가치 제안 (VP) 네 장은 2026-12-14 에 다시 그렸다(사용자 지시 2026-12-10 · 12-14 — 내용 흐름은 그대로, 배치만):
+#   첫 장: 위쪽 열 이름 줄을 없애고 줄을 키웠다. 상세 3장: 줄마다 [세부 제안 + 제품 · 솔루션 이미지] 한 칸 | BEFORE(흑백 · 연한 글) → AFTER(컬러),
+#   BEFORE · AFTER 에는 그 문장의 상황을 보여 주는 배경 없는 실사 사람(인물 칸 — vp_people). 줄 번호(01 · 02)와 가운데 단계 글은 두지 않는다.
+#   글 칸 번호는 예전 장 그대로다 — 없앤 칸은 번호만 남긴다(B.skip): 첫 장 3 · 4 · 5(열 이름), 상세 장 3 · 10(줄 번호) · 8 · 15(단계 2).
+FAINT = '#868e9b'  # BEFORE 글 — 연하게
+
+
 def needs():
     b = B('L_VS_NEEDS')
     header(b, '02 · AI 업종', '고객의 세 가지 니즈에 삼성 AI 기술로 답합니다', '부제')
-    cols = [(64, 396, '고객 니즈', 'h0'), (492, 280, 'AI 업종', 'h1'), (804, 412, '핵심 제안', 'h2')]
-    for x, w, t, k in cols:
-        b.text('subheading', x, 148, w, t, f'font-weight: 800; color: {INK}; white-space: nowrap;', h=30, key=k, label=(k != 'h1'))
+    b.skip(3)  # 열 이름(고객 니즈 · AI 업종 · 핵심 제안) — 두지 않는다
+    H, GAP = 156, 12
     for r in range(3):
-        y = 200 + 150 * r
+        y = 152 + (H + GAP) * r
         acc, tint = ACC[r]
-        b.box(64, y, 396, 138, f'border-radius: 14px; background: {SURF};')
-        b.text('label', 88, y + 20, 60, f'Q{r + 1}', f'font-family: {MAN}; font-weight: 800; color: {acc}; white-space: nowrap;', h=19, label=True)
-        b.text('heading', 88, y + 44, 348, '“고객의 목소리”', f'font-weight: 700; color: {INK};', h=78, key=f'q{r}')
-        b.box(464, y + 58, 24, 22, 'display: flex; align-items: center; justify-content: center;', CHEV.format(s=22, c='#c5cde6'))
-        b.box(492, y, 280, 138, f'border-radius: 14px; background: {SURF};')
-        b.img(504, y + 12, 96, 114, 'cut', 'AI 기술 대표 제품 · 솔루션', radius=10, bg='#ffffff', fit='contain', pad=8, key=f't{r}img')
-        b.text('heading', 612, y + 20, 150, 'AI 기술', f'font-family: {MAN}; font-weight: 800; color: {INK};', h=26, key=f't{r}')
-        b.text('dense', 612, y + 74, 150, '※ 설명', f'color: {GRAY};', h=44, key=f't{r}n')
-        b.box(776, y + 58, 24, 22, 'display: flex; align-items: center; justify-content: center;', CHEV.format(s=22, c='#c5cde6'))
-        b.box(804, y, 412, 138, f'border-radius: 14px; background: {tint};')
-        b.text('subheading', 826, y + 18, 370, '핵심 제안', f'font-weight: 800; color: {acc}; white-space: nowrap;', h=30, key=f'p{r}')
+        # 고객 니즈 — 큰 따옴표 · Q 번호 · 목소리
+        b.box(64, y, 396, H, f'border-radius: 16px; background: {SURF};')
+        b.box(404, y + 12, 44, 48, f'font-family: Georgia, serif; font-size: 64px; line-height: 1; font-weight: 700; color: {tint}; text-align: right;', '&#8221;')
+        b.text('dense', 88, y + 34, 60, f'Q{r + 1}', f'font-family: {MAN}; font-weight: 800; color: {acc}; white-space: nowrap;', h=22, label=True)
+        b.text('heading', 88, y + 62, 336, '“고객의 목소리”', f'font-weight: 700; color: {INK};', h=78, key=f'q{r}')
+        b.box(464, y + H / 2 - 11, 24, 22, 'display: flex; align-items: center; justify-content: center;', CHEV.format(s=22, c=acc))
+        # AI 기술 — 흰 칸 그림 · 이름 · 설명
+        b.box(492, y, 280, H, f'border-radius: 16px; background: {SURF};')
+        # (이름 칸 폭 144 — 예전 장(150)과 같은 글자 수가 들어간다: 화면에서 채울 때의 글자 수 한도는 칸 폭 ÷ 글자 크기)
+        b.img(504, y + 12, 104, H - 24, 'cut', 'AI 기술 대표 제품 · 솔루션', radius=12, bg='#ffffff', fit='contain', pad=10, key=f't{r}img')
+        b.text('heading', 620, y + H / 2 - 13, 144, 'AI 기술', f'font-family: {MAN}; font-weight: 800; color: {INK};', h=26, key=f't{r}')
+        b.text('dense', 620, y + H / 2 + 20, 144, '※ 설명', f'color: {GRAY};', h=44, key=f't{r}n')
+        b.box(776, y + H / 2 - 11, 24, 22, 'display: flex; align-items: center; justify-content: center;', CHEV.format(s=22, c=acc))
+        # 핵심 제안 — 제안 색 카드 · 세부 제안 두 칩
+        b.box(804, y, 412, H, f'border-radius: 16px; background: {tint};')
+        b.text('subheading', 828, y + 24, 368, '핵심 제안', f'font-weight: 800; color: {acc}; white-space: nowrap;', h=30, key=f'p{r}')
         for c in range(2):
-            x = 826 + 190 * c
-            b.box(x, y + 62, 180, 56, 'border-radius: 10px; background: #ffffff;')
-            b.box(x + 10, y + 70, 16, 16, 'display: flex;', CHECK.format(c=acc))
-            b.text('dense', x + 32, y + 68, 140, '세부 제안', f'font-weight: 700; color: {INK};', h=44, key=f'p{r}c{c}')
+            x = 828 + 188 * c
+            b.box(x, y + 76, 176, 56, 'border-radius: 12px; background: #ffffff;')
+            b.box(x + 12, y + 96, 16, 16, 'display: flex;', CHECK.format(c=acc))
+            # 칩 안 글은 한 줄이든 두 줄이든 세로 가운데
+            b.text('dense', x + 34, y + 76, 132, '세부 제안', f'font-weight: 700; color: {INK}; display: flex; align-items: center;', h=56, fixed=True, key=f'p{r}c{c}')
     footer(b)
-    add(b, meta('L_VS_NEEDS', 'VS-NEEDS', '니즈 · 기술 · 제안 3열 (니즈 문장 · 기술 컷 · 제안별 색 테두리)', '02 AI 업종 첫 장 — 고객 니즈 셋에 삼성 AI 기술과 핵심 제안을 잇는다', 'value', 'challenge', G.format('02 AI 업종'),
+    add(b, meta('L_VS_NEEDS', 'VS-NEEDS', '니즈 · 기술 · 제안 3열 (니즈 문장 · 기술 컷 · 제안별 색 카드)', '02 AI 업종 첫 장 — 고객 니즈 셋에 삼성 AI 기술과 핵심 제안을 잇는다', 'value', 'challenge', G.format('02 AI 업종'),
                 '02 · AI 업종', '고객의 세 가지 니즈에 삼성 AI 기술로 답합니다', '', ['needs', 'products', 'solutions', 'images']))
 
 
 # ------------------------------------------------------------------ 02 핵심 제안 상세 (accent 1..3)
+# 글 칸: 0 장 표식 · 1 제목 · 2 고객 요구사항(첫 장에서 이 제안이 답하는 니즈의 목소리 — 예전 부제 자리) · 줄마다(3 + 7r) 줄 번호(칸 없음) · 세부 제안 ·
+#   대표 제품(이미지 밑 검은 글) · 메시지(이 제품 · 솔루션이 하는 일 한 문장 — 예전 설명 + 단계 2) · 단계 1 = BEFORE · 단계 2(칸 없음) · 단계 3 = AFTER · 바닥글 17–19
+# 그림 칸: 0 · 1 제품 · 솔루션 이미지(줄 1 · 2), 2 · 3 줄 1 의 BEFORE · AFTER 사람, 4 · 5 줄 2 의 BEFORE · AFTER 사람(인물 칸)
+CORE_PERSON = {'x': (772, 1092), 'w': 124, 'top': 20}  # 인물 칸은 글 칸(640–768 · 960–1088) 밖에서 시작한다 — 넓은 그림(여러 사람 장면)이 글을 가리지 않게
+
+
 def core(k):
     f = f'L_VS_CORE_{k + 1}'
     acc, tint = ACC[k]
     b = B(f)
-    header(b, '02 · AI 업종', '핵심 제안 제목', '부제')
+    b.text('label', 64, 44, 1000, '02 · AI 업종', f'font-weight: 700; letter-spacing: 0.06em; color: {BLUE}; white-space: nowrap;', h=19, key='eb')
+    b.text('title', 64, 64, 1152, '핵심 제안 제목', f'font-weight: 700; letter-spacing: -0.02em; color: {INK}; white-space: nowrap;', h=40, key='title')
+    b.text('body', 64, 110, 1152, '“고객 요구사항”', f'font-weight: 600; color: {INK2}; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis;', h=25, key='need')
+    H, Y0, GAP = 240, 152, 12
+    rows = []
     for r in range(2):
-        y = 152 + 252 * r
-        b.box(64, y, 320, 240, f'border-radius: 14px; background: {tint};')
-        b.text('label', 90, y + 20, 60, f'0{r + 1}', f'font-family: {MAN}; font-weight: 800; color: {acc}; white-space: nowrap;', h=19, label=True)
-        b.text('subheading', 90, y + 42, 272, '세부 제안', f'font-weight: 800; color: {INK};', h=60, key=f'r{r}t')
-        b.text('dense', 90, y + 108, 272, '대표 제품', f'font-weight: 700; color: {acc}; white-space: nowrap; display: inline-block; width: auto; max-width: 272px; padding: 4px 12px; border-radius: 999px; background: #ffffff; box-sizing: border-box;', h=30, key=f'r{r}tag')
-        b.text('body', 90, y + 148, 272, '설명', f'color: {INK2};', h=75, key=f'r{r}d')
-        xs = [408, 685, 962]
-        for s in range(3):
-            x = xs[s]
-            if s == 1:
-                b.img(x, y, 254, 150, 'cut', '제품 · 솔루션', radius=14, bg=tint, fit='contain', pad=14, key=f'r{r}img')
-                b.circle(x + 12, y + 12, 28, str(s + 1), bg=acc)
-                b.box(x + 206, y + 12, 36, 22, f'border-radius: 11px; background: {acc}; color: #ffffff; font-family: {MAN}; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;', 'AI')
-                b.text('heading', x, y + 162, 254, '단계 2', f'font-weight: 700; color: {acc};', h=78, key=f'r{r}s1')
-            else:
-                b.box(x, y, 254, 240, f'border-radius: 14px; background: {SURF};')
-                b.circle(x + 18, y + 18, 28, str(s + 1), bg=acc)
-                b.text('heading', x + 18, y + 62, 218, f'단계 {s + 1}', f'font-weight: 600; color: {INK};', h=78, key=f'r{r}s{s}')
-            if s < 2:
-                b.box(x + 256, y + 109, 26, 22, 'display: flex; align-items: center; justify-content: center;', CHEV.format(s=20, c='#c5cde6'))
+        y = Y0 + (H + GAP) * r
+        rows.append(y)
+        # 세부 제안 + 제품 · 솔루션 이미지 — 한 칸
+        b.box(64, y, 528, H, f'border-radius: 16px; background: {tint};')
+        b.skip()  # 줄 번호(01 · 02) — 두지 않는다
+        # 제목 · 메시지는 한 줄기(제목이 두 줄이 되면 메시지가 따라 내려간다)
+        _, title = b.ftext('subheading', '세부 제안', f'font-weight: 800; color: {INK};', key=f'r{r}t')
+        # 제품 · 솔루션 이름 — 이미지 밑, 검은 글만
+        b.text('body', 348, y + 186, 228, '대표 제품', f'font-weight: 700; color: {INK}; text-align: center; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis;', h=25, key=f'r{r}tag')
+        _, msg = b.ftext('body', '이 제품 · 솔루션이 하는 일 한 문장', f'font-weight: 700; color: {acc};', key=f'r{r}d')
+        b.raw(f'<div style="position: absolute; left: 88px; top: {y + 26}px; width: 236px; display: flex; flex-direction: column; gap: 14px;">{title}{msg}</div>')
+        # 단계 1 → BEFORE
+        b.box(616, y, 280, H, f'border-radius: 16px; background: {SURF};')
+        b.box(640, y + 24, 120, 18, f'font-family: {MAN}; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: {FAINT}; line-height: 18px; white-space: nowrap;', 'BEFORE')
+        b.text('body', 640, y + 50, 128, '도입 전', f'font-weight: 500; color: {FAINT};', h=100, key=f'r{r}s0')
+        b.skip()  # 단계 2 — 왼쪽 메시지로 합쳐 칸을 두지 않는다
+        # 제품 · 솔루션 이미지
+        b.box(348, y + 16, 228, 160, 'border-radius: 14px; background: #ffffff;')
+        b.img(348, y + 16, 228, 160, 'cut', '제품 · 솔루션', radius=14, bg='#ffffff', fit='contain', pad=14, key=f'r{r}img')
+        b.box(348 + 228 - 46, y + 28, 34, 22, f'border-radius: 11px; background: {acc}; color: #ffffff; font-family: {MAN}; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;', 'AI')
+        # 단계 3 → AFTER
+        b.box(936, y, 280, H, f'border-radius: 16px; background: {tint};')
+        b.box(960, y + 24, 120, 18, f'font-family: {MAN}; font-size: 13px; font-weight: 800; letter-spacing: .12em; color: {acc}; line-height: 18px; white-space: nowrap;', 'AFTER')
+        b.text('heading', 960, y + 50, 128, '도입 후', f'font-weight: 800; color: {INK};', h=104, key=f'r{r}s2')
+        # BEFORE → AFTER 화살표
+        b.box(902, y + H / 2 - 14, 28, 28, f'border-radius: 50%; background: {acc}; display: flex; align-items: center; justify-content: center;', CHEV.format(s=16, c='#ffffff'))
     footer(b)
-    add(b, meta(f, f'VS-CORE-{k + 1}', f'핵심 제안 상세 {k + 1} · 2행 × 3단계 (가운데 제품 · 솔루션만 이미지)', '02 AI 업종 — 핵심 제안 하나를 세부 제안 둘로, 각 3단계 흐름', 'scenario', 'value', G.format('02 AI 업종'),
+    # 사람 — 그림 칸 번호를 지키려 제품 · 솔루션 이미지(0 · 1) 뒤에 붙인다: 2 · 3 줄 1 의 전 · 후, 4 · 5 줄 2 의 전 · 후
+    P = CORE_PERSON
+    for r, y in enumerate(rows):
+        b.person(P['x'][0], y + P['top'], P['w'], H - P['top'], '도입 전 — 그 문장의 상황을 보여 주는 사람', 'before', b.keys[f'r{r}s0'], key=f'r{r}pb', corner=16)
+        b.person(P['x'][1], y + P['top'], P['w'], H - P['top'], '도입 후 — 그 문장의 상황을 보여 주는 사람', 'after', b.keys[f'r{r}s2'], key=f'r{r}pa', corner=16)
+    add(b, meta(f, f'VS-CORE-{k + 1}', f'핵심 제안 상세 {k + 1} · 2행 × BEFORE → AFTER (세부 제안 + 제품 · 솔루션 이미지 | 도입 전 · 후 사람)', '02 AI 업종 — 핵심 제안 하나를 세부 제안 둘로, 각각 도입 전(BEFORE) → 도입 후(AFTER)', 'scenario', 'value', G.format('02 AI 업종'),
                 '02 · AI 업종', '핵심 제안 상세', '', ['scenario', 'products', 'images']))
 
 

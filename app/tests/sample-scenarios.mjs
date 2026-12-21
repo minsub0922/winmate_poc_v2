@@ -104,7 +104,9 @@ test('장 — 관리자 파트의 장만(표지 · 목차 · 간지 · 표준 �
         assert.ok(!M.hasPlaceholder(text(v)), `${s.id} #${k + 1} ${x.f} 칸 ${i}: 자리표시 — ${text(v)}`);
         if (!text(v).trim()) assert.ok(mayBlank.test(x.f), `${s.id} #${k + 1} ${x.f} 칸 ${i}: 빈 칸`);
       }
-      for (const [i, im] of Object.entries(x.o.img || {})) assert.ok(im && im.src, `${s.id} #${k + 1} ${x.f} 사진 칸 ${i}`);
+      // 가치 제안 상세 장의 전 · 후 인물 칸(그림 칸 2 – 5)은 그 문장에 맞는 연출이 없으면 일부러 비워 둔다({ hidden, intentional } — vp_people) · 다른 그림 칸은 모두 차 있다
+      const blankPerson = (i, im) => /^L_VS_CORE_\d$/.test(x.f) && ['2', '3', '4', '5'].includes(i) && !!im && im.hidden === true && im.intentional === true;
+      for (const [i, im] of Object.entries(x.o.img || {})) assert.ok(im && (im.src || blankPerson(i, im)), `${s.id} #${k + 1} ${x.f} 사진 칸 ${i}`);
     }
     // 간지마다 그 파트의 번호 · 쪽
     const story = M.STORY[s.id];

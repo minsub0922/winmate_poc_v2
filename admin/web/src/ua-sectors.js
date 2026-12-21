@@ -121,6 +121,7 @@ export function withSector(part, book, id, names = {}) {
  *   urlOf(주소): 사진 주소 → 화면이 불러올 주소. DOMParser 가 있는 곳(브라우저)에서만 부른다.
  *   값의 줄바꿈(<br>)은 살린다.
  */
+const BLANK_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 export function fillPreview(html, ov, urlOf) {
   if (!ov) return html;
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -132,8 +133,12 @@ export function fillPreview(html, ov, urlOf) {
     for (const line of lines.slice(1)) { el.appendChild(doc.createElement('br')); el.appendChild(doc.createTextNode(line)); }
   }
   for (const [i, v] of Object.entries(ov.img || {})) {
-    const src = srcOf(v); if (!src) continue;
+    const src = srcOf(v);
     const box = doc.querySelector(`[data-img="${i}"]`); const img = box && (box.tagName === 'IMG' ? box : box.querySelector('img'));
+    if (!src) {   // 일부러 비운 그림(가치 제안 상세 장에서 맞는 연출이 없는 인물 칸 — { hidden, intentional }): 미리보기의 예시 그림을 남기지 않는다
+      if (img && v && typeof v === 'object' && v.hidden) { img.setAttribute('src', BLANK_IMAGE); img.removeAttribute('data-fill'); }
+      continue;
+    }
     if (img) { img.setAttribute('src', urlOf(src)); img.removeAttribute('data-fill'); }
   }
   // 장이 처음부터 갖고 있는 자리표시(조립기가 채우지 않는 칸 — 연평균 성장률 [00]% …)도 00 으로

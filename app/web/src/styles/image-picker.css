@@ -12,5 +12,10 @@
   .image-picker .imgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 인물 고르기(인물 칸 — 전신 · 상반신) — 누끼는 통째로 아래에 붙여 보이고, 지금 인물은 테두리로 표시한다 */
+/* 연출 고르기(가치 제안 상세 장의 전 · 후 인물 칸) — 검색 옆에 상황 거르기 */
+.person-picker .pk-bar { display: flex; gap: 8px; align-items: center; }
+.person-picker .pk-bar .pk-search { flex: 1 1 auto; min-width: 0; }
+.person-picker .pk-stage { flex: 0 0 220px; }
+.person-picker .pk-stage select { width: 100%; }
 .person-picker .imgopt .th { aspect-ratio: 3 / 4; }
 .person-picker .imgopt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

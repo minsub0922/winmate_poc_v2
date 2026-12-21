@@ -7,6 +7,7 @@ import { useImagePeek } from './imagepeek.jsx';
 import { useImageLibrary } from '../services/image-library.js';
 import { PImg } from '../services/products.js';
 import { isPersonSlot, personBody, personOf, personSlotName, peopleOf, searchPeople, PERSON_BODIES } from '../domain/templates/mi_people.js';
+import { isVpPersonSlot, vpSlotName, vpPeople, vpPersonOf, vpPicture, vpFresh, searchVpPeople, VP_STAGES, VP_KINDS } from '../domain/templates/vp_people.js';
 import '../styles/image-picker.css';
 
 export const IMAGE_PAGE_SIZE = 21;
@@ -15,7 +16,45 @@ export const IMAGE_PAGE_SIZE = 21;
    ========================================================= */
 export function ImagePicker(props) {
   // 인물 칸은 사진 칸과 다른 종류다 — 사진 라이브러리가 아니라 그 칸 종류(전신 · 상반신)의 인물만 고른다 (사용자 지시 2026-12-14)
-  return isPersonSlot(props.slot) ? <PersonPicker {...props} /> : <PhotoPicker {...props} />;
+  // 가치 제안 상세 장의 전 · 후 인물 칸은 그 문장의 상황을 보여 주는 연출 컷만 고른다(vp_people.js)
+  return isVpPersonSlot(props.slot) ? <StagingPicker {...props} /> : isPersonSlot(props.slot) ? <PersonPicker {...props} /> : <PhotoPicker {...props} />;
+}
+/* 연출 고르기 — 가치 제안 상세 장의 BEFORE · AFTER 인물 칸(domain/templates/vp_people.js · 자산 /assets/vp/people/upper).
+   상황(여럿이 몰림 · 상담 · 태블릿으로 확인 …)으로 거르고, 역할 · 차림 · 소품 · 동작으로 찾는다. 표정으로 고르지 않는다 */
+function StagingPicker({ slot, current, onPick, onClose }) {
+  const [q, setQ] = useState('');
+  const [stage, setStage] = useState('');
+  const all = useMemo(() => vpPeople(), []);
+  const stages = useMemo(() => Object.keys(VP_STAGES).filter((k) => all.some((p) => p.stage.includes(k))), [all]);
+  const list = useMemo(() => searchVpPeople(all, q, stage), [all, q, stage]);
+  const now = vpPersonOf(current?.src);
+  return (
+    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={vpSlotName(slot) + ' 칸 — 문장의 상황을 보여 주는 연출 ' + all.length + '컷'}
+      footer={<>
+        <span className="sp" />
+        {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}><Icon name="trash" size={14} />인물 비우기</DeleteButton>}
+        <button className="btn" onClick={onClose}>닫기</button>
+      </>}>
+      <div className="pk-bar">
+        <div className="pk-search"><label className="sr" htmlFor="vp-q">연출 검색</label><input id="vp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 · 소품 (예: 손님, 태블릿, 안전모)" onChange={(e) => setQ(e.target.value)} /></div>
+        <label className="pk-stage"><span className="sr">상황</span>
+          <select className="input" aria-label="상황으로 거르기" value={stage} onChange={(e) => setStage(e.target.value)}>
+            <option value="">모든 상황</option>
+            {stages.map((k) => <option key={k} value={k}>{VP_STAGES[k]}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="imgrid" data-person-body="upper" data-person-set="vp">
+        {list.map((person) => <button key={person.id} className="imgopt" aria-label={person.name} aria-pressed={!!now && now.id === person.id} data-person-id={person.id}
+          onClick={() => onPick(vpPicture(person))}>
+          <span className="th"><img src={vpFresh(person.src)} alt={person.name} loading="lazy" style={{ objectFit: 'contain', objectPosition: 'center bottom' }} /></span>
+          <span className="c">{person.name}</span>
+          <span className="g">{person.stage.slice(0, 2).map((k) => VP_STAGES[k]).join(' / ')}{person.n > 1 ? ' · ' + person.n + '명' : ''}{person.kind === 'scene' ? ' · ' + VP_KINDS.scene : ''}</span>
+        </button>)}
+        {!list.length && <div className="pk-empty" style={{ gridColumn: '1 / -1' }}>맞는 연출이 없어요.</div>}
+      </div>
+    </Modal>
+  );
 }
 /* 인물 고르기 — 전신 칸에는 전신 인물만, 상반신 칸에는 상반신 인물만(domain/templates/mi_people.js · 자산 /assets/mi/people/full · upper) */
 function PersonPicker({ slot, current, onPick, onClose }) {
