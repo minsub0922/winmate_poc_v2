@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, toast } from './common.jsx';
 import { useJobsState, isTerminal, cancelJob, answerJob, adoptJob } from '../repositories/jobs.js';
 import { modeLabel, requestErrorText } from '../services/poc-client.js';
+import { COMPOSE_DONE_TEXT, composePhaseText } from "../domain/proposals/compose-progress.js";
 import '../styles/agent-jobs.css';
 
 const STATUS = { queued: '대기 중', running: '진행 중', waiting: '답을 기다려요', done: '완료', error: '실패', cancelled: '취소됨', lost: '서버에서 작업을 잃었어요' };
@@ -108,7 +109,7 @@ function QuestionForm({ job }) {
  * onRetry: shown when the job failed (error · lost · a result without any model call) — starts a new job; the caller keeps
  * the user's data as it is.
  */
-export function AgentJobControl({ id, title, defaultOpen = false, compact = false, onClose, onRetry, children }) {
+export function AgentJobControl({ id, title, defaultOpen = false, compact = false, inline = false, canCancel = true, onClose, onRetry, children }) {
   const job = useJob(id);
   const [open, setOpen] = useState(defaultOpen);
   const [busy, setBusy] = useState(false);
@@ -131,37 +132,45 @@ export function AgentJobControl({ id, title, defaultOpen = false, compact = fals
   };
   const icon = job.status === 'done' ? <Icon name="check" size={12} stroke={3} /> : job.status === 'waiting' ? <Icon name="notice" size={13} stroke={2.8} />
     : term ? <Icon name="alert" size={12} /> : <span className="spin" />;
+  const composing = job.purpose === "layout-auto" && !term;
+  const composed = job.purpose === "layout-auto" && job.status === "done" && job.outcome === "applied";
+  const status = STATUS[job.status] || job.status;
   // 상단 상태 자리 한 줄: 제목 · 지금 단계(또는 상태) · 단추 하나(멈추기 · 질문에 답하기 · 다시 시도) — 카드 전체는 펼친 목록에
-  const step = job.status === 'running' && last ? last.message : (STATUS[job.status] || job.status);
-  const slotAction = job.status === 'waiting' ? { label: '질문에 답하기', panel: true } : !term ? { label: '멈추기', run: cancel }
-    : (failed || job.status === 'cancelled') && onRetry ? { label: '다시 시도', run: retry } : null;
-  return <FeedbackPopup message={title || job.title || '서버 작업'} kind={failed?'error':term?'info':'progress'} detail={step} slotAction={slotAction} attention={job.status === 'waiting'} onDismiss={term ? onClose : undefined} content={
-    <section className={'ajc st-' + job.status + (compact ? ' compact' : '')} aria-label={(title || job.title || '서버 작업') + ' · ' + (STATUS[job.status] || job.status)}>
-      <div className="ajc-h">
-        <span className="ajc-ic" aria-hidden="true">{icon}</span>
-        <span className="ajc-t">
-          <b title={title || job.title}>{title || job.title || '서버 작업'}</b>
-          <span className="ajc-s" role="status">{STATUS[job.status] || job.status}{!term && last ? ' · ' + last.message : ''}</span>
+  const step = composing ? composePhaseText(job.composeProgress?.phase) : composed ? COMPOSE_DONE_TEXT : job.status === "running" && last ? last.message : status;
+  const slotAction = job.status === "waiting" ? { label: "질문에 답하기", panel: true } : !term && canCancel ? { label: "멈추기", run: cancel } : (failed || job.status === "cancelled") && onRetry ? { label: "다시 시도", run: retry } : null;
+  const content = <section className={"ajc st-" + job.status + (compact ? " compact" : "")} aria-label={(title || job.title || "서버 작업") + " · " + (STATUS[job.status] || job.status)}>
+    <div className="ajc-h">
+      <span className="ajc-ic" aria-hidden="true">{icon}</span>
+      <span className="ajc-t">
+        <b title={title || job.title}>{title || job.title || "서버 작업"}</b>
+        <span className={"ajc-s" + (composing ? " text-shimmer" : "")} role="status">
+          {composing || composed ? step : status + (!term && last ? " · " + last.message : "")}
         </span>
-        {mode && <span className={'ajc-mode m-' + mode.k} title="서버가 알려 준, 실제로 쓰인 처리 방식">{mode.label}</span>}
-        <span className="ajc-acts">
-          <button type="button" className="btn btn-ghost btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Icon name={open ? 'chevU' : 'list'} size={13} />{open ? '접기' : '진행 보기'}</button>
-          {job.status === 'waiting' && !open && <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>질문에 답하기</button>}
-          {!term && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={cancel}><Icon name="x" size={13} />멈추기</button>}
-          {term && (failed || job.status === 'cancelled') && onRetry && <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={retry}>{busy ? <span className="spin" /> : <Icon name="refresh" size={13} />}다시 시도</button>}
-          {term && onClose && <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="작업 카드 닫기" onClick={onClose}><Icon name="x" size={13} /></button>}
-        </span>
-      </div>
-      {job.net && job.net.fail ? <p className="ajc-net">서버 응답을 다시 기다리는 중이에요 · 재시도 {job.net.fail}회</p> : null}
-      {job.error && job.error.message && term && <p className="ajc-err">{job.error.message}</p>}
-      {job.status === 'done' && job.outcome === 'failed' && job.outcomeNote && <p className="ajc-err">{job.outcomeNote}</p>}
-      {children}
-      {open && (
-        <div className="ajc-b">
-          {job.status === 'waiting' && job.waiting && <QuestionForm key={job.id + ':' + (Array.isArray(job.waiting.questions) ? job.waiting.questions.map((q) => q && q.id).join('|') : '')} job={job} />}
-          <JobLog events={job.events} />
-        </div>
-      )}
-    </section>
-  }/>;
+      </span>
+      {mode && <span className={"ajc-mode m-" + mode.k} title="서버가 알려 준, 실제로 쓰인 처리 방식">{mode.label}</span>}
+      <span className="ajc-acts">
+        <button type="button" className="btn btn-ghost btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <Icon name={open ? "chevU" : "list"} size={13} />
+          {open ? "접기" : "진행 보기"}
+        </button>
+        {job.status === "waiting" && !open && <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>질문에 답하기</button>}
+        {!term && canCancel && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={cancel}><Icon name="x" size={13} />멈추기</button>}
+        {term && (failed || job.status === "cancelled") && onRetry && <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={retry}>
+          {busy ? <span className="spin" /> : <Icon name="refresh" size={13} />}다시 시도</button>}
+        {term && onClose && <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="작업 카드 닫기" onClick={onClose}>
+          <Icon name="x" size={13} />
+        </button>}
+      </span>
+    </div>
+    {job.net && job.net.fail ? <p className="ajc-net">서버 응답을 다시 기다리는 중이에요 · 재시도 {job.net.fail}회</p> : null}
+    {job.error && job.error.message && term && <p className="ajc-err">{job.error.message}</p>}
+    {job.status === "done" && job.outcome === "failed" && job.outcomeNote && <p className="ajc-err">{job.outcomeNote}</p>}
+    {children}
+    {open && <div className="ajc-b">
+      {job.status === "waiting" && job.waiting && <QuestionForm key={job.id + ":" + (Array.isArray(job.waiting.questions) ? job.waiting.questions.map((q) => q && q.id).join("|") : "")} job={job} />}
+      <JobLog events={job.events} />
+    </div>}
+  </section>;
+  if (inline) return content;
+  return <FeedbackPopup message={title || job.title || "서버 작업"} kind={failed ? "error" : term ? "info" : "progress"} detail={composing ? void 0 : step} detailPhase={composed} slotAction={slotAction} attention={job.status === "waiting"} onDismiss={term ? onClose : void 0} content={content} />;
 }

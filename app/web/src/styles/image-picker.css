@@ -5,6 +5,22 @@
 .image-picker .imgopt .th { flex-shrink: 0; }
 .image-picker-divider { grid-column: 1 / -1; border-top: 1px solid var(--line); margin: 6px 0; }
 .image-picker-next { height: 1px; min-height: 1px; flex-shrink: 0; }
+.layout-image-generate .th { display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.layout-image-generate .c { color: var(--accent); font-weight: var(--weight-700); }
+.layout-image-generate:disabled { cursor: wait; }
+.image-card-shimmer .th, .image-card-shimmer .c { position: relative; }
+.image-card-shimmer .c { width: 68%; height: 9px; margin: 4px 0; border-radius: 4px; }
+.generated-image-option { position: relative; min-width: 0; }
+.generated-image-option > :is(.imgopt, .ip-opt) { width: 100%; height: 100%; border-color: var(--accent); }
+.layout-image-regenerate { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); opacity: 0; pointer-events: none; }
+.generated-image-option:is(:hover, :focus-within) > .layout-image-regenerate { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  .generated-image-option > .layout-image-regenerate { opacity: 1; pointer-events: auto; }
+}
+.mback:has(> .layout-image-prompt) { z-index: 110; }
+.layout-image-prompt form { display: grid; gap: var(--space-8px); }
+.layout-image-prompt-field { position: relative; overflow: hidden; border-radius: var(--radius-9px); }
+.layout-image-prompt textarea { width: 100%; min-height: 130px; resize: vertical; }
 @media (max-width: 900px) {
   .image-picker .imgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

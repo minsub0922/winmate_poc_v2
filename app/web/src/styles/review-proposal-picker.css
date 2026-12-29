@@ -1,0 +1,41 @@
+.rvh-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
+.rvh-actions .rvh-go { min-width: 0; flex: 0 1 300px; }
+.rvh-go.rvh-mine { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); box-shadow: none; }
+.rvh-go.rvh-mine:hover, .rvh-go.rvh-mine[aria-expanded=true] { background: var(--accent-soft); }
+.rv-proposal-menu { position: fixed; z-index: 100; overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 8px; text-align: left; }
+.rv-proposal-menu-heading { display: flex; justify-content: space-between; gap: 10px; padding: 10px 8px; font-size: var(--text-min); color: var(--muted); }
+.rv-proposal-option { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; border-radius: 10px; padding: 14px 10px; background: transparent; color: inherit; text-align: left; }
+.rv-proposal-option:hover, .rv-proposal-option:focus-visible, .rv-proposal-option.active { background: var(--accent-soft); outline: none; }
+.rv-proposal-option[aria-disabled=true] { color: var(--muted); cursor: default; }
+.rv-proposal-option > span { display: grid; gap: 5px; flex: 1; min-width: 0; }
+.rv-proposal-option b { font-size: var(--text-14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-proposal-option small { font-size: var(--text-min); color: var(--muted); overflow-wrap: anywhere; }
+.rv-proposal-menu-empty { padding: 18px 12px; margin: 0; font-size: var(--text-13px); color: var(--muted); line-height: 1.7; }
+.rv-proposal-preview { position: fixed; z-index: 101; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow-lg); overflow: hidden; font-size: var(--text-13px); line-height: 1.65; text-align: left; overflow-wrap: anywhere; }
+.rv-proposal-preview > header { padding: 16px 18px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+.rv-proposal-preview > header > span { font-size: var(--text-min); color: var(--accent); }
+.rv-proposal-preview h3 { font-size: var(--text-16px); margin: 4px 0; }
+.rv-proposal-preview p { margin: 4px 0; color: var(--muted); }
+.rv-proposal-preview-body { overflow: auto; min-height: 0; overscroll-behavior: contain; padding: 16px 18px; display: grid; gap: 16px; }
+.rv-proposal-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rv-proposal-sheets figure { margin: 0; min-width: 0; }
+.rv-proposal-sheets figure > div:first-child, .rv-proposal-empty-sheet { aspect-ratio: 16/9; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.rv-proposal-empty-sheet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: var(--text-min); }
+.rv-proposal-sheets figcaption { margin-top: 5px; color: var(--muted); font-size: var(--text-min); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-proposal-preview h4 { font-size: var(--text-13px); margin: 0 0 6px; }
+.rv-proposal-preview .srm-preview-body { max-height: 180px; overflow: auto; font-size: var(--text-13px); line-height: 1.65; }
+.rv-proposal-preview .srm-preview-body.plain { white-space: pre-wrap; }
+.rv-proposal-preview .srm-preview-body :is(p, ul, ol) { margin: 4px 0; }
+.rv-proposal-preview .srm-preview-body :is(ul, ol) { padding-left: 20px; }
+.rv-proposal-preview table { border-collapse: collapse; width: 100%; }
+.rv-proposal-preview :is(th, td) { border: 1px solid var(--line); padding: 5px 8px; }
+.rv-proposal-keyman + .rv-proposal-keyman { margin-top: 10px; }
+.rv-proposal-preview > footer { padding: 10px 18px; border-top: 1px solid var(--line); font-size: var(--text-min); color: var(--muted); flex-shrink: 0; }
+.rv-proposal-preview.inline { position: relative; z-index: auto; width: 100%; max-height: 500px; box-shadow: none; margin: 6px 0 12px; }
+@media (max-width:760px) {
+  .rvh-actions { gap: 10px; }
+  .rvh-actions .rvh-go { flex: 1 1 250px; padding: 0 18px; }
+  .rv-proposal-preview.inline .rv-proposal-sheets { gap: 5px; }
+  .rv-proposal-preview-body { padding: 12px; }
+  .rv-proposal-preview.inline h3 { font-size: var(--text-14px); }
+}

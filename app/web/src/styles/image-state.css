@@ -7,7 +7,7 @@
 @keyframes imageShimmer { to { transform: translateX(100%); } }
 .image-state-error { display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px; padding: 4px; box-sizing: border-box; background: var(--surface-3); color: var(--muted); }
 .image-state-error > svg { width: 22px; height: 22px; max-width: 70%; max-height: 60%; flex-shrink: 0; }
-.image-state-error > span { font-size: 11px; line-height: 1.35; text-align: center; word-break: keep-all; }
+.image-state-error > span { font-size: var(--text-min); line-height: 1.35; text-align: center; word-break: keep-all; }
 .image-state[data-image-state="loaded"] > .image-state-shimmer, .image-state[data-image-state="error"] > .image-state-shimmer { display: none; }
 .image-state[data-image-state="error"] > .image-state-error { display: flex; }
 .thumb.mini .image-state-error > span, .thumb.sm .image-state-error > span, .mo-th .image-state-error > span, .tagc.sm .image-state-error > span, .dpk-case .image-state-error > span, .dpk-th .image-state-error > span, .image-state.compact .image-state-error > span { display: none; }

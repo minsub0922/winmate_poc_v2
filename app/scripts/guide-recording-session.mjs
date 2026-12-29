@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from '../web/node_modules/vite/dist/node/index.js';
 import { chromium } from '../web/node_modules/playwright/index.mjs';
 import { documentChanges } from '../web/src/services/share-patch.js';
+import { routePath } from '../web/src/services/shared-path.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const port=()=>new Promise(resolve=>{const server=net.createServer();server.listen(0,'127.0.0.1',()=>{const n=server.address().port;server.close(()=>resolve(n));});});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -23,7 +24,7 @@ export async function createRecordingSession(){
   process.env.WINMATE_API_PORT=String(apiPort);
   vite=await createServer({root:path.join(root,'app/web'),configFile:path.join(root,'app/web/vite.config.js'),logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:false,hmr:false}});
   await vite.listen();const base='http://127.0.0.1:'+vite.httpServer.address().port;
-  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({headless:true,...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--enable-unsafe-swiftshader']});
   const context=await browser.newContext({viewport:{width:1320,height:780},deviceScaleFactor:1,acceptDownloads:true});
   const login=async()=>{const response=await context.request.post(base+'/api/auth/login',{data:{username:'admin',password:'isolated-guide-recording-password'}});if(!response.ok())throw new Error('Recording account login failed');};
   await login();
@@ -50,10 +51,10 @@ export async function createRecordingSession(){
   const seed=await page.evaluate(async()=>{
    const {scenarioStoryboard}=await import('/src/domain/templates/scenario_storyboard.js');
    const complete=scenarioStoryboard('bs01');complete.id='guide-recording-complete';complete.endPath='/storyboard/'+complete.id;
-   const domain=await import('/src/domain/proposals/requirement-summary.js'),source_key=domain.requirementSourceKey(complete),sources=domain.requirementSources(complete),source=sources.find(source=>source.kind==='customer')||sources[0],point={text:source.text,kind:'fact',refs:[{source_id:source.id,quote:source.text}]};
+   const domain=await import('/src/domain/proposals/requirement-summary.js'),source_key=domain.requirementSourceKey(complete),sources=domain.requirementSources(complete),source=sources.find(source=>source.kind==='customer')||sources[0],quote=source.text.split('[샘플')[0].trim()||source.text,point={text:quote,kind:'fact',refs:[{source_id:source.id,quote}]};
    complete.requirementSummary={sourceKey:source_key,status:'ready',result:{source_key,sources,coverage:{complete:true},llm:{effective:'llm',model:'guide-input-example'},summary:{overview:point,...Object.fromEntries(domain.SUMMARY_SECTIONS.map(([key])=>[key,['goals','requirements'].includes(key)?[point]:[]]))}}};
    const original=structuredClone(complete);const blank={id:'guide-recording-draft',title:'새 제안서',createdAt:Date.now(),updatedAt:Date.now(),stage:'req',reqTab:'free',customer:'',ind:null,req:{free:[],form:{project:'',customer:'',target:'',keymen:[{id:'guide-owner',name:'',weight:100,reqs:[[]]}],note:''},files:[]},ctx:{products:[],solutions:[],cases:[]},parts:[]};
-   const {setupFromScenario}=await import('/src/domain/simulation/profile.js');const {newSim}=await import('/src/repositories/simulations.js');const sim=newSim(setupFromScenario('bs01'),2);sim.id='guide-recording-simulation';sim.msgs=[{id:'guide-customer',who:'cust',text:'본사에서 메뉴와 가격을 바꾸면 전 매장에 제때 반영되는지 어떻게 확인하나요?',ev:{satisfaction:45,delta:0}}];
+   const {setupFromScenario}=await import('/src/domain/simulation/profile.js');const {newSim}=await import('/src/repositories/simulations.js');const sim=newSim(setupFromScenario('bs01'),2);sim.id='guide-recording-simulation';sim.msgs=[{id:'guide-customer',who:'cust',text:'본사에서 메뉴와 가격을 바꾸면 전 매장에 제때 반영되는지 어떻게 확인하나요?',ev:{satisfaction:45,delta:0}},{id:'guide-me',who:'me',segs:[{t:'지금은 메뉴가 바뀌면 매장마다 언제 반영되는지 확인하시나요?'}],text:'지금은 메뉴가 바뀌면 매장마다 언제 반영되는지 확인하시나요?'},{id:'guide-customer-2',who:'cust',text:'점장이 사진을 찍어 보내면 본사에서 하나씩 봅니다. 빠뜨리는 매장이 늘 있어요.',ev:{satisfaction:58,delta:13}}];sim.cur.suggest=[{title:'통합 관리 제안',segs:[{t:'저희는 본사 화면에서 매장별 반영 상태를 한눈에 보고, 빠진 매장만 다시 보내는 방식을 10개 매장에서 먼저 보여 드리겠습니다.'}]}];sim.cur.src='ai';sim.cur.satisfaction=58;
    const {saveTemplates,myMeta}=await import('/src/repositories/templates.js');const {layoutHtml}=await import('/src/services/catalog.js');const first=complete.parts.flatMap(part=>part.layouts).find(layout=>!layout.f.includes('COVER'));
    await saveTemplates([{meta:myMeta({f:'L_MY_GUIDE_RECORDING',name:'매장 운영 제안 양식',p:'value',kind:'edit',from:'가이드용 개인 양식'}),html:layoutHtml(first.f)}]);
    const {toggleFav}=await import('/src/repositories/favorites.js');for(const layout of complete.parts.flatMap(part=>part.layouts).slice(0,6))toggleFav(layout.f,layout.ov,'가이드 · 전국 매장 메뉴보드');
@@ -79,8 +80,8 @@ export async function createRecordingSession(){
      if(operations.length){const updated=await context.request.patch(base+'/api/storyboards/'+saved.token,{headers:{Origin:base},data:{operations}});if(!updated.ok())throw new Error('Failed to reset the isolated recording original: '+await updated.text());}
     }
    }
-   await page.goto(base+(route.name==='proposal'?'/storyboard/'+route.id:route.name==='spatial'?'/spatial'+(route.id?'/'+route.id:''):'/'),{waitUntil:'domcontentloaded'});
-   await page.locator('.app[data-app-ready="true"]').waitFor({timeout:60000});await page.mouse.move(1310,12);await page.waitForTimeout(180);
+   await page.goto(base+routePath(route),{waitUntil:'domcontentloaded'});
+   await page.locator('.app[data-app-ready="true"]').waitFor({timeout:60000});await page.mouse.move(1310,12);await page.waitForTimeout(route.name==='proposal'?1500:180); // 심은 제안서와 서버 기록을 맞추는 동안 화면이 한 번 새로 그려진다
   };
   return {page,context,browser,base,seed,reset,login,errors,close,temporary,apiPort};
  }catch(error){await close();throw error;}

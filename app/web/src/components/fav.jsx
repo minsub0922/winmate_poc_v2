@@ -2,13 +2,15 @@ import { requireLogin } from '../api/session.js';
 import React,{useRef} from 'react';
 import { toast,confirmDelete } from './common.jsx';
 import { useFavs, favOf, toggleFav } from '../repositories/favorites.js';
+import { isSolutionScenario } from "../domain/templates/removed_solution_scenarios.js";
 
 /** 찜 heart — works on any layout view. ov: the sheet's values (a filled sheet and the empty layout are different favourites).
  *  Sits inside clickable cards, so it never lets the press through to the card. */
-export function FavButton({ f, ov = null, from = '', className = '', label = false }) {
+export function FavButton({ f, ov = null, from = "", className = "", label = false }) {
   useFavs();
   const on = !!favOf(f, ov);
   const confirming=useRef(false);
+  if (isSolutionScenario(f)) return null;
   const act = async (e) => {
     e.preventDefault(); e.stopPropagation();
     if (!requireLogin()) return;

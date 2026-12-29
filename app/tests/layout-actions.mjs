@@ -57,3 +57,17 @@ test('approved reflow rows, columns, gap are verified from actual designed boxes
   assert.equal(validateReflowGrid(p, { rows: 2, columns: 2, gap: 16 }), true);
   for (const constraints of [{ rows: 1 }, { columns: 4 }, { gap: 8 }]) assert.notEqual(validateReflowGrid(p, constraints), true);
 });
+test('a plan names the wanted picture in words; only a chosen real picture can be applied', () => {
+  const query = '체크인하는 투숙객이 있는 로비', replace = (values, targets = ['i0']) => plan([{ type: 'replace_image', targets, values }]);
+  const wire = { status: 'ready', issues: [], actions: [{ type: 'replace_image', targets: ['i0'], values: [{ key: 'imageQuery', value: query }, { key: 'fit', value: 'cover' }] }] };
+  assert.equal(validateActionPlan(decodeActionOutput(wire), evidence), true);
+  assert.equal(validateActionPlan(plan([{ type: 'add_image', targets: [], values: { imageQuery: query, x: 900, y: 64, w: 280, h: 160 } }]), evidence), true);
+  for (const values of [{}, { imageQuery: '  ' }, { imageQuery: '로'.repeat(181) }, { imageQuery: query, imageId: 'cafe' }]) assert.notEqual(validateActionPlan(replace(values), evidence), true);
+  // 찾은 사진 한 장이 여러 칸에 똑같이 들어가지 않게, 사진 하나에 작업 하나
+  const two = { ...evidence, nodes: [...evidence.nodes, { id: 'i1', type: 'image', hint: '사진', x: 400, y: 160, w: 300, h: 180 }] };
+  assert.notEqual(validateActionPlan(replace({ imageQuery: query }, ['i0', 'i1']), two), true);
+  // 실행 단계에서는 고른 사진(imageId)만 쓴다
+  const run = values => validateExecution({ operations: [{ actionId: 'a1', type: 'replace_image', target: 'i0', values }] }, [{ id: 'a1', type: 'replace_image', targets: ['i0'], values }], evidence);
+  assert.notEqual(run({ imageQuery: query }), true);
+  assert.equal(run({ imageId: 'cafe', fit: 'cover' }), true);
+});

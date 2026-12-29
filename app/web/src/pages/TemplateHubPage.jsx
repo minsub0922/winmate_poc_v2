@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { requireLogin } from '../api/session.js';
 import { loadUi, saveUi } from '../repositories/proposals.js';
 import { Icon } from '../components/common.jsx';
-import { PARTS } from '../domain/proposals/parts.js';
 import { LAYOUTS, INDUSTRIES, SOLUTIONS, P } from '../services/catalog.js';
 import { SCENARIOS } from '../domain/templates/scenarios.js';
 import { FitSlide } from '../domain/slides/Slide.jsx';
@@ -11,7 +10,7 @@ import { CatalogSearchBar, CatalogSearchStatus } from '../components/catalog-sea
 import { FilterBar, FilterPopup, FStep, FChip, FAll, FProducts, idList } from '../components/filterpop.jsx';
 import { Thumb } from '../components/Thumbs.jsx';
 import { useDetailPeek } from '../components/reference-detail.jsx';
-import { PART_GROUPS, GROUP_OF, NO_FILTER, pass, activeFilters, LayoutFilterPopup } from '../components/layout-library.jsx';
+import { PART_GROUPS, LIBRARY_PART_LABEL, GROUP_OF, NO_FILTER, pass, activeFilters, LayoutFilterPopup } from "../components/layout-library.jsx";
 import { TemplateLibrary, TemplateIcon, loadLib } from './LibraryPage.jsx';
 import { ScenarioView, ScenarioFilter, passS, activeBs, loadBs, BS_NO_FILTER, BS_QUICK } from './ScenariosPage.jsx';
 
@@ -102,20 +101,24 @@ function HubFilter({ lf, bf, scBase, shBase, onApply, onClose }) {
 
 /* ---------- 전체, before a search: one card per 목차 구분 — three of its sheets, how many, its 목차 유형 ---------- */
 function SheetGroupCard({ g, items, onOpen }) {
-  const byPart = {}; for (const l of items) (byPart[l.p] = byPart[l.p] || []).push(l);
-  const parts = g.parts.filter((p) => byPart[p] && PARTS[p]);
+  const byPart = {};
+ for (const l of items) (byPart[l.p] = byPart[l.p] || []).push(l);
+  const parts = g.parts.filter((p) => byPart[p] && LIBRARY_PART_LABEL[p]);
   const thumbs = parts.slice(0, 3).map((p) => byPart[p][0]);
   for (const l of items) { if (thumbs.length >= 3) break; if (!thumbs.includes(l)) thumbs.push(l); }
-  return (
-    <button type="button" className={'hub-gc h-' + g.hue} onClick={onOpen} aria-label={g.label + ' 시트 ' + items.length + '장 보기'} data-grp={g.k}>
-      <span className="hub-gc-th" aria-hidden="true">{thumbs.map((l) => <span key={l.f} className="hub-gc-s"><FitSlide f={l.f} lazy /></span>)}</span>
-      <span className="hub-gc-h"><b className="hub-gc-t">{g.label}</b><span className="hub-gc-n"><b className="num">{items.length}</b>장</span></span>
-      <span className="hub-gc-ps" aria-hidden="true">
-        {parts.slice(0, 4).map((p) => <span key={p} className="hub-gc-p">{PARTS[p].label}<span className="num">{byPart[p].length}</span></span>)}
-        {parts.length > 4 ? <span className="hub-gc-p more">+{parts.length - 4}</span> : null}
-      </span>
-    </button>
-  );
+  return <button type="button" className={"hub-gc h-" + g.hue} onClick={onOpen} aria-label={g.label + " 시트 " + items.length + "장 보기"} data-grp={g.k}>
+    <span className="hub-gc-th" aria-hidden="true">
+      {thumbs.map((l) => <span key={l.f} className="hub-gc-s"><FitSlide f={l.f} lazy /></span>)}
+    </span>
+    <span className="hub-gc-h">
+      <b className="hub-gc-t">{g.label}</b>
+      <span className="hub-gc-n"><b className="num">{items.length}</b>장</span>
+    </span>
+    <span className="hub-gc-ps" aria-hidden="true">
+      {parts.slice(0, 4).map((p) => <span key={p} className="hub-gc-p">{LIBRARY_PART_LABEL[p]}<span className="num">{byPart[p].length}</span></span>)}
+      {parts.length > 4 ? <span className="hub-gc-p more">+{parts.length - 4}</span> : null}
+    </span>
+  </button>;
 }
 
 /* =========================================================
@@ -204,103 +207,111 @@ export function TemplateHub({ go, route }) {
   const busy = search.busy, failed = !!search.error;
   const scView = (extra) => <ScenarioView go={go} list={scList} query={scQ} ai={ai} hitOf={scHitOf} mark={bf} {...extra} />;
   const more = (n, unit, s) => n > (s === 'sc' ? SC_LIMIT : SH_LIMIT) && <button type="button" className="hub-more" onClick={() => setScope(s)}>{n}{unit} 모두 보기<Icon name="chev" size={15} stroke={2.4} /></button>;
-  const byGroup = {}; if (scope === 'all' && !searching) for (const l of shList) { const g = GROUP_OF[l.p]; if (g) (byGroup[g] = byGroup[g] || []).push(l); }
-
-  return (
-    <div className="tl hub" id="tl-scroll" ref={scroller} data-library-scope="catalog" data-hub-scope={scope}>
-      <div className="tl-in">
-        <header className="tl-head">
-          <div className="tl-title">
-            <span className="eyebrow">WINMATE · 템플릿 라이브러리</span>
-            <h1>템플릿 라이브러리</h1>
-          </div>
-        </header>
-
-        <div className="tl-tools tl-tools-f">
-          <div className="tl-row">
-            <CatalogSearchBar id="tl-q" label="템플릿 검색" value={q} onChange={setQ} search={search} placeholder={PLACEHOLDER[scope]} />
-          </div>
-          <div className="hub-bar">
-            <div className="hub-scope" role="group" aria-label="보기 범위">
-              <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>전체{searching && nSc != null && nSh != null ? <span className="num">{nSc + nSh}</span> : null}</button>
-              <button type="button" aria-pressed={scope === 'sc'} onClick={() => setScope('sc')}><Icon name="route" size={15} />시나리오{nSc != null ? <span className="num">{nSc}</span> : null}</button>
-              <button type="button" aria-pressed={scope === 'sh'} onClick={() => setScope('sh')}><TemplateIcon size={15} />시트{nSh != null ? <span className="num">{nSh}</span> : null}</button>
-            </div>
-            <FilterBar active={active} onOpen={() => setFpop(true)} onRemove={remove} onClearAll={clearAll} />
-          </div>
+  const byGroup = {};
+ if (scope === 'all' && !searching) for (const l of shList) { const g = GROUP_OF[l.p]; if (g) (byGroup[g] = byGroup[g] || []).push(l); }
+  return <div className="tl hub" id="tl-scroll" ref={scroller} data-library-scope="catalog" data-hub-scope={scope}>
+    <div className="tl-in">
+      <header className="tl-head">
+        <div className="tl-title"><span className="eyebrow">WinMate · 템플릿 라이브러리</span><h1>템플릿 라이브러리</h1></div>
+      </header>
+      <div className="tl-tools tl-tools-f">
+        <div className="tl-row">
+          <CatalogSearchBar id="tl-q" label="템플릿 검색" value={q} onChange={setQ} search={search} placeholder={PLACEHOLDER[scope]} />
         </div>
-
-        <CatalogSearchStatus search={search} />
-
-        {scope === 'all' && !searching && (
-          <div className="hub-body">
-            {scList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sc">
-                <div className="hub-sec-h"><h2 id="hub-sc">시나리오로 시작</h2><span className="hub-sec-n"><b className="num">{scList.length}</b>개</span></div>
-                {scView({ query: '' })}
-              </section>
-            )}
-            {shList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sh">
-                <div className="hub-sec-h"><h2 id="hub-sh">필요한 한 장 찾기</h2><span className="hub-sec-n"><b className="num">{shList.length}</b>장</span>
-                  <button type="button" className="hub-more" onClick={() => setScope('sh')}>{shList.length}장 모두 보기<Icon name="chev" size={15} stroke={2.4} /></button></div>
-                <div className="hub-gc-grid" role="group" aria-label="목차 구분별 시트">
-                  {PART_GROUPS.filter((g) => byGroup[g.k]).map((g) => <SheetGroupCard key={g.k} g={g} items={byGroup[g.k]} onOpen={() => openGroup(g.k)} />)}
-                </div>
-              </section>
-            )}
-            {!scList.length && !shList.length && (
-              <div className="tl-empty"><b>조건에 맞는 시나리오 · 시트가 없어요</b><span>필터를 하나씩 풀어 보세요.</span><button className="btn btn-sm" onClick={clearAll}>필터 모두 지우기</button></div>
-            )}
+        <div className="hub-bar">
+          <div className="hub-scope" role="group" aria-label="보기 범위">
+            <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>전체{searching && nSc != null && nSh != null ? <span className="num">{nSc + nSh}</span> : null}
+            </button>
+            <button type="button" aria-pressed={scope === "sc"} onClick={() => setScope("sc")}>
+              <Icon name="route" size={15} />시나리오{nSc != null ? <span className="num">{nSc}</span> : null}
+            </button>
+            <button type="button" aria-pressed={scope === "sh"} onClick={() => setScope("sh")}>
+              <TemplateIcon size={15} />시트{nSh != null ? <span className="num">{nSh}</span> : null}
+            </button>
           </div>
-        )}
-
-        {scope === 'all' && searching && !busy && !failed && (
-          <div className="hub-body">
-            {scList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sc">
-                <div className="hub-sec-h"><h2 id="hub-sc">시나리오</h2><span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>{more(scList.length, '개', 'sc')}</div>
-                {scView({ limit: SC_LIMIT })}
-              </section>
-            )}
-            {shList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sh">
-                <div className="hub-sec-h"><h2 id="hub-sh">시트</h2><span className="hub-sec-n"><b className="num">{shList.length}</b>장</span>{more(shList.length, '장', 'sh')}</div>
-                <TemplateLibrary go={go} embed={{ f: lf, setF: setLf, search: shSearch, limit: SH_LIMIT }} />
-              </section>
-            )}
-            {!scList.length && !shList.length && (
-              <div className="tl-empty">
-                <b>“{scQ || shQ}”와 맞는 시나리오 · 시트가 없어요</b>
-                <span>{active.length ? '필터를 풀거나 ' : ''}다른 표현으로 적어 보세요.</span>
-                <div className="chips" style={{ justifyContent: 'center' }}>{HUB_QUICK.map((t) => <button key={t} className="qchip" onClick={() => quick(t)}>{t}</button>)}</div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {scope === 'sc' && (
-          <div className="hub-body" aria-busy={busy}>
-            {!busy && !failed && scList.length > 0 && scView({})}
-            {!busy && !failed && scQ && !scList.length && (
-              <div className="tl-empty">
-                <b>“{scQ}”와 맞는 시나리오가 없어요</b>
-                <span>{scActive.length ? '필터를 풀거나 ' : ''}다른 표현으로 적어 보세요.</span>
-                <div className="chips" style={{ justifyContent: 'center' }}>{BS_QUICK.map((t) => <button key={t} className="qchip" onClick={() => quick(t)}>{t}</button>)}</div>
-              </div>
-            )}
-            {!scQ && !scList.length && (
-              <div className="tl-empty"><b>조건에 맞는 시나리오가 없어요</b><span>필터를 하나씩 풀어 보세요.</span><button className="btn btn-sm" onClick={clearAll}>필터 모두 지우기</button></div>
-            )}
-          </div>
-        )}
-
-        {scope === 'sh' && !lagging(lsearch) && <TemplateLibrary go={go} embed={{ f: lf, setF: setLf, search: shSearch }} />}
+          <FilterBar active={active} onOpen={() => setFpop(true)} onRemove={remove} onClearAll={clearAll} />
+        </div>
       </div>
-
-      {fpop && scope === 'sc' && <ScenarioFilter f={bf} base={ssearch.busy || ssearch.error ? SCENARIOS : scBase} onApply={(d) => { applySc(d); setFpop(false); }} onClose={() => setFpop(false)} />}
-      {fpop && scope === 'sh' && <LayoutFilterPopup f={lf} base={lsearch.busy || lsearch.error ? LAYOUTS : shBase} onApply={(d) => { applySh(d); setFpop(false); }} onClose={() => setFpop(false)} />}
-      {fpop && scope === 'all' && <HubFilter lf={lf} bf={bf} scBase={ssearch.busy || ssearch.error ? SCENARIOS : scBase} shBase={lsearch.busy || lsearch.error ? LAYOUTS : shBase} onApply={(p) => { applyAll(p); setFpop(false); }} onClose={() => setFpop(false)} />}
+      <CatalogSearchStatus search={search} />
+      {scope === "all" && !searching && <div className="hub-body">
+        {scList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sc">
+          <div className="hub-sec-h">
+            <h2 id="hub-sc">시나리오로 시작</h2>
+            <span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>
+          </div>
+          {scView({ query: "" })}
+        </section>}
+        {shList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sh">
+          <div className="hub-sec-h">
+            <h2 id="hub-sh">필요한 한 장 찾기</h2>
+            <span className="hub-sec-n"><b className="num">{shList.length}</b>장</span>
+            <button type="button" className="hub-more" onClick={() => setScope("sh")}>
+              {shList.length}장 모두 보기<Icon name="chev" size={15} stroke={2.4} />
+            </button>
+          </div>
+          <div className="hub-gc-grid" role="group" aria-label="목차 구분별 시트">
+            {PART_GROUPS.filter((g) => byGroup[g.k]).map((g) => <SheetGroupCard key={g.k} g={g} items={byGroup[g.k]} onOpen={() => openGroup(g.k)} />)}
+          </div>
+        </section>}
+        {!scList.length && !shList.length && <div className="tl-empty">
+          <b>조건에 맞는 시나리오 · 시트가 없어요</b>
+          <span>필터를 하나씩 풀어 보세요.</span>
+          <button className="btn btn-sm" onClick={clearAll}>필터 모두 지우기</button>
+        </div>}
+      </div>}
+      {scope === "all" && searching && !busy && !failed && <div className="hub-body">
+        {scList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sc">
+          <div className="hub-sec-h">
+            <h2 id="hub-sc">시나리오</h2>
+            <span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>
+            {more(scList.length, "개", "sc")}
+          </div>
+          {scView({ limit: SC_LIMIT })}
+        </section>}
+        {shList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sh">
+          <div className="hub-sec-h">
+            <h2 id="hub-sh">시트</h2>
+            <span className="hub-sec-n"><b className="num">{shList.length}</b>장</span>
+            {more(shList.length, "장", "sh")}
+          </div>
+          <TemplateLibrary go={go} embed={{ f: lf, setF: setLf, search: shSearch, limit: SH_LIMIT }} />
+        </section>}
+        {!scList.length && !shList.length && <div className="tl-empty">
+          <b>“{scQ || shQ}”와 맞는 시나리오 · 시트가 없어요</b>
+          <span>{active.length ? "필터를 풀거나 " : ""}다른 표현으로 적어 보세요.</span>
+          <div className="chips" style={{ justifyContent: "center" }}>
+            {HUB_QUICK.map((t) => <button key={t} className="qchip" onClick={() => quick(t)}>{t}</button>)}
+          </div>
+        </div>}
+      </div>}
+      {scope === "sc" && <div className="hub-body" aria-busy={busy}>
+        {!busy && !failed && scList.length > 0 && scView({})}
+        {!busy && !failed && scQ && !scList.length && <div className="tl-empty">
+          <b>“{scQ}”와 맞는 시나리오가 없어요</b>
+          <span>{scActive.length ? "필터를 풀거나 " : ""}다른 표현으로 적어 보세요.</span>
+          <div className="chips" style={{ justifyContent: "center" }}>
+            {BS_QUICK.map((t) => <button key={t} className="qchip" onClick={() => quick(t)}>{t}</button>)}
+          </div>
+        </div>}
+        {!scQ && !scList.length && <div className="tl-empty">
+          <b>조건에 맞는 시나리오가 없어요</b>
+          <span>필터를 하나씩 풀어 보세요.</span>
+          <button className="btn btn-sm" onClick={clearAll}>필터 모두 지우기</button>
+        </div>}
+      </div>}
+      {scope === "sh" && !lagging(lsearch) && <TemplateLibrary go={go} embed={{ f: lf, setF: setLf, search: shSearch }} />}
     </div>
-  );
+    {fpop && scope === "sc" && <ScenarioFilter f={bf} base={ssearch.busy || ssearch.error ? SCENARIOS : scBase} onApply={(d) => {
+    applySc(d);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+    {fpop && scope === "sh" && <LayoutFilterPopup f={lf} base={lsearch.busy || lsearch.error ? LAYOUTS : shBase} onApply={(d) => {
+    applySh(d);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+    {fpop && scope === "all" && <HubFilter lf={lf} bf={bf} scBase={ssearch.busy || ssearch.error ? SCENARIOS : scBase} shBase={lsearch.busy || lsearch.error ? LAYOUTS : shBase} onApply={(p) => {
+    applyAll(p);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+  </div>;
 }

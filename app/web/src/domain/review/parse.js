@@ -5,3 +5,7 @@ export async function parseFiles(...args) {
   const { parseFiles } = await import('./parse-document.js');
   return parseFiles(...args);
 }
+export async function prepareFilePreviews(...args) {
+  const { prepareFilePreviews: prepareFilePreviews2 } = await import("./parse-document.js");
+  return prepareFilePreviews2(...args);
+}

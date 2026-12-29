@@ -1,13 +1,16 @@
 // B2B 전략 시뮬레이션 — 고객 한 턴 (AI 스트리밍 + AI 평가). 규칙으로 만든 대사 · 점수 · 총평은 없다.
-// 한 번의 호출로 고객 대사를 먼저 스트리밍하고, 구분선(<<<EVAL>>>) 뒤에 평가 JSON을 받는다.
-// 평가가 빠지거나 깨지면 같은 대사를 두고 평가만 구조화 JSON으로 한 번 더 받고, 그래도 안 되면 이 턴을 실패로 돌린다.
+// 한 번의 호출로 고객 대사를 먼저 스트리밍하고, 구분선(<<<EVAL>>>) 뒤에 추천 답변 · 평가 JSON을 받는다.
+// 대사가 끝나면 그 자리에서 대화에 올리고(event reply), 추천 답변과 평가는 뒤따라 온다 — 평가가 깨져도 대화는 이어진다(evaluation_error).
+// 평가가 빠지거나 깨지면 같은 대사를 두고 평가만 구조화 JSON으로 한 번 더 받는다.
 import { getSample } from '../../services/ai.js';
+import { requestBackgroundCompletion } from '../../services/background-requests.js';
 import { P, S, C, IND } from '../../services/catalog.js';
 import { segPlain, segRefs, getProposal } from '../../repositories/proposals.js';
 import { requirementContextText } from '../proposals/requirement-summary.js';
 import { LV, SIM_STAGES, setupText, refName } from './profile.js';
 import { SIM_CRIT, CHAT_DESC, critName, candidates, textToSegs, mentionedRefs, aggregate, msgPlain, moodOf } from './score.js';
-import { createReplyStream, withAbort } from './reply-stream.js';
+import { withAbort } from './reply-stream.js';
+import { sellerReplies } from './seller-replies.js';
 
 export const DELIM = '<<<EVAL>>>';
 export const RECOMMENDATION_CONFIDENCE_THRESHOLD = 85;
@@ -78,7 +81,7 @@ const sayOf = (m) => segPlain(m.segs, (r) => { const n = refName(r); return n ? 
 export function sharedSkillSources(sim) {
   return [...new Map(sim.msgs.filter(m=>m.who==='me').flatMap(m=>m.materials || []).filter(s=>s && typeof s.title==='string' && typeof s.summary==='string').map(s=>[s.url || s.ref || (s.id || '')+':'+s.title,{title:s.title,ref:s.ref,url:s.url,summary:s.summary.slice(0,1400)}])).values()].slice(-12);
 }
-function suppliedRefs(sim) {
+export function suppliedRefs(sim) {
   const cand = candidates(sim);
   return [...new Set([...cand.products, ...cand.solutions, ...cand.cases, ...mentionedRefs(sim)])].filter(refFact);
 }
@@ -110,7 +113,7 @@ function recommendationEvidence(sim, reply, refs) {
   };
 }
 
-function systemPrompt(sim) {
+function systemPrompt(sim, count = RECOMMENDATION_COUNT) {
   const pf = sim.profile;
   // 페르소나가 난이도별 고유 값(관계 · 인식 · 경쟁 · 예산 · 의사결정 · 말투)을 갖고 있으면 공통 값 대신 쓴다 (고객 페르소나 150)
   const own = pf.lv ? Object.fromEntries(['relation', 'perception', 'competition', 'budget', 'style', 'tone'].filter((k) => pf.lv[k]).map((k) => [k, pf.lv[k]])) : {};
@@ -151,18 +154,18 @@ ${crit}
 - stage는 지금 대화 단계: ${SIM_STAGES.map((s) => s.k + '=' + s.label).join(', ')}.
 - revealed는 이번 대사에서 처음 드러낸 우려 id, resolved는 영업 담당자의 이번 말이 그 우려에 구체적인 해결(무엇을 · 어떻게 · 언제 · 얼마나)을 말해 해소된 우려 id. "준비해 오겠다 · 가져오겠다" 같은 약속, 일반론, 사례 이름만으로는 해소가 아닙니다.
 - end는 위 성공 조건을 모두 만족할 때만 "win", 만족도가 ${L.lose} 이하면 "lose", 그 밖에는 null.
-- suggest는 영업 담당자가 바로 이어서 할 수 있는 서로 다른 다음 말 정확히 3개. 제출 전에 개수를 확인하세요. 존재하지 않는 성공 사례·절감률·확정 가격·이미 준비된 보고서를 주장하지 말고, 근거가 없으면 검증 방법이나 확인 질문을 제안하세요. 서로 다른 전략으로: 드러났지만 해소 안 된 우려가 있으면 하나는 그 대응, 하나는 가장 낮은 기준을 올리는 말, 만족도가 성공 조건 근처면 하나는 결정 요청. title은 무엇을 하는 말인지 한눈에 보이는 제목(12자 이내, 기준 코드 · 기호 없이), text는 실제로 할 말(130자 이내, 영업 담당자 1인칭 존댓말). 제품 · 솔루션 · 사례는 자료의 토큰(@product:id 형식) 그대로 쓰고 자료에 없는 id는 쓰지 마세요. 근거 없는 수치는 쓰지 말고 필요하면 [00] 자리표시. crit는 이 말이 올리는 기준 id 배열.
-- 각 suggest의 confidence는 추천문을 쓴 뒤 심사위원으로서 내부 평가한 메타데이터입니다. 고객 대사나 추천 text에 자신감 점수·평가 과정을 말하지 마세요. score는 이 고객에게 지금 이 답변을 권할 근거의 충분성 0~100이지 성과 확률이 아닙니다. requirementsClear는 고객 요구사항 또는 고객이 실제로 말한 이번 질문의 대상·제약·판단 기준이 명확한지, grounded는 답변의 주장 전체가 제공 자료·확인된 고객 발언으로 뒷받침되는지, concrete는 그 요구에 어떤 해결책을 어떻게 적용하는지 직접 답하는 평서문이 있는지를 각각 true/false로 평가하세요. 영업 담당자의 검증되지 않은 주장이나 아직 드러나지 않은 숨은 우려는 근거로 삼지 마세요. reason에 실제 고객 요구와 답변에 사용한 구체적 자료 이름·모델명·@type:id 또는 고객이 확인한 제약의 원문을 인용하여 판단 근거를 80자 이내로 쓰세요. "요구에 맞음·니즈 재확인·동의를 구함·실제 사례에 근거함"만으로는 근거가 아닙니다. 근거가 부족하면 솔직히 낮게 채점하고 확인 질문을 제안하세요. 인사·공감·고객 문제 되풀이·요구 확인·설명해도 될지 묻는 허락 질문만 있는 답변은 절대로 높은 확신으로 추천하지 마세요. 예: "300개 매장 운영의 어려움에 공감합니다. 솔루션부터 말씀드려도 될까요?"는 고객 요구가 명확해도 concrete=false, score는 ${RECOMMENDATION_CONFIDENCE_THRESHOLD} 미만입니다. 단순 확인 질문·일반론·나중에 준비하겠다는 약속·자리표시·추측 수치도 concrete 또는 grounded를 false로 두고 ${RECOMMENDATION_CONFIDENCE_THRESHOLD}점 미만으로 평가합니다. 세 조건을 모두 만족하고 score가 ${RECOMMENDATION_CONFIDENCE_THRESHOLD} 이상이며 실제 근거를 인용한 직접 해결책일 때만 높은 확신으로 추천합니다. 세 개 중 반드시 높은 점수를 줄 필요는 없습니다.
+- suggest는 영업 담당자가 바로 이어서 할 수 있는 ${count > 1 ? '서로 다른 다음 말 정확히 ' + count + '개' : '가장 좋은 다음 말 정확히 1개'}. 제출 전에 개수를 확인하세요. 영업 담당자가 고객에게 하는 말이고, 모든 문장은 '~습니다 · ~어요'로 끝나는 평서문입니다 — 물음표 · 질문 · 고객이 할 말('저희 매장은 …' · '검토해 보겠습니다')은 쓰지 마세요. 존재하지 않는 성공 사례·절감률·확정 가격·이미 준비된 보고서를 주장하지 말고, 근거가 없으면 어떻게 확인 · 검증할지를 제안하세요. ${count > 1 ? '서로 다른 전략으로: 드러났지만 해소 안 된 우려가 있으면 하나는 그 대응, 하나는 가장 낮은 기준을 올리는 말, 만족도가 성공 조건 근처면 하나는 결정 요청.' : '드러났지만 해소 안 된 우려가 있으면 그 대응, 없으면 고객이 방금 물은 것에 대한 직접적인 답, 만족도가 성공 조건 근처면 결정 요청입니다.'} title은 무엇을 하는 말인지 한눈에 보이는 제목(12자 이내, 기준 코드 · 기호 없이), text는 실제로 할 말(130자 이내, 영업 담당자 1인칭 존댓말). 제품 · 솔루션 · 사례는 자료의 토큰(@product:id 형식) 그대로 쓰고 자료에 없는 id는 쓰지 마세요. 근거 없는 수치는 쓰지 말고 필요하면 [00] 자리표시. crit는 이 말이 올리는 기준 id 배열.
+- 각 suggest의 confidence는 추천문을 쓴 뒤 심사위원으로서 내부 평가한 메타데이터입니다. 고객 대사나 추천 text에 자신감 점수·평가 과정을 말하지 마세요. score는 이 고객에게 지금 이 답변을 권할 근거의 충분성 0~100이지 성과 확률이 아닙니다. requirementsClear는 고객 요구사항 또는 고객이 실제로 말한 이번 질문의 대상·제약·판단 기준이 명확한지, grounded는 답변의 주장 전체가 제공 자료·확인된 고객 발언으로 뒷받침되는지, concrete는 그 요구에 어떤 해결책을 어떻게 적용하는지 직접 답하는 평서문이 있는지를 각각 true/false로 평가하세요. 영업 담당자의 검증되지 않은 주장이나 아직 드러나지 않은 숨은 우려는 근거로 삼지 마세요. reason에 실제 고객 요구와 답변에 사용한 구체적 자료 이름·모델명·@type:id 또는 고객이 확인한 제약의 원문을 인용하여 판단 근거를 80자 이내로 쓰세요. "요구에 맞음·니즈 재확인·동의를 구함·실제 사례에 근거함"만으로는 근거가 아닙니다. 근거가 부족하면 솔직히 낮게 채점하고 확인 방법을 제안하세요. 인사·공감·고객 문제 되풀이·요구 확인·설명해도 될지 묻는 허락 질문만 있는 답변은 절대로 높은 확신으로 추천하지 마세요. 예: "300개 매장 운영의 어려움에 공감합니다. 솔루션부터 말씀드려도 될까요?"는 고객 요구가 명확해도 concrete=false, score는 ${RECOMMENDATION_CONFIDENCE_THRESHOLD} 미만입니다. 단순 확인 질문·일반론·나중에 준비하겠다는 약속·자리표시·추측 수치도 concrete 또는 grounded를 false로 두고 ${RECOMMENDATION_CONFIDENCE_THRESHOLD}점 미만으로 평가합니다. 세 조건을 모두 만족하고 score가 ${RECOMMENDATION_CONFIDENCE_THRESHOLD} 이상이며 실제 근거를 인용한 직접 해결책일 때만 높은 확신으로 추천합니다. 반드시 높은 점수를 줄 필요는 없습니다.
 출력 형식(반드시): 먼저 고객의 대사만 쓰고, 다음 줄에 ${DELIM} 한 줄, 그 아래 JSON 하나:
 {"satisfaction":0,"trust":0,"interest":0,"mood":"호의|중립|의심|불만|만족","why":"만족도가 움직인 이유 24자 이내","stage":"needs","revealed":[],"resolved":[],"scores":{${SIM_CRIT.map((id) => '"' + id + '":0').join(',')}},"notes":{"CU2":"..."},"suggest":[{"title":"...","text":"...","crit":["VS2"],"confidence":{"score":0,"requirementsClear":false,"grounded":false,"concrete":false,"reason":"고객 요구와 자료에 근거한 평가 이유"}}],"end":null}`;
 }
 
-function turnsOf(sim) {
-  const head = systemPrompt(sim);
+function turnsOf(sim, count) {
+  const head = systemPrompt(sim, count);
   const L = LV[sim.level];
   const msgs = sim.msgs;
   if (!msgs.length) {
-    return [{ role: 'user', content: head + `\n\n지금 미팅이 막 시작됐습니다. 고객으로서 첫 마디를 하세요: 짧은 인사, 이번 건의 배경과 핵심 요구 1~2개, 오늘 꼭 듣고 싶은 것. 숨은 우려는 아직 말하지 마세요${sim.level === 3 ? '(경쟁사 견적을 이미 받았다는 정도는 비쳐도 됩니다)' : ''}. 영업 담당자는 아직 말하지 않았으니 scores는 {} 로, satisfaction은 ${L.start}로 두고 suggest에는 좋은 첫 대응 3개를 주세요.` }];
+    return [{ role: 'user', content: head + `\n\n지금 미팅이 막 시작됐습니다. 고객으로서 첫 마디를 하세요: 짧은 인사, 이번 건의 배경과 핵심 요구 1~2개, 오늘 꼭 듣고 싶은 것. 숨은 우려는 아직 말하지 마세요${sim.level === 3 ? '(경쟁사 견적을 이미 받았다는 정도는 비쳐도 됩니다)' : ''}. 영업 담당자는 아직 말하지 않았으니 scores는 {} 로, satisfaction은 ${L.start}로 두고 suggest에는 좋은 첫 대응 ${count}개를 주세요.` }];
   }
   const out = [{ role: 'user', content: head + '\n\n아래부터 대화입니다.' }];
   for (const m of msgs) {
@@ -218,7 +221,7 @@ function parseEval(text) {
 }
 
 // 평가 JSON 형식 (/api/llm 의 선택 response_schema · 평가만 다시 받을 때)
-const EVAL_SCHEMA = {
+const evalSchema = (count) => ({
   type: 'object',
   properties: {
     satisfaction: { type: 'number' }, trust: { type: 'number' }, interest: { type: 'number' },
@@ -227,7 +230,7 @@ const EVAL_SCHEMA = {
     revealed: { type: 'array', items: { type: 'string' } }, resolved: { type: 'array', items: { type: 'string' } },
     scores: { type: 'object', properties: Object.fromEntries(SIM_CRIT.map((id) => [id, { type: 'number' }])) },
     notes: { type: 'object', properties: Object.fromEntries(SIM_CRIT.map((id) => [id, { type: 'string' }])) },
-    suggest: { type: 'array', minItems: RECOMMENDATION_COUNT, maxItems: RECOMMENDATION_COUNT, items: { type: 'object', properties: {
+    suggest: { type: 'array', minItems: count, maxItems: count, items: { type: 'object', properties: {
       title: { type: 'string' }, text: { type: 'string' }, crit: { type: 'array', items: { type: 'string' } },
       confidence: { type: 'object', properties: {
         score: { type: 'number' }, requirementsClear: { type: 'boolean' }, grounded: { type: 'boolean' }, concrete: { type: 'boolean' }, reason: { type: 'string' },
@@ -236,7 +239,7 @@ const EVAL_SCHEMA = {
     end: { type: 'string', enum: ['win', 'lose', 'none'], nullable: true },
   },
   required: ['satisfaction', 'scores', 'suggest'],
-};
+});
 const DEBRIEF_SCHEMA = {
   type: 'object',
   properties: { verdict: { type: 'string' }, good: { type: 'array', items: { type: 'string' } }, improve: { type: 'array', items: { type: 'string' } }, next: { type: 'string' } },
@@ -352,8 +355,8 @@ export function sampleText(res) {
   if (typeof res === 'string') return res;
   return res && typeof res.text === 'string' ? res.text : '';
 }
-function turnError(code, message, extra = {}) { const e = new Error(message); e.code = code; Object.assign(e, extra); return e; }
-const TURN_ERR = {
+export function turnError(code, message, extra = {}) { const e = new Error(message); e.code = code; Object.assign(e, extra); return e; }
+export const TURN_ERR = {
   rate_limited: 'AI 요청이 많아요. 잠시 뒤 다시 시도해 주세요.', invalid_json: 'AI 평가를 읽지 못했어요. 다시 시도해 주세요.',
   invalid_eval: 'AI가 이번 턴 평가를 주지 않았어요. 다시 시도해 주세요.', empty_reply: 'AI 고객 대사가 비어 있어요. 다시 시도해 주세요.',
   invalid_suggestions: '추천 답변 3개를 완성하지 못했어요. 다시 시도해 주세요.',
@@ -370,16 +373,16 @@ export function turnErrorText(e) {
 }
 
 /** 대사는 왔는데 평가가 빠졌을 때 — 같은 대화 · 대사를 두고 평가 JSON만 다시 받는다 (실제 AI 호출, 규칙 아님) */
-async function evalRetry(sim, reply, opening, signal) {
+async function evalRetry(sim, reply, opening, signal, count) {
   const sample = await getSample('simulation');
   const convo = sim.msgs.map((m) => (m.who === 'me' ? '[영업 담당자] ' + (sayOf(m) || '…') : '[고객] ' + (m.text || '…'))).join('\n');
-  const prompt = `${systemPrompt(sim)}
+  const prompt = `${systemPrompt(sim, count)}
 
-${opening ? '미팅이 막 시작됐고 고객이 첫 마디를 했습니다. scores는 {} 로 두고, suggest에는 좋은 첫 대응 3개를 주세요.' : '아래는 지금까지의 대화와 방금 나온 고객 대사입니다.'}
+${opening ? '미팅이 막 시작됐고 고객이 첫 마디를 했습니다. scores는 {} 로 두고, suggest에는 좋은 첫 대응 ' + count + '개를 주세요.' : '아래는 지금까지의 대화와 방금 나온 고객 대사입니다.'}
 ${fence((convo ? convo + '\n' : '') + '[고객 · 방금] ' + reply)}
 고객 대사는 이미 나왔습니다. 위 평가 규칙에 따라 방금 대사까지 반영한 평가 JSON 하나만 답하세요(대사 · 구분선 없이).`;
   try {
-    return await sample.json(prompt, { modelTier: 'quick', signal, responseSchema: EVAL_SCHEMA });
+    return await sample.json(prompt, { modelTier: 'quick', signal, responseSchema: evalSchema(count) });
   } catch (e) {
     if (e && e.code === 'cancelled') throw turnError('cancelled', '취소했어요.', { text: reply });
     throw turnError((e && e.code) || 'upstream_error', turnErrorText(e));
@@ -388,72 +391,101 @@ ${fence((convo ? convo + '\n' : '') + '[고객 · 방금] ' + reply)}
 
 const suggestionKey = (suggestion) => JSON.stringify(suggestion.segs || []).replace(/\s+/g, '');
 
-/** Keep accepted answers; ask the AI for missing, distinct, grounded alternatives. */
-export async function completeSuggestions(sim, reply, accepted = [], { signal } = {}) {
-  const suggest = [...accepted].filter((x, i, all) => all.findIndex((y) => suggestionKey(y) === suggestionKey(x)) === i).slice(0, RECOMMENDATION_COUNT);
-  if (suggest.length === RECOMMENDATION_COUNT) return suggest;
-  const sample = await withAbort(() => getSample('simulation'), signal);
-  const convo = sim.msgs.map((m) => m.who === 'me' ? '[영업 담당자] ' + sayOf(m) : '[고객] ' + (m.text || '')).join('\n');
-  for (let attempt = 0; attempt < 2 && suggest.length < RECOMMENDATION_COUNT; attempt++) {
-    const missing = RECOMMENDATION_COUNT - suggest.length;
-    const prompt = `${systemPrompt(sim)}
+/**
+ * Keep accepted answers; ask the AI for missing, distinct, grounded alternatives.
+ * onUpdate(suggestions): 하나씩 채워질 때마다 · 끝내 모자라면 error.suggestions 에 그때까지 받은 것을 담아 던진다.
+ */
+export async function completeSuggestions(sim, reply, accepted = [], { signal, onUpdate, recommendationCount = RECOMMENDATION_COUNT } = {}) {
+  const count = recommendationCount;
+  const suggest = sellerReplies([...accepted], reply).filter((x, i, all) => all.findIndex((y) => suggestionKey(y) === suggestionKey(x)) === i).slice(0, count);
+  if (suggest.length === count) return suggest;
+  try {
+    const sample = await withAbort(() => getSample('simulation'), signal);
+    const convo = sim.msgs.map((m) => m.who === 'me' ? '[영업 담당자] ' + sayOf(m) : '[고객] ' + (m.text || '')).join('\n');
+    for (let attempt = 0; attempt < 2 && suggest.length < count; attempt++) {
+      const missing = count - suggest.length;
+      const prompt = `${systemPrompt(sim, missing)}
 ${fence(convo + '\n[고객 · 현재] ' + reply + '\n[이미 채택한 추천 답변]\n' + suggest.map((x) => sugPlain(x)).join('\n'))}
-고객의 대사와 평가는 이미 완성됐습니다. 추천 답변만 보충하세요. 기존 답변은 반복하거나 바꾸지 말고, 다른 접근의 답변을 정확히 ${missing}개 만드세요. 추가 답변에는 제품·솔루션·사례 토큰의 ID 외에는 숫자를 전혀 쓰지 마세요. 수량·기간·비용·절감률을 새로 정하거나 기존 숫자를 반복하지 말고, 고객에게 필요한 구체적인 확인 질문 또는 검증 방법을 제안하세요. 제품·솔루션·사례 ID는 제공 자료에서 확인되는 것만 사용하세요. 추가한 각 답변의 confidence도 동일한 기준으로 평가하세요.${attempt ? ' 이전 보충안이 수치 근거 또는 중복 검증에서 제외됐습니다. 이번에는 다른 각도의 확인 질문으로 다시 작성하고 숫자가 없는지 확인하세요.' : ''} JSON {"suggest":[...]}만 답하세요.`;
-    const data = await withAbort(() => sample.json(prompt, { modelTier: 'quick', signal, responseSchema: {
-      type: 'object', properties: { suggest: { ...EVAL_SCHEMA.properties.suggest, minItems: missing, maxItems: missing } }, required: ['suggest'],
-    } }), signal);
-    const extra = normalize(sim, { suggest: data?.suggest, _reply: reply }, true).suggest;
-    for (const item of extra) if (!suggest.some((x) => suggestionKey(x) === suggestionKey(item)) && suggest.length < RECOMMENDATION_COUNT) suggest.push(item);
+고객의 대사와 평가는 이미 완성됐습니다. 추천 답변만 보충하세요. 기존 답변은 반복하거나 바꾸지 말고, 다른 접근의 답변을 정확히 ${missing}개 만드세요. 추가 답변에는 제품·솔루션·사례 토큰의 ID 외에는 숫자를 전혀 쓰지 마세요. 수량·기간·비용·절감률을 새로 정하거나 기존 숫자를 반복하지 말고, 고객의 요구에 어떤 해결책을 어떻게 적용하고 확인할지를 평서문으로 제안하세요. 제품·솔루션·사례 ID는 제공 자료에서 확인되는 것만 사용하세요. 추가한 각 답변의 confidence도 동일한 기준으로 평가하세요.${attempt ? ' 이전 보충안이 수치 근거 · 말하는 사람 · 질문 여부 · 중복 검증에서 제외됐습니다. 이번에는 숫자 · 물음표 없이, 영업 담당자가 고객에게 하는 평서문만 쓰세요.' : ''} JSON {"suggest":[...]}만 답하세요.`;
+      const data = await withAbort(() => sample.json(prompt, { modelTier: 'quick', signal, responseSchema: {
+        type: 'object', properties: { suggest: evalSchema(missing).properties.suggest }, required: ['suggest'],
+      } }), signal);
+      const extra = sellerReplies(normalize(sim, { suggest: data?.suggest, _reply: reply }, true).suggest, reply);
+      for (const item of extra) if (!suggest.some((x) => suggestionKey(x) === suggestionKey(item)) && suggest.length < count) suggest.push(item);
+      if (extra.length && !signal?.aborted) onUpdate?.([...suggest]);
+    }
+  } catch (error) {
+    if (aborted(error, signal)) throw error;
+    throw turnError(error?.code || 'upstream_error', count === 1 ? '추천 답변을 준비하지 못했어요. 다시 시도해 주세요.' : turnErrorText(error), { suggestions: suggest });
   }
-  if (suggest.length !== RECOMMENDATION_COUNT) throw turnError('invalid_suggestions', TURN_ERR.invalid_suggestions);
+  if (suggest.length !== count) throw turnError('invalid_suggestions', count === 1 ? '추천 답변을 준비하지 못했어요. 다시 시도해 주세요.' : TURN_ERR.invalid_suggestions, { suggestions: suggest });
   return suggest;
 }
 const sugPlain = (suggestion) => (suggestion.title || '') + ': ' + msgPlain({ who: 'me', segs: suggestion.segs });
 
+const aborted = (error, signal) => signal?.aborted || error?.name === 'AbortError' || error?.code === 'cancelled';
+
 /**
  * 고객 한 턴. sim.msgs의 마지막이 영업 담당자 메시지(또는 비어 있으면 첫 인사).
- * 대사 · 평가 모두 AI. returns { text, ev, ai: true, retried } — throws {code:'cancelled', text} on Stop, and
- * {code, message} when the model fails (the caller keeps the conversation and offers 다시 시도).
+ * onText(대사): 지금까지의 대사 · onEvent(event): 단계마다 —
+ *   { stage: 'reply', text } 대사가 끝남 → { stage: 'suggestions', suggestions } → { stage: 'reply_done', result: { text, suggest } }
+ *   → { stage: 'evaluation', result: { ev, ai } } 또는 { stage: 'evaluation_error', code, message }(대화는 이어진다). 첫 인사는 평가하지 않는다.
+ * returns { text, suggest, ai: true, retried, evaluation } — throws {code:'cancelled', text} on Stop, and
+ * {code, message} when the model gives no reply (the caller keeps the conversation and offers 다시 시도).
  */
-export async function customerTurn(sim, { onText, signal } = {}) {
-  const opening = !sim.msgs.length;
-  const delivery = createReplyStream({ onText, signal });
-  let replyComplete = false, lastRaw = '';
+export async function customerTurn(sim, { onText, onEvent, signal, recommendationCount = RECOMMENDATION_COUNT } = {}) {
+  const opening = !sim.msgs.length, name = sim.profile.name;
+  let replied = '', lastRaw = '', shown = '';
+  const reply = (text) => { if (replied || !text || signal?.aborted) return; replied = text; onEvent?.({ stage: 'reply', text }); };
   try {
     const sample = await withAbort(() => getSample('simulation'), signal);
     if (!sample) throw turnError('unavailable', TURN_ERR.unavailable);
-    const res = await withAbort(() => sample(turnsOf(sim), { signal, modelTier: 'quick', onText: ({ text }) => {
-      if (signal?.aborted || replyComplete || typeof text !== 'string' || text === lastRaw) return;
-      lastRaw = text;
-      const sp = splitAt(text);
-      if (sp) replyComplete = true; // Ignore the growing evaluation JSON, including the adapter's final repeat.
-      delivery.push(visibleReply(sp ? text.slice(0, sp.i) : text, sim.profile.name));
-    } }), signal);
-    const full = sampleText(res);
-    const text = visibleReply(full, sim.profile.name);
+    let full = '';
+    try {
+      const res = await withAbort(() => sample(turnsOf(sim, recommendationCount), { signal, modelTier: 'quick', onText: ({ text }) => {
+        if (signal?.aborted || replied || typeof text !== 'string' || text === lastRaw) return;
+        lastRaw = text;
+        const sp = splitAt(text);
+        shown = visibleReply(sp ? text.slice(0, sp.i) : text, name);
+        onText?.(shown);
+        if (sp) reply(shown); // 구분선이 왔다 — 뒤에 이어지는 평가 JSON 을 기다리지 않고 대사를 올린다
+      } }), signal);
+      full = sampleText(res);
+    } catch (error) {
+      if (aborted(error, signal) || !replied) throw error; // 대사가 끝난 뒤에 끊긴 것은 평가만 다시 받는다
+    }
+    const text = replied || visibleReply(full, name);
     if (!text) throw turnError('empty_reply', TURN_ERR.empty_reply);
-    await delivery.finish(text);
-    let raw = parseEval(full);
-    let retried = false;
+    reply(text);
+    let raw = parseEval(full), retried = false, failure = null;
     if (!usableEval(raw, opening)) {
       retried = true;
-      raw = await withAbort(() => evalRetry(sim, text, opening, signal), signal);
-      if (!usableEval(raw, opening)) throw turnError('invalid_eval', TURN_ERR.invalid_eval);
+      try {
+        raw = await withAbort(() => evalRetry(sim, text, opening, signal, recommendationCount), signal);
+        if (!usableEval(raw, opening)) throw turnError('invalid_eval', TURN_ERR.invalid_eval);
+      } catch (error) {
+        if (aborted(error, signal)) throw error;
+        failure = error; raw = { suggest: raw?.suggest };
+      }
     }
     if (signal?.aborted) throw turnError('cancelled', TURN_ERR.cancelled);
-    const ev = normalize(sim, { ...raw, _reply: text }, opening);
-    if (!ev.end) ev.suggest = await completeSuggestions(sim, text, ev.suggest, { signal });
-    return { text, ev, ai: true, retried };
+    const ev = normalize(sim, { ...raw, _reply: text }, opening || !!failure);
+    const suggest = !failure && ev.end ? [] : sellerReplies(ev.suggest, text).slice(0, recommendationCount);
+    const evaluation = opening ? null : failure ? { status: 'rejected', code: failure.code || 'invalid_eval', message: turnErrorText(failure) } : { status: 'fulfilled', value: { ev, ai: true, retried } };
+    // 추천 답변보다 평가가 먼저 — 미팅이 이 턴에서 끝났으면(성공 · 결렬) 다음 답변을 더 만들지 않는다
+    if (evaluation) onEvent?.(failure ? { stage: 'evaluation_error', code: evaluation.code, message: evaluation.message } : { stage: 'evaluation', result: evaluation.value });
+    if (suggest.length) onEvent?.({ stage: 'suggestions', suggestions: suggest });
+    const result = { text, suggest, ai: true, retried, evaluation, ended: !failure && !!ev.end };
+    onEvent?.({ stage: 'reply_done', result });
+    return result;
   } catch (e) {
-    if (e?.code === 'cancelled' || e?.name === 'AbortError' || signal?.aborted) throw turnError('cancelled', TURN_ERR.cancelled, { text: delivery.text });
+    if (aborted(e, signal)) throw turnError('cancelled', TURN_ERR.cancelled, { text: replied || shown });
     throw turnError((e && e.code) || 'upstream_error', turnErrorText(e));
-  } finally {
-    delivery.stop();
   }
 }
 
 /** 미팅 마무리 총평 — 대화가 짧아도 언제나 AI가 대화를 읽고 코칭한다. 실패하면 throw (대체 총평 없음). */
-export async function debrief(sim, { signal } = {}) {
+export async function debrief(sim, { signal, background } = {}) {
   const agg = aggregate(sim.cur.scores);
   const sc = sim.cur.scores || {};
   const ranked = SIM_CRIT.filter((id) => sc[id] != null).sort((a, b) => sc[b] - sc[a]);
@@ -472,9 +504,9 @@ DATA>>>
 JSON만: {"verdict":"한 줄 총평 40자 이내","good":["잘한 점 2개, 각 50자 이내"],"improve":["고칠 점 2개, 대화 속 구체적인 장면과 함께, 각 60자 이내"],"next":"다음 연습 제안 한 줄 50자 이내"}`;
   let d;
   try {
-    const sample = await withAbort(() => getSample('simulation'), signal);
-    if (!sample) throw turnError('unavailable', TURN_ERR.unavailable);
-    d = await withAbort(() => sample.json(prompt, { modelTier: 'quick', signal, responseSchema: DEBRIEF_SCHEMA }), signal);
+    // 서버 작업으로 맡긴다 — 화면을 떠나거나 새로 고쳐도 총평은 계속 만들어지고, 돌아오면 이어서 받는다
+    const result = await requestBackgroundCompletion({ kind: 'json', prompt, feature: 'simulation', model_tier: 'quick', response_schema: DEBRIEF_SCHEMA }, { signal, background });
+    d = result?.data ?? null;
   } catch (e) {
     if (e?.code === 'cancelled' || e?.name === 'AbortError' || signal?.aborted) throw turnError('cancelled', TURN_ERR.cancelled);
     throw turnError((e && e.code) || 'upstream_error', turnErrorText(e));

@@ -12,7 +12,7 @@ import { TemplateDetail, saveBlob, safeName } from '../components/tplkit.jsx';
 import { L } from '../services/catalog.js';
 import { SC, slidesOfScenario } from '../domain/templates/scenarios.js';
 import { ovOf, partTypeOf } from '../domain/templates/scenario_storyboard.js';
-import { TOC_TEMPLATES, TOCS, tocName, loadTocContent, ensureTocScenario, tocVerticals, tocDeckChoices, tocUaSheets, UA_KINDS } from '../domain/templates/toc_templates.js';
+import { TOC_TEMPLATES, TOCS, loadTocContent, ensureTocScenario, tocDeckChoices, tocUaSheets, UA_KINDS } from '../domain/templates/toc_templates.js';
 import { ScenarioStoryboard, activateScenario } from './ScenariosPage.jsx';
 import { TocSheets } from '../components/toc-sheets.jsx';
 import { lookStyle } from '../domain/templates/part_looks.js';
@@ -73,7 +73,7 @@ async function downloadDeck(s) {
     message: '이 덱에는 더 이상 판매하지 않는 제품이 있어요. 그대로 받거나, 내 제안서로 만든 뒤 제품을 바꿔 주세요.',
     items: deprecated.map(deprecatedLine) }))) return;
   const blob = await exportPptx(deck, { title: s.title });
-  const r = await saveBlob(blob, safeName('Winmate ' + s.title) + '.pptx');
+  const r = await saveBlob(blob, safeName("WinMate " + s.title) + ".pptx");
   if (r.ok) toast(s.title + ' PPTX를 저장했어요'); else toast(r.err, 'warn');
 }
 
@@ -129,23 +129,21 @@ export function TocTemplatesPage({ go }) {
   const t = open ? TOC_TEMPLATES.find((x) => x.id === open) : null;
   const list = TOC_TEMPLATES.filter((x) => !x.off); // 관리자가 끈 구성은 목록에서 뺀다(주소로 연 구성은 그대로 본다)
   if (t && link && link.sheets) return <TocSheets t={t} ready={ready} start={link.sel} />;
-  return (
-    <div className="tl tocp">
-      <div className="tl-in">
-        <header className="tl-head">
-          <div className="tl-title">
-            <span className="eyebrow">WINMATE · 목차 템플릿</span>
-            <h1>목차 템플릿 <span className="num">{list.length}</span></h1>
-            <p>목차 흐름이 정해진 제안서 양식이에요. 같은 양식이면 장은 같고 업종마다 내용과 장 수만 달라요. 이름이 같은 목차는 표준 제안서의 장을 그대로 써요.</p>
-          </div>
-        </header>
-        <div className="tocp-list">
-          {list.map((x, i) => <TocCard key={x.id} t={x} i={i} ready={ready} onOpen={setOpen} />)}
+  return <div className="tl tocp">
+    <div className="tl-in">
+      <header className="tl-head">
+        <div className="tl-title">
+          <span className="eyebrow">WinMate · 목차 템플릿</span>
+          <h1>목차 템플릿 <span className="num">{list.length}</span></h1>
+          <p>목차 흐름이 정해진 제안서 양식이에요. 같은 양식이면 장은 같고 업종마다 내용과 장 수만 달라요. 이름이 같은 목차는 표준 제안서의 장을 그대로 써요.</p>
         </div>
-      </div>
-      {t && <TocDetail key={t.id} t={t} ready={ready} go={go} onClose={() => { if (!(link && link.embed)) setOpen(null); }} start={link && link.tpl === t.id ? link.sel : null} />}
+      </header>
+      <div className="tocp-list">{list.map((x, i) => <TocCard key={x.id} t={x} i={i} ready={ready} onOpen={setOpen} />)}</div>
     </div>
-  );
+    {t && <TocDetail key={t.id} t={t} ready={ready} go={go} onClose={() => {
+    if (!(link && link.embed)) setOpen(null);
+  }} start={link && link.tpl === t.id ? link.sel : null} />}
+  </div>;
 }
 
 /* ---------- 업종 드롭다운: 업종 그룹별 44개 + 이 양식이 다루는 기존 샘플 · 찾기 · ↑↓ · Enter · Esc ----------
@@ -259,29 +257,35 @@ export function TocDetail({ t, ready, go, onClose, pick = null, start = null }) 
     slides.forEach((x, k) => {
       const it = { k, f: x.f, ov: ovOf(s.id, k, x.f), role: x.role, page: k + 1 };
       const last = out[out.length - 1];
-      if (last && last.stage === x.stage) last.items.push(it); else out.push({ stage: x.stage, deck: isDeck(x.stage), items: [it] });
+      if (last && last.stage === x.stage) last.items.push(it);
+      else out.push({ stage: x.stage, deck: isDeck(x.stage), items: [it] });
     });
     let no = 0;
     for (const g of out) {
-      if (g.deck) { g.label = g.items.length > 1 ? '표지 · 목차' : '표지'; continue; }
+      if (g.deck) {
+        g.label = g.items.length > 1 ? "표지 · 목차" : "표지";
+        continue;
+      }
       const key = isRel ? null : t.tocs[no];
-      no += 1; g.no = no;
+      no += 1;
+      g.no = no;
       g.type = key && TOCS[key] ? TOCS[key].type : partTypeOf(g.stage, s.id);
       g.label = key && TOCS[key] ? partLabel(key, v ? v.short : null) : stageLabel(g.stage.name);
-      g.look = key && TOCS[key] ? partLook(key, TOCS[key].look) : undefined;
+      g.look = key && TOCS[key] ? partLook(key, TOCS[key].look) : void 0;
     }
-    if (ua.length) out.push({ ua: true, type: TOCS.ua.type, look: partLook('ua', TOCS.ua.look), label: '당사의 이해 · 업종별 시트', items: ua.map((y, i) => ({ k: null, i, f: y.f, ov: y.ov, role: UA_KINDS[y.kind] })) });
+    if (ua.length) out.push({ ua: true, type: TOCS.ua.type, look: partLook("ua", TOCS.ua.look), label: "시장 분석 (MI) · 업종별 레이아웃", items: ua.map((y, i) => ({ k: null, i, f: y.f, ov: y.ov, role: UA_KINDS[y.kind] })) });
     return out;
   }, [s && s.id, ua]);
   const parts = groups.filter((g) => !g.deck && !g.ua);
-  const flat = useMemo(() => groups.flatMap((G, gi) => G.items.map((x, j) => ({ ...x, gi, j }))), [groups]);
+  const flat = useMemo(() => groups.flatMap((G2, gi2) => G2.items.map((x, j) => ({ ...x, gi: gi2, j }))), [groups]);
   const gi = Math.min(pos.g, Math.max(0, groups.length - 1));
   const G = groups[gi] || null;
   const ci = G ? flat.findIndex((x) => x.gi === gi && x.j === Math.min(pos.j, G.items.length - 1)) : -1;
   const cur = ci >= 0 ? flat[ci] : null;
   const goTo = (i) => { const x = flat[i]; if (x) setPos({ g: x.gi, j: x.j }); };
   const step = (d) => { if (ci >= 0) goTo(Math.max(0, Math.min(flat.length - 1, ci + d))); };
-  const stepRef = useRef(step); stepRef.current = step;
+  const stepRef = useRef(step);
+ stepRef.current = step;
   useEffect(() => { // ← → (↑ ↓) 로 장 넘기기 — 크게 보기 · Storyboard가 열려 있으면 그쪽이 받는다
     if (big || sb) return undefined;
     const onKey = (e) => {
@@ -311,9 +315,9 @@ export function TocDetail({ t, ready, go, onClose, pick = null, start = null }) 
   const pickPart = (i) => { const g = groups.findIndex((x) => x.no === i + 1); if (g >= 0) setPos({ g, j: 0 }); };
   const openBig = () => {
     if (!cur || !G) return;
-    if (G.ua) setBig({ ua: true, list: ua.map((y) => L[y.f]), ovs: ua.map((y) => y.ov), notes: ua.map((y) => '당사의 이해 · ' + UA_KINDS[y.kind]), index: cur.i });
-    else setBig({ list: slides.map((x) => L[x.f]), ovs: slides.map((x, k) => ovOf(s.id, k, x.f)), notes: slides.map((x) => x.stage.name + ' · ' + x.role), index: cur.k });
-  };
+    if (G.ua) setBig({ ua: true, list: ua.map((y) => L[y.f]), ovs: ua.map((y) => y.ov), notes: ua.map((y) => "시장 분석 (MI) · " + UA_KINDS[y.kind]), index: cur.i });
+    else setBig({ list: slides.map((x) => L[x.f]), ovs: slides.map((x, k) => ovOf(s.id, k, x.f)), notes: slides.map((x) => x.stage.name + " · " + x.role), index: cur.k });
+};
   const navBig = (k) => { // 크게 보기에서 넘기면 목록도 같은 장으로
     setBig((b) => ({ ...b, index: k }));
     const i = flat.findIndex((x) => (big && big.ua ? x.i === k && x.k == null : x.k === k));
@@ -321,75 +325,88 @@ export function TocDetail({ t, ready, go, onClose, pick = null, start = null }) 
   };
   const run = async () => { if (!s) return; setBusy(true); try { await downloadDeck(s); } catch (e) { console.error(e); toast('PPTX를 만들지 못했어요: ' + (e && e.message ? e.message : e), 'warn'); } setBusy(false); };
   const where = G ? (G.deck ? G.label : G.ua ? G.label : `${pad(G.no)} ${G.label}`) : '';
-  return (
-    <Modal size="tocd" bodyClass="mbody tocd-body" onClose={() => { if (big) setBig(null); else onClose(); }}
-      title={<span className="tocd-t">{t.name}</span>} sub={t.desc}
-      footer={<>
-        <span className="note">{pick && pick.note ? pick.note : s ? `${s.title} · 목차 ${parts.length}개 · 장 ${slides.length}장` : '불러오는 중…'}</span>
-        <span className="sp" />
-        <button className="btn" onClick={onClose}>{pick ? pick.closeLabel || '다른 구성 보기' : '닫기'}</button>
-        {!pick && <button className="btn" disabled={!s} onClick={() => setSb(s.id)}><Icon name="route" size={15} />Storyboard 보기</button>}
-        {!pick && <button className="btn" disabled={!s || busy} onClick={run}>{busy ? <span className="spin" /> : <Icon name="download" size={15} />}{busy ? '만드는 중…' : 'PPTX로 받기'}</button>}
-        {/* pick.onPick 이 없으면(Storyboard 구성 상자의 '샘플 보기' — 시작은 '제안서 작성하기') 보기만 */}
-        {pick ? pick.onPick && <LockTip lock={pick.lock} id="tocd-pick-lock" up><button className="btn btn-primary" disabled={!s || isRel || !!pick.lock} data-autofocus onClick={() => pick.onPick({ t, s, vid: sel.id })} data-login-required><Icon name="sparkle" size={15} />{pick.label || '이 구성으로 시작'}</button></LockTip>
-          : <button className="btn btn-primary" disabled={!s} onClick={() => { onClose(); activateScenario(s, go); }} data-login-required><Icon name="plus" size={15} stroke={2.4} />활용하기</button>}
-      </>}>
-      <div className="tocd-flow">
-        <Flow parts={(parts.length ? parts : isRel ? [] : tplParts(t, v ? v.short : null)).map((g) => ({ type: g.type, name: g.label || g.name, n: g.items ? g.items.length : null, look: g.look }))}
-          label={(s ? s.title : t.name) + ' 목차 흐름'} on={on} onPick={parts.length ? pickPart : undefined} numbered={!pick} />
-      </div>
-      <div className="tocv">
-        <div className="tocv-side">
+  return <Modal size="tocd" bodyClass="mbody tocd-body" onClose={() => {
+    if (big) setBig(null);
+    else onClose();
+  }} title={<span className="tocd-t">{t.name}</span>} sub={t.desc} footer={<>
+      <span className="note">
+        {pick && pick.note ? pick.note : s ? `${s.title} · 목차 ${parts.length}개 · 장 ${slides.length}장` : "불러오는 중…"}
+      </span>
+      <span className="sp" />
+      <button className="btn" onClick={onClose}>{pick ? pick.closeLabel || "다른 구성 보기" : "닫기"}</button>
+      {!pick && <button className="btn" disabled={!s} onClick={() => setSb(s.id)}><Icon name="route" size={15} />Storyboard 보기</button>}
+      {!pick && <button className="btn" disabled={!s || busy} onClick={run}>
+        {busy ? <span className="spin" /> : <Icon name="download" size={15} />}
+        {busy ? "만드는 중…" : "PPTX로 받기"}
+      </button>}
+      {pick ? pick.onPick && <LockTip lock={pick.lock} id="tocd-pick-lock" up>
+        <button className="btn btn-primary" disabled={!s || isRel || !!pick.lock} data-autofocus onClick={() => pick.onPick({ t, s, vid: sel.id })} data-login-required>
+          <Icon name="sparkle" size={15} />
+          {pick.label || "이 구성으로 시작"}
+        </button>
+      </LockTip> : <button className="btn btn-primary" disabled={!s} onClick={() => {
+    onClose();
+    activateScenario(s, go);
+  }} data-login-required>
+        <Icon name="plus" size={15} stroke={2.4} />활용하기</button>}
+    </>}>
+    <div className="tocd-flow">
+      <Flow parts={(parts.length ? parts : isRel ? [] : tplParts(t, v ? v.short : null)).map((g) => ({ type: g.type, name: g.label || g.name, n: g.items ? g.items.length : null, look: g.look }))} label={(s ? s.title : t.name) + " 목차 흐름"} on={on} onPick={parts.length ? pickPart : void 0} numbered={!pick} />
+    </div>
+    <div className="tocv">
+      <div className="tocv-side">
         <DeckMenu t={t} verts={verts} rel={rel} sel={sel} onPick={setSel} />
         <nav className="tocv-rail" ref={rail} aria-label="장 목록">
           {!s && <p className="faint tocv-wait">장을 불러오는 중…</p>}
-          {groups.map((g, gn) => (
-            <section key={(g.ua ? 'ua' : g.stage.name) + gn} className={'tocv-g' + (g.deck ? ' deck' : '') + (g.ua ? ' ua' : '')}>
-              <div className={'tocv-gh ' + (g.deck ? 'h-slate' : 'pb-mini ' + partHue(g.type))} style={g.deck ? undefined : lookStyle(g.look)}>
-                {g.deck ? <span className="tocv-gl">{g.label}</span> : <PartBubble part={{ type: g.type, name: g.label, done: true, look: g.look }} no={pick ? null : g.ua ? t.tocs.indexOf('ua') + 1 : g.no} />}
-                <span className="tocv-gc num">{g.items.length}장</span>
-              </div>
-              <div className="tocv-ths">
-                {g.items.map((x, j) => {
-                  const here = gn === gi && cur && cur.j === j;
-                  return (
-                    <button key={j} type="button" className="vthumb tocv-th" aria-current={!!here} onClick={() => setPos({ g: gn, j })}
-                      aria-label={(x.page ? x.page + '쪽 ' : '당사의 이해 바꿔 쓰는 장 ') + x.role}>
-                      <Slide f={x.f} ov={x.ov} width={196} lazy pageNo={x.page || undefined} />
-                      <span className="no">{x.page || '+'}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
+          {groups.map((g, gn) => <section key={(g.ua ? "ua" : g.stage.name) + gn} className={"tocv-g" + (g.deck ? " deck" : "") + (g.ua ? " ua" : "")}>
+            <div className={"tocv-gh " + (g.deck ? "h-slate" : "pb-mini " + partHue(g.type))} style={g.deck ? void 0 : lookStyle(g.look)}>
+              {g.deck ? <span className="tocv-gl">{g.label}</span> : <PartBubble part={{ type: g.type, name: g.label, done: true, look: g.look }} no={pick ? null : g.ua ? t.tocs.indexOf("ua") + 1 : g.no} />}
+              <span className="tocv-gc num">{g.items.length}장</span>
+            </div>
+            <div className="tocv-ths">
+              {g.items.map((x, j) => {
+    const here = gn === gi && cur && cur.j === j;
+    return <button key={j} type="button" className="vthumb tocv-th" aria-current={!!here} onClick={() => setPos({ g: gn, j })} aria-label={(x.page ? x.page + "쪽 " : "시장 분석 (MI) 레이아웃 ") + x.role}>
+                  <Slide f={x.f} ov={x.ov} width={196} lazy pageNo={x.page || void 0} />
+                  <span className="no">{x.page || "+"}</span>
+                </button>;
+  })}
+            </div>
+          </section>)}
         </nav>
+      </div>
+      <div className="tocv-stage">
+        <div className={"vinfo tocv-info " + (G && !G.deck ? partHue(G.type) : "h-slate")}>
+          {G && <span className="pt">{where}</span>}
+          {cur && <span className="nm">{cur.role}</span>}
+          <span className="sp" />
+          {cur && <FavButton f={cur.f} ov={cur.ov} from={"목차 템플릿 · " + t.name} label />}
         </div>
-        <div className="tocv-stage">
-          <div className={'vinfo tocv-info ' + (G && !G.deck ? partHue(G.type) : 'h-slate')}>
-            {G && <span className="pt">{where}</span>}
-            {cur && <span className="nm">{cur.role}</span>}
-            <span className="sp" />
-            {cur && <FavButton f={cur.f} ov={cur.ov} from={'목차 템플릿 · ' + t.name} label />}
-          </div>
-          <div className="tocv-fit" ref={fit}>
-            {cur && bw > 0 && (
-              <div className="vslide" role="button" tabIndex={0} onClick={openBig} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBig(); } }}
-                aria-label={(cur.page ? cur.page + '쪽 ' : '') + cur.role + ' 크게 보기'}>
-                <Slide key={(s ? s.id : '') + ':' + ci} f={cur.f} ov={cur.ov} pageNo={cur.page || undefined} width={bw} />
-                <SampleRibbon />
-              </div>
-            )}
-          </div>
-          <div className="vnav tocv-nav">
-            <button className="btn btn-sm btn-icon" disabled={ci <= 0} onClick={() => step(-1)} aria-label="이전 장"><Icon name="chevL" size={15} /></button>
-            <span className="num tocv-pg">{cur ? (cur.page ? `${cur.page} / ${slides.length}` : `덱 밖 · ${cur.i + 1} / ${ua.length}`) : '–'}</span>
-            <button className="btn btn-sm btn-icon" disabled={ci < 0 || ci >= flat.length - 1} onClick={() => step(1)} aria-label="다음 장"><Icon name="chev" size={15} /></button>
-          </div>
+        <div className="tocv-fit" ref={fit}>
+          {cur && bw > 0 && <div className="vslide" role="button" tabIndex={0} onClick={openBig} onKeyDown={(e) => {
+    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      openBig();
+    }
+  }} aria-label={(cur.page ? cur.page + "쪽 " : "") + cur.role + " 크게 보기"}>
+            <Slide key={(s ? s.id : "") + ":" + ci} f={cur.f} ov={cur.ov} pageNo={cur.page || void 0} width={bw} />
+            <SampleRibbon />
+          </div>}
+        </div>
+        <div className="vnav tocv-nav">
+          <button className="btn btn-sm btn-icon" disabled={ci <= 0} onClick={() => step(-1)} aria-label="이전 장">
+            <Icon name="chevL" size={15} />
+          </button>
+          <span className="num tocv-pg">
+            {cur ? cur.page ? `${cur.page} / ${slides.length}` : `덱 밖 · ${cur.i + 1} / ${ua.length}` : "–"}
+          </span>
+          <button className="btn btn-sm btn-icon" disabled={ci < 0 || ci >= flat.length - 1} onClick={() => step(1)} aria-label="다음 장">
+            <Icon name="chev" size={15} />
+          </button>
         </div>
       </div>
-      {big && <TemplateDetail list={big.list} ovs={big.ovs} index={big.index} onNav={navBig} onClose={() => setBig(null)} notes={big.notes} noteLabel="이 시나리오에서의 역할" favFrom={'목차 템플릿 · ' + t.name} sample />}
-      {sb && SC[sb] && <ScenarioStoryboard key={'sb-' + sb} s={SC[sb]} go={go} onClose={() => setSb(null)} />}
-    </Modal>
-  );
+    </div>
+    {big && <TemplateDetail list={big.list} ovs={big.ovs} index={big.index} onNav={navBig} onClose={() => setBig(null)} notes={big.notes} noteLabel="이 시나리오에서의 역할" favFrom={"목차 템플릿 · " + t.name} sample />}
+    {sb && SC[sb] && <ScenarioStoryboard key={"sb-" + sb} s={SC[sb]} go={go} onClose={() => setSb(null)} />}
+  </Modal>;
 }

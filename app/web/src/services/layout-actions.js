@@ -3,8 +3,8 @@ const string = { type: 'STRING' };
 export const ACTION_TYPES = ['move', 'resize', 'style', 'replace_text', 'add_text', 'add_image', 'replace_image', 'remove', 'reflow'];
 const VALUES = {
   move: ['x', 'y', 'dx', 'dy'], resize: ['w', 'h'], style: ['fontSize', 'color', 'align'], replace_text: ['text'],
-  add_text: ['text', 'x', 'y', 'w', 'h', 'fontSize', 'color', 'align'], add_image: ['imageId', 'fit', 'x', 'y', 'w', 'h'],
-  replace_image: ['imageId', 'fit'], remove: [], reflow: ['target', 'count', 'columns', 'rows', 'gap'],
+  add_text: ['text', 'x', 'y', 'w', 'h', 'fontSize', 'color', 'align'], add_image: ['imageQuery', 'imageId', 'fit', 'x', 'y', 'w', 'h'],
+  replace_image: ['imageQuery', 'imageId', 'fit'], remove: [], reflow: ['target', 'count', 'columns', 'rows', 'gap'],
 };
 const numeric = new Set(['x', 'y', 'dx', 'dy', 'w', 'h', 'fontSize', 'target', 'count', 'columns', 'rows', 'gap']);
 // A compact key/value wire format is accepted by the configured model. Numeric values are decoded locally.
@@ -45,7 +45,12 @@ function valuesValid(type, v, evidence, execution = false) {
   if (v.w !== undefined && v.w < 16 || v.h !== undefined && v.h < 12 || v.fontSize !== undefined && (v.fontSize < 10 || v.fontSize > 120)) return '읽을 수 있는 영역·글자 크기를 사용하세요.';
   if (v.color !== undefined && !/^#[\da-f]{6}$/i.test(v.color) || v.align !== undefined && !['left', 'center', 'right'].includes(v.align) || v.fit !== undefined && !['cover', 'contain'].includes(v.fit)) return '색/정렬/맞춤 값이 잘못되었습니다.';
   if (['replace_text', 'add_text'].includes(type) && (typeof v.text !== 'string' || !v.text.trim() || v.text.length > 2000)) return '추가/수정할 실제 문구가 필요합니다.';
-  if (['add_image', 'replace_image'].includes(type) && !evidence.imageOptions?.some(im => im.id === v.imageId)) return '이미지는 제공된 실제 imageOptions ID만 선택하세요.';
+  // 계획은 찾을 사진을 말로 적고(imageQuery), 앱이 그 말로 실제 사진을 찾아 imageId 로 바꾼다 — 실행에는 고른 사진만 쓴다.
+  if (['add_image', 'replace_image'].includes(type)) {
+    if (!execution && v.imageId === undefined) {
+      if (typeof v.imageQuery !== 'string' || !v.imageQuery.trim() || v.imageQuery.length > 180) return '이미지 작업에는 찾을 사진을 imageQuery에 180자 이내로 적으세요.';
+    } else if (v.imageQuery !== undefined || !evidence.imageOptions?.some(im => im.id === v.imageId)) return '이미지는 제공된 실제 imageOptions ID만 선택하세요.';
+  }
   if (type === 'move' && (!['x', 'y', 'dx', 'dy'].some(k => v[k] !== undefined) || v.x !== undefined && v.dx !== undefined || v.y !== undefined && v.dy !== undefined)) return '이동할 축의 좌표 또는 이동량을 하나씩 명시하세요.';
   if (type === 'resize' && v.w === undefined && v.h === undefined || type === 'style' && !Object.keys(v).length) return '실제 변경할 크기/스타일이 필요합니다.';
   if (type === 'reflow' && (!Number.isInteger(v.target) || (!evidence.targets[v.target] && !(v.target === -1 && evidence.discovery === 'needs-analysis')) || !Number.isInteger(v.count) || v.count < 1 || v.count > 16 || ['columns', 'rows'].some(k => v[k] !== undefined && (!Number.isInteger(v[k]) || v[k] < 1 || v[k] > 16)) || v.gap !== undefined && (v.gap < 0 || v.gap > 80))) return '실제 반복 영역과 1~16의 목표 개수/행열을 명시하세요.';
@@ -63,6 +68,7 @@ export function validateActionPlan(plan, evidence) {
     const valid = valuesValid(a.type, a.values, evidence); if (valid !== true) return valid;
     const adds = a.type.startsWith('add_') || a.type === 'reflow';
     if (adds ? a.targets.length : !a.targets.length) return '추가/재배치는 targets=[], 나머지는 실제 요소 targets를 명시하세요.';
+    if (a.type === 'replace_image' && a.values.imageQuery !== undefined && a.targets.length > 1) return '이미지 교체는 이미지 하나마다 작업을 하나씩 만드세요.';
     if (a.type === 'reflow') { if (reflow) return '반복 영역 재배치는 한 번에 한 영역만 요청하세요.'; reflow = a; }
     for (const id of a.targets) {
       const n = evidence.nodes.find(n => n.id === id); if (!n) return `${id}: 현재 요소 ID만 사용하세요.`;

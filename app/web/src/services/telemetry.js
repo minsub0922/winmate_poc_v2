@@ -1,11 +1,15 @@
 import { browserStorage, configureUserStorage, onStorageWrite } from '../repositories/browser.js';
+import { withDeadline } from "../api/deadline.js";
 
 let profile=null, active=false, installed=false, page='', entered=0, trace='', events=[];
 let sendingEvents=false,sendingHistory=false;
+let adminMode = false;
 let eventFlight=null,inflightEvents=[];
 const histories=new Map(), signatures=new Map(), sentErrors=new Set(), knownIds=new Map();
 const historyIndex='winmate.v2.history-sync-index';
-const eventOutbox='winmate.v2.activity-outbox';
+const legacyHistoryEmpty = "winmate.v2.legacy-history-empty.v1";
+const LEGACY_EMPTY_TTL = 5 * 60 * 1e3;
+let eventOutbox = "winmate.v2.activity-outbox";
 function persistEvents(){try{browserStorage.setItem(eventOutbox,JSON.stringify([...inflightEvents,...events]));}catch{}}
 let originalFetch=(...args)=>globalThis.fetch(...args);
 const uid=()=>globalThis.crypto?.randomUUID?.().replaceAll('-','') || Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -27,13 +31,18 @@ function enqueue(kind,action='',extra={}) {
   persistEvents();
   if(events.length>=30)void flushEvents();
 }
-async function send(path,value,keepalive=false) {
+async function send(path, value, keepalive = false) {
   if(!active)return false;
   try {
-    const response=await originalFetch('/api/activity/'+path,{method:'POST',headers:{'Content-Type':'application/json',...trackingHeaders('activity')},credentials:'same-origin',body:JSON.stringify(value),keepalive});
-    if(response.status===409){location.reload();return false;}
+    const response = await originalFetch((adminMode ? "/admin" : "") + "/api/activity/" + path, { method: "POST", headers: { "Content-Type": "application/json", ...trackingHeaders("activity") }, credentials: "same-origin", body: JSON.stringify(value), keepalive });
+    if (response.status === 409) {
+      location.reload();
+      return false;
+    }
     return response.ok;
-  } catch{return false;}
+  } catch {
+    return false;
+  }
 }
 async function flushEvents(keepalive=false) {
   if(eventFlight)return eventFlight;
@@ -77,7 +86,7 @@ function changed(key,value) {
   } catch {recordFailure(new Error('히스토리 동기화 데이터를 읽지 못했습니다.'),{feature:'history',code:'history_parse'});}
 }
 async function flushHistory() {
-  if(!active || sendingHistory)return;
+  if (adminMode || !active || sendingHistory) return;
   sendingHistory=true;
   try {
     for(const [kind,value] of [...histories]) {
@@ -99,87 +108,178 @@ export function recordScreen(route) {
   page=identity;entered=Date.now();trace=uid();
   enqueue('screen.enter','enter',{metadata:{route:name}});
 }
-export function recordFailure(error,context={}) {
+export function recordFailure(error, context = {}) {
   if(!active)return;
   const code=context.code || error?.code || error?.name || 'error';
   const message=sanitized(error?.message || error || '알 수 없는 오류');
-  const key=code+message+trace;
-  if(sentErrors.has(key))return;sentErrors.add(key);
+  const reviewMetadata = {};
+  for (const field of ["review_id", "input_kind", "phase"]) if (typeof context[field] === "string") reviewMetadata[field] = sanitized(context[field]).slice(0, 200);
+  const key = code + message + trace + (reviewMetadata.review_id || "");
+  if(sentErrors.has(key))return;
+sentErrors.add(key);
   if(sentErrors.size>200)sentErrors.clear();
-  enqueue('client.error',context.action || 'failure',{code,message,stack:sanitized(error?.stack),feature:context.feature || page.split(':')[0],metadata:{source:context.source || 'browser',request_trace:context.trace_id || ''}});
+  enqueue("client.error", context.action || "failure", { code, message, stack: sanitized(error?.stack), feature: context.feature || page.split(":")[0], metadata: { source: context.source || "browser", request_trace: context.trace_id || "", ...reviewMetadata } });
 }
-export async function startTelemetry(user) {
-  profile=user;configureUserStorage(user);
+export function recordRfpTiming(traceId, phase, durationMs, metadata = {}) {
+  enqueue("action", "rfp.attachment." + phase, { trace_id: traceId, feature: "rfp", duration_ms: Math.max(0, Math.round(durationMs)), metadata });
+}
+export function recordRfpJobTiming(traceId, phase, job) {
+  if (!traceId || !job?.id) return;
+  const metadata = { job_id: job.id, status: job.status };
+  if (job.created && job.started) recordRfpTiming(traceId, phase + "_queue", (job.started - job.created) * 1e3, metadata);
+  if (job.started && job.finished) recordRfpTiming(traceId, phase + "_run", (job.finished - job.started) * 1e3, metadata);
+}
+export async function startTelemetry(user, { admin = false, accountReady, signal } = {}) {
+  adminMode = admin;
+  eventOutbox = admin ? "winmate.admin.activity-outbox" : "winmate.v2.activity-outbox";
+  profile=user;
+  if (!adminMode) configureUserStorage(user);
   active=!!(user?.tracking_enabled && user?.username);
   if(!active)return;
-  if(!installed) {
-    try{const saved=JSON.parse(browserStorage.getItem(eventOutbox)||'[]');if(Array.isArray(saved))events=saved;}catch{}
-    installed=true;originalFetch=globalThis.fetch.bind(globalThis);
-    globalThis.fetch=async(input,options={})=>{
-      let target;try{target=new URL(typeof input==='string' ? input : input.url,location.origin);}catch{return originalFetch(input,options);}
-      if(target.origin!==location.origin || !target.pathname.startsWith('/api/') && !target.pathname.startsWith('/admin/api/'))return originalFetch(input,options);
-      const internal=target.pathname.startsWith('/api/activity/') || /^\/admin\/api\/layout-library\/[^/]+\/experiments\/(samples|run)$/.test(target.pathname);
-      if(target.pathname==='/api/auth/logout' || target.pathname==='/api/auth/login') {
-        await Promise.race([Promise.all([flushEvents(),flushHistory()]),new Promise(resolve=>setTimeout(resolve,750))]);
-      }
-      let feature=options.feature || '';
-      if(!feature && typeof options.body==='string' && options.body.length<1000000) {
-        try{const body=JSON.parse(options.body);feature=body.feature || body.kind || '';}catch{}
-      }
-      const headers=new Headers(options.headers || (typeof input==='object' ? input.headers : undefined));
-      for(const [key,value] of Object.entries(trackingHeaders(feature)))headers.set(key,value);
+  if (!installed) {
+    try {
+      const saved = JSON.parse(browserStorage.getItem(eventOutbox) || "[]");
+      if (Array.isArray(saved)) events = saved;
+    } catch {
+    }
+    installed = true;
+    originalFetch = globalThis.fetch.bind(globalThis);
+    globalThis.fetch = async (input, options = {}) => {
+      let target;
       try {
-        const response=await originalFetch(input,{...options,headers});
-        if(response.status===409 && !internal) {
-          const body=await response.clone().json().catch(()=>({}));
-          if(body.code==='account_changed')location.reload();
+        target = new URL(typeof input === "string" ? input : input.url, location.origin);
+      } catch {
+        return originalFetch(input, options);
+      }
+      const adminRequest = target.pathname.startsWith("/admin/api/") || target.pathname.startsWith("/api/admin/");
+      if (target.origin !== location.origin || (adminMode ? !adminRequest : !target.pathname.startsWith("/api/") || adminRequest)) return originalFetch(input, options);
+      const internal = target.pathname.startsWith((adminMode ? "/admin" : "") + "/api/activity/") || /^\/admin\/api\/layout-library\/[^/]+\/experiments\/(samples|run)$/.test(target.pathname);
+      if (target.pathname === (adminMode ? "/admin" : "") + "/api/auth/logout" || target.pathname === (adminMode ? "/admin" : "") + "/api/auth/login") {
+        await Promise.race([Promise.all([flushEvents(), flushHistory()]), new Promise((resolve) => setTimeout(resolve, 750))]);
+      }
+      let feature = options.feature || "";
+      if (!feature && typeof options.body === "string" && options.body.length < 1e6) {
+        try {
+          const body = JSON.parse(options.body);
+          feature = body.feature || body.kind || "";
+        } catch {
+        }
+      }
+      const headers = new Headers(options.headers || (typeof input === "object" ? input.headers : void 0));
+      for (const [key, value] of Object.entries(trackingHeaders(feature))) {
+        if (key !== "X-Winmate-Trace" || !headers.has(key)) headers.set(key, value);
+      }
+      try {
+        const response = await originalFetch(input, { ...options, headers });
+        if (response.status === 409 && !internal) {
+          const body = await response.clone().json().catch(() => ({}));
+          if (body.code === "account_changed") location.reload();
         }
         return response;
-      }catch(error){if(!internal && error?.name!=='AbortError')recordFailure(error,{source:'network',feature});throw error;}
+      } catch (error) {
+        if (!internal && error?.name !== "AbortError") recordFailure(error, { source: "network", feature });
+        throw error;
+      }
     };
-    document.addEventListener('click',event=>{
-      if(!event.isTrusted)return;
-      const target=event.target?.closest?.('button,a,[role="button"],[role="tab"],summary');
-      if(!target||target.closest('[data-telemetry-private]'))return;
-      trace=uid();
-      const label=(target.getAttribute('aria-label') || target.getAttribute('data-action') || target.textContent || '').replace(/\s+/g,' ').trim().slice(0,160);
-      const href=target.getAttribute('href') || '';
-      enqueue('action',sanitized(label || target.tagName.toLowerCase()),{metadata:{element:target.tagName.toLowerCase(),id:target.id || '',href:href.startsWith('/') ? href.replace(/(\/s\/)[^/]+/,'$1[shared]') : ''}});
-    },true);
-    document.addEventListener('keydown',event=>{
-      const dialog=[...document.querySelectorAll('[role="dialog"]')].at(-1);
-      if(event.key==='Escape' && dialog && !dialog.closest('[data-telemetry-private]'))enqueue('action','dialog.close.keyboard');
-    },true);
-    document.addEventListener('change',event=>{
-      const target=event.target;
-      if(!target?.matches?.('input,select,textarea') || target.type==='password'||target.closest('[data-telemetry-private]'))return;
-      enqueue('action','change',{metadata:{field:target.getAttribute('aria-label') || target.name || target.id || target.tagName.toLowerCase(),type:target.type || target.tagName.toLowerCase()}});
-    },true);
-    window.addEventListener('error',event=>recordFailure(event.error || new Error(event.message || '화면 리소스 오류'),{source:'window.error'}));
-    window.addEventListener('unhandledrejection',event=>recordFailure(event.reason || new Error('처리하지 못한 비동기 오류'),{source:'unhandledrejection'}));
-    const leave=()=>{if(page){enqueue('screen.leave','leave',{duration_ms:Math.max(0,Date.now()-entered)});page='';}void flushEvents(true);};
-    window.addEventListener('pagehide',leave);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){void flushEvents(true);void flushHistory();}});
-    setInterval(()=>{void flushEvents();void flushHistory();},2500);
+    document.addEventListener("click", (event) => {
+      if (!event.isTrusted) return;
+      const target = event.target?.closest?.('button,a,[role="button"],[role="tab"],summary');
+      if (!target || target.closest("[data-telemetry-private]")) return;
+      trace = uid();
+      const label = (target.getAttribute("aria-label") || target.getAttribute("data-action") || target.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160);
+      const href = target.getAttribute("href") || "";
+      enqueue("action", sanitized(label || target.tagName.toLowerCase()), { metadata: { element: target.tagName.toLowerCase(), id: target.id || "", href: href.startsWith("/") ? href.replace(/(\/s\/)[^/]+/, "$1[shared]") : "" } });
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      const dialog = [...document.querySelectorAll('[role="dialog"]')].at(-1);
+      if (event.key === "Escape" && dialog && !dialog.closest("[data-telemetry-private]")) enqueue("action", "dialog.close.keyboard");
+    }, true);
+    document.addEventListener("change", (event) => {
+      const target = event.target;
+      if (!target?.matches?.("input,select,textarea") || target.type === "password" || target.closest("[data-telemetry-private]")) return;
+      enqueue("action", "change", { metadata: { field: target.getAttribute("aria-label") || target.name || target.id || target.tagName.toLowerCase(), type: target.type || target.tagName.toLowerCase() } });
+    }, true);
+    window.addEventListener("error", (event) => recordFailure(event.error || new Error(event.message || "화면 리소스 오류"), { source: "window.error" }));
+    window.addEventListener("unhandledrejection", (event) => recordFailure(event.reason || new Error("처리하지 못한 비동기 오류"), { source: "unhandledrejection" }));
+    const leave = () => {
+      if (page) {
+        enqueue("screen.leave", "leave", { duration_ms: Math.max(0, Date.now() - entered) });
+        page = "";
+      }
+      void flushEvents(true);
+    };
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        void flushEvents(true);
+        void flushHistory();
+      }
+    });
+    setInterval(() => {
+      void flushEvents();
+      void flushHistory();
+    }, 2500);
   }
+  if (adminMode) return;
+  const keys = Object.keys(keyKinds);
+  let checked = /* @__PURE__ */ new Set();
+  try {
+    const saved = JSON.parse(browserStorage.getItem(legacyHistoryEmpty) || "null");
+    if (saved?.until > Date.now()) checked = new Set(saved.keys);
+  } catch {
+  }
+  const missing = keys.filter((key) => !checked.has(key) && browserStorage.getItem(key) === null);
+  let items = [];
+  let complete = false;
+  if (missing.length) {
+    try {
+      items = await withDeadline(async (historySignal) => {
+        const rows = [];
+        const query = new URLSearchParams({ browser_only: "true", limit: "500" });
+        for (const key of missing) query.append("kind", keyKinds[key]);
+        let offset = 0, total = 1;
+        while (offset < total) {
+          query.set("offset", offset);
+          const response = await originalFetch("/api/activity/history?" + query, { headers: trackingHeaders("history"), credentials: "same-origin", signal: historySignal });
+          if (!response.ok) return rows;
+          const batch = await response.json();
+          rows.push(...batch.items);
+          total = batch.total;
+          offset += batch.items.length;
+          if (!batch.items.length) break;
+        }
+        complete = offset >= total;
+        return rows;
+      }, 2e3, { signal });
+    } catch (error) {
+      if (error.code === "request_timeout") recordFailure(error, { source: "bootstrap", feature: "activity-history" });
+    }
+  }
+  await accountReady;
   try{const index=JSON.parse(browserStorage.getItem(historyIndex)||'{}');for(const [kind,ids] of Object.entries(index))if(Array.isArray(ids))knownIds.set(kind,new Set(ids));}catch{}
   onStorageWrite(changed);
-  try {
-    let items=[],offset=0,total=1;
-    while(offset<total){
-      const response=await originalFetch('/api/activity/history?browser_only=true&limit=500&offset='+offset,{headers:trackingHeaders('history'),credentials:'same-origin'});
-      if(!response.ok)break;const batch=await response.json();items.push(...batch.items);total=batch.total;offset+=batch.items.length;if(!batch.items.length)break;
+  if (complete) {
+    const kinds = new Set(items.map((row) => row.kind));
+    for (const key of missing) if (!kinds.has(keyKinds[key])) checked.add(key);
+    try {
+      browserStorage.setItem(legacyHistoryEmpty, JSON.stringify({ until: Date.now() + LEGACY_EMPTY_TTL, keys: [...checked] }));
+    } catch {
     }
-    if(items.length) {
-      for(const [key,kind] of Object.entries(keyKinds)) {
-        if(browserStorage.getItem(key)!==null)continue;
-        const records=(items || []).filter(row=>row.kind===kind).map(row=>row.payload);
-        if(records.length)browserStorage.setItem(key,JSON.stringify(kind==='favorite' ? records[0].value : records));
+  }
+  try {
+    if (items.length && !signal?.aborted) {
+      for (const key of keys) {
+        if (browserStorage.getItem(key) !== null) continue;
+        const kind = keyKinds[key];
+        const records = items.filter((row) => row.kind === kind).map((row) => row.payload);
+        if (records.length) browserStorage.setItem(key, JSON.stringify(kind === "favorite" ? records[0].value : records));
       }
     }
-  }catch{}
-  for(const key of Object.keys(keyKinds)) {
-    const value=browserStorage.getItem(key);if(value!==null)changed(key,value);
+  } catch {
+  }
+  for (const key of keys) {
+    const value = browserStorage.getItem(key);
+    if (value !== null) changed(key, value);
   }
   void flushHistory();
 }

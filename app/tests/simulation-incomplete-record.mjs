@@ -33,7 +33,7 @@ try {
     const saved = await context.request.post(vite.url + '/api/account-data/simulations', { data: { items: [{ id: record.id, data: record, base_revision: 0, updated_at: record.updatedAt }] } });
     assert.equal(saved.status(), 200, await saved.text());
     await page.evaluate(route => { localStorage.setItem('winmate.v2.ui', JSON.stringify({ route })); }, { name: 'sim' });
-    await page.goto(vite.url);
+    await page.goto(vite.url + '/simulation');
   };
   // AI 오류 팝업(모델은 막혀 있다)과 구분: 화면이 죽었을 때의 팝업만 센다
   const crash = page.locator('.feedback-popup', { hasText: '화면을 표시하지 못했어요' });

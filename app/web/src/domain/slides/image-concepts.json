@@ -1,0 +1,468 @@
+{
+ "rooms": [
+  "로비",
+  "객실",
+  "회의실",
+  "강의실",
+  "병실",
+  "진료실",
+  "수술실",
+  "대기실",
+  "주방",
+  "식당",
+  "카페",
+  "매장",
+  "창고",
+  "생산 라인",
+  "관제실",
+  "사무실",
+  "욕실",
+  "세탁실",
+  "피트니스",
+  "수영장",
+  "예배당",
+  "스튜디오",
+  "경기장",
+  "공연장",
+  "영화관",
+  "전시장",
+  "도서관",
+  "승강장",
+  "은행 창구",
+  "주차장",
+  "거실",
+  "침실",
+  "엘리베이터 홀"
+ ],
+ "aliases": [
+  [
+   "로비",
+   "lobby",
+   "로비 라운지",
+   "프런트",
+   "프론트 데스크",
+   "리셉션",
+   "reception",
+   "안내 데스크"
+  ],
+  [
+   "객실",
+   "guest room",
+   "호텔 룸",
+   "스위트룸",
+   "hotel room"
+  ],
+  [
+   "회의실",
+   "meeting room",
+   "컨퍼런스룸",
+   "conference room",
+   "미팅룸",
+   "대회의실",
+   "소회의실"
+  ],
+  [
+   "강의실",
+   "교실",
+   "classroom",
+   "강당",
+   "lecture room",
+   "세미나실"
+  ],
+  [
+   "병실",
+   "patient room",
+   "입원실",
+   "ward room"
+  ],
+  [
+   "진료실",
+   "examination room",
+   "진찰실",
+   "상담 진료"
+  ],
+  [
+   "수술실",
+   "operating room"
+  ],
+  [
+   "대기실",
+   "waiting room",
+   "대기 공간",
+   "환자 대기"
+  ],
+  [
+   "주방",
+   "kitchen",
+   "조리실",
+   "조리 공간"
+  ],
+  [
+   "식당",
+   "레스토랑",
+   "restaurant",
+   "다이닝",
+   "dining",
+   "푸드코트",
+   "food court",
+   "구내식당",
+   "카페테리아",
+   "cafeteria"
+  ],
+  [
+   "카페",
+   "cafe",
+   "coffee shop",
+   "커피숍",
+   "베이커리"
+  ],
+  [
+   "매장",
+   "store",
+   "shop interior",
+   "판매 공간",
+   "플래그십",
+   "showroom",
+   "쇼룸"
+  ],
+  [
+   "창고",
+   "warehouse",
+   "물류센터",
+   "logistics center",
+   "적재 공간"
+  ],
+  [
+   "생산 라인",
+   "production line",
+   "공장 내부",
+   "factory floor",
+   "조립 라인"
+  ],
+  [
+   "관제실",
+   "control room",
+   "상황실",
+   "통제실",
+   "종합상황"
+  ],
+  [
+   "사무실",
+   "office",
+   "오피스",
+   "업무 공간",
+   "workspace"
+  ],
+  [
+   "욕실",
+   "bathroom",
+   "화장실",
+   "restroom",
+   "샤워실"
+  ],
+  [
+   "세탁실",
+   "laundry",
+   "세탁 공간",
+   "코인 세탁",
+   "빨래방"
+  ],
+  [
+   "피트니스",
+   "fitness",
+   "헬스장",
+   "gym",
+   "체력단련"
+  ],
+  [
+   "수영장",
+   "swimming pool",
+   "풀장"
+  ],
+  [
+   "예배당",
+   "chapel",
+   "성전",
+   "예배실",
+   "본당"
+  ],
+  [
+   "스튜디오",
+   "studio",
+   "방송실",
+   "촬영실"
+  ],
+  [
+   "경기장",
+   "stadium",
+   "아레나",
+   "arena",
+   "구장"
+  ],
+  [
+   "공연장",
+   "concert hall",
+   "극장",
+   "theater",
+   "무대"
+  ],
+  [
+   "영화관",
+   "cinema",
+   "상영관"
+  ],
+  [
+   "전시장",
+   "exhibition",
+   "전시실",
+   "갤러리",
+   "gallery",
+   "박물관",
+   "museum"
+  ],
+  [
+   "도서관",
+   "library reading room",
+   "열람실"
+  ],
+  [
+   "승강장",
+   "플랫폼",
+   "station platform",
+   "대합실",
+   "역사 내부",
+   "탑승동",
+   "터미널"
+  ],
+  [
+   "은행 창구",
+   "bank counter",
+   "영업점 창구",
+   "객장"
+  ],
+  [
+   "주차장",
+   "parking lot",
+   "주차 공간",
+   "parking garage"
+  ],
+  [
+   "거실",
+   "living room"
+  ],
+  [
+   "침실",
+   "bedroom"
+  ],
+  [
+   "엘리베이터 홀",
+   "elevator hall",
+   "복도",
+   "corridor",
+   "hallway"
+  ],
+  [
+   "외관",
+   "건물 전경",
+   "facade",
+   "exterior",
+   "building exterior",
+   "파사드"
+  ],
+  [
+   "옥상",
+   "rooftop",
+   "루프탑"
+  ],
+  [
+   "야외",
+   "outdoor",
+   "실외",
+   "옥외",
+   "거리",
+   "street"
+  ],
+  [
+   "야간",
+   "night",
+   "밤",
+   "야경"
+  ],
+  [
+   "키오스크",
+   "kiosk",
+   "무인 주문",
+   "셀프 주문"
+  ],
+  [
+   "사이니지",
+   "signage",
+   "디지털 메뉴보드",
+   "menu board",
+   "메뉴보드",
+   "안내 화면"
+  ],
+  [
+   "비디오월",
+   "video wall",
+   "led wall",
+   "미디어월",
+   "대형 화면"
+  ],
+  [
+   "전자칠판",
+   "interactive display",
+   "whiteboard",
+   "플립"
+  ],
+  [
+   "에어컨",
+   "air conditioner",
+   "냉난방",
+   "공조",
+   "hvac",
+   "실내기"
+  ],
+  [
+   "공기청정",
+   "air purifier",
+   "환기",
+   "ventilation"
+  ],
+  [
+   "냉장고",
+   "refrigerator",
+   "쇼케이스",
+   "showcase"
+  ],
+  [
+   "세탁기",
+   "washer",
+   "건조기",
+   "dryer"
+  ],
+  [
+   "노트북",
+   "laptop",
+   "갤럭시 북"
+  ],
+  [
+   "태블릿",
+   "tablet",
+   "갤럭시 탭"
+  ],
+  [
+   "스마트폰",
+   "smartphone",
+   "휴대폰",
+   "갤럭시 s",
+   "모바일 기기"
+  ],
+  [
+   "워치",
+   "watch",
+   "웨어러블",
+   "wearable"
+  ],
+  [
+   "모니터",
+   "monitor"
+  ],
+  [
+   "프린터",
+   "printer",
+   "복합기"
+  ],
+  [
+   "조명",
+   "lighting",
+   "led 조명"
+  ],
+  [
+   "스피커",
+   "speaker",
+   "음향",
+   "sound system"
+  ],
+  [
+   "고객 응대",
+   "customer service",
+   "상담",
+   "consultation",
+   "응대"
+  ],
+  [
+   "주문",
+   "ordering",
+   "결제",
+   "payment",
+   "계산대",
+   "cashier",
+   "포스"
+  ],
+  [
+   "회의",
+   "meeting",
+   "협업",
+   "collaboration",
+   "토론"
+  ],
+  [
+   "수업",
+   "teaching",
+   "강의",
+   "학습",
+   "learning"
+  ],
+  [
+   "진료",
+   "treatment",
+   "간호",
+   "nursing",
+   "의료진",
+   "doctor"
+  ],
+  [
+   "배송",
+   "delivery",
+   "택배",
+   "하역",
+   "loading"
+  ],
+  [
+   "점검",
+   "inspection",
+   "유지보수",
+   "maintenance",
+   "정비"
+  ],
+  [
+   "보안",
+   "security",
+   "출입 통제",
+   "access control"
+  ],
+  [
+   "가족",
+   "family",
+   "어린이",
+   "children",
+   "아이"
+  ],
+  [
+   "관광객",
+   "tourist",
+   "여행",
+   "travel",
+   "투숙객",
+   "hotel guest"
+  ],
+  [
+   "군",
+   "military",
+   "국방",
+   "defense",
+   "병영"
+  ]
+ ]
+}

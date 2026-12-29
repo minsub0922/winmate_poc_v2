@@ -37,7 +37,7 @@ const modelHits = (text) => String(text).toUpperCase().split(/[^A-Z0-9-]+/).map(
 function sheetHits(x) {
   const ov = x.ov || {}, t = ov.t || {}, img = ov.img || {};
   const out = [];
-  const html = layoutHtml(x.f) || '';
+  const html = layoutHtml(x.f, x.ov) || '';
   if (html && typeof DOMParser !== 'undefined') {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     for (const el of doc.querySelectorAll('[data-tb]')) if (t[el.getAttribute('data-tb')] != null) el.textContent = ''; // 바꾼 칸은 원래 글 대신 아래 ov.t로

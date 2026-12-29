@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { GREETINGS, EXAMPLES, DECK_USES, CHAT_ACTIONS, FILE_KIND_NAME, exampleRefs, nextGreeting, newChat, isChatProposal, chatStage, hasUserTurn, messageText, historyFor, resolveAction } from '../web/src/domain/proposals/chat.js';
+import { GREETINGS, EXAMPLES, DECK_USES, CHAT_ACTIONS, STATE_ACTIONS, FILE_KIND_NAME, exampleRefs, nextGreeting, newChat, isChatProposal, chatStage, hasUserTurn, messageText, historyFor, resolveAction } from '../web/src/domain/proposals/chat.js';
 import { mergeSampleProducts, unionIds, replacer, replaceIn, mentionsProduct, adaptedTitle, endsWithBatchim, josaAfter, customerAliases, renamer, deckFooter, titleWithoutCustomer, twoLines,
   linesValue, coverPlan, hasFigure, isBigFigure, settleUnknown, withoutUnknown, statedScale, maskUnstatedScale, statedNumbers, maskUnstatedFigure } from '../web/src/domain/proposals/sample-merge.js';
 import { deckSlides, planRequest, groupPlan, pickComposition, deckBlocks, deckSummary, DECK_MAX_SLIDES } from '../web/src/domain/proposals/deck-plan.js';
@@ -65,9 +65,11 @@ assert.equal(historyFor(Array.from({ length: 30 }, (_, i) => ({ role: 'user', se
 pass('서버에 보내는 대화는 글이 있는 최근 메시지만(태그는 이름으로 · 첨부는 파일 이름으로)');
 
 // 지원하는 intent 만 있다 — 서버(app/api/proposal_chat.py ACTIONS)와 같은 목록이고, 그 밖의 처리는 others 로 다룬다
-assert.deepEqual(CHAT_ACTIONS, ['brief', 'revise', 'recommend', 'confirm_file', 'file_yes', 'file_fix', 'ask_deck_use', 'use_deck', 'use_content', 'others']);
+assert.deepEqual(CHAT_ACTIONS, ['brief', 'revise', 'dss_edit', 'layout_choice', 'sample_search', 'improve', 'recommend', 'confirm_file', 'file_yes', 'file_fix', 'ask_deck_use', 'use_deck', 'use_content', 'others']);
 const serverActions = [...fs.readFileSync(new URL('../api/proposal_chat.py', import.meta.url), 'utf8').split('ACTIONS: Dict[str, str] = {')[1].split('\n}')[0].matchAll(/^    '([a-z_]+)':/gm)].map((m) => m[1]);
-assert.deepEqual([...serverActions, 'confirm_file'].sort(), [...CHAT_ACTIONS].sort(), '서버와 화면의 intent 목록이 같다(confirm_file 은 파일 종류로 정해진다)');
+// 화면만 아는 상태(샘플 고르기 · 파일 오류 · 다시 · 확인)는 서버가 고르는 일이 아니다
+const local = ['confirm_file', 'sample_choice', 'file_error', 'retry_empty', 'confirm_compose'];
+assert.deepEqual([...serverActions].sort(), [...new Set([...CHAT_ACTIONS, ...STATE_ACTIONS])].filter((a) => !local.includes(a)).sort(), '서버와 화면의 intent 목록이 같다(confirm_file 은 파일 종류로 정해진다)');
 assert.deepEqual(resolveAction({ action: 'brief', file_kind: 'none' }), { action: 'brief' });
 assert.deepEqual(resolveAction({ action: 'confirm_file', file_kind: 'proposal' }), { action: 'confirm_file', kind: 'proposal' });
 assert.deepEqual(resolveAction({ action: 'file_fix', file_kind: 'requirements' }), { action: 'file_fix', kind: 'requirements' });

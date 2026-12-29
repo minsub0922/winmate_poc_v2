@@ -42,7 +42,8 @@ const EXPECT = {
   //   + 제품 제안 (CV) 9(버티컬 조감도 3 · 버티컬별 제안 6, 2026-12-08) = 367 → 버티컬별 제안을 건물 모양별 15장으로(2026-12-08 2차) = 376 → 실제로 나오는 모양 × 공간 수 10장(3차) = 371; original HTML stays available.
   // 샘플 시나리오: 업종 표준 제안서 44 + 관리자 구성으로 조립한 샘플 30(app/data/sample_scenarios.json) = 74
   //   시장 분석 (MI) 표준 7세트(2026-12-10): 새 장 22(21장 + 1-1 키워드형) · 옛 MI 44 은퇴(TOC 10 · 사진형 34) — 1487 + 22 = 1509, 848 + 22 - 33 = 837(사진형 11장은 업종 변형이라 원래 활성 수에 없음)
-  layouts_total: Number(arg('expect-total', 1509)), layouts_active: Number(arg('expect-active', 837)),
+  //   공간 조감도 2D · 3D(L_SPATIAL_2D · 3D)는 공간 수에 맞춰 범례가 늘어나는 「공간 조감도 · 공간 범례」(L_VS_BIRD_S3) 하나로(2026-12-28) = 835. 저장본은 자기 화면 그대로 열린다
+  layouts_total: Number(arg('expect-total', 1509)), layouts_active: Number(arg('expect-active', 835)),
   products: Number(arg('expect-products', DECLARED_PRODUCTS)), curated_products: 40, scenarios: Number(arg('expect-scenarios', 74)),
 };
 const LAYOUT_KEYS = ['f', 'c', 'code', 'name', 'when', 'g', 'p', 'p2', 'ind', 'sol', 'pc', 'req', 'prods', 'sols', 'phs', 'ph', 'hl', 'txt', 'eb', 'foot', 'sample'];

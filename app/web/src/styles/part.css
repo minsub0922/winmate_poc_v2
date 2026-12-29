@@ -11,7 +11,6 @@
 .pe-sug b { font-size: var(--text-13-5px); font-weight: var(--weight-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pe-sug b mark { background: none; color: var(--accent); font-weight: var(--weight-800); }
 .pe-sug .st { font-size: var(--text-11-5px); color: var(--faint); white-space: nowrap; }
-
 .pe-types-h { position: relative; display: flex; align-items: center; gap: var(--space-8px); min-width: 0; }
 .pe-types-h .sp { flex: 1; }
 .pe-types-why { font-size: var(--text-12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -35,15 +34,12 @@
 .pe-opt[aria-pressed="true"] { background: var(--hb); color: var(--hc); border-color: var(--hc); }
 .pe-opt .ci { width: var(--measure-24px); height: var(--measure-24px); flex-shrink: 0; border-radius: var(--radius-50); display: grid; place-items: center; background: var(--hb); color: var(--hc); }
 .pe-cur .pe-opt { border-color: var(--hc); }
-
 .pe-suggest { align-self: flex-start; margin: var(--space-2px) 0 var(--space-2px); }
 .pe-text { min-height: var(--measure-190px); font-size: var(--text-14px); line-height: var(--leading-1-7); }
 .pe-hint { display: flex; align-items: flex-start; gap: var(--space-6px); font-size: var(--text-12px); line-height: var(--leading-1-5); color: var(--muted); }
 .pe-hint > svg { flex-shrink: 0; margin-top: var(--space-2px); }
 .pe-hint b { color: var(--accent); font-weight: var(--weight-700); }
-
 .end-ai { margin-top: var(--space-2px); color: var(--accent); }
-
 /* Storyboard 첫 목차 버블 — 다른 버블처럼 원 · 이름 · 카드 순서, 카드는 칼럼 폭 안에 */
 .end-node.first { width: var(--measure-336px); }
 .end-node.first .cand-card { width: var(--measure-100); padding: var(--space-10px); gap: var(--space-6px); border-radius: var(--radius-12px); box-shadow: none; }
@@ -53,14 +49,12 @@
 .cand.cand-direct .ci { background: var(--surface-3); color: var(--muted); }
 .cand.cand-direct:hover { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
 .cand.cand-direct:hover .ci { background: var(--surface); color: var(--accent); }
-
 @media (max-width: 760px) {
   .pe-recs { grid-template-columns: minmax(0, var(--measure-1fr)); }
   .pe-all-grid { grid-template-columns: minmax(0, var(--measure-1fr)); }
   .pe-types-why { display: none; }
   .pe-note { padding-left: 0; }
 }
-
 /* ---------- layout picker: 3 columns, no layout codes, title + key tags on a card, large hover preview (src/ui/pickpeek.jsx) ---------- */
 .pk-grid.pk-3 { grid-template-columns: repeat(3, minmax(0, var(--measure-1fr))); gap: var(--space-14px); }
 .pk-3 .pcard { padding: var(--space-10px) var(--space-10px) var(--space-12px); gap: var(--space-8px); }
@@ -74,7 +68,6 @@
 .pc-facts .num { display: inline-flex; align-items: center; gap: var(--space-3px-x); }
 .pc-facts .num svg + svg { margin-left: var(--space-6px); }
 .pc-req { min-width: 0; max-width: var(--measure-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 .pk-peek { position: fixed; z-index: 95; display: flex; flex-direction: column; gap: var(--space-10px); padding: var(--space-14px) var(--space-16px) var(--space-16px); background: var(--surface); border: var(--stroke-1px) solid var(--line-2); border-radius: var(--radius-16px); box-shadow: var(--shadow-lg); pointer-events: none; animation: rise var(--measure-12s) ease; }
 .pp-head { display: flex; flex-direction: column; gap: var(--space-4px); }
 .pp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4px); }
@@ -101,12 +94,9 @@
 .pp-msg { font-weight: var(--weight-700); color: var(--ink) !important; }
 @media (max-width: 1100px) { .pk-grid.pk-3 { grid-template-columns: repeat(2, minmax(0, var(--measure-1fr))); } }
 @media (max-width: 760px) { .pk-grid.pk-3 { grid-template-columns: minmax(0, var(--measure-1fr)); } }
-
 /* ---------- requirements: single column (the context side panel moved into the 저장 / 다음 popup — src/ui/ctxconfirm.jsx) ---------- */
 .req.one { grid-template-columns: minmax(0, var(--measure-1fr)); }
 .req.one .req-main { width: var(--measure-100); max-width: var(--measure-1000px); margin: 0 auto; }
-
-
 /* ---------- full-list explorer (src/ui/ctxexplorer.jsx) — directory-explorer layout ---------- */
 .modal.ex-modal { height: min(var(--measure-820px), calc(var(--measure-100vh) - var(--measure-40px))); }
 .mbody.ex-mbody { padding: 0; gap: 0; overflow: hidden; flex: 1; }
@@ -134,8 +124,8 @@
 .ex-nd.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--weight-700); }
 .ex-nd.on .ex-fold { fill: color-mix(in srgb, var(--accent) var(--measure-14), transparent); stroke: var(--accent); }
 .ex-nd.rec > svg:nth-child(2) { color: var(--accent); }
-.ex-nl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ex-cnt { font-size: var(--text-11px); color: var(--faint); font-weight: var(--weight-600); }
+.ex-nl { flex: 1; min-width: 0; padding-block: 5px; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.ex-cnt { flex-shrink: 0; font-size: var(--text-11px); color: var(--faint); font-weight: var(--weight-600); }
 .ex-nd.on .ex-cnt { color: var(--accent); }
 .ex-div { display: block; height: var(--measure-1px); margin: var(--space-5px) var(--space-6px); background: var(--line); }
 .ex-list { flex: 1; min-width: 0; overflow-y: auto; padding: 0 var(--space-16px) var(--space-16px); }
@@ -224,7 +214,6 @@
   .ex-tiles { grid-template-columns: repeat(auto-fill, minmax(var(--measure-150px), var(--measure-1fr))); gap: var(--space-10px); }
   .ex-tray { flex-basis: var(--measure-100); order: -1; }
 }
-
 /* ---------- 목차 설명 — 목차를 고르는 모든 곳(첫 번째 목차 후보 · 목차 팝업 추천 · 이름 자동완성 · 전체 보기) ----------
    ‘첫 목차로 많이 써요 · 레이아웃 N장’ 대신 그 목차가 무엇을 말하는지(PARTS[t].about)를 두 줄 남짓으로 보여 준다. */
 .end-node.first { width: var(--measure-360px); }
@@ -255,7 +244,6 @@
 .pe-opt-d b { font-size: var(--text-13px); font-weight: var(--weight-700); line-height: var(--leading-1-35); }
 .pe-opt-d .od { font-size: var(--text-11-5px); font-weight: var(--weight-500); line-height: var(--leading-1-45); color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .pe-opt-d[aria-pressed="true"] .od { color: var(--ink-2); }
-
 /* part popup v3 — name box opens the full list (empty) or keyword matches (typing); AI 제안 inside the content box */
 .pe-sugs.all { max-height: var(--measure-360px); }
 .pe-sg { position: sticky; top: var(--measure-6px-x); z-index: 1; margin: 0 var(--space-6px-x); padding: var(--space-9px-x) var(--space-16px) var(--space-5px); background: var(--surface); font-size: var(--text-11px); font-weight: var(--weight-700); color: var(--faint); letter-spacing: var(--measure-02em); }
@@ -273,7 +261,6 @@
   .pe-text-box .pe-text { padding-right: var(--space-11px); padding-top: var(--space-46px); }
 }
 .pe-sugs.pe-sugs-float { position: fixed; z-index: 85; box-sizing: border-box; }
-
 /* ---------- AI로 나머지 구성 — 팝업 없이 캔버스에서 바로 ----------
    AI가 쓰는 동안 새 목차가 들어갈 자리(마지막 버블 뒤)에 shimmer 버블 3개가 서고, 목차가 하나 완성될 때마다 진짜 버블이
    그 자리에 바로 들어오며(col-new) shimmer 줄은 그 뒤로 밀려난다. 첫 shimmer 버블 아래에 진행 상태와 멈추기. */
@@ -290,8 +277,10 @@
 .ghost-bar { display: block; border-radius: var(--radius-8px); }
 .ghost-name { width: var(--measure-118px); height: var(--measure-16px); margin: var(--space-2px) 0; }
 .ghost-btn { width: var(--measure-100); height: var(--measure-30px); margin-top: var(--space-4px); }
-.g1 { opacity: .7; } .g2 { opacity: .42; }
-.g1 .shimmer { animation-delay: var(--measure-18s); } .g2 .shimmer { animation-delay: var(--measure-36s); }
+.g1 { opacity: .7; }
+.g2 { opacity: .42; }
+.g1 .shimmer { animation-delay: var(--measure-18s); }
+.g2 .shimmer { animation-delay: var(--measure-36s); }
 .ghost-note { display: flex; flex-direction: column; align-items: center; gap: var(--space-4px); margin-top: var(--space-2px); font-size: var(--text-12px); color: var(--muted); text-align: center; }
 .ghost-note > span { display: inline-flex; align-items: center; gap: var(--space-7px); }
 .ghost-note .spin { width: var(--measure-13px); height: var(--measure-13px); }

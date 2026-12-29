@@ -21,6 +21,7 @@ import START from './chat-start.json' with { type: 'json' };
 
 export const CHAT_VERSION = 1;
 export const CHAT_START = START;
+export const SAMPLE_COUNT = 4;
 export const CHAT_STAGES = ['intake', 'ready', 'composing', 'done'];
 
 // 인사 · 추천 질문 · 버튼 이름의 기본값 — 서버(app/api/chat_logic.py)와 같은 파일을 읽는다. 관리자 「채팅 로직 관리」가 바꾼 값은
@@ -72,16 +73,20 @@ export function messageText(m, label = (ref) => ref) {
   return String(m.text || '').trim();
 }
 /** 서버에 보낼 최근 대화 [{ role, content }] — 글이 있는 메시지만, 최근 n개 */
-export function historyFor(msgs, label, n = 10) {
-  return (msgs || []).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: [messageText(m, label), ...(m.files || []).map((f) => '[첨부] ' + f.name)].filter(Boolean).join(' ').slice(0, 600) }))
-    .filter((m) => m.content).slice(-n);
+export function historyFor(msgs, label, n = 10, describeCard = () => "") {
+  return (msgs || []).map((m) => {
+    const picks = m.card?.type === "recommend" ? (m.card.picks || []).map(({ ref, why }) => label(ref) + " (" + why + ")") : [];
+    const content = [messageText(m, label) || m.card?.reply, ...(m.files || []).map((f) => "[첨부] " + f.name), picks.length ? "추천: " + picks.join(", ") : "", m.card && describeCard(m.card)].filter(Boolean).join(" ").slice(0, 1200);
+    return { role: m.role === "user" ? "user" : "assistant", content };
+  }).filter((m) => m.content).slice(-n);
 }
 
 // ---------------------------------------------------------------- 턴 결과 → 화면이 할 일
 /** 지원하는 intent(서버 app/api/proposal_chat.py ACTIONS 와 같다) — 그 밖의 말은 모두 others 다(사용자 지시 2026-11-27):
  *  brief · revise(요구사항) · recommend(DSS 추천 질문) · confirm_file(첨부한 파일이 요구서 | 제안서인지 확인받기) · file_yes · file_fix(그 확인의 답)
  *  · ask_deck_use(제안서를 어떻게 쓸지 묻기) · use_deck(장표를 살려 씀) · use_content(내용만 참고) */
-export const CHAT_ACTIONS = ['brief', 'revise', 'recommend', 'confirm_file', 'file_yes', 'file_fix', 'ask_deck_use', 'use_deck', 'use_content', 'others'];
+export const CHAT_ACTIONS = ["brief", "revise", "dss_edit", "layout_choice", "sample_search", "improve", "recommend", "confirm_file", "file_yes", "file_fix", "ask_deck_use", "use_deck", "use_content", "others"];
+export const STATE_ACTIONS = ["brief", "recommend", "market_research", "history_search", "others", "composing", "recompose", "sample_search", "sample_choice", "file_error", "retry_empty", "confirm_compose"];
 /** 관리자가 더한 종류 — 바로 답한다(정해진 문장이나 모델이 쓴 한두 문장). 서버는 `answer` 로 알린다 */
 export const ANSWER_ACTION = 'answer';
 export const FILE_KIND_NAME = { requirements: '요구서', proposal: '제안서' };
@@ -89,7 +94,7 @@ export const FILE_KIND_NAME = { requirements: '요구서', proposal: '제안서'
 export function resolveAction(route) {
   const action = route && route.action;
   if (action === ANSWER_ACTION) return { action, intent: String(route.intent || ''), button: route.button === true };
-  if (!CHAT_ACTIONS.includes(action)) return { action: 'others' };
+  if (!CHAT_ACTIONS.includes(action) && !STATE_ACTIONS.includes(action)) return { action: "others" };
   return FILE_KIND_NAME[route.file_kind] ? { action, kind: route.file_kind } : { action };
 }
 

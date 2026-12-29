@@ -22,7 +22,8 @@ const BR = ['svc-sac', 'svc-mobile', 'svc-sub'];
 const svcSheets = (s) => { const g = s.flow.find((x) => / 서비스$/.test(x.name)); return g ? g.slides.map((x) => x.f).filter((f) => !/^L_VS_DIV/.test(f)) : null; };
 
 test('파트 이름은 관리자 목록 이름과 같다 — 제품 제안 · 서비스 제안(2026-11-17)', () => {
-  assert.deepEqual(M.PART_LABEL, M.PART_CATALOG.names);
+  // 앱은 제품 스펙 파트를 「별첨」으로 보여 준다(2026-12-28). 관리자 목록의 이름은 아직 「제품 스펙」 — 그쪽도 바꾸면 이 예외를 지운다
+  assert.deepEqual(M.PART_LABEL, { ...M.PART_CATALOG.names, pspec: '별첨' });
   assert.equal(M.partLabel('space'), '제품 제안'); assert.equal(M.partLabel('svc'), '서비스 제안'); assert.equal(M.partLabel('why'), 'Why Samsung');
   assert.equal(M.partLabel('spacecv'), '제품 제안 (CV)', '크로스 버티컬의 제품 제안(2026-12-08)');
   for (const gone of ['effect', 'plan']) { assert.equal(M.TOCS[gone], undefined, gone); assert.equal(M.partLabel(gone), gone, '없는 파트는 키 그대로'); } // 새 파트는 더하지 않는다(2026-12-02)

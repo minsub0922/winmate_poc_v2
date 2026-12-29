@@ -6,6 +6,7 @@ import { P, IMAGE_DB } from './catalog.js';
 import { divider } from '../domain/templates/toc_templates.js';
 import { reqText } from './search.js';
 import { getBootstrap } from '../api/bootstrap.js';
+import { layoutDssImpact } from '../domain/slides/dss-impact.js';
 import { parseCross } from '../domain/templates/cross_vertical.js';
 import { dssOf } from './dss.js';
 import { SOLUTION_SETS, SOLUTION_CONTEXTS, choiceKey, solutionSamples, matchesSolutionProduct, solutionId, PRODUCT_CAPACITY, sheetName } from '../domain/templates/solution_layouts.js';
@@ -56,6 +57,19 @@ function approvedCases(proposal,part,preview) {
 export function solutionSelectionKey(proposal,part) {
   const cases=Array.from(approvedCases(proposal,part),([set,rows])=>[set.key,...rows.map(c=>c.id)]);
   return JSON.stringify([proposal.ctx?.products,proposal.ctx?.solutions,cases]);
+}
+
+/** 고른 제품 · 솔루션이 바뀐 뒤, 지금 놓인 솔루션 장 가운데 다시 맞춰야 하는 장에 표시(dssImpact)를 남긴다 — 장은 바꾸지 않는다 */
+export function markSolutionDssChanges(proposal, part, before, after) {
+  const desired = solutionSheets(proposal, part), byId = new Map(desired.map(sheet => [sheet.solutionKey, sheet]));
+  const order = sheets => JSON.stringify(sheets.filter(s => s.solutionKey && s.solutionKey !== 'divider').map(s => [s.solutionKey, s.f]));
+  for (const sheet of part.layouts) {
+    if (!sheet.solutionKey) continue;
+    const next = byId.get(sheet.solutionKey);
+    const affected = sheet.solutionKey === 'divider' ? order(part.layouts) !== order(desired) : !next || sheet.f !== next.f || JSON.stringify(sheet.productIds) !== JSON.stringify(next.productIds);
+    const impact = affected && layoutDssImpact(before, after, part, sheet, 'solution');
+    if (impact) sheet.dssImpact = impact; else delete sheet.dssImpact;
+  }
 }
 
 function sourceNotes(set,type,products=[],context) {

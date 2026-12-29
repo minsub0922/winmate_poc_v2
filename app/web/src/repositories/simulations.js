@@ -22,14 +22,17 @@ function load() {
 let state = { sims: load() };
 const subs = new Set();
 let saveT = null;
+/** 미뤄 둔 저장을 지금 한다(뒤에서 끝난 작업이 결과를 남길 때) */
+export function flushSims() {
+  clearTimeout(saveT);
+  let list = state.sims.slice(0, MAX);
+  for (let k = 0; k < 5; k++) {
+    try { browserStorage.setItem(KEY, recordsJson(list)); return; } catch (e) { list = list.slice(0, Math.max(1, list.length - 3)); }
+  }
+}
 function persist() {
   clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    let list = state.sims.slice(0, MAX);
-    for (let k = 0; k < 5; k++) {
-      try { browserStorage.setItem(KEY, recordsJson(list)); return; } catch (e) { list = list.slice(0, Math.max(1, list.length - 3)); }
-    }
-  }, 250);
+  saveT = setTimeout(flushSims, 250);
   noteChange('simulations');
 }
 function emit() { for (const f of subs) f(); }

@@ -1,155 +1,212 @@
 import { LoginPrompt } from './components/LoginPrompt.jsx';
 import {FeedbackPopup} from './components/feedback-popup.jsx';
 import { requireLogin, sessionSnapshot, useSession, showLogin } from './api/session.js';
-import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { useStore, createProposal, update, getProposal, getProposals, loadUi, saveUi, loadImages } from './repositories/proposals.js';
+import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
+import { useStore, createProposal, update, getProposal, getProposals, allProposals, onProposalChange, loadUi, saveUi, loadImages } from "./repositories/proposals.js";
 import { accountSyncReady, accountSyncSettled } from './repositories/account-sync.js';
+import { withDeadline } from "./api/deadline.js";
 import { loadLayoutHtml } from './services/catalog.js';
 import { Sidebar } from './components/shell.jsx';
 import Home from './pages/HomePage.jsx';
 import { Toasts, Icon } from './components/common.jsx';
-import { getReview } from './repositories/reviews.js';
 import { NewProposalStart } from './components/new-proposal-start.jsx';
 import { newChat, nextGreeting } from './domain/proposals/chat.js';
-import { loadChatLogic } from './services/proposal-chat/logic.js';
-import { getSim } from './repositories/simulations.js';
-import { loadMy } from './repositories/templates.js';
-import { historyId, historyPath, routePath, sharedIdentity, sharedToken, spatialId } from './services/shared-path.js';
+import { contextPending, briefRunning } from "./domain/slides/context-policy.js";
+import { chatLogic, loadChatLogic } from "./services/proposal-chat/logic.js";
+import { prepareMyTemplates } from "./repositories/templates.js";
+import { historyId, isProposalRoute, pathRoute, proposalRoute, routePath, sharedIdentity } from "./services/shared-path.js";
 import { connectShared, prepareHistorySharing } from './services/sharing.js';
-import { startLayoutContextSync } from './services/layout-context.js';
-import { startLayoutBriefSync } from './services/layout-brief.js';
-import { registerSharedAssets } from './services/shared-assets.js';
-import { recordScreen } from './services/telemetry.js';
-import { inspecting, inspectRoute } from './api/inspect.js';
+import { needsMyTemplates, registerSharedAssets } from "./services/shared-assets.js";
+import { recordFailure, recordScreen } from "./services/telemetry.js";
+import { inspecting } from "./api/inspect.js";
 import { InspectBar } from './components/inspect-bar.jsx';
-
-const ProposalScreen = lazy(() => import('./pages/ProposalPage.jsx').then(m => ({ default: m.ProposalScreen })));
-const LibraryHub = lazy(() => import('./pages/LibraryHub.jsx').then(m => ({ default: m.LibraryHub })));
-const MyTemplatesPage = lazy(() => import('./pages/MyTemplatesPage.jsx').then(m => ({ default: m.MyTemplatesPage })));
-const FavoritesPage = lazy(() => import('./pages/FavoritesPage.jsx').then(m => ({ default: m.FavoritesPage })));
-const TocTemplatesPage = lazy(() => import('./pages/TocTemplatesPage.jsx').then(m => ({ default: m.TocTemplatesPage })));
-const ReviewScreen = lazy(() => import('./pages/ReviewPage.jsx').then(m => ({ default: m.ReviewScreen })));
-const ReviewHistory = lazy(() => import('./pages/ReviewPage.jsx').then(m => ({ default: m.ReviewHistory })));
-const SimPage = lazy(() => import('./pages/SimulationPage.jsx').then(m => ({ default: m.SimPage })));
-const SpatialPage = lazy(() => import('./pages/SpatialPage.jsx').then(m => ({ default: m.SpatialPage })));
-const BuildingPage = lazy(() => import('./pages/BuildingPage.jsx').then(m => ({ default: m.BuildingPage })));
-const SharedPage = lazy(() => import('./pages/SharedPage.jsx').then(m => ({ default: m.SharedPage })));
-const HistoryPage = lazy(() => import('./pages/HistoryPage.jsx').then(m => ({ default: m.HistoryPage })));
+function deferredPage(load, name) {
+  let loading;
+  const preload = () => loading ||= load().then((module) => ({ default: module[name] }));
+  return { Component: lazy(preload), preload };
+}
+const libraryPage = deferredPage(() => import("./pages/LibraryHub.jsx"), "LibraryHub");
+const historyPage = deferredPage(() => import("./pages/HistoryPage.jsx"), "HistoryPage");
+const pages = { proposal: deferredPage(() => import("./pages/ProposalPage.jsx"), "ProposalScreen"), chat: deferredPage(() => import("./pages/ProposalChatPage.jsx"), "ProposalChat"), shared: deferredPage(() => import("./pages/SharedPage.jsx"), "SharedPage"), library: libraryPage, scenarios: libraryPage, my: deferredPage(() => import("./pages/MyTemplatesPage.jsx"), "MyTemplatesPage"), favorites: deferredPage(() => import("./pages/FavoritesPage.jsx"), "FavoritesPage"), toc: deferredPage(() => import("./pages/TocTemplatesPage.jsx"), "TocTemplatesPage"), review: deferredPage(() => import("./pages/ReviewPage.jsx"), "ReviewScreen"), reviews: deferredPage(() => import("./pages/ReviewPage.jsx"), "ReviewHistory"), sim: deferredPage(() => import("./pages/SimulationPage.jsx"), "SimPage"), spatial: deferredPage(() => import("./pages/SpatialPage.jsx"), "SpatialPage"), building: deferredPage(() => import("./pages/BuildingPage.jsx"), "BuildingPage") };
+const routesWithoutSlides = /* @__PURE__ */ new Set(["home", "my", "spatial", "building"]);
+const routesWithAccountTemplates = /* @__PURE__ */ new Set(["my", "favorites"]);
+let imagesLoading, slidesLoading;
+const prepareImages = () => imagesLoading ||= withDeadline(loadImages, 2500).catch(() => {
+});
+function prepareSlides() {
+  return slidesLoading ||= Promise.all([withDeadline(loadLayoutHtml, 1e4), prepareImages(), import("./services/layout-presets.js")]).catch((error) => {
+    slidesLoading = null;
+    throw error;
+  });
+}
+const hasPendingSlides = (p) => (!p._share || p._share.isOwner) && p.parts?.some((part) => part.layouts?.some((x) => contextPending(x) || briefRunning(x)));
+function addressRoute() {
+  const route = pathRoute();
+  if ((!route || route.name === "home" || route.name === "toc") && new URLSearchParams(window.location.search).has("toc")) return { name: "toc", link: true };
+  return route || { name: "home" };
+}
+function resolveProposalRoute(route, p = isProposalRoute(route) && getProposal(route.id)) {
+  if (!isProposalRoute(route) || !p) return route;
+  if (inspecting()) {
+    return route.name === "chat" && !Array.isArray(p.chat?.msgs) ? { ...route, name: "proposal" } : route;
+  }
+  const { name } = proposalRoute(p);
+  return name === route.name ? route : { ...route, name };
+}
 
 export default function App() {
   const { guest } = useSession();
-  const [ready, setReady] = useState(false);
+  // 새 제안서 시작 → 먼저 방식(대화 | 스토리보드)을 고른다(components/new-proposal-start.jsx). 고르면 그때 제안서를 만든다.
+  const [slidesReady, setSlidesReady] = useState(false);
+  const [templatesReady, setTemplatesReady] = useState(false);
+  const [templateError, setTemplateError] = useState(null);
+  const [, setPresetRevision] = useState(0);
   const [err, setErr] = useState(null);
   const [sb, setSb] = useState(false);
-  const [route, setRoute] = useState(() => {
-    const inspected = inspectRoute(); if (inspected) return inspected; // 관리자 열람: 관리자가 고른 기록 (api/inspect.js)
-    const spatial = spatialId(); if (spatial) return spatial;
-    const token = sharedToken(); if (token) return { name: 'shared', token };
-    const id = historyId(); if (id) return { name: 'proposal', id };
-    if (new URLSearchParams(window.location.search).has('toc')) return { name: 'toc', link: true }; // /?toc=<구성> — 목차 템플릿의 그 구성을 바로 연다(TocTemplatesPage)
-    const u = loadUi();
-    if (u.route?.name === 'library' && u.lib?.my && !u.myLibrary) return { name: u.lib.myTab === 'fav' ? 'favorites' : 'my' };
-    if (u.route?.name === 'my' && u.myLibrary?.myTab === 'fav' && !u.favoritesLibrary) return { name: 'favorites' };
-    if (u.route && u.route.name === 'building') return u.route;
-    if (u.route && u.route.name === 'review') return getReview(u.route.id) ? u.route : { name: 'reviews' };
-    if (u.route && u.route.name === 'reviews') return u.route;
-    if (u.route && u.route.name === 'spatial') return u.route;
-    if (u.route && u.route.name === 'sim') return u.route.id && !getSim(u.route.id) ? { name: 'sim' } : u.route;
-    return u.route && ((u.route.name === 'proposal' && getProposal(u.route.id)) || u.route.name === 'library' || u.route.name === 'my' || u.route.name === 'favorites' || u.route.name === 'scenarios' || u.route.name === 'toc') ? u.route : { name: 'home' };
-  });
+  const [choosingMode, setChoosingMode] = useState(false);
+  const creating = useRef(false);
+  const [locationRoute, setRoute] = useState(addressRoute);
+  const p = useStore(() => isProposalRoute(locationRoute) ? getProposal(locationRoute.id) || null : null);
+  const route = React.useMemo(() => resolveProposalRoute(locationRoute, p), [locationRoute, p]);
+  const page = isProposalRoute(route) && !p ? historyPage : pages[route.name];
+  const Page = page?.Component;
+  const needsSlides = !routesWithoutSlides.has(route.name);
+  const personalTemplatesPage = routesWithAccountTemplates.has(route.name);
+  const needsTemplates = personalTemplatesPage || needsMyTemplates(p);
+  const ready = (!needsSlides || slidesReady) && (!needsTemplates || templatesReady);
+  const slideError = (e) => setErr(String(e?.message || e));
   useEffect(() => {
-    Promise.all([loadLayoutHtml(), loadImages(), loadMy()]).then(() => {
+    for (const proposal of sessionSnapshot().guest ? [] : getProposals()) registerSharedAssets(proposal);
+    prepareImages().then(() => {
       for (const proposal of sessionSnapshot().guest ? [] : getProposals()) {
-        registerSharedAssets(proposal);
         const identity = sharedIdentity(proposal);
-        if (identity) connectShared(identity.id, { id: proposal.id });
+        if (identity && !inspecting()) connectShared(identity.id, { id: proposal.id });
       }
-      setReady(true);
       if (!sessionSnapshot().guest && !inspecting()) void prepareHistorySharing(getProposals());
-    }).catch((e) => setErr(String(e && e.message ? e.message : e)));
+    }).catch((error) => recordFailure(error, { source: "bootstrap", feature: "history-sharing" }));
   }, []);
-  // 관리자 열람 탭은 읽기 전용 — 기록을 고치는 배경 작업(맥락 · 방향 추론)은 돌리지 않는다
-  useEffect(() => { if (ready && !guest && !inspecting()) return startLayoutContextSync(); }, [ready, guest]);
-  useEffect(() => { if (ready && !guest && !inspecting()) return startLayoutBriefSync(); }, [ready, guest]); // 직접 넣은 장의 방향 추론 (layout-brief.js)
+  useEffect(() => {
+    if (!needsTemplates || templatesReady) return;
+    prepareMyTemplates().then((error) => setTemplateError(error?.message || null)).catch((error) => setTemplateError(String(error?.message || error))).finally(() => setTemplatesReady(true));
+  }, [needsTemplates, templatesReady]);
+  useEffect(() => {
+    if (needsSlides && !slidesReady) prepareSlides().then(() => setSlidesReady(true)).catch(slideError);
+  }, [needsSlides, slidesReady]);
+  useEffect(() => {
+    void page?.preload().catch(() => {
+    });
+  }, [page]);
+  useEffect(() => {
+    if (guest || inspecting() || slidesReady) return;
+    const resume = (p2) => {
+      if (hasPendingSlides(p2)) void prepareSlides().then(() => setSlidesReady(true)).catch((error) => recordFailure(error, { source: "bootstrap", feature: "pending-layouts" }));
+    };
+    const pending = allProposals().find(hasPendingSlides);
+    if (pending) resume(pending);
+    return onProposalChange(resume);
+  }, [guest, slidesReady]);
+  useEffect(() => {
+    if (!slidesReady) return;
+    let stopped = false;
+    const cleanup = [];
+    const start = (load, startSync, feature) => load.then((module) => {
+      if (!stopped) cleanup.push(startSync(module));
+    }).catch((error) => recordFailure(error, { source: "bootstrap", feature }));
+    void start(import("./services/layout-presets.js"), (m) => m.startLayoutPresetsSync(setPresetRevision), "layout-presets");
+    if (!guest && !inspecting()) {
+      void start(import("./services/layout-context.js"), (m) => m.startLayoutContextSync(), "layout-context");
+      void start(import("./services/layout-brief.js"), (m) => m.startLayoutBriefSync(), "layout-brief");
+    }
+    return () => {
+      stopped = true;
+      for (const dispose of cleanup) dispose?.();
+    };
+  }, [slidesReady, guest]);
   const go = (r, { replace = false } = {}) => {
+    r = resolveProposalRoute(r);
     const method = replace ? 'replaceState' : 'pushState';
     window.history[method]({ winmateRoute: r }, '', routePath(r));
-    setRoute(r); setSb(false); saveUi({ ...loadUi(), route: r });
+    setRoute(r);
+ setSb(false);
+    setChoosingMode(false);
+ saveUi({ ...loadUi(), route: r });
     const main = document.querySelector('.main');
     if (main) main.scrollTop = 0;
-  };
+};
   useEffect(() => {
-    // Keep browser Back/Forward aligned with the separate sidebar pages.
-    window.history.replaceState({ ...window.history.state, winmateRoute: route }, '', window.location.href);
-    if (!route.link) saveUi({ ...loadUi(), route }); // 주소로 바로 연 화면은 '마지막에 보던 화면'으로 남기지 않는다
-    const pop = e => {
-      const token = sharedToken();
-      const id = historyId();
-      const next = spatialId() || (token ? { name: 'shared', token } : id ? { name: 'proposal', id } : e.state?.winmateRoute || { name: 'home' });
-      setRoute(next); setSb(false); saveUi({ ...loadUi(), route: next });
+    if (!route.link) saveUi({ ...loadUi(), route });
+    const pop = () => {
+      const next = addressRoute();
+      setRoute(next);
+      setSb(false);
+      setChoosingMode(false);
+      saveUi({ ...loadUi(), route: next });
     };
-    window.addEventListener('popstate', pop); return () => window.removeEventListener('popstate', pop);
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
   }, []);
   useEffect(()=>recordScreen(route),[route.name,route.id,route.token]);
-  // 새 제안서 시작 → 먼저 방식(대화 | 스토리보드)을 고른다(components/new-proposal-start.jsx). 고르면 그때 제안서를 만든다.
-  const [starting, setStarting] = useState(null); // { mode } — 방식 고르기 팝업이 떠 있다
-  const onNew = (mode = 'free') => { if (requireLogin()) setStarting({ mode }); };
-  const startProposal = async (kind) => {
-    const mode = (starting && starting.mode) || 'free';
-    setStarting(null);
-    if (!requireLogin()) return;
-    if (!accountSyncSettled()) await accountSyncReady();
-    const id = createProposal();
-    if (!id) return;
-    update(id, (d) => { d.reqTab = mode; }, { touch: false });
-    if (kind === 'chat') {
-      // 대화: 정해진 인사(새 대화마다 돌아가며)와 입력 예시로 시작한다 — 화면은 pages/ProposalChatPage.jsx
-      // 인사는 관리자 「채팅 로직 관리」가 정한 것 가운데 하나다(받지 못하면 기본 인사)
-      const { greetings } = await loadChatLogic({ force: true });   // 시작할 때 다시 받는다 — 관리자가 방금 바꾼 인사도 쓴다
-      const ui = loadUi(); const greet = nextGreeting(ui.chatGreet, greetings.length);
-      saveUi({ ...ui, chatGreet: greet });
-      update(id, (d) => { d.mode = 'chat'; d.chat = newChat(greet, Date.now(), greetings); }, { touch: false });
+  const onNew = () => {
+    if (creating.current || !requireLogin()) return;
+    setChoosingMode(true);
+    void loadChatLogic({ force: true });
+    void pages.chat.preload().catch(() => {
+    });
+    if (!slidesReady) void prepareSlides().then(() => setSlidesReady(true)).catch(() => {
+    });
+};
+  const startProposal = async (mode) => {
+    if (creating.current || !requireLogin()) return;
+    creating.current = true;
+    setChoosingMode(false);
+    try {
+      if (!accountSyncSettled()) await accountSyncReady("proposals");
+      const logic = mode === "chat" ? chatLogic() : null;
+      const id = createProposal();
+      if (!id) return;
+      if (logic) {
+        const greeting = nextGreeting(loadUi().chatGreet, logic.greetings.length);
+        update(id, (draft) => {
+          draft.mode = "chat";
+          draft.chat = newChat(greeting, Date.now(), logic.greetings);
+        }, { touch: false });
+        saveUi({ ...loadUi(), chatGreet: greeting });
+      }
+      const previous = historyId();
+      go({ name: "proposal", id }, { replace: !!previous && !getProposal(previous) });
+    } finally {
+      creating.current = false;
     }
-    const previous = historyId();
-    go({ name: 'proposal', id }, { replace: !!previous && !getProposal(previous) });
-  };
-  const p = useStore((s) => (route.name === 'proposal' ? getProposal(route.id) || null : null));
-  const endpoint = route.name === 'proposal' && route.id ? historyPath(route.id) : route.name === 'spatial' ? routePath(route) : null;
+};
   useEffect(() => {
-    if (endpoint) window.history.replaceState({ winmateRoute: route }, '', endpoint);
-  }, [route.name, endpoint]);
-  return (
-    <div className="app" data-app-ready={ready} onClickCapture={e => {
-      if (e.target.closest('[data-login-required]') && !requireLogin()) { e.preventDefault(); e.stopPropagation(); }
-    }}>
-      <Sidebar route={route} go={go} onNew={() => onNew('free')} open={sb} setOpen={setSb} />
-      {sb && <div className="sb-scrim" onClick={() => setSb(false)} />}
-      <main className="main">
-        <div className="mob-top">
-          <button className="btn btn-ghost btn-icon" onClick={() => setSb(true)} aria-label="메뉴 열기"><Icon name="menu" size={18} /></button>
-          <span className="sb-word" style={{ fontSize: 17 }}>winmate</span><span className="sb-ver">v2</span>{guest && <button className="btn btn-sm mobile-profile" onClick={showLogin} aria-label="유저 프로필">로그인</button>}
-        </div>
-        <Suspense fallback={null}>{err ? <FeedbackPopup title="레이아웃을 불러오지 못했어요" message={err} actionLabel="다시 불러오기" onAction={()=>window.location.reload()}/>
-          : !ready ? null
-            : route.name === 'shared' ? <SharedPage key={route.token} token={route.token} go={go} />
-              : route.name === 'proposal' && p ? <ProposalScreen key={p.id} p={p} go={go} />
-              : route.name === 'proposal' ? <HistoryPage key={route.id} id={route.id} go={go} />
-              : route.name === 'library' || route.name === 'scenarios' ? <LibraryHub key="library" route={route} go={go} />
-              : route.name === 'my' ? <MyTemplatesPage key="my" go={go} saved={route.saved} />
-              : route.name === 'favorites' ? <FavoritesPage key="favorites" go={go} />
-              : route.name === 'toc' ? <TocTemplatesPage go={go} />
-              : route.name === 'spatial' ? <SpatialPage id={route.id} go={go} />
-              : route.name === 'review' ? <ReviewScreen key={route.id} id={route.id} go={go} />
-              : route.name === 'reviews' ? <ReviewHistory go={go} />
-              : route.name === 'building' ? <BuildingPage go={go} id={route.id} />
-              : route.name === 'sim' ? <SimPage go={go} id={route.id} />
-              : <Home go={go} onNew={onNew} />}</Suspense>
-      </main>
-      {starting && <NewProposalStart onPick={startProposal} onClose={() => setStarting(null)} />}
-      <LoginPrompt home={route.name === 'home'} />
-      <InspectBar />
-      <Toasts />
-    </div>
-  );
+    window.history.replaceState({ ...window.history.state, winmateRoute: route }, "", routePath(route) + window.location.search + window.location.hash);
+    if (route !== locationRoute) {
+      setRoute(route);
+      if (!route.link) saveUi({ ...loadUi(), route });
+    }
+  }, [route, locationRoute]);
+  return <div className="app" data-app-ready={ready} onClickCapture={(e) => {
+    if (e.target.closest("[data-login-required]") && !requireLogin()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }}>
+    <Sidebar route={route} proposalMode={p && route.name === "proposal" ? "storyboard" : void 0} go={go} onNew={onNew} open={sb} setOpen={setSb} />
+    {sb && <div className="sb-scrim" onClick={() => setSb(false)} />}
+    <main className="main">
+      <div className="mob-top">
+        <button className="btn btn-ghost btn-icon" onClick={() => setSb(true)} aria-label="메뉴 열기"><Icon name="menu" size={18} /></button>
+        <span className="sb-word" style={{ fontSize: 17 }}>WinMate</span>
+        {guest && <button className="btn btn-sm mobile-profile" onClick={showLogin} aria-label="유저 프로필">로그인</button>}
+      </div>
+      {personalTemplatesPage && templateError && <FeedbackPopup message={"계정에 저장한 레이아웃을 불러오지 못했어요. " + templateError} />}
+      <Suspense fallback={null}>
+        {err ? <FeedbackPopup title="레이아웃을 불러오지 못했어요" message={err} actionLabel="다시 불러오기" onAction={() => window.location.reload()} /> : !ready ? null : Page ? <Page key={isProposalRoute(route) || route.name === "review" ? route.id : route.token} route={route} id={route.id} token={route.token} saved={route.saved} p={p} go={go} /> : <Home go={go} onNew={onNew} />}
+      </Suspense>
+    </main>
+    {!guest && choosingMode && <NewProposalStart onPick={startProposal} onClose={() => setChoosingMode(false)} />}
+    <LoginPrompt home={route.name === "home"} />
+    <InspectBar />
+    <Toasts />
+  </div>;
 }
-

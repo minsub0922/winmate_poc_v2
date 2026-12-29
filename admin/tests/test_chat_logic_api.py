@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from admin.chat_logic import chat_logic_router
 from admin.store import Store
+from app.api import chat_actions
 from app.api import chat_logic as logic
 from app.api import proposal_chat as chat
 
@@ -25,11 +26,12 @@ def test_the_page_gets_the_logic_its_defaults_and_what_can_be_set(tmp_path, monk
     paths = {f['path'] for f in view['fields']}
     assert {'system', 'intents.others.text', 'intents.others.button_label', 'files.confirm', 'start.greetings', 'tasks.recommend.fit', 'custom'} <= paths
     keys = [e['key'] for e in view['outline']]
-    assert keys == ['common', 'start', 'brief', 'revise', 'recommend', 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others']
+    wider = ['composing', 'sample_search', 'dss_edit', 'improve', 'layout_choice', 'recompose', 'market_research', 'history_search']
+    assert keys == ['common', 'start', 'brief', 'revise', 'recommend', *wider, 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others']
     others = next(e for e in view['outline'] if e['key'] == 'others')
     assert [s['name'] for s in others['flow']] == ['판단', '답 문장', '버튼', '사용자님의 목소리'] and others['flow'][1]['fields'] == ['intents.others.text']
     # 라우팅 종류마다 스위치 · 두 분기가 있는 단계는 분기마다의 값(Decision: 그 분기를 쓰는가 · 문턱 / LLM: 지시)
-    assert [e.get('toggle') for e in view['outline'][2:]] == ['intents.brief.on', 'intents.revise.on', 'intents.recommend.on', 'files.on', 'intents.ask_deck_use.on',
+    assert [e.get('toggle') for e in view['outline'][2:]] == ['intents.brief.on', 'intents.revise.on', 'intents.recommend.on', *(f'intents.{key}.on' for key in wider), 'files.on', 'intents.ask_deck_use.on',
                                                              'intents.use_deck.on', 'intents.use_content.on', 'intents.others.on']
     judge = others['flow'][0]
     assert judge['by'] == 'decision' and judge['fields'] == ['intents.others.when'] and judge['preview'] == 'route'
@@ -77,6 +79,22 @@ def test_what_breaks_a_rule_or_comes_from_a_stale_page_is_refused(tmp_path, monk
     assert http.get('/api/chat-logic').json()['logic'] == doc
 
 
+def test_the_wider_kinds_are_edited_like_the_others(tmp_path, monkeypatch):
+    """/v2/turn 이 더 고를 수 있는 일(chat_logic.WIDER)도 판단 기준 · 스위치를 같은 자리에서 고치고, 앱의 다음 턴이 그대로 따른다."""
+    http, _ = client(tmp_path, monkeypatch)
+    doc = http.get('/api/chat-logic').json()['logic']
+    turn = lambda: chat_actions.Turn({'message': '3쪽을 더 간결하게', 'stage': 'done', 'context': {'improvement_targets': [{'title': '도입 사례'}]}}).options()
+    assert {'improve', 'layout_choice', 'recompose', 'market_research', 'history_search'} <= set(turn())
+    doc['intents']['improve']['when'] = '초안: 장을 고쳐 달라는 말'
+    doc['intents']['market_research']['on'] = False
+    asked = http.post('/api/chat-logic/preview', json={'logic': doc, 'entry': 'improve', 'preview': 'route'}).json()['calls']
+    assert asked[0]['questions']['action']['criteria']['improve'] == '초안: 장을 고쳐 달라는 말'
+    saved = http.put('/api/chat-logic', json={'logic': doc, 'rev': 0, 'confirmed': True}).json()
+    assert saved['meta']['changed'] == ['intents.improve.when', 'intents.market_research.on']
+    assert logic.current()['intents']['improve']['when'] == '초안: 장을 고쳐 달라는 말' and 'market_research' not in turn()
+    assert '시장 자료 찾기' not in http.get('/api/proposal-chat/logic').json()['available_tasks']
+
+
 def test_model_input_and_try_run_on_the_unsaved_draft(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from app.api.llm import decision as dm
@@ -95,7 +113,7 @@ def test_model_input_and_try_run_on_the_unsaved_draft(tmp_path, monkeypatch):
     calls = http.post('/api/chat-logic/preview', json={'logic': draft, 'entry': 'others', 'preview': 'route'}).json()['calls']
     assert [(c['by'], c['stage']) for c in calls] == [('decision', 'chat.route'), ('llm', 'chat:route')]
     assert calls[0]['questions']['action']['criteria']['others'] == '초안: 그 밖의 말' and calls[0]['questions']['action']['criteria']['c_guide'] == '사용법을 물었다'
-    assert calls[1]['system'] == '초안의 공통 지시' and '- others: 초안: 그 밖의 말' in calls[1]['prompt'] and calls[1]['schema']['properties']['action']['enum'] == ['brief', 'recommend', 'c_guide', 'others']
+    assert calls[1]['system'] == '초안의 공통 지시' and '- others: 초안: 그 밖의 말' in calls[1]['prompt'] and calls[1]['schema']['properties']['action']['enum'] == ['brief', 'recommend', 'sample_search', 'market_research', 'history_search', 'c_guide', 'others']
     # Decision 의 입력: question_type 과 그 뜻 · 지시 · 보기 · state · 부르는 곳 / LLM 의 입력: 호출 값도
     assert calls[0]['questions']['action']['type'] == 'choice' and list(calls[0]['question_types']) == ['choice'] and 'probabilities' in calls[0]['question_types']['choice']
     assert calls[0]['api'].startswith('POST {base}/systemone') and calls[0]['state']['user_message'] == '오늘 날씨 어때요?'
@@ -123,7 +141,7 @@ def test_model_input_and_try_run_on_the_unsaved_draft(tmp_path, monkeypatch):
         dm.set_decision_override(FakeDecision({'action': ('others', .91)}), tasks=list(DECISION_TASKS))
         out = http.post('/api/chat-logic/try', json={'logic': draft, 'message': '오늘 날씨 어때', 'situation': 'intake'}).json()
         assert (out['action'], out['by'], out['reply'], out['reply_by']) == ('others', 'decision', '초안의 답 문장', 'fixed')
-        assert out['options'] == ['brief', 'recommend', 'c_guide', 'others'] and out['decision']['choice'] == 'others' and out['decision']['confidence'] == .91
+        assert out['options'] == ['brief', 'recommend', 'sample_search', 'market_research', 'history_search', 'c_guide', 'others'] and out['decision']['choice'] == 'others' and out['decision']['confidence'] == .91
         dm.set_decision_override(FakeDecision({'action': ('c_guide', .88)}), tasks=list(DECISION_TASKS))
         out = http.post('/api/chat-logic/try', json={'logic': draft, 'message': '어떻게 써요?', 'situation': 'ready'}).json()
         assert (out['action'], out['reply'], out['options'][0]) == ('c_guide', '왼쪽 위에서 시작해요.', 'revise')

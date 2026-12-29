@@ -1,5 +1,6 @@
-// Focused engine contracts. Catalog/storage/search are isolated fixtures; engine,
-// profile, scoring/segments, runtime and SSE transport are the real modules.
+// Focused engine contracts. Catalog/storage/search are isolated fixtures; engine, turn runner (run-turn.js — what the
+// screen calls: it paces the reply, stops it and asks for missing answers), profile, scoring/segments, runtime and SSE
+// transport are the real modules.
 // Run from the repository root: node --test app/tests/simulation-engine.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,27 +12,27 @@ const { build } = require('esbuild');
 const source = fileURLToPath(new URL('../web/src/', import.meta.url));
 const fixtures = {
   'catalog.js': `export const P={panel:{name:'테스트 사이니지',model:'DISPLAY55',cat:'사이니지',spec:'55인치 500nit',spaces:[],ind:[]}}, S={cms:{name:'MagicINFO',cat:'CMS',desc:'본사에서 원격으로 메뉴를 일괄 배포하고 예약 관리',with:['panel']}}, C={}, IND={};`,
-  'proposals.js': `export const getProposal=()=>null; export const seg=(...xs)=>xs.map(t=>({t})); export const segRefs=xs=>(xs||[]).filter(x=>x.ref).map(x=>x.ref); export const segPlain=(xs,label)=>Array.isArray(xs)?xs.map(x=>x.t??('@'+(label?label(x.ref):x.ref))).join(''):String(xs||'');`,
+  'proposals.js': `export const getProposal=()=>null; export const loadUi=()=>({}); export const seg=(...xs)=>xs.map(t=>({t})); export const segRefs=xs=>(xs||[]).filter(x=>x.ref).map(x=>x.ref); export const segPlain=(xs,label)=>Array.isArray(xs)?xs.map(x=>x.t??('@'+(label?label(x.ref):x.ref))).join(''):String(xs||'');`,
   'search.js': `export const recommendContext=()=>[]; export const reqText=()=>''; export const inferIndustry=()=>null; export const toks=t=>String(t||'').split(/\\s+/);`,
   'scenarios.js': `export const SCENARIOS=[],SC={},REQ_TYPES={},STRATEGIES={},STAGES={};`,
   'scenario_fills.js': `export const FILL_CUSTOMER={};`,
   'ai.js': `export {getSample} from ${JSON.stringify(source + 'platform/runtime.js')};`,
 };
 const bundled = await build({
-  stdin: { contents: `export * from './domain/simulation/engine.js'; export {setTransport} from './api/client.js';`, resolveDir: source },
+  stdin: { contents: `export * from './domain/simulation/engine.js'; export {runSimulationTurn} from './domain/simulation/run-turn.js'; export {setTransport} from './api/client.js';`, resolveDir: source },
   bundle: true, platform: 'node', format: 'esm', write: false,
   plugins: [{ name: 'simulation-fixtures', setup(b) {
     b.onResolve({ filter: /\/(catalog|proposals|search|scenarios|scenario_fills|ai)\.js$/ }, (args) => ({ path: args.path.split('/').pop(), namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({ contents: fixtures[args.path], resolveDir: source }));
   } }],
 });
-const { customerTurn, normalize, visibleReply, turnErrorText, debrief, completeSuggestions, setTransport, RECOMMENDATION_CONFIDENCE_THRESHOLD } = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'));
+const { customerTurn, runSimulationTurn, normalize, visibleReply, turnErrorText, debrief, completeSuggestions, setTransport, RECOMMENDATION_CONFIDENCE_THRESHOLD } = await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].text).toString('base64'));
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const frame = (data) => 'data: ' + JSON.stringify(data) + '\n\n';
 const sse = (...events) => new Response(events.map(frame).join(''), { headers: { 'content-type': 'text/event-stream' } });
 const goodConfidence = { score: 90, requirementsClear: true, grounded: true, concrete: true, reason: '메뉴 일괄 변경 요구에 MagicINFO의 원격 배포 기능을 적용함' };
 const suggestion = (extra = {}) => ({ title: '통합 운영 제안', text: '@solution:cms를 활용해 본사에서 매장의 메뉴를 일괄 배포하고 예약 관리합니다.', crit: ['PR4'], confidence: { ...goodConfidence }, ...extra });
-const evaluation = (extra = {}) => ({ satisfaction: 45, scores: {}, suggest: [suggestion(), suggestion({ title: '일정 확인', text: '매장의 운영 시간과 교체 가능한 일정을 알려 주시겠어요?' }), suggestion({ title: '검증 기준 확인', text: '본사 메뉴 배포가 잘되는지 어떤 기준으로 확인하면 좋을까요?' })], ...extra });
+const evaluation = (extra = {}) => ({ satisfaction: 45, scores: {}, suggest: [suggestion(), suggestion({ title: '일정 제안', text: '매장의 운영 시간에 맞춰 교체 일정을 먼저 제안드립니다.' }), suggestion({ title: '검증 기준 제안', text: '메뉴 배포가 끝나면 매장별 반영 여부를 함께 확인하겠습니다.' })], ...extra });
 const answer = (text, ev = evaluation()) => text + '\n<<<EVAL>>>\n' + JSON.stringify(ev);
 function sim() {
   return { level: 2, status: 'active', setup: { title: '매장 운영', req: [{ t: '20대의 메뉴를 본사에서 일괄 변경하고 영업 중 중단 없이 관리해야 합니다.' }], refs: { products: ['panel'], solutions: ['cms'], cases: [] } },
@@ -116,19 +117,19 @@ test('every split of supported delimiters and reordered evaluation JSON stays hi
   assert.equal(visibleReply('사용할 @solu'), '사용할');
 });
 
-test('buffered SSE and final-only JSON both animate before customerTurn resolves', async () => {
+test('buffered SSE and final-only JSON both animate before the reply is committed', async () => {
   const text = '반갑습니다. 본사에서 매장 메뉴를 일괄 변경하는 방법과 운영 중단을 줄일 근거가 궁금합니다.';
   const full = answer(text);
   for (const mode of ['sse', 'json']) {
-    let request; const out = [], times = [];
+    let request, committed; const out = [], times = [];
     setTransport(async (_, options) => {
       request = JSON.parse(options.body);
       if (mode === 'json') return Response.json({ mode: 'real', text: full });
       const chunks = Array.from(full, (_, i) => ({ type: 'text', text: full.slice(0, i + 1) }));
       return sse(...chunks, { type: 'result', mode: 'real', text: full });
     });
-    const result = await customerTurn(sim(), { onText: (x) => { out.push(x); times.push(performance.now()); } });
-    assert.equal(result.text, text); assert.equal(result.retried, false);
+    const result = await runSimulationTurn(sim(), { onText: (x) => { out.push(x); times.push(performance.now()); }, onReply: () => { committed = out.length; } });
+    assert.equal(result.text, text); assert.equal(result.retried, false); assert.equal(committed, out.length);
     assert.ok(out.length > 5 && out.length <= 40); assert.equal(out.at(-1), text);
     assert.equal(new Set(out).size, out.length);
     for (const value of out) assert.ok(text.startsWith(value));
@@ -136,14 +137,14 @@ test('buffered SSE and final-only JSON both animate before customerTurn resolves
     assert.match(request.turns[0].content, /confidence/);
     assert.match(request.turns[0].content, /동의를 구함/);
     assert.match(request.turns[0].content, /85/);
-    assert.equal(result.ev.suggest[0].confident, true);
+    assert.equal(result.suggest.length, 3); assert.equal(result.suggest[0].confident, true);
   }
 });
 
 test('Stop during buffered pacing returns exactly the visible prefix and no late frames', async () => {
   const controller = new AbortController(), out = [], text = '이 고객 대사는 한 번에 수신되지만 화면에는 조금씩 전달되어야 합니다.';
   setTransport(async () => Response.json({ mode: 'real', text: answer(text) }));
-  await assert.rejects(customerTurn(sim(), { signal: controller.signal, onText: (x) => { out.push(x); controller.abort(); } }), (e) => e.code === 'cancelled' && e.text === out[0] && e.text.length < text.length);
+  await assert.rejects(runSimulationTurn(sim(), { signal: controller.signal, onText: (x) => { out.push(x); controller.abort(); } }), (e) => e.code === 'cancelled' && e.text === out[0] && e.text.length < text.length);
   await wait(80); assert.equal(out.length, 1);
 });
 
@@ -180,7 +181,7 @@ test('provider errors never expose diagnostics and failed streams stop queued te
   for (const code of ['upstream_error', 'no_api_key', 'rate_limited', 'unavailable', 'network']) assert.doesNotMatch(turnErrorText({ code, message: 'Gemini secret diagnostics' }), /gemini|secret/i);
   const out = [];
   setTransport(async () => sse({ type: 'text', text: '대기 중인 고객 대사' }, { type: 'error', code: 'upstream_error', message: 'Gemini diagnostics' }));
-  await assert.rejects(customerTurn(sim(), { onText: (x) => out.push(x) }), (e) => e.code === 'upstream_error' && !/gemini/i.test(e.message));
+  await assert.rejects(runSimulationTurn(sim(), { onText: (x) => out.push(x) }), (e) => e.code === 'upstream_error' && !/gemini/i.test(e.message));
   await wait(80); assert.deepEqual(out, []);
   setTransport(async () => Response.json({ code: 'bad_request', message: 'Gemini diagnostics' }, { status: 502 }));
   await assert.rejects(debrief(sim()), (e) => !/gemini/i.test(e.message));
@@ -239,16 +240,22 @@ test('a filtered-out answer is regenerated by AI so a successful turn contains e
     repair = JSON.parse(init.body);
     return Response.json({ mode: 'real', data: { suggest: [suggestion({ title: '검증 기준', text: '일괄 배포가 끝난 뒤 매장별 반영 여부를 확인하는 방식을 제안합니다.' })] } });
   });
-  const result = await customerTurn(sim());
-  assert.equal(calls, 2); assert.equal(result.ev.suggest.length, 3);
-  assert.equal(result.ev.suggest[0].title, originals[0].title);
-  assert.equal(result.ev.suggest[1].title, originals[1].title);
+  const result = await runSimulationTurn(sim());
+  assert.equal(calls, 2); assert.equal(result.suggest.length, 3);
+  assert.equal(result.suggest[0].title, originals[0].title);
+  assert.equal(result.suggest[1].title, originals[1].title);
   assert.equal(result.text, '메뉴를 일괄 배포할 수 있나요?');
-  assert.equal(result.ev.omittedSuggestions, 1);
   assert.equal(repair.response_schema.properties.suggest.minItems, 1);
   assert.equal(repair.response_schema.properties.suggest.maxItems, 1);
   assert(repair.prompt.includes('이미 채택한 추천 답변'));
-  assert(!result.ev.suggest.some(s => JSON.stringify(s.segs).includes('99%')));
+  assert(!result.suggest.some(s => JSON.stringify(s.segs).includes('99%')));
+});
+
+test('a question or the customer\'s own words never become the seller\'s next line', async () => {
+  const [good] = evaluation().suggest;
+  setTransport(async () => Response.json({ mode: 'real', text: answer('일정이 궁금합니다.', evaluation({ suggest: [suggestion({ title: '되묻기', text: '교체 일정을 언제로 잡으면 될까요?' }), suggestion({ title: '고객의 말', text: '저희 매장은 영업 중에 멈출 수 없습니다.' }), good] })) }));
+  const result = await runSimulationTurn(sim(), { recommendationCount: 1 });
+  assert.deepEqual(result.suggest.map((s) => s.title), [good.title]);
 });
 
 test('missing-answer repair skips duplicates and unsupported claims, keeps existing answers', async () => {

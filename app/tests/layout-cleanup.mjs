@@ -16,7 +16,7 @@ assert.equal(Object.keys(current).length, 649); // 2026-12-10 시장 분석 (MI)
 const { configureBootstrap } = await import('../web/src/api/bootstrap.js');
 configureBootstrap({ catalog: read('app/data/catalog.json'), images: read('app/data/images.json'), products: read('app/data/products_db.json'), subscriptions: read('app/data/subscriptions.json') });
 const C = await import('../web/src/services/catalog.js');
-assert.equal(C.LAYOUTS.length, 837); // 2026-12-10 MI 표준 7세트 +22 · 옛 MI 44 은퇴(활성 33 · 업종 변형 11) — // 357 + 사업장 지역 분석 1(2026-12-02) + 제품 제안 (CV) 13(2026-12-08) + 솔루션 공통 162 + 업종별 제품 구성 326, 기존 솔루션 시나리오 정리
+assert.equal(C.LAYOUTS.length, 835); // 2026-12-10 MI 표준 7세트 +22 · 옛 MI 44 은퇴(활성 33 · 업종 변형 11) — // 357 + 사업장 지역 분석 1(2026-12-02) + 제품 제안 (CV) 13(2026-12-08) + 솔루션 공통 162 + 업종별 제품 구성 326, 기존 솔루션 시나리오 정리
 for (const [f, item] of Object.entries(plan.removed)) {
   assert.ok(!C.LAYOUTS.some(l => l.f === f), f);
   assert.ok(C.L[f]?.removed, f);
@@ -31,4 +31,4 @@ const html = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'app/dat
 const scenarios = read('app/data/runtime/kb/best_scenarios.json').SCENARIOS;
 for (const s of scenarios) for (const g of s.flow) for (const x of g.slides) assert.ok(C.L[x.f] && html[x.f], s.id + ':' + x.f);
 assert.equal(Object.keys(plan.removed).length, 658); assert.equal(scenarios.length, 74);
-console.log('✓ 649 protected composition sheets, 658 removals, 837 active layouts; all 74 samples use sheets the library holds');
+console.log('✓ 649 protected composition sheets, 658 removals, 835 active layouts; all 74 samples use sheets the library holds');

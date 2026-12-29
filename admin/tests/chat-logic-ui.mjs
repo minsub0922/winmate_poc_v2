@@ -43,9 +43,10 @@ try {
   await page.locator('.cl-page').waitFor();
   assert.equal(new URL(page.url()).pathname, '/admin/chat-logic');
   assert.deepEqual(await page.locator('.cl-list h3').allInnerTexts(), ['기본', '라우팅']);
-  assert.deepEqual(await page.locator('.cl-row').evaluateAll((els) => els.map((e) => e.dataset.entry)), ['common', 'start', 'brief', 'revise', 'recommend', 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others']);
+  const wider = ['composing', 'sample_search', 'dss_edit', 'improve', 'layout_choice', 'recompose', 'market_research', 'history_search'];   // /v2/turn 이 더 고를 수 있는 일
+  assert.deepEqual(await page.locator('.cl-row').evaluateAll((els) => els.map((e) => e.dataset.entry)), ['common', 'start', 'brief', 'revise', 'recommend', ...wider, 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others']);
   assert.deepEqual(await page.locator('.cl-row .toggle').evaluateAll((els) => els.map((e) => [e.closest('.cl-row').dataset.entry, e.getAttribute('aria-checked')])),
-    ['brief', 'revise', 'recommend', 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others'].map((k) => [k, 'true']), '라우팅 종류마다 스위치가 있다');
+    ['brief', 'revise', 'recommend', ...wider, 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others'].map((k) => [k, 'true']), '라우팅 종류마다 스위치가 있다');
   // 흐름: 단계마다 누가 하는가 — 값이나 모델 호출이 딸린 단계만 누를 수 있다
   assert.equal(await page.locator('.cl-head h2').innerText(), '제안서 제작 요청');
   assert.deepEqual(await page.locator('.cl-node').evaluateAll((els) => els.map((e) => [e.dataset.step, e.querySelector('small').textContent, e.disabled])),
@@ -63,7 +64,7 @@ try {
   assert.deepEqual(await fields(), ['system', 'intents.brief.reply']);
   await page.waitForFunction(() => /79, 70, 229/.test(getComputedStyle(document.querySelector('.cl-node.active')).boxShadow), null, { timeout: 3000 });   // 고른 단계에 테두리가 남는다(마우스를 올린 채로도 — 전환이 끝난 뒤)
   // 설명 글 없음(모델에게 보내는 글 · 받은 글은 내용이다) · 글이 깨지지 않는다(한 줄 · 넘치지 않음) · 가로 스크롤 없음
-  for (const key of ['brief', 'recommend', 'file', 'use_deck', 'use_content', 'others']) {
+  for (const key of ['brief', 'recommend', ...wider, 'file', 'use_deck', 'use_content', 'others']) {
     await open(key);
     await page.locator('.cl-call').first().waitFor();
     assert.equal(await page.locator('.cl-detail p, .cl-list p').evaluateAll((els) => els.filter((e) => !e.closest('.cl-io')).length), 0, key + ': 설명 글을 두지 않는다');
@@ -87,7 +88,7 @@ try {
   const question = call.locator('[data-question="action"]');
   assert.equal(await question.locator('[data-qtype]').getAttribute('data-qtype'), 'choice', 'Decision 의 question_type 이 보인다');
   assert.equal(await question.locator('.cl-q-text').innerText(), '사용자의 이번 말에 맞는 다음 처리 하나.');
-  assert.deepEqual(await question.locator('.cl-criteria b').allInnerTexts(), ['brief', 'recommend', 'others']);
+  assert.deepEqual(await question.locator('.cl-criteria b').allInnerTexts(), ['brief', 'recommend', 'sample_search', 'market_research', 'history_search', 'others']);
   assert.equal(await question.locator('.cl-criteria span').first().innerText(), start.defaults.intents.brief.when, '보기의 설명 = 판단 기준 그대로');
   assert.match(await call.locator('.cl-qdef').innerText(), /^choice\s*criteria = \{보기: 설명\}/);
   assert((await call.locator('[data-part="state"]').innerText()).includes('"user_message"'));
@@ -111,7 +112,7 @@ try {
   await call.locator('[data-outcome], [data-run-error]').first().waitFor({ timeout: 60000 });
   if (real) {
     assert.equal(await call.locator('[data-answer="action"] [data-answer-value]').innerText(), 'brief');
-    assert.deepEqual(await call.locator('[data-answer="action"] .cl-prob').evaluateAll((els) => els.map((e) => e.dataset.prob)), ['brief', 'recommend', 'others'], '보기마다 확률이 보인다');
+    assert.deepEqual(await call.locator('[data-answer="action"] .cl-prob').evaluateAll((els) => els.map((e) => e.dataset.prob)), ['brief', 'recommend', 'sample_search', 'market_research', 'history_search', 'others'], '보기마다 확률이 보인다');
     assert.equal(await call.locator('[data-outcome]').getAttribute('data-outcome'), 'out');
     assert.equal((await call.locator('[data-part="반영"]').innerText()).replace(/\s+/g, ''), '{"action":"brief"}');
     await shot('1-decision-result');
@@ -170,6 +171,10 @@ try {
   assert.equal((await appView()).attach, false); assert.deepEqual((await appView()).examples.map((e) => e.kind), ['brief']);
   await entry('file').locator('.toggle').click(); await flipped();
   assert.equal((await appView()).attach, true);
+  assert((await appView()).available_tasks.includes('시장 자료 찾기'));
+  await entry('market_research').locator('.toggle').click(); await flipped();
+  assert(!(await appView()).available_tasks.includes('시장 자료 찾기'), '끈 일은 앱의 「가능한 작업」에서도 빠진다');
+  await entry('market_research').locator('.toggle').click(); await flipped();
   await entry('others').locator('.toggle').click(); await flipped();
   assert.equal((await admin()).logic.intents.others.on, false);
   await entry('others').locator('.toggle').click(); await flipped();
@@ -256,7 +261,7 @@ try {
   const back = await admin();
   assert.deepEqual(back.logic, back.defaults); assert.deepEqual(back.meta.changed, []);
   assert.equal((await others()).reply, start.defaults.intents.others.text); assert.equal((await appView()).recommend.on, true);
-  assert.equal(await page.locator('.cl-row[data-changed]').count(), 0); assert.equal(await page.locator('.cl-row').count(), 10);
+  assert.equal(await page.locator('.cl-row[data-changed]').count(), 0); assert.equal(await page.locator('.cl-row').count(), 10 + wider.length);
   pass('다른 창이 먼저 저장했으면 덮어쓰지 않고, 「전체 기본값」은 앱까지 기본값으로 돌린다');
   assert.deepEqual(errors, []);
   console.log(`${n}/${n} chat logic admin checks passed`);

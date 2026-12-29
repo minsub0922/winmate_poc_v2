@@ -54,7 +54,7 @@ export function SpatialStudioForm({form,library,onChange,onGenerate,onTemplates,
       </div>
       <div className="sp-config-divider"/>
       <details className="sp-style-settings"><summary>공간 스타일</summary><div className="sp-style-list">{Object.entries(STYLES).map(([key,s])=><button type="button" key={key} aria-pressed={form.style===key} onClick={()=>onChange({...form,style:key})}><i style={{background:s.wood,borderColor:s.fabric}}/>{s.name}</button>)}</div></details>
-      <button type="button" className="btn btn-primary sp-generate-form" disabled={disabled||!canGenerate} onClick={onGenerate}><Icon name="spark" size={15}/>조감도 만들기</button>
+      <button type="button" className="btn btn-primary sp-generate-form" disabled={disabled||!canGenerate} onClick={onGenerate}><Icon name="sparkle" size={15}/>조감도 만들기</button>
       <p className="sp-engine-note">입력한 공간과 제품을 기준으로 가구·동선을 자동 배치해요.</p>
     </fieldset></aside>
     {room&&!disabled&&<RoomProductPicker room={room} trigger={trigger.current} onClose={closePicker}>

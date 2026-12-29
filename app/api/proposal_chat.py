@@ -10,7 +10,7 @@ produce the **same output** and pass the **same validator**
 request to the LLM. There is no rule-made answer: a failed model call is a typed HTTP error.
 
 * ``POST /api/proposal-chat/turn``         task ``chat.route``  — one user turn → ``{action, file_kind, reply, customer, title, pending}``.
-  Only the intents in :data:`ACTIONS` exist; everything else is ``others`` (정해진 문장 + 「기능 요청하기」). Which intents a
+  Only the intents in :data:`ACTIONS` exist (``/v2/turn`` — ``chat_actions.py`` — routes the same turn among more of them); everything else is ``others`` (정해진 문장 + 「기능 요청하기」). Which intents a
   turn may take depends on where the conversation is (:meth:`Turn.options`):
   파일을 첨부한 턴은 그 파일이 요구서인지 제안서인지만 가린다(``confirm_file`` + ``file_kind``, 둘 다 아니면 ``others``) ·
   그 확인을 기다리는 동안에는 ``file_yes`` · ``file_fix`` · 올린 제안서를 다 읽은 뒤(``event: deck_loaded``)와 「어떻게 활용할까요?」를
@@ -119,6 +119,16 @@ ACTIONS: Dict[str, str] = {
     'use_content': '올린 제안서의 내용만 참고해서 새로 만들겠다고 했다 — 그 장표는 쓰지 않는다. '
                    '예: "내용만 참고해서", "참고해서 새로 작성", "내용을 바탕으로 새 제안서".',
     'ask_deck_use': '올린 제안서를 어떻게 쓸지(그대로 살려 쓸지 · 내용만 참고할지) 아직 말하지 않았다.',
+    # ---- /v2/turn (chat_actions.py): what the chat can also do once there is a requirement, a sample or a composed deck
+    'dss_edit': '이 제안서에 담은 제품 · 솔루션 · 서비스를 더하거나 빼거나 다른 것으로 바꿔 달라고 했다(예: "사이니지는 빼줘", "매직인포도 넣어줘", "세탁기를 건조기로 바꿔줘"). '
+                '고객의 상황 · 규모 · 일정이 달라진 것은 여기에 해당하지 않는다.',
+    'sample_search': '활용하거나 참고할 샘플 사례 · 샘플 제안서를 보여 달라고 했다(예: "비슷한 샘플 있어?", "다른 사례도 보여줘").',
+    'composing': '지금까지 정리한 내용으로 제안서(장표)를 만들기 시작하라고 했다(예: "이대로 만들어줘", "두 번째 샘플로 제작해줘").',
+    'improve': '이미 만든 제안서나 보여 준 샘플의 장 · 파트 · 문구를 고쳐 달라고 했다(예: "3쪽을 더 간결하게", "도입 사례 파트는 빼줘", "가격 이야기를 앞에 넣어줘").',
+    'layout_choice': '만든 제안서를 다른 레이아웃 구성으로 바꿔 보려고, 고를 수 있는 구성을 물었다(예: "다른 구성은 없어?", "구성을 바꾸고 싶어").',
+    'recompose': '만든 제안서를 처음부터 다시 구성하라고 했거나, 앞에서 보여 준 레이아웃 구성 가운데 하나를 골랐다(예: "다시 만들어줘", "상세 제안으로 해줘").',
+    'market_research': '시장 규모 · 업계 동향 · 통계처럼 바깥 자료를 찾아 달라고 했다(예: "국내 호텔 시장 동향 찾아줘").',
+    'history_search': '예전에 만든 제안서나 나눈 대화를 찾아 달라고 했다(예: "지난번 병원 제안서 찾아줘").',
     'others': '위의 어느 것도 아니다 — 인사 · 잡담 · 사용법 질문, 만든 장표를 열거나 직접 고쳐 달라는 요청(슬라이드 삭제 · 문구 · 색 변경 · 내보내기), 그 밖에 지원하지 않는 요청.',
 }
 FILE_KIND_TEXT = {
@@ -151,6 +161,9 @@ REPLY_HINT = {
     'proposal': '첨부한 제안서를 읽어 오겠다(다 읽으면 어떻게 활용할지 이어서 진행한다 — 아직 만들었다고 말하지 않는다).',
     'use_deck': '올린 제안서의 장표를 그대로 살려 제안서를 만들겠다(바꿔 달라고 한 것이 있으면 그것만 바꾼다 · 끝나면 장표를 볼 수 있다).',
     'use_content': '올린 제안서에서 내용만 정리해 참고하고, 그 내용으로 요약 · 맞는 제품과 솔루션 · 샘플 사례를 이어서 보여 주겠다.',
+    'improve': '말한 부분만 고치고 나머지는 그대로 두겠다(다 고쳤다고 말하지 않는다).',
+    'layout_choice': '아래에서 바꿀 구성을 고르면 된다.',
+    'recompose': '같은 내용으로 제안서를 다시 구성하겠다.',
 }
 
 SYSTEM = (
@@ -199,6 +212,8 @@ def _pending(value: Any) -> Optional[dict]:
         raise BadRequest('pending 형식이 올바르지 않습니다.')
     if value.get('kind') == 'deck_use':
         return {'kind': 'deck_use'}
+    if value.get('kind') == 'requirements_use':   # 요구서로 확인된 파일을 저장하지 못해 다시 하려는 중 — 같은 파일의 같은 질문이다
+        return {'kind': 'file', 'file_kind': 'requirements', 'files': _files(value.get('files') or [])}
     if value.get('kind') == 'file' and value.get('file_kind') in FILE_KIND_NAME:
         return {'kind': 'file', 'file_kind': value['file_kind'], 'files': _files(value.get('files') or [])}
     raise BadRequest('pending 형식이 올바르지 않습니다.')
@@ -307,6 +322,28 @@ class Turn:
         taken = [k for k in ('proposal', 'requirements') if k in logic.file_names()]
         return [*taken, 'other'] if logic.on('others') or not taken else taken
 
+    # ---- what a wider set of actions (chat_actions.Turn) adds; the plain turn has none of it
+    def when(self, action: str) -> str:
+        return chat_logic.current().when(action)
+
+    def silent(self, action: str) -> str:
+        """The sentence of an action whose answer is a card and that needs no model — '' when a model writes the reply."""
+        return ''
+
+    def detail_schema(self, action: str) -> Dict[str, dict]:
+        """Fields the answer carries besides the reply (``action`` = '' when the model also chooses the action)."""
+        return {}
+
+    def detail_rules(self, action: str) -> List[str]:
+        return []
+
+    def settled(self, route: dict, value: dict) -> Tuple[dict, dict]:
+        """(the route as it is carried out, the extra fields of the result)."""
+        return route, {}
+
+    def next_state(self, result: dict, pending: Optional[dict]) -> dict:
+        return {'pending': pending} if pending else {}
+
     def waiting(self) -> List[dict]:
         """The files the pending question is about (and this turn's own)."""
         return self.files or ((self.pending or {}).get('files') or [])
@@ -373,7 +410,7 @@ def route_questions(turn: Turn) -> Tuple[dict, Dict[str, dict]]:
     logic = chat_logic.current()
     if turn.files:
         return turn.state(), {'file_kind': dm.choice(logic['files']['rule'], {k: logic['files'][k]['when'] for k in turn.file_kinds()})}
-    return turn.state(), {'action': dm.choice('사용자의 이번 말에 맞는 다음 처리 하나.', {a: logic.when(a) for a in turn.options()})}
+    return turn.state(), {'action': dm.choice('사용자의 이번 말에 맞는 다음 처리 하나.', {a: turn.when(a) for a in turn.options()})}
 
 
 def route_with_decision(turn: Turn, settings: Any, cancel: Optional[Callable[[], bool]] = None) -> Optional[Tuple[dict, str]]:
@@ -442,7 +479,7 @@ def reply_hint(route: dict) -> str:
     logic = chat_logic.current()
     if route['action'] in ('file_yes', 'file_fix'):
         return logic['files'][route['file_kind']]['reply']
-    return logic.intent(route['action'])['text'] if logic.is_custom(route['action']) else logic['intents'][route['action']]['reply']
+    return logic.intent(route['action'])['text'] if logic.is_custom(route['action']) else logic['intents'][route['action']].get('reply') or REPLY_HINT.get(route['action'], '')
 
 
 def as_told(route: dict) -> dict:
@@ -453,7 +490,7 @@ def as_told(route: dict) -> dict:
     return route
 
 
-def reply_schema(turn: Turn, routed: bool) -> dict:
+def reply_schema(turn: Turn, routed: bool, action: str = '') -> dict:
     """LLM answer. The route fields come first so that a streamed answer reveals them before the reply text."""
     props: Dict[str, dict] = {}
     if not routed and turn.files:   # a file: only its kind — the answer to that is a fixed sentence
@@ -461,6 +498,9 @@ def reply_schema(turn: Turn, routed: bool) -> dict:
         return {'type': 'OBJECT', 'properties': props, 'required': list(props), 'propertyOrdering': list(props)}
     if not routed:
         props['action'] = {'type': 'STRING', 'enum': turn.options()}
+    props.update(turn.detail_schema(action))
+    if action and turn.silent(action):   # its answer is a card — only what the app needs to carry it out
+        return {'type': 'OBJECT', 'properties': props, 'required': list(props), 'propertyOrdering': list(props)}
     props.update({'customer': {'type': 'STRING'}, 'title': {'type': 'STRING'},
                   'reply': {'type': 'STRING', 'description': '한국어 1~2문장, 120자 이하'}})
     return {'type': 'OBJECT', 'properties': props, 'required': list(props), 'propertyOrdering': list(props)}
@@ -475,10 +515,10 @@ def turn_prompt(turn: Turn, route: Optional[dict]) -> str:
     elif route is None:
         options = turn.options()
         lines.append('[처리 고르기] action은 아래 목록에서 사용자의 이번 말에 맞는 것 하나.' + (' 목록의 어느 것에도 분명히 맞지 않으면 others.' if 'others' in options else ''))
-        lines += [f'- {a}: {logic.when(a)}' for a in options]
+        lines += [f'- {a}: {turn.when(a)}' for a in options]
         hints = []
         for a in options:
-            if logic.fixed(a):
+            if logic.fixed(a) or turn.silent(a):
                 hints.append(f'{a} → (빈 문자열)')
             elif a in ('file_yes', 'file_fix'):
                 asked = turn.pending['file_kind'] if turn.pending and turn.pending['kind'] == 'file' else 'requirements'
@@ -487,11 +527,15 @@ def turn_prompt(turn: Turn, route: Optional[dict]) -> str:
             else:
                 hints.append(f'{a} → {reply_hint({"action": a})}')
         lines.append('[reply] 고른 action에 맞는 내용을 전한다: ' + ' / '.join(hints))
-        fields = 'action, customer, title, reply'
+        lines += turn.detail_rules('')
+        fields = ', '.join(['action', *turn.detail_schema(''), 'customer, title, reply'])
     else:
-        lines.append(f'[정해진 처리] {route["action"]} — {logic.when(route["action"])}')
-        lines.append('[reply] 전할 내용: ' + reply_hint(route))
-        fields = 'customer, title, reply'
+        lines.append(f'[정해진 처리] {route["action"]} — {turn.when(route["action"])}')
+        silent = bool(turn.silent(route['action']))
+        if not silent:
+            lines.append('[reply] 전할 내용: ' + reply_hint(route))
+        lines += turn.detail_rules(route['action'])
+        fields = ', '.join([*turn.detail_schema(route['action']), *([] if silent else ['customer, title, reply'])])
     lines.append(f'출력은 {fields} 필드의 JSON만.')
     return '\n'.join(lines) + '\n<<<DATA\n' + json.dumps(turn.state(), ensure_ascii=False) + '\nDATA>>>'
 
@@ -507,13 +551,15 @@ def clip_reply(text: str) -> str:
     return cut[:last].strip() if last else cut.rstrip() + '…'
 
 
-def turn_problem(value: Any, turn: Turn, routed: bool) -> str:
+def turn_problem(value: Any, turn: Turn, routed: bool, action: str = '') -> str:
     if not isinstance(value, dict):
         return 'JSON 객체가 필요합니다.'
     if not routed:
         problem = route_problem(value, turn)
-        if problem or turn.files or chat_logic.current().fixed(value.get('action')):
+        if problem or turn.files or chat_logic.current().fixed(value.get('action')) or turn.silent(value.get('action')):
             return problem
+    if action and turn.silent(action):
+        return ''
     if not isinstance(value.get('reply'), str) or not value['reply'].strip():
         return 'reply가 비어 있습니다. 한국어 1~2문장으로 답하세요.'
     return ''
@@ -522,9 +568,12 @@ def turn_problem(value: Any, turn: Turn, routed: bool) -> str:
 def finish(turn: Turn, value: dict, route: Optional[dict], models: dict) -> dict:
     logic = chat_logic.current()
     final = route or settle(turn, str(value.get('action') or ''), str(value.get('file_kind') or 'none'))
-    fixed, direct = logic.fixed(final['action']), logic.is_custom(final['action'])   # direct: a kind the admin added — only an answer
+    final, extra = turn.settled(final, value)
+    said = turn.silent(final['action'])   # its answer is a card — the sentence is the app's
+    fixed, direct = logic.fixed(final['action']) or bool(said), logic.is_custom(final['action'])   # direct: a kind the admin added — only an answer
+    reply = extra.pop('reply', '') or said or (fixed_reply(turn, final) if fixed else clip_reply(value['reply']))
     by = 'user' if route and turn.intent else 'rule' if models.get('route') == 'rule' else 'decision' if route else 'llm'
-    result = {'mode': 'real', **as_told(final), 'reply': fixed_reply(turn, final) if fixed else clip_reply(value['reply']),
+    result = {'mode': 'real', **as_told(final), 'reply': reply, **extra,
               'customer': '' if fixed or direct else _text(value.get('customer'), 80), 'title': '' if fixed or direct else _text(value.get('title'), 60), 'model': models,
               'branch': {'route': by, 'reply': 'fixed' if fixed else 'llm'}, 'logic': logic.stamp}
     return recorded(turn, result)
@@ -546,14 +595,20 @@ def recorded(turn: Turn, result: dict) -> dict:
     """The result with the conversation state after it; a bound session is updated (what was said · what is now pending)."""
     pending = next_pending(turn, result)
     result['pending'] = pending
+    state = turn.next_state(result, pending)
     if turn.remember:
         said = ' '.join(x for x in [turn.message, *('[첨부] ' + f['name'] for f in turn.files)] if x)
         if turn.intent and not said:
             said = {'file_yes': '예'}.get(turn.intent, turn.intent)
         items = ([{'role': 'user', 'content': said}] if said else []) + [{'role': 'assistant', 'content': result['reply']}]
-        turn.remember({'items': items, 'state': {'pending': pending} if pending else {}})
+        turn.remember({'items': items, 'state': state})
         result['session'] = turn.session
     return result
+
+
+def _written(turn: Turn, route: dict) -> bool:
+    """Nothing is left for a model to write: a fixed sentence, or an action that only shows a card and was read in full already."""
+    return chat_logic.current().fixed(route['action']) or (bool(turn.silent(route['action'])) and not turn.detail_schema(route['action']))
 
 
 def answer_turn(turn: Turn, settings: Any = None, cancel: Optional[Callable[[], bool]] = None) -> dict:
@@ -562,7 +617,7 @@ def answer_turn(turn: Turn, settings: Any = None, cancel: Optional[Callable[[], 
     with telemetry.scope(content_private=True, feature='chat'):
         routed = chosen_route(turn) or only_route(turn) or route_with_decision(turn, settings, cancel)
         route, route_model = routed if routed else (None, '')
-        if route and chat_logic.current().fixed(route['action']):   # nothing left for a model to write
+        if route and _written(turn, route):
             return finish(turn, {}, route, {'route': route_model, 'reply': ''})
         provider = require_provider(settings, 'llm')
         prompt, problem = turn_prompt(turn, route), ''
@@ -571,10 +626,10 @@ def answer_turn(turn: Turn, settings: Any = None, cancel: Optional[Callable[[], 
                 raise from_provider(STEP_REPLY, ProviderError('cancelled', '취소했어요.'))
             try:
                 result = ask_llm(provider, STEP_REPLY if route else STEP_ROUTE, prompt + ('\n출력 형식 수정: ' + problem if problem else ''),
-                                 reply_schema(turn, bool(route)), cancel)
+                                 reply_schema(turn, bool(route), route['action'] if route else ''), cancel)
             except ProviderError as exc:
                 raise from_provider(STEP_REPLY if route else STEP_ROUTE, exc) from None
-            problem = turn_problem(result.data, turn, bool(route))
+            problem = turn_problem(result.data, turn, bool(route), route['action'] if route else '')
             if not problem:
                 return finish(turn, result.data, route, {'route': route_model or result.model, 'reply': result.model})
     raise invalid_output(STEP_REPLY if route else STEP_ROUTE, problem)
@@ -609,7 +664,7 @@ def stream_turn(turn: Turn, settings: Any, provider: Any = None, cancel: Optiona
         route, route_model = routed if routed else (None, '')
         if route:
             yield {'type': 'action', **as_told(route), 'branch': 'user' if turn.intent else 'rule' if route_model == 'rule' else 'decision'}
-            if chat_logic.current().fixed(route['action']):   # nothing left for a model to write
+            if _written(turn, route):
                 yield {'type': 'result', **finish(turn, {}, route, {'route': route_model, 'reply': ''})}
                 return
         provider = provider or require_provider(settings, 'llm')
@@ -619,7 +674,7 @@ def stream_turn(turn: Turn, settings: Any, provider: Any = None, cancel: Optiona
             try:
                 stream = provider.stream_text(stage=STEP_REPLY if route else STEP_ROUTE, system=chat_logic.current()['system'], user=turn_prompt(turn, route),
                                               model=provider.model_for('quick'), temperature=.3, max_output_tokens=TURN_TOKENS, json_mode=True,
-                                              schema=reply_schema(turn, bool(route)), cancel=cancel, max_attempts=2, on_result=metadata.append)
+                                              schema=reply_schema(turn, bool(route), route['action'] if route else ''), cancel=cancel, max_attempts=2, on_result=metadata.append)
                 try:
                     for raw in stream:
                         if cancel and cancel():
@@ -632,7 +687,7 @@ def stream_turn(turn: Turn, settings: Any, provider: Any = None, cancel: Optiona
                                 yield {'type': 'action', **as_told(early), 'branch': 'llm'}
                         text, _closed = partial_field(raw, 'reply')
                         text = clip_reply(text) if len(text) > MAX_REPLY else text
-                        if text and text != shown and announced and not _fixed_so_far(raw, turn):
+                        if text and text != shown and announced and not (turn.silent(route['action']) if route else _fixed_so_far(raw, turn)):
                             shown = text
                             yield {'type': 'text', 'text': text}
                 finally:
@@ -650,7 +705,7 @@ def stream_turn(turn: Turn, settings: Any, provider: Any = None, cancel: Optiona
             value = parse_json(raw)
         except ValueError:
             raise invalid_output(STEP_REPLY, '스트림 답변 형식을 확인하지 못했습니다.') from None
-        problem = turn_problem(value, turn, bool(route))
+        problem = turn_problem(value, turn, bool(route), route['action'] if route else '')
         if problem or not metadata:
             raise invalid_output(STEP_REPLY if route else STEP_ROUTE, problem or 'AI 스트림 완료 정보를 받지 못했습니다.')
         model = metadata[-1].model
@@ -671,7 +726,7 @@ def _fixed_so_far(raw: str, turn: Turn) -> bool:
     if turn.files:
         return True
     action, done = partial_field(raw, 'action')
-    return done and chat_logic.current().fixed(action)
+    return done and (chat_logic.current().fixed(action) or bool(turn.silent(action)))
 
 
 # ================================================================ sample plan
@@ -1718,24 +1773,10 @@ class SessionMissing(Exception):
     """The turn named a session this account does not have (→ 404 ``session_missing`` — the browser opens a new one)."""
 
 
-def _bind_session(request: Request, turn: Turn) -> None:
-    """A turn that names a session reads the earlier items and the pending question from it, and writes itself back."""
-    if not turn.session:
-        return
-    owner, store = owner_for(request), chat_sessions.store_for(request.app)
+async def answer_request(request: Request, body: Any, make: Callable[[Any], Turn]) -> Any:
+    """One HTTP turn — SSE when asked for, else JSON (``make``: the kind of turn this endpoint takes)."""
     try:
-        record = store.get(owner, turn.session, last=MAX_HISTORY)
-    except chat_sessions.SessionError as exc:
-        if exc.missing:
-            raise SessionMissing(str(exc)) from None
-        raise BadRequest(str(exc)) from None
-    turn.bind(record, lambda change: store.append(owner, turn.session, change['items'], change['state']))
-
-
-@router.post('/api/proposal-chat/turn')
-async def chat_turn(request: Request, body: Any = Body(...)):
-    try:
-        turn = Turn(body)
+        turn = make(body)
         _bind_session(request, turn)
         settings = get_settings()
         provider = require_provider(settings, 'llm')
@@ -1762,6 +1803,25 @@ async def chat_turn(request: Request, body: Any = Body(...)):
     finally:
         cancelled.set()
         watcher.cancel()
+
+
+def _bind_session(request: Request, turn: Turn) -> None:
+    """A turn that names a session reads the earlier items and the pending question from it, and writes itself back."""
+    if not turn.session:
+        return
+    owner, store = owner_for(request), chat_sessions.store_for(request.app)
+    try:
+        record = store.get(owner, turn.session, last=MAX_HISTORY)
+    except chat_sessions.SessionError as exc:
+        if exc.missing:
+            raise SessionMissing(str(exc)) from None
+        raise BadRequest(str(exc)) from None
+    turn.bind(record, lambda change: store.append(owner, turn.session, change['items'], change['state']))
+
+
+@router.post('/api/proposal-chat/turn')
+async def chat_turn(request: Request, body: Any = Body(...)):
+    return await answer_request(request, body, Turn)
 
 
 def _sync(fn: Callable[[], dict]) -> JSONResponse:
@@ -1807,10 +1867,18 @@ def chat_session_read(sid: str, request: Request):
 @router.post('/api/proposal-chat/sessions/{sid}/items')
 def chat_session_append(sid: str, request: Request, body: Any = Body(default=None)):
     """What happened without a model turn (the app asked or answered by itself) — appended so the next turn sees it.
-    ``state`` replaces the session state when given; without it the state is kept."""
+    ``state`` replaces the session state when given, ``pending`` (or null) only the open question; without either the state is kept."""
     body = body if isinstance(body, dict) else {}
-    owner = owner_for(request)
-    return _session_call(lambda: chat_sessions.store_for(request.app).append(owner, sid, body.get('items'), body.get('state'), keep_state='state' not in body))
+    owner, store = owner_for(request), chat_sessions.store_for(request.app)
+
+    def call():
+        state = body.get('state')
+        if 'pending' in body and 'state' not in body:   # only the open question changed — the rest of the state (the last action) stays
+            state = {k: v for k, v in store.get(owner, sid, last=0)['state'].items() if k != 'pending'}
+            if body['pending']:
+                state['pending'] = body['pending']
+        return store.append(owner, sid, body.get('items'), state, keep_state='state' not in body and 'pending' not in body)
+    return _session_call(call)
 
 
 @router.delete('/api/proposal-chat/sessions/{sid}')

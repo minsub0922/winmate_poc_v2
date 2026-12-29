@@ -6,38 +6,50 @@ import {Icon,Modal} from './common.jsx';
 import {SpatialLayoutEditor} from './spatial-layout-editor.jsx';
 import {getSpatialHistory,loadSpatialLibrary,captureSpatial} from '../services/spatial.js';
 import {readSpatialMyLayout,saveSpatialMyLayout} from '../services/spatial-my-layout.js';
-import {myList} from '../repositories/templates.js';
-import {createSpatialLayout,createRoomLabel} from '../domain/spatial/layout.js';
+import { myList, prepareMyTemplates } from "../repositories/templates.js";
+import { createSpatialLayout, createRoomLabel, planLayoutAnchors } from "../domain/spatial/layout.js";
 import {spatialLayoutSignature} from '../domain/spatial/my-layout.js';
 import {planSvg,svgData} from '../domain/spatial/plan-svg.js';
-import {planAnchors} from '../domain/spatial/scene.js';
 import '../styles/spatial.css';
 
-export function SpatialLayoutCreate({historyId,view='3d',onSaved,onClose}){
+export function SpatialLayoutCreate({ historyId, view = "3d", onSaved, onClose }) {
   const [draft,setDraft]=useState(null),[library,setLibrary]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState('조감도를 준비하는 중'),[discard,setDiscard]=useState(false);
   const [undo,setUndo]=useState([]),[redo,setRedo]=useState([]);
   const draftRef=useRef(null),editor=useRef(null),templateId=useRef(null),savedSignature=useRef(null);
   const put=layout=>{draftRef.current=layout;setDraft(layout);};
-  useEffect(()=>{
-    let active=true;
-    (async()=>{
-      const record=await getSpatialHistory(historyId);
-      if(!record?.scene)throw new Error('이 조감도에는 아직 배치된 공간이 없어요. 조감도 스튜디오에서 공간을 먼저 만들어 주세요.');
-      const base=await loadSpatialLibrary(),revision=record.scene.assetRevision,lib=revision&&revision!==base.sourceHash?await loadSpatialLibrary(revision):base;
-      // 이 조감도의 지금 장면으로 만든 레이아웃이 있으면 이어서 고친다. 조감도를 고친 뒤라면 고친 장면으로 새로 만든다.
-      const existing=myList().find(meta=>meta.my?.kind==='spatial'&&meta.my.spatialHistoryId===historyId&&meta.my.spatialLayout?.sourceScene?.contentHash===record.scene.contentHash)||null;
-      let layout=existing?await readSpatialMyLayout(existing):null;
-      if(layout){templateId.current=existing.f;savedSignature.current=spatialLayoutSignature(layout);if(!layout.sourceScene)layout={...layout,sourceScene:record.scene};}
-      else{
-        const scene=record.scene;
-        const snapshot=view==='3d'?await captureSpatial(scene,lib):{image:svgData(planSvg(scene,lib,{labels:false,productPins:false,dimensions:false,transparentBackground:true})),anchors:{width:1280,height:820,...planAnchors(scene)}};
-        layout=createSpatialLayout(scene,lib,snapshot,view);
-        layout.nodes=layout.targets.filter(target=>target.kind==='room').map(target=>createRoomLabel(layout,target));
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [record] = await Promise.all([getSpatialHistory(historyId), prepareMyTemplates()]);
+      if (!record?.scene) throw new Error("이 조감도에는 아직 배치된 공간이 없어요. 조감도 스튜디오에서 공간을 먼저 만들어 주세요.");
+      const base = await loadSpatialLibrary(), revision = record.scene.assetRevision, lib = revision && revision !== base.sourceHash ? await loadSpatialLibrary(revision) : base;
+      const existing = myList().find((meta) => meta.my?.kind === "spatial" && meta.my.spatialHistoryId === historyId && meta.my.spatialLayout?.sourceScene?.contentHash === record.scene.contentHash) || null;
+      let layout = existing ? await readSpatialMyLayout(existing) : null;
+      if (layout) {
+        templateId.current = existing.f;
+        savedSignature.current = spatialLayoutSignature(layout);
+        if (!layout.sourceScene) layout = { ...layout, sourceScene: record.scene };
+      } else {
+        const scene = record.scene;
+        const snapshot = view === "3d" ? await captureSpatial(scene, lib) : { image: svgData(planSvg(scene, lib, { labels: false, productPins: false, dimensions: false, transparentBackground: true })), anchors: planLayoutAnchors(scene, lib) };
+        layout = createSpatialLayout(scene, lib, snapshot, view);
+        layout.nodes = layout.targets.filter((target) => target.kind === "room").map((target) => createRoomLabel(layout, target));
       }
-      if(active){setLibrary(lib);put(layout);setBusy('');}
-    })().catch(e=>{if(active){setError(e.message||'조감도를 준비하지 못했어요.');setBusy('');}});
-    return()=>{active=false;};
-  },[historyId,view]);
+      if (active) {
+        setLibrary(lib);
+        put(layout);
+        setBusy("");
+      }
+    })().catch((e) => {
+      if (active) {
+        setError(e.message || "조감도를 준비하지 못했어요.");
+        setBusy("");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [historyId, view]);
   const change=(layout,options={})=>{
     const current=draftRef.current;
     if(options.history!==false&&current){setUndo(values=>[...values.slice(-24),options.before||current]);setRedo([]);}

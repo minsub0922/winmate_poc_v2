@@ -1,0 +1,73 @@
+body:has(> .mback > .sim-scenario) > .sb-voice.lifted { visibility: hidden; }
+.modal.sbv.sim-scenario { height: min(1000px, calc(100dvh - 40px)); }
+.sim-scenario > .mhead { flex-shrink: 0; padding-block: 14px 12px; }
+.sim-scenario > .mhead h2 { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.sim-scenario > .mhead p { line-height: 1.45; overflow-wrap: anywhere; }
+.sim-scenario > .mfoot { flex-shrink: 0; }
+.sim-scenario .sbv-tabs { display: flex; flex-shrink: 0; gap: 4px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.sim-scenario .sbv-tabs [role=tab] { padding: 10px 16px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: var(--text-14px); font-weight: var(--weight-700); cursor: pointer; }
+.sim-scenario .sbv-tabs [aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); }
+.sim-scenario .sbv-tabs [role=tab]:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.sim-scenario .sbv-bar { align-items: center; flex-wrap: wrap; gap: 5px 8px; padding: 8px 18px; }
+.sim-scenario .sbv-bar .tag { max-width: 100%; white-space: normal; }
+.sim-scenario .sbv-thesis { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--text-12px); }
+.sim-scenario .sbv-ro { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: var(--text-12px); }
+.sim-scenario .sbv-tabpanel { flex: 1; min-height: 0; min-width: 0; display: flex; overflow: hidden; }
+.sbv-ppt { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / clamp(108px, 12vw, 168px) minmax(0, 1fr) clamp(296px, 34vw, 520px); background: var(--surface-2); }
+.sbv-ppt-strip { min-width: 0; min-height: 0; overflow: hidden auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 12px 10px; border-right: 1px solid var(--line); background: var(--surface); }
+.sbv-ppt-strip h3 { margin: 0; padding: 2px 4px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: var(--text-13px); }
+.sbv-ppt-strip h3 span { color: var(--muted); font-weight: var(--weight-500); }
+.sbv-ppt-strip button { flex: none; min-width: 0; width: 100%; padding: 4px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; color: var(--muted); text-align: left; }
+.sbv-ppt-strip button:is(:hover, [aria-current=page]) { background: var(--accent-soft); color: var(--accent); }
+.sbv-ppt-strip button[aria-current=page] { border-color: var(--accent-line); }
+.sbv-ppt-thumb { overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); pointer-events: none; }
+.sbv-ppt-caption { display: flex; gap: 5px; align-items: baseline; margin-top: 4px; font-size: var(--text-11-5px); }
+.sbv-ppt-caption > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbv-ppt-main { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; overflow: hidden; padding: clamp(12px, 2vw, 28px) clamp(12px, 2vw, 28px) 12px; }
+.sbv-ppt-stage { min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.sbv-ppt-slide { border-radius: 4px; overflow: hidden; background: white; box-shadow: var(--shadow); }
+.sbv-ppt-navigation { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sbv-ppt-position { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: var(--text-13px); }
+.sbv-ppt-details { min-width: 0; min-height: 0; overflow: hidden auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: clamp(16px, 2.25vw, 32px); border-left: 1px solid var(--line); background: var(--surface); overflow-wrap: anywhere; }
+.sbv-ppt-details:focus-visible { outline-offset: -3px; }
+.sbv-ppt-details-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.sbv-ppt-details-head h3 { margin: 0; font-size: var(--text-20px); line-height: 1.35; }
+.sbv-ppt-details-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sbv-ppt-detail-role { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: var(--surface-2); }
+.sbv-ppt-detail-role h4, .sbv-ppt-details .meta-grid dt { margin: 0 0 4px; color: var(--ink); font-size: var(--text-13-5px); font-weight: var(--weight-700); line-height: 1.35; }
+.sbv-ppt-detail-role p, .sbv-ppt-details .meta-grid dd { margin: 0; color: var(--ink-2); font-size: var(--text-14px); line-height: 1.6; }
+.sbv-ppt-details .meta-grid { display: block; margin: 20px 0 0; }
+.sbv-ppt-details .meta-grid dd + dt { margin-top: 18px; }
+.sbv-ppt-details .meta-grid dt:has(+ dd > .tagrow:empty), .sbv-ppt-details .meta-grid dd:has(> .tagrow:empty) { display: none; }
+.sbv-ppt-details .tag { max-width: 100%; white-space: normal; }
+@media (max-width: 760px) {
+  .mback:has(> .sim-scenario) { padding: 8px; }
+  .modal.sbv.sim-scenario { height: calc(100dvh - 16px); }
+  .sim-scenario > .mhead, .sim-scenario > .mfoot { padding: 9px 10px; }
+  .sim-scenario > .mhead h2 { font-size: var(--text-16px); }
+  .sim-scenario .sbv-tabs { padding: 0 12px; }
+  .sim-scenario .sbv-bar { padding: 6px 10px; }
+  .sim-scenario .sbv-bar .tag { padding-inline: 5px; font-size: var(--text-11-5px); }
+  .sim-scenario .sbv-ro .l { display: none; }
+  .sbv-ppt { grid-template: clamp(112px, 29dvh, 230px) minmax(0, 1fr) / clamp(66px, 20vw, 104px) minmax(0, 1fr); }
+  .sbv-ppt-strip { grid-row: 1 / 3; padding: 8px 4px; gap: 6px; scrollbar-gutter: auto; }
+  .sbv-ppt-strip h3 { font-size: var(--text-11-5px); }
+  .sbv-ppt-caption > span { display: none; }
+  .sbv-ppt-main { grid-column: 2; grid-row: 1; padding: 8px; gap: 6px; }
+  .sbv-ppt-details { grid-column: 2; grid-row: 2; border-left: 0; border-top: 1px solid var(--line); padding: 14px; }
+  .sbv-ppt-details-head h3 { font-size: var(--text-18px); }
+}
+.layout-fill-help-button { flex-shrink: 0; color: var(--muted); }
+.layout-fill-help-button > span { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: var(--text-min); font-weight: 800; line-height: 1; }
+.layout-fill-help-button:hover, .layout-fill-help-button[aria-expanded=true] { color: var(--accent); background: var(--accent-soft); }
+.layout-fill-help-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout-fill-help-popup { position: fixed; z-index: 240; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 18px 20px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); font-size: var(--text-min); line-height: 1.65; }
+.layout-fill-help-popup h3 { margin: 0 0 12px; font-size: var(--text-15px); }
+.layout-fill-help-popup dl { margin: 0; }
+.layout-fill-help-popup dt { margin-top: 12px; font-weight: 800; color: var(--accent); }
+.layout-fill-help-popup dt:first-child { margin-top: 0; }
+.layout-fill-help-popup dd { margin: 3px 0 0; color: var(--muted); }
+.layout-fill-help-popup > p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); }
+@media (max-width: 760px) {
+  .layout-fill-help-popup { padding: 14px 16px; }
+}

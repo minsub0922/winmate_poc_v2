@@ -42,14 +42,15 @@ function stage(html) {
   return { host, root };
 }
 
-/** DOM evidence is measured at 1280×720, independently of editor zoom. */
-export async function inspectReflowSource(original, meta = {}, selectedTarget = null) {
+/** DOM evidence is measured at 1280×720, independently of editor zoom.
+ *  allowUnavailableImages: 못 읽은 사진이 있어도 나머지로 분석한다 · includeEmptyText: 비어 있는 글칸도 한 요소로 센다 */
+export async function inspectReflowSource(original, meta = {}, selectedTarget = null, { allowUnavailableImages = false, includeEmptyText = false } = {}) {
   const repeat = resolveRepeatTarget(original, meta, selectedTarget);
   if (selectedTarget && !repeat) throw new Error('선택한 반복 영역이 바뀌었어요. 현재 영역을 다시 확인해 주세요.');
   const { host, root } = stage(original.outerHTML);
   try {
     await document.fonts.ready; await fillReady(root);
-    await Promise.all([...root.querySelectorAll('img')].map(img => img.decode().catch(() => { throw new Error('원본 사진을 읽지 못했어요. 사진 로드 후 다시 시도해 주세요.'); })));
+    await Promise.all([...root.querySelectorAll('img')].map(img => img.decode().catch(() => { if (!allowUnavailableImages) throw new Error('원본 사진을 읽지 못했어요. 사진 로드 후 다시 시도해 주세요.'); })));
     const origin = root.getBoundingClientRect();
     const bounds = el => { const b = el.getBoundingClientRect(); return { x: +(b.left - origin.left).toFixed(2), y: +(b.top - origin.top).toFixed(2), w: +b.width.toFixed(2), h: +b.height.toFixed(2) }; };
     const atoms = [], nodes = new Map(); let textNo = 0, imageNo = 0;
@@ -60,7 +61,7 @@ export async function inspectReflowSource(original, meta = {}, selectedTarget = 
       atoms.push({ id, type, ...box, ...data });
     };
     for (const el of root.querySelectorAll('[data-tb]')) {
-      if (el.hasAttribute('data-img') || el.querySelector('[data-tb]') || !el.textContent.trim()) continue;
+      if (el.hasAttribute('data-img') || el.querySelector('[data-tb]') || (!el.textContent.trim() && !includeEmptyText)) continue;
       const css = getComputedStyle(el);
       add(el, 'text', { text: el.textContent.trim(), size: parseFloat(css.fontSize), weight: css.fontWeight, color: css.color, background: css.backgroundColor });
     }
@@ -68,7 +69,7 @@ export async function inspectReflowSource(original, meta = {}, selectedTarget = 
       const el = img.closest('[data-img]') || img;
       if ([...nodes.values()].includes(el) || atoms.some(a => a.type === 'image' && nodes.get(a.id) === el)) continue;
       const pid = el.getAttribute('data-pid') || img.getAttribute('data-pid') || '';
-      add(el, 'image', { kind: el.getAttribute('data-kind') || (pid.startsWith('cut.') || getComputedStyle(img).objectFit === 'contain' ? 'cut' : 'photo'), fit: getComputedStyle(img).objectFit, nativeAspect: +(img.naturalWidth / img.naturalHeight).toFixed(3), hint: el.getAttribute('data-hint') || img.alt || '', pid });
+      add(el, 'image', { kind: el.getAttribute('data-kind') || (pid.startsWith('cut.') || getComputedStyle(img).objectFit === 'contain' ? 'cut' : 'photo'), fit: getComputedStyle(img).objectFit, nativeAspect: img.naturalHeight ? +(img.naturalWidth / img.naturalHeight).toFixed(3) : null, hint: el.getAttribute('data-hint') || img.alt || '', pid });
     }
     for (const el of root.querySelectorAll('[data-img]')) if (!el.querySelector('img') && el.tagName !== 'IMG') add(el, 'image', { kind: el.getAttribute('data-kind') || 'cut', hint: el.getAttribute('data-hint') || '이미지 입력 칸', placeholder: true });
     // Fixed comparison labels / badges also need explicit disposition during reflow.

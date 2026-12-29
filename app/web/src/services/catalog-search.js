@@ -41,15 +41,22 @@ export function scenarioDocument(s) {
     ['흐름', [...s.flow.map(g => g.name + ' — ' + g.goal), ...slides.map(x => (ALL_LAYOUTS.find(l => l.f === x.f)?.name || '') + ' — ' + x.role)], 1],
   ]) };
 }
-let layoutDocs, scenarioDocs;
+let layoutDocs, scenarioDocs, sheetDocs = new WeakMap();
 let itemDocs = { layouts: new WeakMap(), scenarios: new WeakMap() };
 // Admin edits update catalog objects in place. Both layouts and scenario flow
 // labels depend on those objects, including filtered/My/favourite search lists.
 onLayoutLibrary(() => {
   layoutDocs = scenarioDocs = null;
+  sheetDocs = new WeakMap();
   itemDocs = { layouts: new WeakMap(), scenarios: new WeakMap() };
 });
-export function catalogDocuments(kind, items) {
+/** sheetLibrary: 라이브러리의 「장표」 화면 — 업종별로 같은 도식인 장까지 한 묶음으로 센다 */
+export function catalogDocuments(kind, items, { sheetLibrary = false } = {}) {
+  if (kind === 'layouts' && sheetLibrary) {
+    const source = items || LAYOUTS;
+    if (!sheetDocs.has(source)) sheetDocs.set(source, groupCountLayouts(source, { sheetLibrary: true }).map(layoutDocument));
+    return sheetDocs.get(source);
+  }
   if (items) {
     const cache = itemDocs[kind];
     let docs = cache.get(items);
@@ -58,7 +65,7 @@ export function catalogDocuments(kind, items) {
   }
   return kind === 'scenarios' ? scenarioDocs || (scenarioDocs = SCENARIOS.map(scenarioDocument)) : layoutDocs || (layoutDocs = groupCountLayouts(LAYOUTS).map(layoutDocument));
 }
-export function searchCatalogKeywords(kind, query, items) { return keywordSearch(query, catalogDocuments(kind, items)); }
+export function searchCatalogKeywords(kind, query, items, options) { return keywordSearch(query, catalogDocuments(kind, items, options)); }
 export const searchScenarioKeywords = query => searchCatalogKeywords('scenarios', query)?.map(({ item, ...r }) => ({ ...r, s: item })) ?? null;
 const fence = value => '<<<DATA\n' + JSON.stringify(value) + '\nDATA>>>';
 function invalid(message) { const error = new Error(message); error.code = 'invalid_output'; return error; }

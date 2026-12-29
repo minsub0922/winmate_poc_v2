@@ -1,9 +1,12 @@
 import { sessionSnapshot } from '../api/session.js';
 import { requestJson,postJson,fetchResource } from '../api/client.js';
-import { embedSpatial } from '../domain/spatial/slide-binding.js';
+import { embedSpatial, spatialSlideRows } from "../domain/spatial/slide-binding.js";
+import { planSvg, svgData } from "../domain/spatial/plan-svg.js";
 import { createProposal,update,uid,getProposals } from '../repositories/proposals.js';
 import { captureSpatialLocal } from './spatial-capture.js';
+import { SPATIAL_PREVIEW_RENDER_VERSION } from "./spatial-renderer.js";
 import { withInspect } from '../api/inspect.js';
+import { hasPurposeFurniture } from "../domain/spatial/space-dressing.js";
 
 let libraryPromise;
 const revisions=new Map();
@@ -33,25 +36,72 @@ export const editSpatial=(body,signal)=>postJson('/api/spatial/edit',body,signal
 // 명령 문장 + @ 참조 → 조작 목록 (app/api/spatial_command.py). 적용은 domain/spatial/command-apply.js
 export const commandSpatial=(body,signal)=>postJson('/api/spatial/command',body,signal);
 export const describeSpatialTarget=(scene,targetId,signal)=>postJson('/api/spatial/layout-description',{scene,targetId},signal);
-export const saveSpatialHistory=(scene,view,record,extra={})=>record?requestJson('/api/spatial/history/'+encodeURIComponent(record.id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene,view,revision:record.revision,...extra})}):postJson('/api/spatial/history',{scene,view,...extra});
+const spatialHistoryChannel = () => {
+  const Channel = globalThis.window?.BroadcastChannel;
+  return Channel ? new Channel("winmate-spatial-history") : null;
+};
+export function onSpatialHistorySave(onSave) {
+  const channel = spatialHistoryChannel();
+  if (!channel) return () => {
+  };
+  channel.onmessage = (event) => {
+    if (typeof event.data === "string") onSave(event.data);
+  };
+  return () => channel.close();
+}
+export async function saveSpatialHistory(scene, view, record, extra = {}, syncOptions = {}) {
+  const saved = await (record ? requestJson("/api/spatial/history/" + encodeURIComponent(record.id), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scene, view, revision: record.revision, ...extra }) }) : postJson("/api/spatial/history", { scene, view, ...extra }));
+  if (record) {
+    try {
+      const channel = spatialHistoryChannel();
+      if (channel) {
+        channel.postMessage(saved.id);
+        channel.close();
+      }
+    } catch (error) {
+      console.warn("다른 창에 조감도 저장을 알리지 못했어요", error);
+    }
+    try {
+      const { syncSpatialHistory } = await import("./spatial-sync.js");
+      await syncSpatialHistory(saved, syncOptions);
+    } catch (error) {
+      console.warn("조감도 레이아웃을 갱신하지 못했어요", error);
+    }
+  }
+  return saved;
+}
 export const createSpatialDraft=(form,view='3d')=>postJson('/api/spatial/drafts',{form,view});
 export const saveSpatialForm=(form,view,record,extra={})=>requestJson('/api/spatial/drafts/'+encodeURIComponent(record.id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({form,view,revision:record.revision,...extra})});
 export async function deleteSpatialHistory(id){const response=await fetchResource('/api/spatial/history/'+encodeURIComponent(id),{method:'DELETE'});if(!response.ok)throw new Error('조감도를 삭제하지 못했습니다.');}
 const computeFallback = error => error?.status === 404 || error?.status === 503;
 const templateScenes = new WeakMap();
+const managedTemplateUrl = (template, library) => "/api/spatial/templates/" + encodeURIComponent(template.id) + "?managed=1&rev=" + encodeURIComponent(library.sourceHash);
+export async function roomTemplatePlanImage(template, library, signal) {
+  const { scene } = await requestJson(managedTemplateUrl(template, library), { signal });
+  const assets = scene.assetRevision === library.sourceHash ? library : await loadSpatialLibrary(scene.assetRevision);
+  if (signal.aborted) return null;
+  return svgData(planSvg(scene, assets, { width: 640, height: 410, labels: false, productPins: false, dimensions: false }));
+}
 /** The published scene is the same createScene result used for server previews.
  * Browse cards never solve furniture placement on the main thread. Frozen libraries
  * and older servers use the existing revision-aware compute compatibility path. */
-export function loadSpatialTemplate(template,library){
-  let entries=templateScenes.get(library);if(!entries){entries=new Map();templateScenes.set(library,entries);}
-  if(!entries.has(template.id)){
-    const pending=requestJson('/api/spatial/templates/'+encodeURIComponent(template.id)+'?managed=1&rev='+encodeURIComponent(library.sourceHash))
-      .catch(async error=>{if(!computeFallback(error))throw error;return computeSpatial({kind:'template',templateId:template.id},library);})
-      .then(({scene,revision})=>{
-        if(scene?.templateId!==template.id||!scene.assetRevision||(scene.assetRevision!==library.sourceHash&&!(revision>0)))throw new Error('템플릿과 오브젝트 버전이 일치하지 않습니다.');
-        return scene;
-      }).finally(()=>{if(entries.get(template.id)===pending)entries.delete(template.id);});
-    entries.set(template.id,pending);if(entries.size>48)entries.delete(entries.keys().next().value);
+export function loadSpatialTemplate(template, library) {
+  let entries=templateScenes.get(library);
+if(!entries){entries=new Map();templateScenes.set(library,entries);}
+  if (!entries.has(template.id)) {
+    const compute = () => computeSpatial({ kind: "template", templateId: template.id }, library);
+    const stored = () => requestJson(managedTemplateUrl(template, library));
+    const pending = stored().then((result) => result.revision > 0 || !template.rooms.some((room) => room.kind === "classroom" || hasPurposeFurniture(room)) ? result : compute(), (error) => {
+      if (!computeFallback(error)) throw error;
+      return compute();
+    }).then(({ scene, revision }) => {
+      if (scene?.templateId !== template.id || !scene.assetRevision || scene.assetRevision !== library.sourceHash && !(revision > 0)) throw new Error("템플릿과 오브젝트 버전이 일치하지 않습니다.");
+      return scene;
+    }).finally(() => {
+      if (entries.get(template.id) === pending) entries.delete(template.id);
+    });
+    entries.set(template.id, pending);
+    if (entries.size > 48) entries.delete(entries.keys().next().value);
   }
   return entries.get(template.id);
 }
@@ -72,16 +122,36 @@ export async function computeSpatial(input,library,{signal}={}){
     return local(input,library);
   }
 }
+export async function computeSpatialRoom(state, operation, library, options = {}) {
+  let templateScene;
+  if (operation.action === "template") {
+    const template = library.templates.find((t) => t.id === operation.templateId && t.scope === "single" && t.rooms.length === 1);
+    if (!template) throw new Error("공간 템플릿을 찾지 못했습니다.");
+    const loaded = await loadSpatialTemplateWithAssets(template, library);
+    templateScene = loaded.scene;
+    if (templateScene.assetRevision !== library.sourceHash) {
+      const { upgradeSpatialAssets } = await import("../domain/spatial/asset-upgrade.js");
+      templateScene = upgradeSpatialAssets(templateScene, library, loaded.assets);
+    }
+  }
+  return computeSpatial({ kind: "room", state, ...operation, ...templateScene ? { templateScene } : {}, documentId: options.documentId }, library, options);
+}
 const captures=new WeakMap();
-export async function captureSpatial(scene,library,options={}){
-  let variants=captures.get(scene);if(!variants){variants=new Map();captures.set(scene,variants);}
+export async function captureSpatial(scene, library, options = {}) {
+  let variants=captures.get(scene);
+if(!variants){variants=new Map();captures.set(scene,variants);}
   const key=JSON.stringify([library.sourceHash,options]);
-  if(!variants.has(key)){
-    const pending=postJson('/api/spatial/snapshot',{scene,revision:library.sourceHash,options}).then(result=>{
-      if(result.revision!==library.sourceHash||!result.snapshot?.image||!result.snapshot?.anchors||!result.snapshot?.camera)throw new Error('조감도 이미지와 좌표를 함께 불러오지 못했습니다.');
+  if (!variants.has(key)) {
+    const pending = postJson("/api/spatial/snapshot", { scene, revision: library.sourceHash, options }).then((result) => {
+      if (result.revision !== library.sourceHash || !result.snapshot?.image || !result.snapshot?.anchors || !result.snapshot?.camera) throw new Error("조감도 이미지와 좌표를 함께 불러오지 못했습니다.");
       return result.snapshot;
-    }).catch(error=>{variants.delete(key);if(!computeFallback(error))throw error;return captureSpatialLocal(scene,library,options);});
-    variants.set(key,pending);if(variants.size>4)variants.delete(variants.keys().next().value);
+    }).catch((error) => {
+      variants.delete(key);
+      if (!computeFallback(error)) throw error;
+      return captureSpatialLocal(scene, library, options);
+    }).then((snapshot) => ({ ...snapshot, renderVersion: SPATIAL_PREVIEW_RENDER_VERSION }));
+    variants.set(key, pending);
+    if (variants.size > 4) variants.delete(variants.keys().next().value);
   }
   return variants.get(key);
 }
@@ -89,9 +159,10 @@ export async function captureSpatial(scene,library,options={}){
 // the browser (content-addressed, immutable URLs). Only when the server renderer is unavailable does this browser
 // render the scene itself — one scene at a time, so WebGL contexts are never exhausted.
 let serverPreviewsDownUntil=0;
-export function spatialPreviewUrl(scene,library,{templateId,historyId}={}){
-  if(historyId)return withInspect('/api/spatial/history/'+encodeURIComponent(historyId)+'/preview.webp?v='+encodeURIComponent(scene.contentHash||''));
-  if(templateId&&(!scene.assetRevision||scene.assetRevision===library.sourceHash))return '/api/spatial/templates/'+encodeURIComponent(templateId)+'/preview.webp?rev='+encodeURIComponent(library.sourceHash)+'&managed=1&v='+encodeURIComponent(scene.contentHash||'');
+export function spatialPreviewUrl(scene, library, { templateId, historyId } = {}) {
+  const renderQuery = "render=" + SPATIAL_PREVIEW_RENDER_VERSION + "&v=" + encodeURIComponent(scene.contentHash || "");
+  if (historyId) return withInspect("/api/spatial/history/" + encodeURIComponent(historyId) + "/preview.webp?" + renderQuery);
+  if (templateId && !scene.provenance?.classroomFixtures && !scene.provenance?.purposeFurniture && (!scene.assetRevision || scene.assetRevision === library.sourceHash)) return "/api/spatial/templates/" + encodeURIComponent(templateId) + "/preview.webp?rev=" + encodeURIComponent(library.sourceHash) + "&managed=1&" + renderQuery;
   return null;
 }
 async function serverPreview(url){
@@ -115,10 +186,13 @@ export function spatialPreviewImage(scene,library,source={}){
   }
   return previewImages.get(key);
 }
-export function spatialSlides(scene,library,{snapshot,views=['2d','3d']}={}){
-  return views.flatMap(view=>Array.from({length:Math.ceil(scene.rooms.length/6)},(_,i)=>({uid:uid('spatial'),f:'L_SPATIAL_'+view.toUpperCase(),status:'done',
-    ov:{t:{},img:{},spatial:embedSpatial(scene,library,{view,snapshot:view==='3d'?snapshot:undefined,roomIds:scene.rooms.slice(i*6,(i+1)*6).map(r=>r.id)})},
-    part:'공간별 제품 배치',source:{type:'spatial',contentHash:scene.contentHash,sceneVersion:scene.version}})));
+export function spatialSlides(scene, library, { snapshot, views = snapshot ? ["3d"] : ["2d"] } = {}) {
+  return views.map((view) => {
+    const spatial = embedSpatial(scene, library, { view, snapshot: view === "3d" ? snapshot : void 0 });
+    const spatialRows = spatialSlideRows(spatial).map((r) => ({ id: r.room.id, name: r.room.name, summary: r.summary }));
+    const src = view === "3d" ? snapshot?.image : svgData(planSvg(scene, library, { productPins: false }));
+    return { uid: uid("spatial"), f: "L_VS_BIRD_S3", status: "done", ov: { t: { 1: scene.title }, img: { 0: { src, fit: "contain", keep: true } }, spatial, spatialRows }, part: "공간별 제품 배치", source: { type: "spatial", contentHash: scene.contentHash, sceneVersion: scene.version } };
+  });
 }
 export function attachSpatial(scene,library,slides,{proposalId,historyId}={}){
   const id=proposalId||createProposal(),products=[...new Set(scene.objects.filter(o=>o.assetId.startsWith('product:')).map(o=>o.assetId.slice(8)))];

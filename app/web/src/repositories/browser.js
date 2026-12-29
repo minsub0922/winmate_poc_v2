@@ -36,7 +36,7 @@ export function configureStorage(next) { backend = next; }
 export const STORAGE_KEYS = [
   'winmate.v2.proposals', 'winmate.v2.ui', 'winmate.v2.history-preferences', 'winmate.v2.seedv', 'winmate.v2.reviews',
   'winmate.v2.reviews.seedv', 'winmate.v2.sims', 'winmate.v2.sims.seedv',
-  'winmate.v2.simPersonas', 'winmate.v2.favs', 'wm-linkmeta-v1',
+  'winmate.v2.simExamples', 'winmate.v2.simPersonas', 'winmate.v2.favs', 'wm-linkmeta-v1',
   'winmate.v2.jobs','winmate.v2.shared-drafts',
 ];
 export const DATABASES = {

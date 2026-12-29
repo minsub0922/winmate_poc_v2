@@ -18,7 +18,7 @@ function candidates(library,role,pose,actions,seed){
  const all=sources(library).filter(s=>s.actor.roleId===role&&s.actor.pose===pose);
  return all.filter(s=>actions.includes(s.actor.action)).sort((a,b)=>actions.indexOf(a.actor.action)-actions.indexOf(b.actor.action)||hash(seed+a.source.id+a.actor.id)-hash(seed+b.source.id+b.actor.id));
 }
-function context(room,industry,allRooms=false){
+function context(room, industry, allRooms = false) {
  const name=room.name+' '+(room.purpose||'');
  if(allRooms){
   if(room.spaceProfile==='laundry'||/세탁/.test(room.name))return 'laundry';
@@ -36,7 +36,7 @@ function context(room,industry,allRooms=false){
  if(room.kind==='classroom')return 'classroom';
  if(room.kind==='study')return /도서관/.test(name)?'library':/라운지|휴게/.test(name)?'study-lounge':'study';
  if(room.kind==='dining')return 'dining';
- if(room.kind==='kitchen')return ['RS','ID'].includes(industry)?'home-kitchen':'kitchen';
+  if (room.kind === "kitchen") return ["RS", "ID"].includes(industry) || ["family-kitchen", "studio-kitchen"].includes(room.designUse) ? "home-kitchen" : "kitchen";
  if(room.kind==='office')return /행정|민원/.test(name)?'clerk-office':industry==='FN'?'bank-office':industry==='MD'?'nurse-office':'office';
  if(room.kind==='meeting')return 'meeting';
  if(room.kind==='bedroom')return industry==='ED'?'dorm':'bedroom';
@@ -122,8 +122,8 @@ function populateSeats(scene,room,type,library,assets,{role:roleOverride,charact
  }
  return added;
 }
-function standAt(scene,room,host,role,actions,library,assets,{side='front',stage=false,seed:salt=''}={}){
- const a=assets[host.assetId],seed=scene.industry+room.id+host.id+salt;
+function standAt(scene, room, host, role, actions, library, assets, { side = "front", stage = false, seed: salt = "", fixedSeed } = {}) {
+   const a = assets[host.assetId], seed = fixedSeed || scene.industry + room.id + host.id + salt;
  const pool=candidates(library,role,'stand',actions,seed);
  const offsets=stage?[0,-.65,.65,-1,1].flatMap(x=>[0,-.25,.25].map(z=>[x,a.size[1]+.006,z,0])):side==='visible-side'?[
   [a.size[0]/2+.42,0,.2,90],[0,0,a.size[2]/2+.42,180],[a.size[0]/2+.56,0,.2,90],[-a.size[0]/2-.42,0,.3,270],
@@ -143,6 +143,11 @@ function standAt(scene,room,host,role,actions,library,assets,{side='front',stage
   if(addPerson(host,room,scene,assets,{version:1,sourceAssetId:source.id,actorId:actor.id,mode:'stand',offset:[round(x),round(y),round(z)],rotation,scale:1}))return true;
  }
  return false;
+}
+export function placeClassroomTeacher(scene, room, lectern, library, assets) {
+  if (!standAt(scene, room, lectern, "teacher", ["present", "read", "point"], library, assets, { fixedSeed: "classroom" })) {
+    throw new Error(`${room.name}: 교탁 주변에 교사가 설 공간이 필요해요.`);
+  }
 }
 // People of a space character (domain/spatial/space-characters.js): named seats, the remaining seats, a stage, standing roles.
 function seatPerson(scene,room,owner,role,actions,library,assets){
@@ -179,55 +184,69 @@ function populateCharacter(scene,room,plan,type,library,assets){
  }
 }
 // misses(배열)를 주면 놓지 못한 가구 · 사람을 적는다 — 템플릿 점검용
-export function populateScenePeople(scene,library,{misses}={}){
+export function populateScenePeople(scene, library, { misses } = {}) {
  if(![1,2,PEOPLE_LAYOUT_VERSION].includes(library.peopleLayoutVersion))return scene;
  const allRooms=library.peopleLayoutVersion>=2;
  const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
- // Population is idempotent; explicit compound vignettes retain their own actors.
- for(const room of scene.rooms){
-  if(scene.objects.some(o=>o.roomId===room.id&&(o.people?.length||assets[o.assetId].assetGroup==='people'))){delete room.staging;continue;}
-  if(isStaged(room)&&room.staging){stageRoom(scene,room,library,assets,{misses});continue;}
-  const type=context(room,scene.industry,allRooms);if(!type)continue;
-  const special=allRooms&&characterPeople(room);
-  if(special){populateCharacter(scene,room,special,type,library,assets);continue;}
-  populateSeats(scene,room,type,library,assets);
-  const hosts=scene.objects.filter(o=>o.roomId===room.id&&!o.autoDressing&&!assets[o.assetId].productId),find=kinds=>hosts.find(o=>kinds.includes(assets[o.assetId].kind)&&!o.people?.length);
-  const addStaff=(role,actions,kinds,options)=>{const host=find(kinds);return host&&standAt(scene,room,host,role,actions,library,assets,options);};
-  if(type==='facility')addStaff('technician',['service','inspect','present'],['bench','cabinet','rack'],{side:'visible-side'});
-  else if(type==='laundry')addStaff('laundry',['fold','inspect','push'],['bench','cabinet'],{side:'visible-side'});
-  else if(type==='garment')addStaff('coatkeeper',['hanger','inspect'],['bench','cabinet'],{side:'visible-side'});
-  else if(type==='coldstore')addStaff('coldstore',['inspect','carry'],['counter','cabinet','island'],{side:'visible-side'});
-  else if(type==='media')addStaff('electrician',['service','inspect','present'],['bench','cabinet'],{side:'visible-side'});
-  else if(type==='selfservice')addStaff('customer',['inspect','read'],['reception','counter'],{side:'side'});
-  else if(type==='entry')addStaff('customer',['inspect','read'],['bench','reception','cabinet'],{side:'side'});
-  else if(type==='park'){if(!addStaff('gardener',['water'],['plant'],{side:'visible-side'}))addStaff('gardener',['inspect'],['bench'],{side:'side'});}
-  else if(type==='school-route')addStaff('student',['read','inspect'],['bench'],{side:'side'});
-  else if(type==='sport-outdoor')addStaff('trainer',['inspect','present'],['bench'],{side:'side'});
-  else if(type==='field')addStaff(scene.industry==='MF'&&/物|물류|배송|차량/.test(room.name)?'courier':'inspector',['carry','inspect','present'],['bench','cabinet'],{side:'side'});
-  else if(type==='classroom')addStaff('teacher',['present','read','point'],['stage'],{stage:true});
-  else if(type==='theatre')addStaff(['ED','OF','OE','FN'].includes(scene.industry)?'lecturer':'performer',['present','point'],['stage'],{stage:true});
-  else if(type==='reception')addStaff(staffRole(scene.industry),['inspect','present','consult'],['reception','counter','desk']);
-  else if(type==='kitchen')addStaff('chef',['inspect','serve','present'],['counter','island']);
-  else if(type==='home-kitchen')addStaff('customer',['menu','read','drink'],['island','counter']);
-  else if(type==='retail')addStaff(['RS','ID'].includes(scene.industry)?'designer':'retailer',['inspect','point-left','present'],['counter','shelf','island'],{side:'visible-side'});
-  else if(type==='warehouse'||type==='lab'){
-   addStaff(type==='lab'?'researcher':'worker',['inspect','carry','present'],['rack','desk'],{side:'visible-side'});
-   if(room.width*room.depth>70)addStaff('inspector',['inspect','carry'],['rack'],{side:'visible-side'});
-  }else if(type==='nurse')addStaff('nurse',['inspect','read'],['cabinet','hospitalbed'],{side:'side'});
-  else if(type==='clinic'){
-   if(hosts.some(o=>o.people?.some(p=>assets[p.sourceAssetId].actors.find(a=>a.id===p.actorId)?.roleId==='doctor')))continue;
-   const host=hosts.find(o=>o.people?.some(p=>assets[p.sourceAssetId].actors.find(a=>a.id===p.actorId)?.roleId==='patient'));
-   if(host)standAt(scene,room,host,'doctor',['inspect','consult'],library,assets,{side:'side'});
-  }else if(type==='ward'){
-   const patientSource=assets['people:doctor-bed-round'],patient=patientSource?.actors.find(a=>a.roleId==='patient');
-   for(const bed of hosts.filter(o=>assets[o.assetId].kind==='hospitalbed').slice(0,2)){
-    if(patient)addPerson(bed,room,scene,assets,{version:1,sourceAssetId:patientSource.id,actorId:patient.id,mode:'bed',offset:[0,round((assets[bed.assetId].supportSurfaceHeight||.61)+.13),.83],rotation:0,scale:1});
-   }
-   const bed=hosts.find(o=>assets[o.assetId].kind==='hospitalbed');if(bed)standAt(scene,room,bed,'doctor',['inspect'],library,assets,{side:'side'});
-  }else if(type==='fitness')addStaff('trainer',['present','inspect'],['bench','cabinet'],{side:'side'});
-  else if(type==='library')addStaff('librarian',['inspect'],['shelf'],{side:'visible-side'});
-  else if(type==='outdoor'&&!scene.objects.some(o=>o.roomId===room.id&&o.people?.length))addStaff('guide',['present','inspect'],['bench'],{side:'side'});
- }
+  for (const room of scene.rooms) {
+    if (scene.objects.some((o) => o.roomId === room.id && (o.people?.length && o.stationRole !== "teacher" || assets[o.assetId].assetGroup === "people"))) {
+      delete room.staging;
+      continue;
+    }
+    if (isStaged(room) && room.staging) {
+      stageRoom(scene, room, library, assets, { misses });
+      continue;
+    }
+    const type = context(room, scene.industry, allRooms);
+    if (!type) continue;
+    const special = allRooms && characterPeople(room);
+    if (special) {
+      populateCharacter(scene, room, special, type, library, assets);
+      continue;
+    }
+    populateSeats(scene, room, type, library, assets);
+    const hosts = scene.objects.filter((o) => o.roomId === room.id && !o.autoDressing && !assets[o.assetId].productId), find = (kinds) => hosts.find((o) => kinds.includes(assets[o.assetId].kind) && !o.people?.length);
+    const addStaff = (role, actions, kinds, options) => {
+      const host = find(kinds);
+      return host && standAt(scene, room, host, role, actions, library, assets, options);
+    };
+    if (type === "facility") addStaff("technician", ["service", "inspect", "present"], ["bench", "cabinet", "rack"], { side: "visible-side" });
+    else if (type === "laundry") addStaff("laundry", ["fold", "inspect", "push"], ["bench", "cabinet"], { side: "visible-side" });
+    else if (type === "garment") addStaff("coatkeeper", ["hanger", "inspect"], ["bench", "cabinet"], { side: "visible-side" });
+    else if (type === "coldstore") addStaff("coldstore", ["inspect", "carry"], ["counter", "cabinet", "island"], { side: "visible-side" });
+    else if (type === "media") addStaff("electrician", ["service", "inspect", "present"], ["bench", "cabinet"], { side: "visible-side" });
+    else if (type === "selfservice") addStaff("customer", ["inspect", "read"], ["reception", "counter"], { side: "side" });
+    else if (type === "entry") addStaff("customer", ["inspect", "read"], ["bench", "reception", "cabinet"], { side: "side" });
+    else if (type === "park") {
+      if (!addStaff("gardener", ["water"], ["plant"], { side: "visible-side" })) addStaff("gardener", ["inspect"], ["bench"], { side: "side" });
+    } else if (type === "school-route") addStaff("student", ["read", "inspect"], ["bench"], { side: "side" });
+    else if (type === "sport-outdoor") addStaff("trainer", ["inspect", "present"], ["bench"], { side: "side" });
+    else if (type === "field") addStaff(scene.industry === "MF" && /物|물류|배송|차량/.test(room.name) ? "courier" : "inspector", ["carry", "inspect", "present"], ["bench", "cabinet"], { side: "side" });
+    else if (type === "classroom" && !hosts.some((o) => o.stationRole === "teacher")) addStaff("teacher", ["present", "read", "point"], ["stage"], { stage: true });
+    else if (type === "theatre") addStaff(["ED", "OF", "OE", "FN"].includes(scene.industry) ? "lecturer" : "performer", ["present", "point"], ["stage"], { stage: true });
+    else if (type === "reception") addStaff(staffRole(scene.industry), ["inspect", "present", "consult"], ["reception", "counter", "desk"]);
+    else if (type === "kitchen") addStaff("chef", ["inspect", "serve", "present"], ["counter", "island"]);
+    else if (type === "home-kitchen") addStaff("customer", ["menu", "read", "drink"], ["island", "counter"]);
+    else if (type === "retail") addStaff(["RS", "ID"].includes(scene.industry) ? "designer" : "retailer", ["inspect", "point-left", "present"], ["counter", "shelf", "island"], { side: "visible-side" });
+    else if (type === "warehouse" || type === "lab") {
+      addStaff(type === "lab" ? "researcher" : "worker", ["inspect", "carry", "present"], ["rack", "desk"], { side: "visible-side" });
+      if (room.width * room.depth > 70) addStaff("inspector", ["inspect", "carry"], ["rack"], { side: "visible-side" });
+    } else if (type === "nurse") addStaff("nurse", ["inspect", "read"], ["cabinet", "hospitalbed"], { side: "side" });
+    else if (type === "clinic") {
+      if (hosts.some((o) => o.people?.some((p) => assets[p.sourceAssetId].actors.find((a) => a.id === p.actorId)?.roleId === "doctor"))) continue;
+      const host = hosts.find((o) => o.people?.some((p) => assets[p.sourceAssetId].actors.find((a) => a.id === p.actorId)?.roleId === "patient"));
+      if (host) standAt(scene, room, host, "doctor", ["inspect", "consult"], library, assets, { side: "side" });
+    } else if (type === "ward") {
+      const patientSource = assets["people:doctor-bed-round"], patient = patientSource?.actors.find((a) => a.roleId === "patient");
+      for (const bed2 of hosts.filter((o) => assets[o.assetId].kind === "hospitalbed").slice(0, 2)) {
+        if (patient) addPerson(bed2, room, scene, assets, { version: 1, sourceAssetId: patientSource.id, actorId: patient.id, mode: "bed", offset: [0, round((assets[bed2.assetId].supportSurfaceHeight || 0.61) + 0.13), 0.83], rotation: 0, scale: 1 });
+      }
+      const bed = hosts.find((o) => assets[o.assetId].kind === "hospitalbed");
+      if (bed) standAt(scene, room, bed, "doctor", ["inspect"], library, assets, { side: "side" });
+    } else if (type === "fitness") addStaff("trainer", ["present", "inspect"], ["bench", "cabinet"], { side: "side" });
+    else if (type === "library") addStaff("librarian", ["inspect"], ["shelf"], { side: "visible-side" });
+    else if (type === "outdoor" && !scene.objects.some((o) => o.roomId === room.id && o.people?.length)) addStaff("guide", ["present", "inspect"], ["bench"], { side: "side" });
+  }
  if(allRooms)for(const room of scene.rooms){
   if(isStaged(room))continue;
   ensureRoomPeople(scene,room,library,assets);

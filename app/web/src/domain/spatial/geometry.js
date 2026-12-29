@@ -118,3 +118,6 @@ export const STYLES = {
   clinical: {name:'클린 · 메디컬',floor:'#e6efef',wood:'#b8ccc7',fabric:'#8bb5ba',cushion:'#d5e5e4',wall:'#fafdfd',accent:'#3c8992'},
   industrial: {name:'인더스트리얼',floor:'#bfc4c7',wood:'#9e7a59',fabric:'#5c6871',cushion:'#d7a45c',wall:'#e2e6e8',accent:'#d18a32'},
 };
+export function roomCorners({ x, z, width, depth }) {
+  return [{ x, z }, { x: x + width, z }, { x: x + width, z: z + depth }, { x, z: z + depth }];
+}

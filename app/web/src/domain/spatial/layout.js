@@ -1,15 +1,34 @@
+import { planAnchors } from "./scene.js";
+import { attachedPersonId, attachedPersonPoints, peopleSource, spatialObjectAsset } from "./people-placement-geometry.js";
 // All annotation geometry is stored in the same 1280 × 720 coordinate system.
 export const LAYOUT_SIZE={width:1280,height:720};
 export const IMAGE_STAGE={x:120,y:130,w:1040,h:550};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-export function createSpatialLayout(scene,library,{image,anchors,camera},view){
+export function planLayoutAnchors(scene, library) {
+  const plan = planAnchors(scene), [ox, oy] = plan.origin, k = plan.scale;
+  const assets = Object.fromEntries(library.assets.map((a) => [a.id, a]));
+  return { width: 1280, height: 820, ...plan, people: attachedPersonPoints(scene, assets, ([x, , z]) => ({ x: ox + x * k, y: oy + z * k })) };
+}
+export function createSpatialLayout(scene, library, { image, anchors, camera }, view) {
   if(!image||!anchors)throw new Error('조감도를 준비한 뒤 다시 추출해 주세요.');
-  const k=Math.min(IMAGE_STAGE.w/anchors.width,IMAGE_STAGE.h/anchors.height),ox=IMAGE_STAGE.x+(IMAGE_STAGE.w-anchors.width*k)/2,oy=IMAGE_STAGE.y+(IMAGE_STAGE.h-anchors.height*k)/2;
-  const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-  const targets=[...scene.rooms.map(r=>({id:'room:'+r.id,label:r.name,kind:'room',point:anchors.rooms[r.id]})),...scene.objects.map(o=>({id:o.id,label:assets[o.assetId]?.name||o.id,room:scene.rooms.find(r=>r.id===o.roomId)?.name,kind:assets[o.assetId]?.productId?'product':'furniture',point:anchors.objects[o.id]}))]
-    .filter(t=>t.point&&t.point.visible!==false&&Number.isFinite(t.point.x)&&Number.isFinite(t.point.y)).map(({point,...target})=>({...target,x:ox+point.x*k,y:oy+point.y*k}));
+  const k = Math.min(IMAGE_STAGE.w / anchors.width, IMAGE_STAGE.h / anchors.height), w = anchors.width * k, h = anchors.height * k;
+  const imageBox = { x: IMAGE_STAGE.x + (IMAGE_STAGE.w - w) / 2, y: IMAGE_STAGE.y + (IMAGE_STAGE.h - h) / 2, w, h };
   const {presentation,...source}=scene;
-  return {version:1,renderVersion:2,...LAYOUT_SIZE,view,image,imageBox:{x:ox,y:oy,w:anchors.width*k,h:anchors.height*k},camera:camera||null,initialCamera:camera?structuredClone(camera):null,title:scene.title,sourceScene:structuredClone(source),targets,nodes:[]};
+  return { version: 1, renderVersion: 2, ...LAYOUT_SIZE, view, image, imageBox, camera: camera || null, initialCamera: camera ? structuredClone(camera) : null, title: scene.title, sourceScene: structuredClone(source), targets: spatialLayoutTargets(scene, library, anchors, imageBox), nodes: [] };
+}
+export function spatialLayoutTargets(scene, library, anchors, imageBox) {
+  const assets = Object.fromEntries(library.assets.map((a) => [a.id, a]));
+  const objectTargets = scene.objects.flatMap((object) => {
+    const asset = spatialObjectAsset(object, assets[object.assetId]), room = scene.rooms.find((r) => r.id === object.roomId)?.name;
+    const kind = asset?.productId ? "product" : asset?.assetGroup === "people" ? "person" : "furniture";
+    const people = (object.people || []).flatMap((person, index) => {
+      const role = peopleSource(person, assets)?.actor.role;
+      const id = attachedPersonId(object.id, index);
+      return role ? [{ id, label: role, room, kind: "person", point: anchors.people?.[id] }] : [];
+    });
+    return [{ id: object.id, label: asset?.name || object.id, room, kind, point: anchors.objects[object.id] }, ...people];
+  });
+  return [...scene.rooms.map((r) => ({ id: "room:" + r.id, label: r.name, kind: "room", point: anchors.rooms[r.id] })), ...objectTargets].filter((t) => t.point && t.point.visible !== false && Number.isFinite(t.point.x) && Number.isFinite(t.point.y) && (t.kind !== "person" || t.point.x >= 0 && t.point.x <= anchors.width && t.point.y >= 0 && t.point.y <= anchors.height)).map(({ point, ...target }) => ({ ...target, x: imageBox.x + point.x / anchors.width * imageBox.w, y: imageBox.y + point.y / anchors.height * imageBox.h }));
 }
 export function createLayoutNode(layout,type){
   const index=layout.nodes.length,id='annotation-'+globalThis.crypto.randomUUID();
@@ -68,9 +87,6 @@ export function layoutTextLines(node){
   }
   return lines;
 }
-export function validSpatialLayout(layout){
-  return layout?.version===1&&layout.width===1280&&layout.height===720&&typeof layout.title==='string'&&/^data:image\/(png|jpeg|svg\+xml)[;,]/.test(layout.image)&&
-    layout.imageBox&&['x','y','w','h'].every(k=>Number.isFinite(layout.imageBox[k]))&&Array.isArray(layout.targets)&&layout.targets.length<=2030&&layout.targets.every(t=>typeof t.id==='string'&&typeof t.label==='string'&&Number.isFinite(t.x)&&Number.isFinite(t.y))&&
-    (!layout.sourceScene||layout.sourceScene.version===1&&Array.isArray(layout.sourceScene.rooms)&&Array.isArray(layout.sourceScene.objects))&&
-    Array.isArray(layout.nodes)&&layout.nodes.length<=100&&new Set(layout.nodes.map(n=>n.id)).size===layout.nodes.length&&layout.nodes.every(n=>typeof n.id==='string'&&['text','callout','room-label'].includes(n.type)&&typeof n.text==='string'&&n.text.length<=3000&&['x','y','w','h','fontSize'].every(k=>Number.isFinite(n[k]))&&n.w>=(n.type==='room-label'?86:120)&&n.w<=800&&n.h>=(n.type==='room-label'?30:48)&&n.h<=500&&n.x>=0&&n.x+n.w<=1280&&n.y>=0&&n.y+n.h<=720&&n.fontSize>=12&&n.fontSize<=36&&Array.isArray(n.targets)&&n.targets.every(id=>layout.targets.some(t=>t.id===id)));
+export function validSpatialLayout(layout) {
+  return layout?.version === 1 && layout.width === 1280 && layout.height === 720 && typeof layout.title === "string" && /^data:image\/(png|jpeg|svg\+xml)[;,]/.test(layout.image) && layout.imageBox && ["x", "y", "w", "h"].every((k) => Number.isFinite(layout.imageBox[k])) && Array.isArray(layout.targets) && layout.targets.length <= 10030 && layout.targets.every((t) => typeof t.id === "string" && typeof t.label === "string" && Number.isFinite(t.x) && Number.isFinite(t.y)) && (!layout.sourceScene || layout.sourceScene.version === 1 && Array.isArray(layout.sourceScene.rooms) && Array.isArray(layout.sourceScene.objects)) && Array.isArray(layout.nodes) && layout.nodes.length <= 100 && new Set(layout.nodes.map((n) => n.id)).size === layout.nodes.length && layout.nodes.every((n) => typeof n.id === "string" && ["text", "callout", "room-label"].includes(n.type) && typeof n.text === "string" && n.text.length <= 3e3 && ["x", "y", "w", "h", "fontSize"].every((k) => Number.isFinite(n[k])) && n.w >= (n.type === "room-label" ? 86 : 120) && n.w <= 800 && n.h >= (n.type === "room-label" ? 30 : 48) && n.h <= 500 && n.x >= 0 && n.x + n.w <= 1280 && n.y >= 0 && n.y + n.h <= 720 && n.fontSize >= 12 && n.fontSize <= 36 && Array.isArray(n.targets) && n.targets.every((id) => layout.targets.some((t) => t.id === id)));
 }

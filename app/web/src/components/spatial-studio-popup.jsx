@@ -11,14 +11,16 @@ export function SpatialStudioPopup({ id, onClose, go }) {
   const ref = useRef(null);
   useEffect(() => {
     const prev = document.activeElement;
-    ref.current?.focus({ preventScroll: true });
-    return () => { prev && prev.focus && prev.focus({ preventScroll: true }); };
+    ref.current?.querySelector(".sp-page")?.focus({ preventScroll: true });
+    return () => {
+      prev && prev.focus && prev.focus({ preventScroll: true });
+    };
   }, []);
   const popGo = (route) => {
     if (route && route.name === 'spatial' && route.id) { setCur(route.id); return; }
     onClose();
-    if (route && route.name !== 'spatial') go(route);
-  };
+    if (route && route.name !== "spatial") go?.(route);
+};
   return createPortal(
     <div className="mback sp-studio-back">
       <div ref={ref} tabIndex={-1} className="modal sp-studio-modal" role="dialog" aria-modal="true" aria-label="조감도 스튜디오">

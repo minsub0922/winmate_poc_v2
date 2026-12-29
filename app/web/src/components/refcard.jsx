@@ -1,7 +1,6 @@
 // Context items (제품 · 솔루션 · 유관사례) as cards with a thumbnail and metadata.
 // Shared by the Storyboard 제품 · 솔루션 매칭 bubble and its popup (ctxconfirm.jsx MatchPopup); ContextCards is the former tabbed matching modal's content, currently unused.
-import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
-import { createPortal } from 'react-dom';
+import React from 'react';
 import { DeleteButton, Icon, AddRefInput, toast } from './common.jsx';
 import { P, S, C, IND, refInfo } from '../services/catalog.js';
 import { Thumb } from './Thumbs.jsx';
@@ -10,9 +9,8 @@ import { addRef, removeRef, refsOf } from './requirements.jsx';
 import { segRefs } from '../repositories/proposals.js';
 import { useDetailPeek } from './reference-detail.jsx';
 import { tagMeta } from './tagcard.jsx';
-
-// [ctx key, ref type, label, recommended minimum] — same order as the requirements screen
-export const KIND = [['products', 'product', '제품', 2], ['solutions', 'solution', '솔루션', 1], ['cases', 'case', '유관사례', 1]];
+import { CONTEXT_KINDS as KIND } from "../domain/proposals/parts.js";
+export { KIND };
 function mentionedRefs(p) {
   const s = new Set(segRefs(p.req.free));
   for (const k of p.req.form.keymen || []) for (const r of k.reqs || []) for (const x of segRefs(r)) s.add(x);

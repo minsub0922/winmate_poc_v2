@@ -10,12 +10,14 @@ import { SC, SCENARIOS } from '../../domain/templates/scenarios.js';
 import { inferIndustry } from '../search.js';
 import { savedRequirementSummary } from '../../domain/proposals/requirement-summary.js';
 import { isServiceSolution } from '../dss.js';
-import { scenarioPool, rankScenarios, industryOf, SAMPLE_COUNT } from './samples.js';
+import { SAMPLE_COUNT } from '../../domain/proposals/chat.js';
+import { scenarioPool, rankScenarios, industryOf } from './samples.js';
 import { requestRecommend } from './api.js';
 import { chatLogic } from './logic.js';
 
 export const RECOMMEND_COUNT = 5;   // 기본값 — 실제로는 관리자 「채팅 로직 관리」의 「고르는 수」(chatLogic().recommendCount)
 const MAX_CANDIDATES = 30;
+const KIND_NAME = { product: '제품', solution: '솔루션', service: '서비스', subscription: '구독' };
 
 const usable = (ref) => {
   const [type, id] = String(ref).split(':');
@@ -38,9 +40,9 @@ export function askedIndustry(text, p) {
 }
 
 /** 샘플 사례가 쓴 것 → 후보 [{ ref, name, kind, line, used_in: [사례 번호] }] — 여러 사례가 함께 쓴 것, 그다음 앞 사례의 것 순서. tagged: 질문에 태그한 것(맨 앞) */
-export function recommendCandidates(sampleIds, tagged = []) {
+export function recommendCandidates(sampleIds, tagged = [], kind = '') {
   const used = new Map();
-  const add = (ref, n) => { if (!usable(ref) || !refInfo(ref)) return; if (!used.has(ref)) used.set(ref, []); if (n && !used.get(ref).includes(n)) used.get(ref).push(n); };
+  const add = (ref, n) => { if (!usable(ref) || !refInfo(ref) || (kind && !tagged.includes(ref) && kindOf(ref) !== KIND_NAME[kind])) return; if (!used.has(ref)) used.set(ref, []); if (n && !used.get(ref).includes(n)) used.get(ref).push(n); };
   for (const ref of tagged) add(ref, 0);
   sampleIds.forEach((id, i) => {
     const s = SC[id];
@@ -57,10 +59,12 @@ export function recommendCandidates(sampleIds, tagged = []) {
 }
 
 /**
- * 추천을 만든다 — text: 질문(태그는 이름으로), tagged: 질문에 태그한 ref, p: 지금 제안서(업종 · 요약을 참고).
+ * 추천을 만든다 — text: 질문(태그는 이름으로), tagged: 질문에 태그한 ref, p: 지금 제안서(업종 · 요약을 참고),
+ * query: 앞 대화를 이어 풀어 쓴 요청(「그럼 솔루션은?」 → 「호텔 로비에 맞는 솔루션」), kind: 물은 종류(product · solution · service · subscription).
  * → { picks: [{ ref, why }], samples: [샘플 id](최대 2), reply, industry } — 맞는 사례나 후보가 없으면 picks · samples 가 빈 채로 온다(reply '').
  */
-export async function recommendDss(text, { tagged = [], p = null, signal } = {}) {
+export async function recommendDss(text, { tagged = [], p = null, query = '', kind = '', session, signal } = {}) {
+  text = String(query || '').trim() || text;
   const ind = askedIndustry(text, p);
   const names = tagged.map((ref) => (refInfo(ref) || {}).label).filter(Boolean);
   const q = { text: [text, ind.name].filter(Boolean).join(' ').slice(0, 1800), names, ind: { code: ind.code, name: ind.name, verticalName: '' } };
@@ -68,10 +72,11 @@ export async function recommendDss(text, { tagged = [], p = null, signal } = {})
   let samples = [];
   if (pool.length > SAMPLE_COUNT) samples = (await rankScenarios(q, pool, signal)).map((x) => x.id);
   else samples = pool.map((d) => d.id);
-  const candidates = recommendCandidates(samples, tagged);
+  let candidates = recommendCandidates(samples, tagged, KIND_NAME[kind] ? kind : '');
+  if (!candidates.length && kind) candidates = recommendCandidates(samples, tagged);
   if (!candidates.length) return { picks: [], samples, reply: '', industry: ind };
   const summary = p ? savedRequirementSummary(p) : null;
   const answer = await requestRecommend({ request: text.slice(0, 600), industry: ind.name, context: summary ? String(summary.summary.overview.text || '').slice(0, 600) : '',
-    scenarios: samples.map((id) => ({ title: SC[id].title, summary: String(SC[id].short || SC[id].situation || '').slice(0, 300) })), candidates, count: chatLogic().recommendCount }, signal);
+    scenarios: samples.map((id) => ({ title: SC[id].title, summary: String(SC[id].short || SC[id].situation || '').slice(0, 300) })), candidates, count: chatLogic().recommendCount, ...(session ? { session } : {}) }, signal);
   return { picks: answer.picks, samples, reply: answer.reply, industry: ind };
 }

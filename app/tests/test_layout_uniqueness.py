@@ -95,7 +95,7 @@ class LayoutUniquenessTests(unittest.TestCase):
             store = StoryboardStore(Path(directory))
             with store.connect() as db:
                 for token, owner in [('admin-example', 'user:admin'), ('member-example', 'user:member')]:
-                    db.execute('INSERT INTO storyboards VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    db.execute('INSERT INTO storyboards(token,owner,source,permission,revision,content,updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
                                (token, owner, original['id'], 'edit', 7, json.dumps(original), 1))
             self.assertEqual(repair_shared_examples(store), 4)
             self.assertEqual(repair_shared_examples(store), 0)

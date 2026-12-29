@@ -9,7 +9,7 @@
 |---|---|---|
 | 제안서 히스토리 | localStorage `winmate.v2.proposals` | `account_data.sqlite` 컬렉션 `proposals` |
 | 검토 기록 / 검토 원본 문서 | `winmate.v2.reviews` / IndexedDB `winmate-v2-review` | `reviews` / `review-docs`(원본 페이지 이미지는 계정 파일) |
-| 시뮬레이션 · 고객 프로필 · 찜 | `winmate.v2.sims` · `simPersonas` · `favs` | `simulations` · `personas` · `favorites` |
+| 시뮬레이션 · 저장한 예시 · 고객 프로필 · 찜 | `winmate.v2.sims` · `simExamples` · `simPersonas` · `favs` | `simulations` · `simulation-examples` · `personas` · `favorites` |
 | 업로드 이미지 (`u:` 참조) | IndexedDB `winmate-v2/img` (data URL) | 계정 파일 `/api/account-data/blobs/<id>` |
 | 첨부 전체 추출문 | IndexedDB `winmate-requirements` | `attachment-sources` |
 | 건물 조감도 | IndexedDB `winmate-building` | `buildings` (IndexedDB는 계정 기록의 캐시) |

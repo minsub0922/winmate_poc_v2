@@ -1,7 +1,8 @@
 import { requireLogin } from '../api/session.js';
 import { browserStorage, openDatabase } from './browser.js';
 import { useSyncExternalStore } from 'react';
-import { hasSolutionScenarios, removeSolutionScenarios, renumberSolutionPart, syncSolutionPart, solutionSelectionKey } from '../services/solution-sets.js';
+import { markSolutionDssChanges, removeSolutionScenarios, renumberSolutionPart, syncSolutionPart, solutionSelectionKey } from "../services/solution-sets.js";
+import { dssLayoutSource, dssLayoutChanges, hasDssLayoutChanges } from "../domain/slides/dss-impact.js";
 import { changeProposal } from './proposal-update.js';
 import { readRequirementDraft, discardRequirementDraft } from './requirement-drafts.js';
 import { recordsJson } from './record-json.js';
@@ -17,15 +18,20 @@ import { refreshProposalCover } from '../domain/templates/refresh_proposal_cover
 import { scenarioStoryboard } from '../domain/templates/scenario_storyboard.js';
 import { markLayoutChanges, retainHistoryLayouts } from '../domain/slides/context-policy.js';
 import { forgetHistory, historyRemoved, restoreHistory } from './history-preferences.js';
-import { historyId, historyPath, sharedIdentity, sharedToken } from '../services/shared-path.js';
+import { historyId, historyPath, proposalRoute, routePath, sharedIdentity, sharedToken } from "../services/shared-path.js";
 import { migrateRemovedLayouts } from '../domain/templates/migrate_removed_layouts.js';
+import { isSolutionScenario } from "../domain/templates/removed_solution_scenarios.js";
 import { fillSpacePhotos } from '../domain/templates/migrate_space_sheet.js';
+import { isSectionDivider, syncProposalTocImages } from "../domain/templates/section_covers.js";
 import { migrateRemovedProducts } from '../domain/products/removed.js';
-import { registerCollection, noteChange, accountSyncActive, blobUrl, putBlob, missingBlobs, dataUrlBlob } from './account-sync.js';
+import { registerCollection, noteChange, accountSyncActive, flushAccountSync, blobUrl, putBlob, missingBlobs, dataUrlBlob, hashText } from "./account-sync.js";
+import { replaceComposeParts } from "../domain/proposals/compose-progress.js";
+import { rememberPhotoDraft, restorePhotoDrafts } from "./photo-drafts.js";
+import { uid } from "../domain/proposals/id.js";
+export { uid } from "../domain/proposals/id.js";
 
 const KEY = 'winmate.v2.proposals';
 const UKEY = 'winmate.v2.ui';
-export const uid = (p = 'x') => p + Math.random().toString(36).slice(2, 9);
 const now = () => Date.now();
 
 // segments helpers: [{t:'text'} | {ref:'product:qm55c'}]
@@ -53,21 +59,27 @@ function load() {
     if (raw) {
       const v = JSON.parse(raw);
       if (!Array.isArray(v)) return [];
-      list = migrateCovers(v.filter((p) => p && p.id));
+      list = migrateCovers(v.filter((p) => p && p.id).map((p) => restorePhotoDrafts(p)));
     }
-  } catch (e) { return []; }
+  } catch (e) {
+    return [];
+  }
   const user = getBootstrap().user;
   const merged = mergeSampleHistory(list, user, browserStorage, scenarioStoryboard);
   const proposals = migrateCovers(mergeReviewExampleProposals(merged, user, browserStorage, refreshProposalCover));
   let migrated = false;
   for (const p of proposals) {
-    const endPath = historyPath(p.id);
-    if (p.endPath !== endPath) { p.endPath = endPath; migrated = true; }
-    if (/^bs_std_/.test(p.scenario || '') && typeof p.title === 'string') {
-      const title = p.title.replace(/\s*— 표준 제안서 \d+장 \(설명 재구성\)$/, ' 표준 제안서');
+    const endPath = routePath(proposalRoute(p));
+    if (p.endPath !== endPath) {
+      p.endPath = endPath;
+      migrated = true;
+    }
+    if (/^bs_std_/.test(p.scenario || "") && typeof p.title === "string") {
+      const title = p.title.replace(/\s*— 표준 제안서 \d+장 \(설명 재구성\)$/, " 표준 제안서");
       if (title !== p.title) {
         if (p.req?.form?.project === p.title) p.req.form.project = title;
-        p.title = title; migrated = true;
+        p.title = title;
+        migrated = true;
       }
     }
   }
@@ -79,11 +91,16 @@ function load() {
 function migrateCovers(list) {
   let n = 0;
   for (const p of list) {
-    if (migrateRemovedLayouts(p, {pid:()=>uid('s'),kid:()=>uid('k'),lid:()=>uid('l')})) n++;
+    if (migrateRemovedLayouts(p, { pid: () => uid("s"), kid: () => uid("k"), lid: () => uid("l") })) n++;
     if (removeSolutionScenarios(p)) n++;
-    if (fillSpacePhotos(p)) n++; // 공간별 제안 장의 새 공간 사진 칸(사진 1)
-    if (migrateRemovedProducts(p)) n++; // 지운 제품(DSS 삭제)이 연결돼 있으면 대체 제품으로
+    if (fillSpacePhotos(p)) n++;
+    if (migrateRemovedProducts(p)) n++;
     if (normalizeCovers(p, true)) n++;
+    const synced = syncProposalTocImages(p);
+    if (synced !== p) {
+      p.parts = synced.parts;
+      n++;
+    }
     if (retainHistoryLayouts(p)) n++;
   }
   if (n) { try { browserStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
@@ -110,57 +127,68 @@ function persist(removedId, replacedRecord) {
 }
 window.addEventListener('pagehide', () => { if (saveT !== null) writeCache(); });
 function emit() { for (const f of subs) f(); }
-// The account copy on the server is authoritative; records changed in another browser arrive here.
-registerCollection('proposals', {
-  list: () => state.proposals,
-  isReplaceable: isEmptyDraft,
-  apply(records, removed) {
-    // Sync fingerprints refer to received records. Migration must create a new record identity.
-    records = records.map(p => {
-      const stale=hasSolutionScenarios(p);
-      const next=stale?structuredClone(p):{...p,ctx:{...p.ctx}};
-      if(stale) removeSolutionScenarios(next);
-      return migrateRemovedProducts(next) || stale ? next : p;
-    });
-    const gone = new Set(removed), incoming = new Map(records.map(p => [p.id, p])), previous = new Map(state.proposals.map(p => [p.id, p]));
-    const proposals = state.proposals.filter(p => !gone.has(p.id)).map(p => incoming.get(p.id) || p);
-    for (const p of records) {
-      if (!previous.has(p.id)) proposals.push(p);
-      // A revision conflict can return work saved elsewhere during replacement.
-      if (historyRemoved(p.id, p._share?.token) && !isEmptyDraft(p)) restoreHistory(p.id, p._share?.token);
-    }
-    proposals.sort((a, b) => b.updatedAt - a.updatedAt);
-    const shared = { ...state.shared };
-    for (const id of gone) {
-      const token = (previous.get(id) || shared[id])?._share?.token;
-      if (!historyRemoved(id, token)) forgetHistory(id, token);
-      delete shared[id];
-    }
-    state = { proposals, shared }; persist(); emit();
-    for (const p of records) for (const fn of changes) fn(p, previous.get(p.id) || null, { remote: true });
-  },
-});
+registerCollection("proposals", { list: () => state.proposals, isReplaceable: isEmptyDraft, apply(records, removed) {
+  records = records.map((p) => {
+    p = syncProposalTocImages(restorePhotoDrafts(p));
+    const next = { ...p, ctx: { ...p.ctx } };
+    return migrateRemovedProducts(next) ? next : p;
+  });
+  const gone = new Set(removed), incoming = new Map(records.map((p) => [p.id, p])), previous = new Map(state.proposals.map((p) => [p.id, p]));
+  const proposals = state.proposals.filter((p) => !gone.has(p.id)).map((p) => incoming.get(p.id) || p);
+  for (const p of records) {
+    if (!previous.has(p.id)) proposals.push(p);
+    if (historyRemoved(p.id, p._share?.token) && !isEmptyDraft(p)) restoreHistory(p.id, p._share?.token);
+  }
+  proposals.sort((a, b) => b.updatedAt - a.updatedAt);
+  const shared = { ...state.shared };
+  for (const id of gone) {
+    const token = (previous.get(id) || shared[id])?._share?.token;
+    if (!historyRemoved(id, token)) forgetHistory(id, token);
+    delete shared[id];
+  }
+  state = { proposals, shared };
+  persist();
+  emit();
+  for (const p of records) for (const fn of changes) fn(p, previous.get(p.id) || null, { remote: true });
+} });
 export function useStore(sel) {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => sel(state));
 }
 export function getProposal(id) { return state.proposals.find((p) => p.id === id) || state.shared[id]; }
 export const allProposals = () => [...state.proposals, ...Object.values(state.shared).filter(p => !state.proposals.some(x => x.id === p.id))];
 export function getProposals() { return state.proposals; }
-export function sharedProposal(snapshot, preferredId) {
+export function sharedProposal(snapshot, preferredId, document = snapshot.document) {
   const previous = state.proposals.find(p => p._share?.token === snapshot.token)
     || (snapshot.isOwner && state.proposals.find(p => p.id === snapshot.sourceId))
     || Object.values(state.shared).find(p => p._share?.token === snapshot.token);
   const id = preferredId || previous?.id || (snapshot.isOwner && snapshot.sourceId) || 'shared-' + snapshot.token;
-  const proposal = { ...structuredClone(snapshot.document), id, endPath: snapshot.isOwner ? historyPath(id) : '/s/' + snapshot.token, exportedAt: previous?.exportedAt || null, _share: {
-    ...sharedIdentity(snapshot), isOwner: snapshot.isOwner, canEdit: snapshot.canEdit,
-    permission: snapshot.permission, revision: snapshot.revision,
-  } };
+  const previousShare = previous?._share;
+  const sameShare = previousShare?.token === snapshot.token;
+  const firstLink = !previousShare && previous?.id === snapshot.sourceId && snapshot.revision === 1;
+  const knownRevision = sameShare ? previousShare.revision : 0;
+  const keepChat = snapshot.isOwner && previous?.mode === "chat" && previous.chat && !snapshot.document.chat && document === snapshot.document && (firstLink || snapshot.revision <= knownRevision);
+  let proposal = { ...structuredClone(keepChat ? previous : document), id, endPath: snapshot.isOwner ? historyPath(id) : "/s/" + snapshot.token, exportedAt: previous?.exportedAt || null, _share: { ...keepChat ? previousShare : {}, ...sharedIdentity(snapshot), isOwner: snapshot.isOwner, canEdit: snapshot.canEdit, permission: snapshot.permission, revision: keepChat && sameShare ? knownRevision : snapshot.revision } };
+  const recovery = snapshot.isOwner && previous?._share?.composeRecovery;
+  if (recovery && !keepChat) {
+    const restored = replaceComposeParts(proposal, previous, recovery.partIds);
+    if (restored !== proposal) {
+      const published = snapshot.document;
+      restored._share.composeRecovery = { partIds: recovery.partIds, public: { layoutPlan: published.layoutPlan, agent: { jobs: published.agent?.jobs }, parts: published.parts.filter((part) => recovery.partIds.includes(part.id)).map(({ id: id2, layouts }) => ({ id: id2, layouts })) } };
+      proposal = restored;
+    }
+  }
   if (previous?.sample && snapshot.isOwner) proposal.sample = structuredClone(previous.sample);
+  if (previous?.mode === "chat" && previous.chat && snapshot.isOwner) {
+    proposal.mode = previous.mode;
+    proposal.chat = structuredClone(previous.chat);
+  }
+  if (snapshot.isOwner) proposal.endPath = routePath(proposalRoute(proposal));
   let migratedId = 0;
   migrateRemovedLayouts(proposal, {pid:()=>id+'-mp'+migratedId++,kid:()=>id+'-mk'+migratedId++,lid:()=>id+'-ml'+migratedId++});
   removeSolutionScenarios(proposal);
   fillSpacePhotos(proposal);
   migrateRemovedProducts(proposal);
+  proposal = syncProposalTocImages(proposal);
   const removed = historyRemoved(id, snapshot.token);
   const history = !removed && (state.proposals.some(p => p.id === id) || snapshot.isOwner || snapshot.hasEdited);
   const adaptation = new Map((previous?.parts || []).flatMap(s => s.layouts.map(x => [x.uid, x.adaptation])));
@@ -170,7 +198,7 @@ export function sharedProposal(snapshot, preferredId) {
   // A snapshot already contains saved sheets. First hydration is a read, not an
   // insertion request; only later changes relative to a known proposal requeue.
   retainHistoryLayouts(proposal);
-  if (snapshot.isOwner && previous) markLayoutChanges(proposal, previous);
+  if (snapshot.isOwner && previous) markLayoutChanges(proposal, previous, { untouched: new Set(proposal._share.composeRecovery?.partIds) });
   const proposals = state.proposals.filter(p => p.id !== id && p._share?.token !== snapshot.token);
   if (history) proposals.push(proposal);
   proposals.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -211,7 +239,7 @@ function isEmptyDraft(p) {
     || reqs?.length > 1 || hasInput(reqs))) return false;
 
   const draft = readRequirementDraft(p.id);
-  return !draft || !(draft.reading || draft.files.length || hasInput(draft.customer) || hasInput(draft.free) || hasInput(draft.meta));
+  return !draft || !(draft.attachmentTask || draft.uploads?.length || draft.files.length || hasInput(draft.customer) || hasInput(draft.free) || hasInput(draft.meta));
 }
 
 function withoutHistoryEntry(proposal) {
@@ -255,16 +283,55 @@ export function removeLayout(id, layoutUid) { if (!requireLogin()) return false;
   return removed;
 }
 /** Best 제안서 열기 — 원본은 그대로 두고 복사본을 내 제안서로 만든다 */
-export function cloneProposal(src) {
+export function cloneProposal(src, { fromShare = false } = {}) {
   if (!requireLogin()) return null;
   const t = structuredClone(src);
   delete t._share;
   delete t.sample;
-  t.id = uid('p'); t.endPath = historyPath(t.id); t.createdAt = t.updatedAt = now(); t.exportedAt = null;
-  removeSolutionScenarios(t);
-  normalizeCovers(t, true);
-  markLayoutChanges(t, null);
-  state = { ...state, proposals: [t, ...state.proposals] }; persist(); emit();
+  if (t.layoutPlan) delete t.layoutPlan.dssRefresh;
+  t.id = uid('p');
+  t.endPath = routePath(proposalRoute(t));
+ t.createdAt = t.updatedAt = now();
+ t.exportedAt = null;
+  const oldSolution = (sheet) => isSolutionScenario(sheet.f) && !/^L_VS_DSS(?:_|$)/.test(sheet.f);
+  for (const part of t.parts) {
+    if (!part.layouts?.some(oldSolution)) continue;
+    part.layouts = part.layouts.filter((sheet) => !oldSolution(sheet));
+    if (part.agent?.toc === "sol" || part.toc === "sol" || part.type === "solution") {
+      part.layouts = part.layouts.filter((sheet) => !isSectionDivider(sheet.f));
+      part.agent = { ...part.agent, solutionSets: true };
+      syncSolutionPart(t, part, uid);
+    }
+  }
+  if (t.chat) delete t.chat.improvement;
+  if (fromShare) {
+    delete t.agent;
+    if (t.layoutPlan?.status === "running") delete t.layoutPlan;
+    else if (t.layoutPlan) {
+      delete t.layoutPlan.jobId;
+      delete t.layoutPlan.jobs;
+      delete t.layoutPlan.partJobs;
+    }
+    for (const key of ["requirementSummary", "industryInference"]) {
+      if (t[key]?.status === "pending") delete t[key];
+      else if (t[key]) delete t[key].jobId;
+    }
+    if (t.chat) {
+      delete t.chat.session;
+      delete t.chat.pending;
+      if (t.chat.deck?.restore?.status === "running") delete t.chat.deck.restore;
+      for (const message of t.chat.msgs) delete message.retrying;
+      if (t.chat.stage === "composing") t.chat.stage = t.parts.some((part) => part.layouts.length) ? "done" : "ready";
+    }
+    retainHistoryLayouts(t);
+  } else {
+    normalizeCovers(t, true);
+    markLayoutChanges(t, null);
+  }
+  t.parts = syncProposalTocImages(t).parts;
+  state = { ...state, proposals: [t, ...state.proposals] };
+ persist();
+ emit();
   for (const fn of changes) fn(t, null);
   return t.id;
 }
@@ -287,34 +354,52 @@ function syncBg(d) {
   }
 }
 /** update(id, draft => {...}) — copy-on-write */
-export function update(id, fn, { touch = true } = {}) { if (!requireLogin()) return false;
+export function update(id, fn, { touch = true } = {}) {
+   if (!requireLogin()) return false;
   const original = getProposal(id);
-  if (!original || (original._share && !original._share.canEdit)) return false;
+  if (!original || original._share && (!original._share.isOwner || !original._share.canEdit)) return false;
   const i = state.proposals.findIndex((p) => p.id === id);
-  const draft = changeProposal(original, d => {
+  const draft = changeProposal(original, (d) => {
     fn(d);
-    removeSolutionScenarios(d);
-    const managed = d.parts.filter(part => part.agent?.solutionSets);
-    if (!managed.length) return;
-    const structure = p => JSON.stringify(p.parts.map(part => [part.id, part.name, part.layouts?.length,
-      part.agent?.solutionSets ? part.layouts.map(x => x.uid) : null]));
-    for (const part of managed) {
-      const previous=original.parts.find(p=>p.id===part.id);
-      if (previous && solutionSelectionKey(original,previous)!==solutionSelectionKey(d,part)) syncSolutionPart(d,part,uid);
+    if (d.mode !== original.mode) d.endPath = routePath(proposalRoute(d));
+    const structure = (proposal) => JSON.stringify(proposal.parts.map((part) => [part.id, part.name, part.layouts?.length, part.agent?.solutionSets && part.layouts.map((sheet) => sheet.uid)]));
+    const beforeDss = d.ctx !== original.ctx || d.spacePlan?.spaces !== original.spacePlan?.spaces ? dssLayoutSource(original) : null;
+    const afterDss = beforeDss && dssLayoutSource(d);
+    const dssChanged = beforeDss && hasDssLayoutChanges(dssLayoutChanges(beforeDss, afterDss));
+    for (const part of d.parts.filter((part2) => part2.agent?.solutionSets)) {
+      const before = original.parts.find((item) => item.id === part.id);
+      if (before && dssChanged && part.layouts.some((sheet) => sheet.solutionKey)) {
+        if (part.layouts.some((sheet) => sheet.dssImpact) || solutionSelectionKey(original, before) !== solutionSelectionKey(d, part)) {
+          markSolutionDssChanges(d, part, beforeDss, afterDss);
+        }
+        continue;
+      }
+      if (dssChanged || part.layouts.some((sheet) => sheet.dssImpact?.kind === "solution")) continue;
+      if (before && solutionSelectionKey(original, before) !== solutionSelectionKey(d, part)) {
+        syncSolutionPart(d, part, uid);
+      }
     }
     if (structure(original) !== structure(d)) {
-      for (const part of managed) renumberSolutionPart(d, part);
+      for (const part of d.parts.filter((part2) => part2.agent?.solutionSets)) renumberSolutionPart(d, part);
     }
-  }, { normalize: normalizeCovers, backgrounds: syncBg, mark: markLayoutChanges, touch, now });
+  }, { normalize: (d) => {
+    normalizeCovers(d);
+    d.parts = syncProposalTocImages(d).parts;
+  }, backgrounds: syncBg, mark: markLayoutChanges, touch, now });
   if (draft === original) return true;
   if (touch && original._share) restoreHistory(id, original._share.token);
-  const list = state.proposals.slice(); if (i >= 0) list[i] = draft;
+  const list = state.proposals.slice();
+ if (i >= 0) list[i] = draft;
   list.sort((a, b) => b.updatedAt - a.updatedAt);
   state = { proposals: list, shared: original._share ? { ...state.shared, [id]: draft } : state.shared };
   if (i >= 0) persist();
   emit();
-  for (const fn of changes) fn(draft, original);
+  for (const fn2 of changes) fn2(draft, original);
   return true;
+}
+export function persistPhotoEdit(id, partId, layoutUid, slot) {
+  rememberPhotoDraft(getProposal(id), partId, layoutUid, slot);
+  void flushAccountSync("proposals");
 }
 
 /** Storyboard stage — 'req': 고객 요구사항 버블만 · 'match': 요구사항 저장 → 제품 · 솔루션 매칭 버블 · 'story': 매칭 저장 → 목차 */
@@ -345,13 +430,38 @@ function idb() {
   });
   return dbp;
 }
+const rejectedImagesKey = () => "winmate.v2.img-rejected.v1." + encodeURIComponent(getBootstrap().user?.username || "");
+function readRejectedImages() {
+  try {
+    return new Map(JSON.parse(browserStorage.getItem(rejectedImagesKey()) || "[]"));
+  } catch {
+    return /* @__PURE__ */ new Map();
+  }
+}
 // Uploads are stored in the account on the server (blobs); IndexedDB/memory keep a copy for instant display.
 // Uploads run one at a time in the background; anything not confirmed is retried by loadImages() on the next visit.
 let uploads = Promise.resolve();
 function uploadImage(id, dataUrl) {
-  const blob = dataUrlBlob(dataUrl);
-  if (!blob || !accountSyncActive()) return uploads;
-  uploads = uploads.then(() => putBlob(id, blob)).catch(error => console.warn('업로드 이미지를 서버에 저장하지 못했어요', error));
+  if (!accountSyncActive() || typeof dataUrl !== "string") return uploads;
+  uploads = uploads.then(async () => {
+    const previous = readRejectedImages().get(id);
+    if (previous && previous === hashText(dataUrl)) return;
+    const blob = dataUrlBlob(dataUrl);
+    if (!blob) return;
+    try {
+      await putBlob(id, blob);
+    } catch (error) {
+      if (error.status === 422 || error.status === 413) {
+        const rejected = readRejectedImages();
+        rejected.set(id, hashText(dataUrl));
+        try {
+          browserStorage.setItem(rejectedImagesKey(), JSON.stringify([...rejected]));
+        } catch {
+        }
+      }
+      console.warn("업로드 이미지를 서버에 저장하지 못했어요", error);
+    }
+  });
   return uploads;
 }
 export async function putImage(dataUrl) {
@@ -371,11 +481,19 @@ export async function loadImages() {
       rq.onerror = () => res();
     });
   } catch (e) {}
-  // One-time (then incremental) move of this browser's uploads to the account; never blocks the first render.
-  if (accountSyncActive() && IMG_CACHE.size) void missingBlobs([...IMG_CACHE.keys()].filter(id => /^[A-Za-z0-9_.:-]{1,200}$/.test(id)))
-    .then(ids => { for (const id of ids) void uploadImage(id, IMG_CACHE.get(id)); }).catch(() => {});
+  if (accountSyncActive() && IMG_CACHE.size) {
+    const rejected = readRejectedImages();
+    const ids = [...IMG_CACHE].filter(([id, dataUrl]) => typeof dataUrl === "string" && /^[A-Za-z0-9_.:-]{1,200}$/.test(id) && (!rejected.has(id) || rejected.get(id) !== hashText(dataUrl))).map(([id]) => id);
+    void missingBlobs(ids).then((missing) => {
+      for (const id of missing) void uploadImage(id, IMG_CACHE.get(id));
+    }).catch(() => {
+    });
+  }
 }
 export const imageUploads = () => uploads;
+export function imageData(src) {
+  return typeof src === "string" && src.startsWith("u:") ? IMG_CACHE.get(src.slice(2)) || "" : "";
+}
 export function resolveImg(src) {
   if (!src) return '';
   src = miLegacySrc(legacySrc(src)); // an old img/bs path now packed (legacy_img.js) · 예전 MI 인물 · 사물 주소(mi_people.js)

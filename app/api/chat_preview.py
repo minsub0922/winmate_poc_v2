@@ -15,6 +15,7 @@ from __future__ import annotations
 import time
 from typing import Any, Callable, Dict, List, Optional
 
+from . import chat_actions as wide
 from . import chat_logic
 from . import proposal_chat as pc
 from .poc.jobs import BadRequest, ModelFailure, Unavailable
@@ -24,6 +25,8 @@ RFP = {'name': '제안요청서.pdf', 'type': 'pdf', 'units': 12, 'slides': Fals
        'head': '제안요청서\n1. 사업 개요\n본 사업은 객실 300실의 노후 TV를 교체하고 객실 TV를 원격으로 관리하는 사업이다.\n2. 요구사항'}
 DECK_FILE = {'name': '기존 제안서.pptx', 'type': 'pptx', 'units': 24, 'slides': True, 'head': 'B 호텔 객실 TV 교체 제안\n목차\n1. 제안 개요 2. 제품 구성 3. 도입 사례'}
 LOADED = {'deck': {'name': DECK_FILE['name'], 'slides': 24}}
+GATHERED = {'customer': 'A 커피', 'products': ['스마트 사이니지 QM55C'], 'solutions': ['MagicINFO']}
+COMPOSED = {**GATHERED, 'composed': True, 'improvement_targets': [{'id': 'deck', 'title': 'A 커피 디지털 메뉴보드 전환 제안', 'kind': 'deck'}]}
 # 종류마다의 예시 턴 — 그 종류가 판단되는 자리(처음 · 요구사항을 받은 뒤 · 파일을 올림 · 물어 둔 것이 있음 · 제안서를 다 읽음)
 TURNS: Dict[str, dict] = {
     'brief': {'message': 'A 커피가 전국 320개 매장의 메뉴판을 디지털 메뉴보드로 바꾸려고 합니다. 제안서를 만들어 주세요.', 'stage': 'intake'},
@@ -36,6 +39,14 @@ TURNS: Dict[str, dict] = {
     'use_deck': {'message': '이 제안서의 장표를 그대로 활용해서 만들어 주세요.', 'stage': 'intake', 'pending': {'kind': 'deck_use'}, 'context': LOADED},
     'use_content': {'message': '내용만 참고해서 새 제안서를 만들어 주세요.', 'stage': 'intake', 'pending': {'kind': 'deck_use'}, 'context': LOADED},
     'others': {'message': '오늘 날씨 어때요?', 'stage': 'intake'},
+    'composing': {'message': '이대로 제안서를 만들어 주세요.', 'stage': 'ready', 'context': GATHERED},
+    'sample_search': {'message': '비슷한 샘플 사례를 보여 주세요.', 'stage': 'ready', 'context': GATHERED},
+    'dss_edit': {'message': '사이니지는 빼고 전자칠판을 넣어 주세요.', 'stage': 'ready', 'context': GATHERED},
+    'improve': {'message': '3쪽을 더 간결하게 고쳐 주세요.', 'stage': 'done', 'context': COMPOSED},
+    'layout_choice': {'message': '다른 레이아웃 구성도 볼 수 있어요?', 'stage': 'done', 'context': COMPOSED},
+    'recompose': {'message': '상세 제안 구성으로 다시 만들어 주세요.', 'stage': 'done', 'context': {**COMPOSED, 'layout_choices': [{'id': 'detail', 'title': '상세 제안'}, {'id': 'basic', 'title': '기본 제안'}]}},
+    'market_research': {'message': '국내 카페 시장 동향을 찾아 주세요.', 'stage': 'ready', 'context': GATHERED},
+    'history_search': {'message': '지난번에 만든 병원 제안서를 찾아 주세요.', 'stage': 'intake'},
 }
 RECOMMEND = {
     'request': '호텔 로비에는 어떤 제품이 좋아요?', 'industry': '호텔 · 리조트', 'count': 3,
@@ -63,7 +74,7 @@ SAMPLE_PATCH = {
     'sample': {'title': SAMPLE_PLAN['sample']['title'], 'customer': 'A 커피', 'names': ['A 커피']}, 'part': '구성 · 물량', 'sheet': '320개 매장을 세 가지 표준 패키지로',
     'cells': [{'i': 1, 'text': '320개 매장을 세 가지 표준 패키지로', 'max': 30}, {'i': 2, 'text': '스마트 사이니지 메뉴보드 558대 · 매장당 3면 구성', 'max': 40}],
 }
-ENTRIES = ('brief', 'revise', 'recommend', 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others')
+ENTRIES = ('brief', 'revise', 'recommend', *chat_logic.WIDER, 'file', 'ask_deck_use', 'use_deck', 'use_content', 'others')
 DECISION_API = 'POST {base}/systemone — {model, state, questions}'
 TO_LLM = {'llm': True}   # the reading of a decision answer the step does not use: it goes on to its LLM branch
 
@@ -111,8 +122,8 @@ def _llm_model(settings: Any, tier: str) -> str:
 
 def _turn(entry: str, custom: Optional[dict] = None) -> pc.Turn:
     if custom:   # a kind the admin added: someone asking just that
-        return pc.Turn({'message': custom['label'] + ' 알려 주세요.', 'stage': 'intake'})
-    return pc.Turn(dict(TURNS[entry]))
+        return wide.Turn({'message': custom['label'] + ' 알려 주세요.', 'stage': 'intake'})
+    return wide.Turn(dict(TURNS[entry]))
 
 
 def _told(turn: pc.Turn, value: dict, route: Optional[dict]) -> dict:
@@ -142,14 +153,14 @@ def _route(turn: pc.Turn) -> List[Call]:
 def _reply(turn: pc.Turn, action: str, file_kind: str = 'none', title: str = '') -> List[Call]:
     """The LLM's ask once the route is known (it writes the reply · reads customer and title)."""
     route = {'action': action, 'file_kind': file_kind}
-    if chat_logic.current().fixed(action):
+    if pc._written(turn, route):
         return []
 
     def written(data: Any) -> dict:
-        problem = pc.turn_problem(data, turn, True)
+        problem = pc.turn_problem(data, turn, True, action)
         return {'problem': problem} if problem else _told(turn, data, route)
 
-    return [Call('llm', pc.STEP_REPLY, written, title=title, prompt=pc.turn_prompt(turn, route), schema=pc.reply_schema(turn, True))]
+    return [Call('llm', pc.STEP_REPLY, written, title=title, prompt=pc.turn_prompt(turn, route), schema=pc.reply_schema(turn, True, action))]
 
 
 def _checked(rows: Any, problem: str, name: str) -> dict:
@@ -287,8 +298,8 @@ def run(entry: str, preview: str, index: Any, custom_key: str = '', settings: An
 # ---- 시험: 발화 하나가 어느 종류로 가는지 — 상황마다 그 턴이 놓이는 자리
 SITUATIONS: Dict[str, dict] = {
     'intake': {'stage': 'intake'},
-    'ready': {'stage': 'ready', 'context': {'customer': 'A 커피'}},
-    'done': {'stage': 'done', 'context': {'customer': 'A 커피', 'composed': True}},
+    'ready': {'stage': 'ready', 'context': GATHERED},
+    'done': {'stage': 'done', 'context': COMPOSED},
     'file': {'stage': 'intake', 'pending': {'kind': 'file', 'file_kind': 'requirements', 'files': [RFP]}},
     'deck_use': {'stage': 'intake', 'pending': {'kind': 'deck_use'}, 'context': LOADED},
 }
@@ -303,7 +314,7 @@ def try_turn(message: Any, situation: Any, settings: Any = None) -> dict:
         raise BadRequest('상황이 올바르지 않습니다.')
     settings = settings or pc.get_settings()
     logic = chat_logic.current()
-    turn = pc.Turn({'message': message.strip(), **SITUATIONS[situation]})
+    turn = wide.Turn({'message': message.strip(), **SITUATIONS[situation]})
     options = turn.options()
     out: dict = {'options': options, 'floor': logic['floors']['route']}
     client = pc.decision_client(settings, pc.TASK_ROUTE, 'route')   # None: the Decision branch is switched off (or no decision model)

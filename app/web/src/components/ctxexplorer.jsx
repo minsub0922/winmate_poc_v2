@@ -1,3 +1,4 @@
+import { DssWidthHandle, useDssWidth } from "./dss-width.jsx";
 // Full-list explorer for 제품 · 솔루션 · 유관사례. ContextExplorer (one kind) opens from the layout detail (product swap) and the
 // template filters as a modal; MatchExplorer (all three kinds as top folders, live: a click links or unlinks right away — the
 // 매칭 카드 beside the popup shows the result) fills the 제품 · 솔루션 · 서비스 popup (ctxconfirm.jsx).
@@ -7,10 +8,10 @@
 // Click an item to select it, then '연결' links every selected item at once.
 // filter mode (PPT 레이아웃 템플릿 · 샘플 버티컬 시나리오 필터, filterpop.jsx): no proposal — pick products to filter by; each row shows how many
 // layouts (or scenarios — filter.noun / filter.unit) it is in.
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import { Icon, Modal, toast } from './common.jsx';
 import { ACTIVE_PRODUCTS, SOLUTIONS, CASES, INDUSTRIES, IND, P, PRODUCT_DB, SUBSCRIPTIONS, SUBSCRIPTION_DB } from '../services/catalog.js';
-import { SERVICE_CAT, dssOf } from '../services/dss.js';
+import { SERVICE_CAT, dssOf, dssRefs } from "../services/dss.js";
 import { useDetailPeek } from './reference-detail.jsx';
 import { recommendContext } from '../services/search.js';
 import { Thumb } from './Thumbs.jsx';
@@ -132,17 +133,15 @@ function Row({ it, st, n, fu, onToggle, ind, peek }) {
       </button>
     );
   }
-  if (it.kind === 'services') {
-    const sub = it.ref.startsWith('subscription:');
-    return (
-      <button {...common} className={common.className.replace('ex-row services', 'ex-row solutions services')} aria-label={it.name + (st === 'on' ? ' · 연결됨 · 누르면 해제' : st === 'sel' ? ' · 선택됨' : ' · 고르기')}>
-        <Thumb r={it.ref} />
-        <span className="ex-nm"><b>{it.name}</b><span>{it.line}</span></span>
-        <span className="ex-c"><span className="ex-k">분류</span>{it.c}</span>
-        <span className="ex-c">{sub && x.basis === 'inferred' ? '협의안' : sub && x.place ? x.place : '—'}</span>
-        <StateTag st={st} />
-      </button>
-    );
+  if (it.kind === "services") {
+    const sub = it.ref.startsWith("subscription:");
+    return <button {...common} className={common.className.replace("ex-row services", "ex-row solutions services")} aria-label={it.name + (st === "linked" ? " · 연결됨" : st === "on" ? " · 연결됨 · 누르면 해제" : st === "sel" ? " · 선택됨" : " · 고르기")}>
+      <Thumb r={it.ref} />
+      <span className="ex-nm"><b>{it.name}</b><span>{it.line}</span></span>
+      <span className="ex-c"><span className="ex-k">분류</span>{it.c}</span>
+      <span className="ex-c">{sub && x.basis === "inferred" ? "협의안" : sub && x.place ? x.place : "—"}</span>
+      <StateTag st={st} />
+    </button>;
   }
   if (it.kind === 'solutions') {
     const prods = (x.with || []).map((id) => P[id] && P[id].model).filter(Boolean);
@@ -205,7 +204,7 @@ const HEAD = {
  *    (only = items that appear in any layout; counts = layouts left per item with the other filters kept;
  *     noun · unit = what is counted — '레이아웃' · '장' by default, 샘플 버티컬 시나리오 passes '시나리오' · '개') */
 // live: (매칭 팝업) a click links the item to the proposal at once, a click on a linked item unlinks it — no selection tray
-export function ContextExplorer({ p, kind, start = 'all', ind, onClose, pick = null, filter = null, frame = null, closeLabel = '닫기', live = false }) {
+export function ContextExplorer({ p, kind, start = "all", ind, onClose, pick = null, filter = null, frame = null, closeLabel = "닫기", live = false }) {
   const t = TYPE[kind], label = LABEL[kind];
   const [q, setQ] = useState('');
   const [fit, setFit] = useState(false);
@@ -276,14 +275,12 @@ export function ContextExplorer({ p, kind, start = 'all', ind, onClose, pick = n
   };
   const selList = [...sel];
 
-  const navBtn = (key, depth, lab, count, opts = {}) => (
-    <button key={key} type="button" className={'ex-nd' + (cur === key && !query ? ' on' : '') + (opts.rec ? ' rec' : '')} style={{ paddingLeft: 8 + depth * 14 }} onClick={() => go(key)}
-      aria-current={cur === key && !query ? 'true' : undefined} aria-expanded={opts.fold != null ? opts.fold : undefined}>
-      {opts.fold != null ? <Icon name={opts.fold ? 'chevD' : 'chev'} size={11} stroke={2.6} /> : <span className="ex-sp" />}
-      {opts.rec ? <Icon name="sparkle" size={14} /> : <Folder open={cur === key || !!opts.fold} />}
-      <span className="ex-nl">{lab}</span><span className="ex-cnt num">{count}</span>
-    </button>
-  );
+  const navBtn = (key, depth, lab, count, opts = {}) => <button key={key} type="button" className={"ex-nd" + (cur === key && !query ? " on" : "") + (opts.rec ? " rec" : "")} style={{ paddingLeft: 8 + depth * 14 }} onClick={() => go(key)} aria-current={cur === key && !query ? "true" : void 0} aria-expanded={opts.fold != null ? opts.fold : void 0}>
+    {opts.fold != null ? <Icon name={opts.fold ? "chevD" : "chev"} size={11} stroke={2.6} /> : <span className="ex-sp" />}
+    {opts.rec ? <Icon name="sparkle" size={14} /> : <Folder open={cur === key || !!opts.fold} />}
+    <span className="ex-nl" title={lab}>{lab}</span>
+    <span className="ex-cnt num">{count}</span>
+  </button>;
 
   const parts = {
     title: filter ? label + '으로 거르기' : pick ? label + ' 바꾸기' : frame ? (cur === 'rec' && !query ? '추천 ' + label : label + ' 추가') : label + ' 탐색',
@@ -361,12 +358,13 @@ export function ContextExplorer({ p, kind, start = 'all', ind, onClose, pick = n
     </Modal>
   );
 }
+const DSS_KINDS = ["products", "solutions", "services"];
 
 // ---------- 매칭 팝업: 제품 · 솔루션 · 서비스(+ 사례)를 한 탐색기에 ----------
 // 왼쪽 트리의 최상위 폴더가 제품 → 솔루션 → 서비스 → 사례. 솔루션 폴더에는 서비스 분류가 없다(서비스 폴더로 옮겼다). 최상위 폴더(전체 제품 …)를 고르면 오른쪽 맨 위에 추천을 따로 구분해 보여 주고
 // 그 아래 전체 목록. 검색은 오른쪽 위에서 세 종류를 한꺼번에 찾는다. live: 누르는 즉시 연결 · 다시 누르면 해제.
 // nav key: '<kind>|all' · '<kind>|f:<fam>' · '<kind>|c:<fam>/<cat>'
-const MKINDS = ['products', 'solutions', 'services', 'cases'];
+const MKINDS = [...DSS_KINDS, "cases"];
 const MLABEL = { products: '제품', solutions: '솔루션', services: '서비스', cases: '사례' };
 const MICON = { products: 'product', solutions: 'solution', services: 'shield', cases: 'case' };
 const MCLS = { products: 'product', solutions: 'solution', services: 'service', cases: 'case' };
@@ -376,7 +374,10 @@ const REC_TOP = 12;
 const splitKey = (key) => { const i = key.indexOf('|'); return [key.slice(0, i), key.slice(i + 1)]; };
 
 /** focus: { k: 'products' | 'solutions' | 'services' | 'cases', n } — the top folder to show (매칭 카드의 그 칸을 눌러 열었을 때) */
-export function MatchExplorer({ p, ind, focus }) {
+export function MatchExplorer({ p, ind, focus, dssAddOnly = false, draftDss, resizeSidebar = false }) {
+    const [sidebarWidth, setSidebarWidth] = useDssWidth("sidebar-width", 140, 236);
+  const kinds = draftDss ? DSS_KINDS : MKINDS;
+  const catalogLabel = draftDss ? "제품 · 솔루션 · 서비스" : "제품 · 솔루션 · 서비스 · 사례";
   const first = (focus && focus.k) || 'products';
   const [q, setQ] = useState('');
   const [cur, setCur] = useState(first + '|all');
@@ -387,18 +388,28 @@ export function MatchExplorer({ p, ind, focus }) {
   }, [focus && focus.k, focus && focus.n]);
   const listRef = useRef(null);
   const peek = useDetailPeek(p, { delay: 420 });
-  const dd = dssOf(p);   // (제품으로 골랐던 행이 솔루션 · 서비스면 그 폴더에서 연결됨으로)
-  const linked = new Set([...dd.products.map((id) => 'product:' + id), ...[...dd.solutions, ...dd.services].map((id) => 'solution:' + id), ...p.ctx.solutions.map((id) => 'solution:' + id), ...p.ctx.cases.map((id) => 'case:' + id), ...(p.ctx.subscriptions || []).map((id) => 'subscription:' + id)]);
-  const trees = useMemo(() => Object.fromEntries(MKINDS.map((k) => [k, buildTree(k, mItems(k))])), []);
-  const byRef = useMemo(() => new Map(MKINDS.flatMap((k) => mItems(k).map((it) => [it.ref, it]))), []);
+  const linked = new Set(draftDss?.refs ?? [...dssRefs(dssOf(p)), ...p.ctx.solutions.map((id) => "solution:" + id), ...p.ctx.cases.map((id) => "case:" + id), ...(p.ctx.subscriptions || []).map((id) => "subscription:" + id)]);
+  const trees = useMemo(() => Object.fromEntries(kinds.map((k) => [k, buildTree(k, mItems(k))])), [kinds]);
+  const byRef = useMemo(() => new Map(kinds.flatMap((k) => mItems(k).map((it) => [it.ref, it]))), [kinds]);
   const [kind, sub] = splitKey(cur);
   const top = sub === 'all';
   // 추천: 제품 · 솔루션 · 사례 — 서비스 폴더는 항목이 적어 추천 없이 전부 보여 준다
-  const recs = useMemo(() => (top && kind !== 'services' ? recommendContext(p, ind, kind, REC_TOP + 4).filter((r) => !(kind === 'solutions' && byRef.get(r.ref) == null)).slice(0, REC_TOP) : []), [p, ind, kind, top]);
-  useEffect(() => { if (listRef.current) listRef.current.scrollTop = 0; }, [cur, q]);
+  const recs = useMemo(() => top && kind !== "services" ? recommendContext(p, ind, kind, REC_TOP + 4).filter((r) => !(kind === "solutions" && byRef.get(r.ref) == null)).slice(0, REC_TOP) : [], [p, ind, kind, top, byRef]);
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+    peek.hide();
+  }, [cur, q, peek.hide]);
+  const stOf = (r) => !linked.has(r) ? "add" : draftDss || dssAddOnly && !r.startsWith("case:") ? "linked" : "on";
 
-  const toggle = (r) => { if (linked.has(r)) removeRef(p.id, r); else addRef(p.id, r); };
-  const stOf = (r) => (linked.has(r) ? 'on' : 'add');
+  const toggle = (r) => {
+    const state = stOf(r);
+    if (draftDss) {
+      if (state === "add" && byRef.has(r)) draftDss.onAdd(r);
+      return;
+    }
+    if (state === "add") addRef(p.id, r);
+    if (state === "on") removeRef(p.id, r);
+};
   const go = (key) => {
     setQ('');
     const [k, s] = splitKey(key);
@@ -417,20 +428,22 @@ export function MatchExplorer({ p, ind, focus }) {
   let crumbs = [], sections = [];
   if (query) {
     const words = query.split(/\s+/);
-    crumbs = [{ label: '검색 · “' + q.trim() + '” · 제품 · 솔루션 · 서비스 · 사례' }];
-    sections = MKINDS.map((k) => ({ label: MLABEL[k], kind: k, key: k + '|all', items: mItems(k).filter((it) => words.every((w) => it.hay.includes(w))) }));
+    crumbs = [{ label: "검색 · “" + q.trim() + "” · " + catalogLabel }];
+    sections = kinds.map((k) => ({ label: MLABEL[k], kind: k, key: k + "|all", items: mItems(k).filter((it) => words.every((w) => it.hay.includes(w))) }));
   } else {
     const tree = trees[kind];
-    crumbs = [{ key: kind + '|all', label: '전체 ' + MLABEL[kind] }];
-    const fk = top ? null : sub.slice(2).split('/')[0];
+    crumbs = [{ key: kind + "|all", label: "전체 " + MLABEL[kind] }];
+    const fk = top ? null : sub.slice(2).split("/")[0];
     const fam = fk != null ? tree.find((fm) => fm.f === fk) : null;
     if (!fam) {
-      sections = tree.map((fm) => ({ label: fm.label, key: kind + '|' + fm.key, items: fm.cats.flatMap((c) => c.items) }));
+      sections = tree.map((fm) => ({ label: fm.label, key: kind + "|" + fm.key, items: fm.cats.flatMap((c) => c.items) }));
     } else {
-      crumbs.push({ key: kind + '|' + fam.key, label: fam.label });
-      const cat = sub.startsWith('c:') ? fam.cats.find((c) => c.key === sub) : null;
-      if (cat) { crumbs.push({ label: cat.label }); sections = [{ items: cat.items }]; }
-      else sections = fam.cats.map((c) => ({ label: c.label, key: kind + '|' + c.key, items: c.items }));
+      crumbs.push({ key: kind + "|" + fam.key, label: fam.label });
+      const cat = sub.startsWith("c:") ? fam.cats.find((c) => c.key === sub) : null;
+      if (cat) {
+        crumbs.push({ label: cat.label });
+        sections = [{ items: cat.items }];
+      } else sections = fam.cats.map((c) => ({ label: c.label, key: kind + "|" + c.key, items: c.items }));
     }
   }
   const shown = sections.reduce((n, s) => n + s.items.length, 0);
@@ -438,79 +451,80 @@ export function MatchExplorer({ p, ind, focus }) {
 
   const navBtn = (key, depth, lab, count, opts = {}) => {
     const on = cur === key && !query;
-    return (
-      <button key={key} type="button" className={'ex-nd' + (on ? ' on' : '') + (opts.kind ? ' top ' + MCLS[opts.kind] : '')} style={{ paddingLeft: 8 + depth * 14 }} onClick={() => go(key)}
-        aria-current={on ? 'true' : undefined} aria-expanded={opts.fold != null ? opts.fold : undefined}>
-        {opts.fold != null ? <Icon name={opts.fold ? 'chevD' : 'chev'} size={11} stroke={2.6} /> : <span className="ex-sp" />}
-        {opts.kind ? <Icon name={MICON[opts.kind]} size={14} /> : <Folder open={on || !!opts.fold} />}
-        <span className="ex-nl">{lab}</span><span className="ex-cnt num">{count}</span>
-      </button>
-    );
-  };
-
-  return (
-    <div className="mt-panel ex-pbody">
-      <div className="ex-body">
-        <nav className="ex-nav" aria-label="제품 · 솔루션 · 서비스 · 사례 폴더">
-          {MKINDS.map((k, i) => {
-            const topKey = k + '|all';
-            const topOpen = open.has(topKey);
-            return (
-              <React.Fragment key={k}>
-                {i > 0 && <i className="ex-div" />}
-                {navBtn(topKey, 0, MLABEL[k], mItems(k).length, { kind: k, fold: topOpen })}
-                {topOpen && trees[k].map((fm) => {
-                  const fKey = k + '|' + fm.key;
-                  const isOpen = open.has(fKey) || cur.startsWith(k + '|c:' + fm.f + '/');
-                  const leafOnly = fm.cats.length === 1 && fm.cats[0].label === fm.label;
-                  return (
-                    <React.Fragment key={fKey}>
-                      {navBtn(fKey, 1, fm.label, fm.count, { fold: leafOnly ? undefined : isOpen })}
-                      {isOpen && !leafOnly && fm.cats.map((c) => navBtn(k + '|' + c.key, 2, c.label, c.count))}
-                    </React.Fragment>
-                  );
-                })}
-              </React.Fragment>
-            );
-          })}
-        </nav>
-        <div className="ex-main">
-          <div className="ex-bar">
-            <div className="ex-q">
-              <Icon name="search" size={15} />
-              <label htmlFor="ex-q-in" className="sr">제품 · 솔루션 · 서비스 · 사례 검색</label>
-              <input id="ex-q-in" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" placeholder="제품 · 솔루션 · 서비스 · 사례 검색 (제품명 · 모델명 · 구독 · 고객사 · 공간)" />
-              {q && <button type="button" className="ex-qx" onClick={() => setQ('')} aria-label="검색어 지우기"><Icon name="x" size={13} /></button>}
-            </div>
-          </div>
-          <div className="ex-crumb">
-            <nav aria-label="경로">{crumbs.map((c, i) => <React.Fragment key={i}>{i > 0 && <Icon name="chev" size={11} />}{c.key && i < crumbs.length - 1 ? <button type="button" onClick={() => go(c.key)}>{c.label}</button> : <b>{c.label}</b>}</React.Fragment>)}</nav>
-            <span className="num">{shown}개</span>
-          </div>
-          <div className="ex-list" ref={listRef}>
-            {showRec && (
-              <section className={'ex-recsec ' + MCLS[kind]} aria-label={'추천 ' + MLABEL[kind]}>
-                <h4 className="ex-rh"><Icon name="sparkle" size={13} />추천 {MLABEL[kind]}<span className="num">{recs.length}</span><span className="ex-rnote">요구사항 기준</span></h4>
-                {recs.length
-                  ? <div className="ex-tiles">{recs.map((rec) => <RecTile key={rec.ref} rec={rec} it={byRef.get(rec.ref)} st={stOf(rec.ref)} onToggle={toggle} />)}</div>
-                  : <p className="ex-rempty">추천할 {MLABEL[kind]}{kind === 'cases' ? '가' : '이'} 아직 없어요. 요구사항을 더 쓰면 추천이 생겨요.</p>}
-              </section>
-            )}
-            {showRec && <h3 className="ex-allh">전체 {MLABEL[kind]}<span className="num">{shown}</span></h3>}
-            {shown === 0 ? (
-              <div className="ex-empty"><Icon name="search" size={18} />{query ? '찾는 제품 · 솔루션 · 서비스 · 사례가 없어요. 다른 말로 검색해 보세요.' : '이 폴더에는 항목이 없어요.'}</div>
-            ) : sections.map((s, i) => s.items.length > 0 && (
-              <section key={s.key || i} className={'ex-sec' + (s.kind ? ' ex-ksec' : '')} aria-label={s.label || MLABEL[kind]}>
-                {s.label && <h4 className="ex-sh">{s.key ? <button type="button" onClick={() => go(s.key)}>{s.kind ? <Icon name={MICON[s.kind]} size={14} /> : <Folder />}{s.label}</button> : s.label}<span className="num">{s.items.length}</span></h4>}
-                {s.items.map((it) => <Row key={it.ref} it={it} st={stOf(it.ref)} onToggle={toggle} ind={ind} peek={it.kind === 'products' ? peek : null} />)}
-              </section>
-            ))}
+    return <button key={key} type="button" className={"ex-nd" + (on ? " on" : "") + (opts.kind ? " top " + MCLS[opts.kind] : "")} style={{ paddingLeft: 8 + depth * 14 }} onClick={() => go(key)} aria-current={on ? "true" : void 0} aria-expanded={opts.fold != null ? opts.fold : void 0}>
+      {opts.fold != null ? <Icon name={opts.fold ? "chevD" : "chev"} size={11} stroke={2.6} /> : <span className="ex-sp" />}
+      {opts.kind ? <Icon name={MICON[opts.kind]} size={14} /> : <Folder open={on || !!opts.fold} />}
+      <span className="ex-nl" title={lab}>{lab}</span>
+      <span className="ex-cnt num">{count}</span>
+    </button>;
+};
+  return <div className="mt-panel ex-pbody">
+    <div className="ex-body">
+      <nav className={"ex-nav" + (resizeSidebar ? " dss-resizable-nav" : "")} style={resizeSidebar ? { "--dss-sidebar-width": sidebarWidth + "px" } : void 0} aria-label={catalogLabel + " 폴더"}>
+        {kinds.map((k, i) => {
+    const topKey = k + "|all";
+    const topOpen = open.has(topKey);
+    return <React.Fragment key={k}>
+            {i > 0 && <i className="ex-div" />}
+            {navBtn(topKey, 0, MLABEL[k], mItems(k).length, { kind: k, fold: topOpen })}
+            {topOpen && trees[k].map((fm) => {
+      const fKey = k + "|" + fm.key;
+      const isOpen = open.has(fKey) || cur.startsWith(k + "|c:" + fm.f + "/");
+      const leafOnly = fm.cats.length === 1 && fm.cats[0].label === fm.label;
+      return <React.Fragment key={fKey}>
+                {navBtn(fKey, 1, fm.label, fm.count, { fold: leafOnly ? void 0 : isOpen })}
+                {isOpen && !leafOnly && fm.cats.map((c) => navBtn(k + "|" + c.key, 2, c.label, c.count))}
+              </React.Fragment>;
+    })}
+          </React.Fragment>;
+  })}
+      </nav>
+      {resizeSidebar && <DssWidthHandle className="dss-sidebar-width" label="DSS 사이드바 너비 조절" onResize={setSidebarWidth} measure={(handle) => ({ width: handle.previousElementSibling.offsetWidth, min: 140, max: handle.parentElement.clientWidth - 280 })} />}
+      <div className="ex-main">
+        <div className="ex-bar">
+          <div className="ex-q">
+            <Icon name="search" size={15} />
+            <label htmlFor="ex-q-in" className="sr">{catalogLabel} 검색</label>
+            <input id="ex-q-in" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" placeholder={catalogLabel + (draftDss ? " 검색 (제품명 · 모델명 · 구독)" : " 검색 (제품명 · 모델명 · 구독 · 고객사 · 공간)")} />
+            {q && <button type="button" className="ex-qx" onClick={() => setQ("")} aria-label="검색어 지우기"><Icon name="x" size={13} /></button>}
           </div>
         </div>
+        <div className="ex-crumb">
+          <nav aria-label="경로">
+            {crumbs.map((c, i) => <React.Fragment key={i}>
+              {i > 0 && <Icon name="chev" size={11} />}
+              {c.key && i < crumbs.length - 1 ? <button type="button" onClick={() => go(c.key)}>{c.label}</button> : <b>{c.label}</b>}
+            </React.Fragment>)}
+          </nav>
+          <span className="num">{shown}개</span>
+        </div>
+        <div className="ex-list" ref={listRef}>
+          {showRec && <section className={"ex-recsec " + MCLS[kind]} aria-label={"추천 " + MLABEL[kind]}>
+            <h4 className="ex-rh">
+              <Icon name="sparkle" size={13} />추천 {MLABEL[kind]}
+              <span className="num">{recs.length}</span>
+              <span className="ex-rnote">요구사항 기준</span>
+            </h4>
+            {recs.length ? <div className="ex-tiles">
+              {recs.map((rec) => <RecTile key={rec.ref} rec={rec} it={byRef.get(rec.ref)} st={stOf(rec.ref)} onToggle={toggle} />)}
+            </div> : <p className="ex-rempty">추천할 {MLABEL[kind]}{kind === "cases" ? "가" : "이"} 아직 없어요. 요구사항을 더 쓰면 추천이 생겨요.</p>}
+          </section>}
+          {showRec && <h3 className="ex-allh">전체 {MLABEL[kind]}<span className="num">{shown}</span></h3>}
+          {shown === 0 ? <div className="ex-empty">
+            <Icon name="search" size={18} />
+            {query ? "찾는 " + (draftDss ? "DSS 항목이" : catalogLabel + "가") + " 없어요. 다른 말로 검색해 보세요." : "이 폴더에는 항목이 없어요."}
+          </div> : sections.map((s, i) => s.items.length > 0 && <section key={s.key || i} className={"ex-sec" + (s.kind ? " ex-ksec" : "")} aria-label={s.label || MLABEL[kind]}>
+            {s.label && <h4 className="ex-sh">
+              {s.key ? <button type="button" onClick={() => go(s.key)}>{s.kind ? <Icon name={MICON[s.kind]} size={14} /> : <Folder />}{s.label}</button> : s.label}
+              <span className="num">{s.items.length}</span>
+            </h4>}
+            {s.items.map((it) => <Row key={it.ref} it={it} st={stOf(it.ref)} onToggle={toggle} ind={ind} peek={it.kind === "products" ? peek : null} />)}
+          </section>)}
+        </div>
       </div>
-      {peek.node}
     </div>
-  );
+    {peek.node}
+  </div>;
 }
 
 /** how many items the catalog has for a kind (for the add card) */

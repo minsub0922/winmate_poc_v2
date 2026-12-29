@@ -22,6 +22,11 @@ const mine = { f: 'L_VS_SPACE', ov: { t: { 1: cur.t['1'] }, img: { 1: { src: 'im
 assert.equal(fillSpacePhoto(mine), false);
 assert.equal(mine.ov.img['1'].src, 'img/ph/mine.jpg');
 
+// a sheet edited on screen keeps its picture inside the saved sheet — an empty photo value there must not bring the sample photo back
+const edited = { f: 'L_VS_SPACE', ov: { t: { 1: cur.t['1'] }, img: {}, editedLayout: { html: '<div><div data-img="1"><img src="/img/ph/mine.jpg"></div></div>', images: {} } } };
+assert.equal(fillSpacePhoto(edited), false, 'edited sheet untouched');
+assert.deepEqual(edited.ov.img, {});
+
 // other layouts, unknown spaces, empty sheets
 assert.equal(fillSpacePhoto({ f: 'L_VS_MAP_6', ov: { t: { 1: cur.t['1'] } } }), false);
 assert.equal(fillSpacePhoto({ f: 'L_VS_SPACE', ov: { t: { 1: '없는 공간' } } }), false);

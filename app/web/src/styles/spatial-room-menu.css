@@ -1,0 +1,32 @@
+.sp-room-menu-layer { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.sp-room-menu { position: absolute; z-index: 4; transform: translateX(-50%); display: flex; flex-direction: column; gap: 2px; min-width: 200px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lg); pointer-events: auto; }
+.sp-room-menu-heading { display: flex; align-items: center; gap: 6px; padding: 3px 6px 7px; margin-bottom: 3px; border-bottom: 1px solid var(--line); }
+.sp-room-menu-heading strong { font-size: var(--text-min); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-room-menu-heading small { margin-left: auto; font-size: var(--text-min); color: var(--muted); white-space: nowrap; }
+.sp-room-menu > button { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 6px; background: none; padding: 8px 10px; text-align: left; color: var(--ink); font: inherit; font-size: var(--text-min); cursor: pointer; }
+.sp-room-menu > button:hover:not(:disabled), .sp-room-menu > button:focus-visible { background: var(--surface-2); outline: none; }
+.sp-room-menu > button:disabled { cursor: default; }
+.sp-room-menu > button[aria-checked=true] { color: var(--accent); font-weight: 700; }
+.sp-room-menu > button > svg:last-child:not(:first-child) { margin-left: auto; }
+.sp-room-menu > button.is-danger { color: var(--danger); }
+.be-style-swatch { flex: 0 0 18px; width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 5px; }
+.sp-room-menu { box-sizing: border-box; overflow: hidden; min-width: 200px; }
+.sp-room-menu:has(.sp-room-templates) { width: 500px; }
+.sp-room-menu.sp-room-menu-side { position: fixed; z-index: 60; transform: none; min-width: 0; padding: 10px; }
+.sp-room-menu-heading > button { flex-shrink: 0; border: 0; background: none; color: var(--ink); padding: 4px; cursor: pointer; }
+.sp-room-templates { display: flex; flex: 1; flex-direction: column; min-height: 0; gap: 8px; }
+.sp-room-templates > .sp-room-menu-heading { flex-shrink: 0; }
+.sp-room-templates > input { flex-shrink: 0; box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: var(--text-13px); }
+.sp-room-templates ul { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; overflow: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0; }
+.sp-room-templates li { flex-shrink: 0; }
+.sp-room-templates li > button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 7px; background: var(--surface-2); color: var(--ink); text-align: right; cursor: pointer; }
+.sp-room-templates li > button:hover, .sp-room-templates li > button:focus-visible { background: var(--surface-2); outline: 2px solid var(--accent-line); outline-offset: -2px; }
+.sp-room-template-preview { width: 100%; aspect-ratio: 1280/820; background: var(--surface-2); }
+.sp-room-template-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sp-room-template-more { height: 1px; }
+.sp-room-template-caption { position: absolute; top: 10px; right: 10px; box-sizing: border-box; max-width: calc(100% - 20px); display: flex; flex-direction: column; align-items: flex-end; gap: 3px; padding: 6px 9px; border-radius: 6px; background: color-mix(in srgb, var(--surface) 92%, transparent); pointer-events: none; }
+.sp-room-templates li strong { font-size: var(--text-13px); line-height: 1.5; overflow-wrap: anywhere; }
+.sp-room-templates li small { font-size: var(--text-min); color: var(--muted); }
+.sp-room-templates-empty { padding: 12px; font-size: var(--text-13px); color: var(--muted); }
+.sp-room-loading { position: absolute; z-index: 6; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 9px; padding: 13px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg); font-size: var(--text-13px); font-weight: 600; white-space: nowrap; pointer-events: auto; }
+.birdseye-stage > .sp-room-menu-layer { z-index: 7; }

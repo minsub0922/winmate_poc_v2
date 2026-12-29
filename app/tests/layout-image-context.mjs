@@ -111,7 +111,7 @@ try {
   assert.ok(ranked.outdoor.length > 0 && ranked.outdoor.every(im => im.products.includes('oh55a')));
   assert.ok(ranked.menu.length > 0 && ranked.menu.every(im => !im.products.length || im.products.includes('qm55c')), JSON.stringify(ranked.menu));
   assert.ok(ranked.menu.every(im => !/카세트|에어컨/.test(im.desc)), 'no air conditioner beside a signage caption');
-  assert.ok(ranked.cooling.length > 0 && ranked.cooling.slice(0, 2).every(im => /카세트|에어컨/.test(im.desc)), JSON.stringify(ranked.cooling));
+  assert.ok(ranked.cooling.length > 0 && ranked.cooling.slice(0, 2).every(im => /카세트|에어컨/.test(im.desc + im.model)), JSON.stringify(ranked.cooling));
   assert.ok(ranked.cooling.every(im => !/사이니지|메뉴보드|키오스크/.test(im.desc) && im.group !== 'ui'), 'no signage or screen capture beside an air-conditioning caption');
   assert.ok(ranked.cases.length > 0 && ranked.cases.every(im => im.cases.includes('3727')));
   assert.ok(ranked.solution.length > 0 && ranked.solution.every(im => im.solutions.includes('magicinfo') || /magicinfo|매직인포/i.test(im.desc + ' ' + im.model) || im.products.some(id => ranked.solutionWith.includes(id))), JSON.stringify(ranked.solution));

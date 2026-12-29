@@ -1,4 +1,4 @@
-import { inspecting, inspectNamespace } from './api/inspect.js'; // first: the 관리자 열람 fetch hook must exist before anything requests
+import { inspecting, inspectNamespace, reloadingAfterInspectExpiry } from "./api/inspect.js";
 import {FeedbackPopup,NotificationHost} from './components/feedback-popup.jsx';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -9,6 +9,7 @@ import { startImageStates } from './services/image-state.js';
 import { startTelemetry, recordFailure } from './services/telemetry.js';
 import { browserStorage, configureUserStorage, useInspectStorage } from './repositories/browser.js';
 import { hydrateAccountData } from './repositories/account-sync.js';
+import { initializeRequirementDrafts } from "./repositories/requirement-drafts.js";
 import { loadSampleReviews } from './repositories/sample-reviews.js';
 import './styles/tokens.css';
 import './styles/styles.css';
@@ -26,6 +27,13 @@ import './styles/layout-context.css';
 import './styles/published.css';
 import './styles/sharing.css';
 import './styles/home-entry.css';
+// 늦게 불러오는 화면 여럿이 바탕으로 쓰는 스타일 — 여기서 먼저 놓아야 그 위에 덮어쓰는 파일(birdseye-studio · birdseye-live · proposal-chat …)이
+// 어느 화면을 먼저 열었는지와 상관없이 늘 뒤에 온다(같은 우선순위면 나중에 놓인 규칙이 이긴다)
+import './styles/spatial.css';
+import './styles/birdseye.css';
+import './styles/layout-compose.css';
+import './styles/part-add.css';
+import './styles/match-space.css';
 
 startImageStates();
 
@@ -50,36 +58,52 @@ setUnauthorizedHandler(()=>{
 async function renderAccountApp() {
   // 관리자 열람 탭: the inspected account stays out of this browser's own storage, and the tab records no usage of its own.
   if (inspecting()) useInspectStorage(inspectNamespace());
-  // Account records are on the server; fill this browser's cache before the repositories read it.
-  configureUserStorage(getBootstrap().user);
-  await Promise.all([hydrateAccountData(getBootstrap().user, { timeout: inspecting() ? 20000 : 5000 }), loadSampleReviews(getBootstrap().user)]);
-  if (!inspecting()) await startTelemetry(getBootstrap().user);
+  const { user } = getBootstrap();
+  configureUserStorage(user);
+  const accountReady = hydrateAccountData(user, { timeout: inspecting() ? 2e4 : 5e3 });
+  const telemetry = !inspecting() && startTelemetry(user, { accountReady }).catch((error) => recordFailure(error, { source: "bootstrap", feature: "activity-history" }));
+  void import("./services/catalog.js").catch(() => {
+  });
+  if (location.pathname === "/my" || location.pathname === "/my/") {
+    void import("./repositories/templates.js").then(({ prepareMyTemplates }) => prepareMyTemplates()).catch(() => {
+    });
+  }
+  await Promise.all([accountReady, loadSampleReviews(user), telemetry, !inspecting() && initializeRequirementDrafts(user)]);
   const { default: App } = await import('./App.jsx');
   const root = createRoot(document.getElementById('root'));
-  const render = revision => root.render(<AppBoundary><App libraryRevision={revision}/></AppBoundary>);
-  render(getBootstrap().layout_library?.rev || 0);
-  const { startLayoutLibrarySync } = await import('./services/layout-library-sync.js');
-  startLayoutLibrarySync(render);
+  let libraryRevision = getBootstrap().layout_library?.rev || 0;
+  const render = () => root.render(<AppBoundary><App libraryRevision={libraryRevision} /></AppBoundary>);
+  render();
+  if (!inspecting()) void import("./services/simulation-background.js").catch((error) => recordFailure(error, { source: "bootstrap", feature: "simulation-resume" }));
+  void import("./services/layout-library-sync.js").then(({ startLayoutLibrarySync }) => {
+    startLayoutLibrarySync((rev) => {
+      libraryRevision = rev;
+      render();
+    });
+  }).catch((error) => recordFailure(error, { source: "bootstrap", feature: "layout-sync" }));
   // Documents that so far existed only in this browser move to the account after the first screen is ready.
   if (!inspecting()) setTimeout(() => {
     import('./repositories/reviews.js').then(m => m.migrateReviewDocs()).catch(error => recordFailure(error, { source: 'account-sync', feature: 'review-docs' }));
     import('./services/attachment-sources.js').then(m => m.migrateAttachmentSources()).catch(error => recordFailure(error, { source: 'account-sync', feature: 'attachment-sources' }));
   }, 4000);
 }
-
 try {
   await loadBootstrap();
   configureSession(getBootstrap().user);
-  const templateId = new URLSearchParams(location.search).get('admin-spatial-template');
+  const templateId = new URLSearchParams(location.search).get("admin-spatial-template");
   if (templateId) {
-    // Shared studio components import the proposal repositories. Keep their startup data inside this frame.
-    const namespace = 'winmate.template-studio.' + Math.random().toString(36).slice(2) + ':';
+    const namespace = "winmate.template-studio." + Math.random().toString(36).slice(2) + ":";
     useInspectStorage(namespace, { includeAccountHistory: false });
     window.__winmateInspect = namespace;
-    const { TemplateStudio } = await import('./pages/TemplateStudio.jsx');
-    createRoot(document.getElementById('root')).render(<AppBoundary><TemplateStudio id={templateId}/></AppBoundary>);
+    const { TemplateStudio } = await import("./pages/TemplateStudio.jsx");
+    createRoot(document.getElementById("root")).render(<AppBoundary><TemplateStudio id={templateId} /></AppBoundary>);
   } else await renderAccountApp();
 } catch (error) {
-  recordFailure(error,{source:'bootstrap',feature:'startup'});
-  createRoot(document.getElementById('root')).render(<><NotificationHost/><FeedbackPopup title="앱을 준비하지 못했어요" message={error.message} actionLabel="다시 시도" onAction={()=>window.location.reload()}/></>);
+  if (!reloadingAfterInspectExpiry()) {
+    recordFailure(error, { source: "bootstrap", feature: "startup" });
+    createRoot(document.getElementById("root")).render(<>
+      <NotificationHost />
+      <FeedbackPopup title="앱을 준비하지 못했어요" message={error.message} actionLabel="다시 시도" onAction={() => window.location.reload()} />
+    </>);
+  }
 }

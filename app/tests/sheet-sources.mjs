@@ -45,7 +45,7 @@ try {
     localStorage.setItem('wm-linkmeta-v1', JSON.stringify({ 'https://kosis.kr': { title: '이전 썸네일 메타데이터', img: '/obsolete-thumbnail.jpg', done: true, src: 'web' } }));
   }, fixture);
   page = await context.newPage(); page.on('pageerror', error => errors.push(error.message)); page.setDefaultTimeout(15000);
-  await page.goto('http://127.0.0.1:' + server.httpServer.address().port);
+  await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/storyboard/sources-test');
   await page.locator('[data-layout-uid="first"]').click(); await page.locator('.modal.sheet .detail').waitFor();
   const original = await page.evaluate(async () => (await import('/src/repositories/proposals.js')).getProposal('sources-test'));
   const panel = page.locator('.detail-right');

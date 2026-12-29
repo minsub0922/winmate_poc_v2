@@ -1,10 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { requireLogin } from '../api/session.js';
-import { Icon, toast } from './common.jsx';
-import { ACCEPT, fileKind } from '../domain/review/parse.js';
-import { CRITERIA } from '../domain/review/criteria.js';
-import { useReviews, startReview } from '../repositories/reviews.js';
-const NCRIT = CRITERIA.length;
+import { Modal, toast } from "./common.jsx";
+import { fileKind } from "../domain/review/parse.js";
+import { MAX_DOCUMENT_BYTES } from "../services/document-errors.js";
+import { startReview, startProposalReview } from "../repositories/reviews.js";
+import { getProposal } from "../repositories/proposals.js";
 
 export function useFileDrop(onFiles) {
   const [over, setOver] = useState(false);
@@ -23,41 +23,57 @@ export function checkFiles(files) {
   const list = Array.from(files || []);
   const ok = list.filter((f) => ['pptx', 'pdf', 'docx', 'txt'].includes(fileKind(f.name)));
   if (!ok.length) {
-    const lg = list.find((f) => fileKind(f.name) === 'legacy');
-    toast(lg ? `${lg.name} 형식은 읽을 수 없어요 · PPTX · PDF · DOCX로 저장해서 올려 주세요` : 'PPTX · PDF · DOCX · TXT 파일을 올려 주세요', 'warn');
+    const lg = list.find((f) => fileKind(f.name) === "legacy");
+    toast(lg ? `${lg.name} 형식은 읽을 수 없어요 · PPTX · PDF · DOCX로 저장해서 올려 주세요` : "PPTX · PPT · PDF · DOCX · TXT 파일을 올려 주세요", "warn");
     return null;
   }
-  const big = ok.find((f) => f.size > 150 * 1048576);
-  if (big) { toast(big.name + ' 파일이 너무 커요 (150MB 이하)', 'warn'); return null; }
+  const big = ok.find((f) => f.size > MAX_DOCUMENT_BYTES);
+  if (big) {
+    toast(big.name + " 파일이 너무 커요. 파일당 60MB 이하로 용량을 줄이거나 나누어 올려 주세요.", "warn");
+    return null;
+  }
   return ok.slice(0, 2);
 }
-
-// ---------------------------------------------------------------- home entry
-export function ReviewEntry({ go }) {
-  const n = useReviews((s) => s.reviews.length);
-  const last = useReviews((s) => s.reviews[0]);
-  const inp = useRef(null);
-  const onFiles = (files) => { if (!requireLogin()) return; const ok = checkFiles(files); if (!ok) return; const id = startReview(ok); go({ name: 'review', id }); };
-  const { over, bind } = useFileDrop(onFiles);
-  return (
-    <div className={'rv-entry' + (over ? ' over' : '')} {...bind}>
-      <button className="rv-entry-hit" onClick={() => { if (requireLogin()) inp.current.click(); }} aria-label="제안서 검토 — 파일을 골라 평가 시작">
-        <span className="rv-entry-ic"><Icon name="clipCheck" size={22} /></span>
-        <span className="rv-entry-t">
-          <b>제안서 검토</b>
-          <span>{over ? '여기에 놓으면 바로 평가를 시작해요' : `${NCRIT}개 검토 기준으로 점수와 근거를 매겨요`}</span>
-          <span className="rv-entry-fmt">PPTX · PDF · DOCX · PPTX와 같은 내용의 PDF를 함께 올리면 실제 화면 최대 4장을 함께 봐요</span>
-        </span>
-        <span className="rv-entry-cta"><Icon name="upload" size={16} />파일 올리기</span>
-      </button>
-      <button className="rv-hist-btn" onClick={() => go({ name: 'reviews' })} title="검토한 제안서 보기">
-        <Icon name="clock" size={15} />평가 내역<span className="num">{n}</span>
-      </button>
-      {last && last.status === 'done' && last.agg && !over && (
-        <span className="sr">최근 평가 {last.title} {last.agg.overall}점</span>
-      )}
-      <input ref={inp} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
-    </div>
-  );
+export function useReviewStart(go) {
+  const [pending, setPending] = useState(null);
+  const starting = useRef(false);
+  const onFiles = (files) => {
+    if (pending || !requireLogin()) return;
+    const selected = checkFiles(files);
+    if (selected) {
+      starting.current = false;
+      setPending({ files: selected });
+    }
+  };
+  const onProposal = (proposalId) => {
+    if (pending || !requireLogin()) return;
+    const proposal = getProposal(proposalId);
+    if (proposal) {
+      starting.current = false;
+      setPending({ proposalId, title: proposal.title });
+    }
+  };
+  const cancel = () => setPending(null);
+  const begin = () => {
+    if (!pending || starting.current) return;
+    starting.current = true;
+    try {
+      const id = pending.files ? startReview(pending.files) : startProposalReview(pending.proposalId);
+      if (id) {
+        setPending(null);
+        go({ name: "review", id });
+      } else starting.current = false;
+    } catch (error) {
+      starting.current = false;
+      toast(error.message, "warn");
+    }
+  };
+  const confirmation = pending && <Modal title="제안서 검토를 시작할까요?" size="narrow" onClose={cancel} footer={<>
+      <button type="button" className="btn" data-autofocus onClick={cancel}>취소</button>
+      <button type="button" className="btn btn-primary" onClick={begin}>검토 시작</button>
+    </>}>
+    <p>선택한 {pending.files ? "파일" : "제안서"}로 검토를 시작합니다.</p>
+    {pending.files ? <ul>{pending.files.map((file, index) => <li key={index}>{file.name}</li>)}</ul> : <p><strong>{pending.title || "제목 없는 제안서"}</strong></p>}
+  </Modal>;
+  return { onFiles, onProposal, confirmation };
 }
-

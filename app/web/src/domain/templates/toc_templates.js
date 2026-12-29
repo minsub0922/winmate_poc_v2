@@ -13,11 +13,11 @@
 //   Spec 은 모든 구성의 맨 끝에 고정으로 들어간다(사용자 지시 2026-11-16). 그래서 표준 제안서도 업종 표준 제안서를 그대로 쓰지 않고 그 장을 옮겨 조립한다(표지는 그대로 · keepCover).
 // 샘플 버티컬 시나리오(표준 제안서 44종을 뺀 나머지)도 이 구성으로 조립한다 — composeSample(구성 × 업종 × 고객 자료), 생성 app/scripts/build_sample_scenarios.mjs.
 // 내용: toc_content.json (build/toc/build_content.py — 업종별 과제 · 공간 · 사양, 업종 묶음별 당사의 이해 · KPI · 실행 단계)
-// 장: toc_layouts.js (L_TOC_*) — 칸 이름 → 번호는 TOC_SLOTS. 간지 칸 번호는 L_VS_DIV_R<n> 규칙(아래 divider).
+// 장: toc_layouts.js (L_TOC_*) — 칸 이름 → 번호는 TOC_SLOTS(toc_layout_meta.js). 간지 칸 번호는 L_VS_DIV_R<n> 규칙(아래 divider).
 import { specCoverFor } from './spec_covers.js';
-import { TOC_SLOTS } from './toc_layouts.js';
+import { TOC_SLOTS } from './toc_layout_meta.js';
 import MI from './mi_sets.json' with { type: 'json' };
-import { SUBS_SLOTS, SUBS_HTML } from './subs_layouts.js';
+import { SUBS_SLOTS, SUBS_TEXT } from './subs_layout_meta.js';
 import { SC } from './scenarios.js';
 import { FILLS, FILL_CUSTOMER } from './scenario_fills.js';
 import { STORY } from './scenario_story.js';
@@ -529,17 +529,8 @@ const NUMBER_TOKEN = /(?<![A-Za-z\d])\d(?:[\d~·.,:–-]*\d)?(?![A-Za-z\d])/g; /
 /** 글의 숫자를 00 으로 */
 export const zeroText = (v) => String(v).replace(NUMBER_TOKEN, '00');
 const ZERO_SKIP = /^(eb|title|foot|conf|logo|no\d+)$/; // 장 번호 눈썹 · 제목 · 꼬리말 · 차례 번호(01–03)는 그대로
-const ENTITY = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
-const SUB_DEFAULTS = {};
 /** 구독 장의 칸 번호 → 기본 글(장에 구워 둔 원문 사실) */
-function subDefaults(f) {
-  if (!SUB_DEFAULTS[f]) {
-    const m = {};
-    for (const x of String(SUBS_HTML[f] || '').matchAll(/data-tb="(\d+)"[^>]*>([^<]*)</g)) m[x[1]] = x[2].replace(/&(amp|lt|gt|quot|#39);/g, (e) => ENTITY[e]);
-    SUB_DEFAULTS[f] = m;
-  }
-  return SUB_DEFAULTS[f];
-}
+const subDefaults = (f) => SUBS_TEXT[f] || {};
 /** 장의 숫자를 00 으로 — 채운 칸은 그 값에서, 채우지 않은 칸은 장의 기본 글에서 숫자를 찾아 바꾼다 */
 export function zeroSheet(s) {
   const S = SUBS_SLOTS[s.o.f]; const base = subDefaults(s.o.f);
@@ -782,9 +773,9 @@ export function tocDeckChoices(T, extra = null) {
   return out;
 }
 /** 당사의 이해 장 모음 — 한 업종의 고객사 분석 · 트렌드 · 경쟁 비교 장 전부 (데이터 타입별로 미리 만든 장) */
-export function tocUaSheets(vid) {
+export function tocUaSheets(vid, { allProjectTypes = false } = {}) {
   const C = CONTENT; const V = C && C.v[vid]; const D = stdDeck(vid); if (!V || !D) return [];
   const G = C.g[V.g]; const c = ctxOf('ua', 1, D); const foot = `${D.cust} · ${D.ai} ${TPL.stdx.deck}서`;
   const own = mi72Kind(V); // 7-2 는 그 업종 묶음의 유형(A · B) 하나만
-  return Object.keys(UA).filter((k) => !/^mi72[ab]$/.test(k) || k === own).map((k) => { const s = UA[k](V, G, c, D).t('foot', foot); return { kind: k, label: UA_KINDS[k], f: s.o.f, ov: { t: s.o.t, img: s.o.img } }; });
+  return Object.keys(UA).filter((k) => allProjectTypes || !/^mi72[ab]$/.test(k) || k === own).map((k) => { const s = UA[k](V, G, c, D).t('foot', foot); return { kind: k, label: UA_KINDS[k], f: s.o.f, ov: { t: s.o.t, img: s.o.img } }; });
 }

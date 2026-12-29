@@ -11,16 +11,19 @@
 //   원문 매칭(services/match-extract.js — 요구사항을 저장하면 원문에 글로 적힌 제품 · 솔루션 · 공간을 찾아 넣는다)이 도는 동안 카드는
 //   shimmer와 '매칭 추론 중'만 보인다. 끝나면 찾은 항목이 들어오고(공간과 짝지어진 제품은 공간 묶음으로), 실패하면 카드 아래에 다시 시도.
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Icon } from './common.jsx';
+import { DeleteButton, Icon, Modal } from "./common.jsx";
 import { Thumb } from './Thumbs.jsx';
 import { tagMeta } from './tagcard.jsx';
 import { useDetailPeek } from './reference-detail.jsx';
 import { addRef, removeRef } from './requirements.jsx';
 import { notify } from '../services/notifications.js';
 import { planGroups } from '../domain/proposals/space-plan.js';
-import { birdseyeOf, birdseyeBusy, matchBusy, subscribeBirdseye, startBirdseye, mapBirdseyeLayouts, movePlanProduct, removePlanProduct } from '../services/space-plan.js';
+import { birdseyeOf, birdseyeBusy, matchBusy, subscribeBirdseye, startBirdseye, mapBirdseyeLayouts, movePlanProduct, copyPlanProduct, removePlanProduct, removePlanSpace } from "../services/space-plan.js";
 import { useExtractBusy, extractNotice, ensureMatchExtract } from '../services/match-extract.js';
-import { dssOf } from '../services/dss.js';
+import { P } from "../services/catalog.js";
+import { productSeriesName } from "../domain/products/series.js";
+import { dssOf, isServiceSolution } from "../services/dss.js";
+import { useRequirementReplay, replayItemKey, ReplaySkeleton } from "./requirement-replay.jsx";
 import '../styles/match-space.css';
 import '../styles/match-extract.css';
 
@@ -55,82 +58,95 @@ function useFresh(refs) {
 }
 
 function hoverOf(peek, r, side) {
-  return {
-    onMouseEnter: (e) => peek.show(r, e.currentTarget, undefined, { beside: side() }),
-    onMouseLeave: peek.hide,
-    onFocus: (e) => { if (e.target === e.currentTarget && e.currentTarget.matches(':focus-visible')) peek.show(r, e.currentTarget, true, { beside: side() }); },
-    onBlur: (e) => { if (e.target === e.currentTarget) peek.hide(e); },
-  };
+  return { onMouseEnter: (e) => peek.show(r, e.currentTarget, void 0, { beside: side?.() }), onMouseLeave: peek.hide, onFocus: (e) => {
+    if (e.target === e.currentTarget && e.currentTarget.matches(":focus-visible")) peek.show(r, e.currentTarget, true, { beside: side?.() });
+  }, onBlur: (e) => {
+    if (e.target === e.currentTarget) peek.hide(e);
+  } };
 }
-
-/** 솔루션 · 서비스 · 유관사례 — @태그 칩 (common.jsx MentionEditor · tagcard.jsx MentionInline 과 같은 모양). 구독은 상세 창이 없어 이름 · 분류만 말풍선으로 */
-function TagItem({ r, peek, side, readOnly, onRemove, fresh }) {
-  const m = tagMeta(r); if (!m) return null;
-  if (m.type === 'subscription') {
-    return (
-      <span className={'dss-chip' + (fresh ? ' fresh' : '')}>
-        <span className="mention has-th" data-type="subscription" data-ref={r} tabIndex={0} title={m.name + ' · ' + m.kind}>
-          <Thumb r={r} mini className="mn-th" />@{m.short}
-        </span>
-        {!readOnly && <button type="button" className="dss-x" onClick={(e) => { e.stopPropagation(); onRemove(r, m.name); }} aria-label={m.name + ' 연결 해제'} title="연결 해제"><Icon name="x" size={10} stroke={3} /></button>}
-      </span>
-    );
-  }
-  return (
-    <span className={'dss-chip' + (fresh ? ' fresh' : '')}>
-      <span className="mention has-th" data-type={m.type} data-ref={r} tabIndex={0} role="button" aria-label={m.name + ' · 상세 보기'} {...hoverOf(peek, r, side)} {...peek.detailProps(r)}>
-        <Thumb r={r} mini className="mn-th" />@{m.short}
-      </span>
-      {!readOnly && <button type="button" className="dss-x" onClick={(e) => { e.stopPropagation(); peek.hide(); onRemove(r, m.name); }} aria-label={m.name + ' 연결 해제'} title="연결 해제"><Icon name="x" size={10} stroke={3} /></button>}
-    </span>
-  );
+export function DssChip({ r, peek, side, onRemove, fresh, removeDisabled, confirmRemoval, selected, onToggle }) {
+  const m = tagMeta(r);
+  if (!m) return null;
+  const subscription = m.type === "subscription";
+  const service = subscription || m.type === "solution" && isServiceSolution(m.id);
+  const text = m.type === "product" ? onToggle ? m.name : productSeriesName(P[m.id]) : m.short || m.name;
+  const Chip = onToggle ? "button" : "span";
+  const detail = onToggle ? { type: "button", "aria-pressed": selected, "aria-label": m.name, onClick: onToggle } : subscription ? { title: m.name + " · " + m.kind } : { role: "button", "aria-label": m.name + " · 상세 보기", ...hoverOf(peek, r, side), ...peek.detailProps(r) };
+  const label = confirmRemoval ? "삭제" : "연결 해제";
+  const removeProps = { className: "dss-x", "aria-label": m.name + " " + label, title: label, disabled: removeDisabled, onClick: (e) => {
+    e.stopPropagation();
+    if (!subscription) peek.hide();
+    onRemove(r, m.name);
+  } };
+  const icon = <Icon name="x" size={10} stroke={3} />;
+  return <span className={"dss-chip" + (service ? " service" : "") + (fresh ? " fresh" : "")}>
+    <Chip className="mention has-th" data-type={m.type} data-ref={r} tabIndex={0} {...detail}>
+      <Thumb r={r} mini className="mn-th" />
+      {text}
+      {onToggle && <Icon name="check" size={13} stroke={2.6} className="dss-choice-check" />}
+    </Chip>
+    {onRemove && (confirmRemoval ? <DeleteButton {...removeProps} confirmation={confirmRemoval(m.name)} onMouseEnter={() => peek.hide()} onFocus={() => peek.hide()}>
+      {icon}
+    </DeleteButton> : <button type="button" {...removeProps}>{icon}</button>)}
+  </span>;
 }
 
 /** 제품 — 이미지 + 이름 */
-function ProductItem({ r, peek, side, readOnly, onRemove, fresh, dnd, spaceName }) {
-  const m = tagMeta(r); if (!m) return null;
+function ProductItem({ r, peek, side, readOnly, onRemove, fresh, dnd, spaceName, onCopy }) {
+  const m = tagMeta(r);
+ if (!m) return null;
   const removeLabel = spaceName ? spaceName + '에서 배치 삭제' : '연결 해제';
-  return (
-    <div className={'dss-prod' + (fresh ? ' fresh' : '') + (dnd ? ' movable' + (dnd.cls || '') : '')} data-ref={r} tabIndex={0} role="button" aria-label={m.name + ' · 상세 보기'} {...hoverOf(peek, r, side)} {...peek.detailProps(r)} {...(dnd ? dnd.props : {})}>
-      <Thumb r={r} />
-      <span className="dss-pname" title={m.name}>{m.name}</span>
-      {!readOnly && <button type="button" className="dss-x" onClick={(e) => { e.stopPropagation(); peek.hide(); onRemove(r, m.name); }} onKeyDown={(e) => e.stopPropagation()} onFocus={(e) => e.stopPropagation()} aria-label={m.name + ' ' + removeLabel} title={removeLabel}><Icon name="x" size={10} stroke={3} /></button>}
-    </div>
-  );
+  return <div className={"dss-prod" + (fresh ? " fresh" : "") + (dnd ? " movable" + (dnd.cls || "") : "")} data-ref={r} tabIndex={0} role="button" aria-label={m.name + " · 상세 보기"} {...hoverOf(peek, r, side)} {...peek.detailProps(r)} {...dnd ? dnd.props : {}}>
+    <Thumb r={r} />
+    <span className="dss-pname" title={m.name}>{productSeriesName(P[m.id])}</span>
+    {onCopy && <button type="button" className="dss-x dss-copy" draggable={false} aria-label={m.name + " 다른 공간에 복사"} title="다른 공간에 복사" onKeyDown={(e) => e.stopPropagation()} onClick={(e) => {
+    e.stopPropagation();
+    peek.hide();
+    onCopy();
+  }}>
+      <Icon name="copy" size={11} />
+    </button>}
+    {!readOnly && <button type="button" className="dss-x" onClick={(e) => {
+    e.stopPropagation();
+    peek.hide();
+    onRemove(r, m.name);
+  }} onKeyDown={(e) => e.stopPropagation()} onFocus={(e) => e.stopPropagation()} aria-label={m.name + " " + removeLabel} title={removeLabel}>
+      <Icon name="x" size={10} stroke={3} />
+    </button>}
+  </div>;
 }
 
 /** 원문 매칭 중 — 카드 자리에 shimmer와 '매칭 추론 중'만 둔다(제품 3칸 · 솔루션 · 사례 칩 모양) */
 function ExtractLoading({ cardRef }) {
-  return (
-    <div className="match-card dss mx-loading" ref={cardRef} role="status" aria-label="매칭 추론 중">
-      <span className="mx-load-t"><span className="spin" aria-hidden="true" />매칭 추론 중</span>
-      <div className="mx-sk" aria-hidden="true">
-        <i className="mx-sk-h shimmer" />
-        <div className="mx-sk-grid"><i className="shimmer" /><i className="shimmer" /><i className="shimmer" /></div>
-        <i className="mx-sk-h shimmer" />
-        <div className="mx-sk-chips"><i className="shimmer" /><i className="shimmer" /></div>
-        <i className="mx-sk-h shimmer" />
-        <div className="mx-sk-chips"><i className="shimmer" /></div>
-      </div>
+  return <div className="match-card dss mx-loading" ref={cardRef} role="status" aria-label="매칭 추론 중">
+    <span className="mx-load-t text-shimmer">매칭 추론 중</span>
+    <div className="mx-sk" aria-hidden="true">
+      <i className="mx-sk-h shimmer" />
+      <div className="mx-sk-grid"><i className="shimmer" /><i className="shimmer" /><i className="shimmer" /></div>
+      <i className="mx-sk-h shimmer" />
+      <div className="mx-sk-chips"><i className="shimmer" /><i className="shimmer" /></div>
+      <i className="mx-sk-h shimmer" />
+      <div className="mx-sk-chips"><i className="shimmer" /></div>
     </div>
-  );
+  </div>;
 }
 
 function BirdseyeCard({ be, onOpen, onRedo }) {
-  return (
-    <div className={'dss-be' + (be.stale ? ' stale' : '')}>
-      <button type="button" className="dss-be-open" onClick={be.foreign ? undefined : onOpen} disabled={be.foreign} aria-label={(be.foreign ? '공간 조감도 · 다른 계정이 만들어 열 수 없음 · ' : '공간 조감도 열기 · ') + (be.title || '')}
-        title={be.foreign ? '다른 계정이 만든 조감도라 열 수 없어요 · 다시 만들면 내 조감도로 만들어져요' : '조감도 스튜디오에서 열기'}>
-        {be.image ? <img src={be.image} alt="" /> : <span className="dss-be-ph"><Icon name="cube" size={22} /></span>}
-        <span className="dss-be-t"><b>공간 조감도</b><span className="num">공간 {be.rooms} · 제품 {be.products}</span></span>
-        {!be.foreign && <Icon name="edit" size={13} className="dss-be-go" />}
-      </button>
-      {(be.stale || be.foreign) && <div className="dss-be-note"><span>{be.stale ? '공간 구성이 바뀌었어요' : '다른 계정이 만든 조감도예요'}</span><button type="button" className="dss-link" onClick={onRedo}>다시 만들기</button></div>}
-    </div>
-  );
+  return <div className={"dss-be" + (be.stale ? " stale" : "")}>
+    <button type="button" className="dss-be-open" onClick={be.foreign ? void 0 : onOpen} disabled={be.foreign} aria-label={(be.foreign ? "공간 조감도 · 다른 계정이 만들어 열 수 없음 · " : "공간 조감도 열기 · ") + (be.title || "")} title={be.foreign ? "다른 계정이 만든 조감도라 열 수 없어요 · 다시 만들면 내 조감도로 만들어져요" : "조감도 스튜디오에서 열기"}>
+      {be.image ? <img src={be.image} alt="" /> : <span className="dss-be-ph"><Icon name="cube" size={32} /></span>}
+      <span className="dss-be-t"><b>공간 조감도</b><span className="num">공간 {be.rooms} · 제품 {be.products}</span></span>
+      {!be.foreign && <Icon name="edit" size={13} className="dss-be-go" />}
+    </button>
+    {(be.stale || be.foreign) && <div className="dss-be-note">
+      <span>{be.stale ? "공간 구성이 바뀌었어요" : "다른 계정이 만든 조감도예요"}</span>
+      <button type="button" className="dss-link" onClick={onRedo}>다시 만들기</button>
+    </div>}
+  </div>;
 }
 
 export function MatchArea({ p, isOpen, onOpen, readOnly = false, spaceOpen = false, onSpace, onOpenSpatial }) {
+  const replay = useRequirementReplay();
   const card = useRef(null);
   const side = () => card.current;
   const peek = useDetailPeek(p);
@@ -161,7 +177,8 @@ export function MatchArea({ p, isOpen, onOpen, readOnly = false, spaceOpen = fal
   // 공간 묶음 끌어 놓기 — drag: { id, from }(from = 공간 id · null 미배치) · over: { to, before }
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(null);
-  const movable = !readOnly && !!plan && !spaceOpen && !running;
+  const [copying, setCopying] = useState(null);
+  const movable = !readOnly && !!plan && !spaceOpen && !running && !replay.active;
   const endDrag = () => { setDrag(null); setOver(null); };
   const drop = (e, to, before) => {
     e.preventDefault(); e.stopPropagation();
@@ -185,76 +202,92 @@ export function MatchArea({ p, isOpen, onOpen, readOnly = false, spaceOpen = fal
     },
   });
   const item = (r, space) => {
-    const props = { r, peek, side, readOnly, onRemove: (ref, name) => unlink(ref, name, space), fresh: fresh.has(r) };
-    return r.startsWith('product:') ? <ProductItem key={r} {...props} spaceName={space?.name} dnd={space === undefined ? null : dndOf(r.slice(8), space?.id ?? null)} /> : <TagItem key={r} {...props} />;
-  };
+    const key = replayItemKey(r, space?.id);
+    if (!replay.ready(key)) return replay.current(key) ? <ReplaySkeleton key={r} kind={r.startsWith("product:") ? "product" : "chip"} /> : null;
+    const props = { r, peek, side, onRemove: readOnly ? void 0 : (ref, name) => unlink(ref, name, space), fresh: fresh.has(r) };
+    const id = r.slice(8);
+    const canCopy = r.startsWith("product:") && movable && !!space && plan.groups.some((g) => !g.products.includes(id));
+    return r.startsWith("product:") ? <ProductItem key={r} {...props} readOnly={readOnly} spaceName={space?.name} dnd={space === void 0 ? null : dndOf(id, space?.id ?? null)} onCopy={canCopy ? () => setCopying({ id, from: space.id }) : void 0} /> : <DssChip key={r} {...props} />;
+};
   const isOver = (to) => !!(drag && over && over.to === to);
   const nProd = dssOf(p).products.length;
-  return (
-    <div className={'match-node' + (isOpen ? ' on' : '')}>
-      <div className="node-top">
-        <button className={'node' + (busy ? ' is-busy' : '')} onClick={() => go()} aria-busy={busy || undefined} aria-expanded={isOpen} aria-controls="mt-pop"
-          aria-label={'제품 · 솔루션 · 서비스 ' + (isOpen ? '닫기' : '열기') + ' · 연결 ' + total + '개' + (extracting ? ' · 매칭 추론 중' : busy ? ' · 작업 중' : '')}>
-          <Icon name="link" size={28} />
-        </button>
-      </div>
-      <button className="node-name" onClick={() => go()} aria-expanded={isOpen} aria-controls="mt-pop">제품 · 솔루션 · 서비스</button>
-      {extracting ? <ExtractLoading cardRef={card} /> : <div className="match-card dss" ref={card}>
-        {MATCH_SECTIONS.map(([k, t, label]) => {
-          const list = byKind[k];
-          if (k === 'cases' && !list.length) return null; // 유관사례는 연결한 것이 있을 때만
-          return (
-            <section key={k} className={'dss-sec ' + t} data-ctx={k} aria-label={label + ' ' + list.length + '개'}>
-              <button type="button" className="dss-h" onClick={() => go(k)} aria-label={label + ' ' + list.length + '개 · ' + (readOnly ? '보기' : '추가 · 삭제')}>
-                <Icon name={t === 'service' ? 'shield' : t} size={13} /><span>{label}</span><b className="num">{list.length}</b>
-                {!readOnly && <span className="dss-plus" aria-hidden="true"><Icon name="plus" size={12} stroke={2.6} />추가</span>}
-              </button>
-              {!list.length ? (
-                readOnly ? <span className="dss-none">없음</span>
-                  : <button type="button" className="dss-empty" onClick={() => go(k)}><Icon name="plus" size={12} stroke={2.4} />{label} 추가</button>
-              ) : k !== 'products' ? (
-                <div className="dss-chips">{list.map((r) => item(r))}</div>
-              ) : plan ? (
-                <div className={'dss-groups' + (drag ? ' dragging' : '')}>
-                  {plan.groups.map((g) => (
-                    <div key={g.id} className={'dss-grp spl-c' + g.color + (isOver(g.id) ? ' over' : '')} data-space={g.id} {...zone(g.id)}>
-                      <div className="dss-grp-h"><i className="spl-dot" aria-hidden="true" /><span className="dss-grp-n">{g.name}</span><span className="num">{g.products.length}</span></div>
-                      {g.products.length ? <div className="dss-grid">{g.products.map((id) => item('product:' + id, g))}</div>
-                        : <span className="dss-grp-none">{drag ? '여기에 놓기' : '배치한 제품이 없어요'}</span>}
-                    </div>
-                  ))}
-                  {(plan.rest.length > 0 || (drag && drag.from !== null)) && (
-                    <div className={'dss-grp rest' + (isOver(null) ? ' over' : '')} data-space="" {...zone(null)}>
-                      <div className="dss-grp-h"><i className="spl-dot" aria-hidden="true" /><span className="dss-grp-n">미배치</span><span className="num">{plan.rest.length}</span></div>
-                      {plan.rest.length ? <div className="dss-grid">{plan.rest.map((id) => item('product:' + id, null))}</div>
-                        : <span className="dss-grp-none">여기에 놓기</span>}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="dss-grid">{list.map((r) => item(r))}</div>
-              )}
-            </section>
-          );
-        })}
-      </div>}
-      {!readOnly && !extracting && (
-        <div className="dss-act">
-          {notice && (
-            <div className="dss-be-err mx-err" role="alert"><Icon name="alert" size={13} /><span>{notice.text}</span><button type="button" className="dss-link" onClick={() => void ensureMatchExtract(p.id, { force: true })}>다시 시도</button></div>
-          )}
-          <button type="button" id="dss-space" className={'btn btn-primary btn-sm dss-space' + (spaceOpen ? ' on' : '') + (running ? ' busy' : '')} disabled={!nProd || running}
-            onClick={onSpace} aria-expanded={spaceOpen} aria-controls="spl-pop" title={!nProd ? '제품을 1개 이상 연결하면 공간을 구성할 수 있어요' : running ? '3D 공간 조감도를 만드는 중이에요' : '선택 기능 · 업종 공간에 제품을 배치하고 3D 조감도를 만들어요'}>
-            {running ? <><span className="spin" aria-hidden="true" />조감도 생성 중…</> : <><Icon name="map" size={15} />공간 구성{plan ? <span className="dss-space-n num">공간 {plan.groups.length}</span> : <span className="dss-space-n">선택</span>}</>}
-          </button>
-          {!nProd && <span className="dss-lock">제품을 1개 이상 연결하면 공간을 구성할 수 있어요</span>}
-          {be && be.status === 'done' && !running && <BirdseyeCard be={be} onOpen={() => onOpenSpatial && onOpenSpatial(be.historyId)} onRedo={() => startBirdseye(p.id)} />}
-          {be && be.status === 'error' && !running && (
-            <div className="dss-be-err" role="alert"><Icon name="alert" size={13} /><span>{be.error}</span><button type="button" className="dss-link" onClick={() => startBirdseye(p.id)}>다시 만들기</button></div>
-          )}
-        </div>
-      )}
-      {peek.node}
+  const copyTargets = copying && movable && plan.groups.find((g) => g.id === copying.from)?.products.includes(copying.id) ? plan.groups.filter((g) => !g.products.includes(copying.id)) : [];
+  return <div className={"match-node" + (isOpen ? " on" : "")}>
+    <div className="node-top">
+      <button className={"node" + (busy ? " is-busy" : "")} onClick={() => go()} aria-busy={busy || void 0} aria-expanded={isOpen} aria-controls="mt-pop" aria-label={"제품 · 솔루션 · 서비스 " + (isOpen ? "닫기" : "열기") + " · 연결 " + total + "개" + (extracting ? " · 매칭 추론 중" : busy ? " · 작업 중" : "")}>
+        <Icon name="link" size={28} />
+      </button>
     </div>
-  );
+    <button className="node-name" onClick={() => go()} aria-expanded={isOpen} aria-controls="mt-pop">제품 · 솔루션 · 서비스</button>
+    {extracting ? <ExtractLoading cardRef={card} /> : replay.reached("section:products") && <div className="match-card dss" ref={card} aria-busy={replay.active || void 0}>
+      {MATCH_SECTIONS.map(([k, t, label]) => {
+    const list = byKind[k];
+    if (!replay.reached("section:" + k)) return null;
+    if (k === "cases" && readOnly && !list.length) return null;
+    return <section key={k} className={"dss-sec " + t} data-ctx={k} aria-label={label + " " + list.length + "개"}>
+          <button type="button" className="dss-h" onClick={() => go(k)} aria-label={label + " " + list.length + "개 · " + (readOnly ? "보기" : "추가 · 삭제")}>
+            <Icon name={t === "service" ? "shield" : t} size={13} />
+            <span>{label}</span>
+            <b className="num">{list.length}</b>
+            {!readOnly && <span className="dss-plus" aria-hidden="true"><Icon name="plus" size={12} stroke={2.6} />추가</span>}
+          </button>
+          {replay.current("section:" + k) ? <ReplaySkeleton /> : !list.length ? readOnly ? <span className="dss-none">없음</span> : <button type="button" className="dss-empty" onClick={() => go(k)}><Icon name="plus" size={12} stroke={2.4} />{label} 추가</button> : k !== "products" ? <div className="dss-chips">{list.map((r) => item(r))}</div> : plan ? <div className={"dss-groups" + (drag ? " dragging" : "")}>
+            {plan.groups.filter((g) => !g.products.length || g.products.some((id) => replay.reached(replayItemKey("product:" + id, g.id)))).map((g) => <div key={g.id} className={"dss-grp spl-c" + g.color + (isOver(g.id) ? " over" : "")} data-space={g.id} {...zone(g.id)}>
+              <div className="dss-grp-h">
+                <i className="spl-dot" aria-hidden="true" />
+                <span className="dss-grp-n">{g.name}</span>
+                <span className="num">{g.products.length}</span>
+                {!readOnly && <DeleteButton className="dss-x dss-grp-x" disabled={busy} aria-label={g.name + " 공간 삭제"} title="공간 삭제" confirmation={{ title: "공간을 삭제할까요?", confirmLabel: "삭제", message: `‘${g.name}’ 공간을 삭제합니다. 이 공간에만 배치된 제품은 미배치로 옮겨집니다.` }} onClick={() => {
+      peek.hide();
+      endDrag();
+      removePlanSpace(p.id, g.id);
+    }}>
+                  <Icon name="x" size={10} stroke={3} />
+                </DeleteButton>}
+              </div>
+              {g.products.length ? <div className="dss-grid">{g.products.map((id) => item("product:" + id, g))}</div> : <span className="dss-grp-none">{drag ? "여기에 놓기" : "배치한 제품이 없어요"}</span>}
+            </div>)}
+            {(plan.rest.length > 0 || drag && drag.from !== null) && <div className={"dss-grp rest" + (isOver(null) ? " over" : "")} data-space="" {...zone(null)}>
+              <div className="dss-grp-h">
+                <i className="spl-dot" aria-hidden="true" />
+                <span className="dss-grp-n">미배치</span>
+                <span className="num">{plan.rest.length}</span>
+              </div>
+              {plan.rest.length ? <div className="dss-grid">{plan.rest.map((id) => item("product:" + id, null))}</div> : <span className="dss-grp-none">여기에 놓기</span>}
+            </div>}
+          </div> : <div className="dss-grid">{list.map((r) => item(r))}</div>}
+          {k === "products" && !readOnly && replay.ready("spaces") && <button type="button" id="dss-space" className={"dss-empty" + (running ? " busy" : "")} aria-haspopup="dialog" disabled={!nProd || running} onClick={() => {
+      peek.hide();
+      onSpace();
+    }}>
+            <Icon name="plus" size={12} stroke={2.4} />공간 구성</button>}
+        </section>;
+  })}
+    </div>}
+    {!readOnly && !extracting && replay.reached("spaces") && (!replay.ready("spaces") || notice || running || be) && <div className="dss-act">
+      {!replay.ready("spaces") ? <ReplaySkeleton /> : <>
+        {notice && <div className="dss-be-err mx-err" role="alert">
+          <Icon name="alert" size={13} />
+          <span>{notice.text}</span>
+          <button type="button" className="dss-link" onClick={() => void ensureMatchExtract(p.id, { force: true })}>다시 시도</button>
+        </div>}
+        {running && <span className="dss-lock" role="status">조감도 생성 중…</span>}
+        {be && be.status === "done" && !running && (replay.ready("birdseye") ? <BirdseyeCard be={be} onOpen={() => onOpenSpatial && onOpenSpatial(be.historyId)} onRedo={() => startBirdseye(p.id)} /> : replay.current("birdseye") ? <ReplaySkeleton kind="card" /> : null)}
+        {be && be.status === "error" && !running && <div className="dss-be-err" role="alert">
+          <Icon name="alert" size={13} />
+          <span>{be.error}</span>
+          <button type="button" className="dss-link" onClick={() => startBirdseye(p.id)}>다시 만들기</button>
+        </div>}
+      </>}
+    </div>}
+    {!!copyTargets.length && <Modal size="narrow" title="다른 공간에 복사" sub={P[copying.id]?.name} onClose={() => setCopying(null)}>
+      {copyTargets.map((target) => <button key={target.id} type="button" className="btn" onClick={() => {
+    copyPlanProduct(p.id, copying.id, copying.from, target.id);
+    setCopying(null);
+  }}>
+        {target.name}
+      </button>)}
+    </Modal>}
+    {peek.node}
+  </div>;
 }

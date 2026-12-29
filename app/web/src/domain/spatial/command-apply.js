@@ -1,6 +1,6 @@
 // 명령 적용 — 서버(/api/spatial/command)가 돌려준 조작 목록을 장면 · 입력 폼 사본에 차례로 적용한다.
 // 하나라도 실패하면 던지고 입력은 그대로다(원자적). 결과 문구(lines)는 적용된 조작에서 만든다.
-//   add{assetId,roomId,quantity,patch?} · copy{objectId,quantity,roomId?} · move{objectId, patch | direction(+distance) | roomId}
+//   add{assetId,roomId,quantity,patch?} · copy{objectId,quantity,roomId?} · move{objectId, patch | direction(+distance) | amount:'slight'(+direction) | roomId}
 //   rotate{objectId, angle | rotation} · remove{objectId} · style{style}
 //   room_add{kind,name?} · room_remove{roomId} · room_update{roomId,name?,purpose?}  (room-ops.js)
 import {applySpatialEdit,mergeSpatialEditForm} from './edit.js';
@@ -11,6 +11,7 @@ import {spatialAssetLabel} from './catalog.js';
 import {addRoom,removeRoom,updateRoom} from './room-ops.js';
 
 const DIRECTIONS={left:['right',-1,'왼쪽'],right:['right',1,'오른쪽'],forward:['forward',1,'앞'],back:['forward',-1,'뒤']};
+const SLIGHT=.3; // 「조금 · 살짝」 옮기는 거리(m)
 const metres=value=>Number(value.toFixed(2))+'m';
 
 export function applySpatialCommand({scene,form},plan,library,{basis=directionBasis('2d'),documentId='draft'}={}){
@@ -53,8 +54,15 @@ export function applySpatialCommand({scene,form},plan,library,{basis=directionBa
       lines.push(`${room.name}에 ${label(source)} ${quantity}개를 복제했어요.`);
     }else if(op.type==='move'){
       const source=objectOf(op.objectId);
-      if(op.direction!==undefined){
-        const direction=DIRECTIONS[op.direction],distance=op.distance??1;
+      if(op.amount==='slight'&&op.direction===undefined){
+        // 방향을 말하지 않은 「조금 옮겨」 — 비어 있는 쪽으로
+        const moves=['right','left','back','forward'].flatMap(key=>{const direction=DIRECTIONS[key],axis=basis[direction[0]];
+          try{return [{direction,...nudgeObject(current,op.objectId,[axis[0]*direction[1]*SLIGHT,axis[1]*direction[1]*SLIGHT],library)}];}catch{return [];}});
+        if(!moves.length)throw new Error(`${label(source)} · 둘레에 옮길 자리가 없어요.`);
+        const best=moves.reduce((a,b)=>b.moved>a.moved?b:a);current=best.scene;
+        lines.push(`${label(source)} · ${best.direction[2]}으로 ${metres(best.moved)} 옮겼어요.`);
+      }else if(op.direction!==undefined){
+        const direction=DIRECTIONS[op.direction],distance=op.distance??(op.amount==='slight'?SLIGHT:1);
         if(!direction||!Number.isFinite(distance)||distance<.05||distance>50)throw new Error('이동할 방향과 거리를 확인해 주세요.');
         const axis=basis[direction[0]],result=nudgeObject(current,op.objectId,[axis[0]*direction[1]*distance,axis[1]*direction[1]*distance],library);
         current=result.scene;
@@ -83,5 +91,7 @@ export function applySpatialCommand({scene,form},plan,library,{basis=directionBa
     if(before!==current)inputs=mergeSpatialEditForm(inputs,before,current,library);
   }
   if(current){current={...current,revision:(scene?.revision||0)+1};current.contentHash=sceneHash(current);}
-  return {scene:current,form:inputs,lines,removed,removedRooms};
+  // changed: 실제로 달라진 것이 있는가 — 화면(SpatialStudioPage)은 이 값이 참일 때만 새 장면을 받아들인다
+  const changed=!!current!==!!scene||!!current&&sceneHash(current)!==sceneHash(scene);
+  return {scene:current,form:inputs,lines,removed,removedRooms,changed};
 }

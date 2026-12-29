@@ -36,12 +36,11 @@ export function useLayoutRemoval(proposalId, { onRemoved } = {}) {
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
-  const confirmation = target ? (
-    <Modal title="레이아웃 선택을 해제할까요?" size="narrow" role="alertdialog" describedBy={descriptionId}
-      onClose={cancel} onKeyDown={keys} bodyClass="mbody layout-removal-confirm"
-      footer={<><button type="button" className="btn" data-autofocus onClick={cancel}>취소</button><button type="button" className="btn btn-danger" onClick={confirm}>선택 해제</button></>}>
-      <div id={descriptionId}><strong>{target.name}</strong><p>이 제안서에서 해당 장표와 입력한 내용을 삭제해요.</p></div>
-    </Modal>
-  ) : null;
+  const confirmation = target ? <Modal title="레이아웃 선택을 해제할까요?" size="narrow" role="alertdialog" describedBy={descriptionId} onClose={cancel} onKeyDown={keys} bodyClass="mbody layout-removal-confirm" footer={<>
+      <button type="button" className="btn" data-autofocus onClick={cancel}>취소</button>
+      <button type="button" className="btn btn-danger" onClick={confirm}>선택 해제</button>
+    </>}>
+    <div id={descriptionId}><strong>{target.name}</strong><p>이 제안서에서 해당 레이아웃과 입력한 내용을 삭제해요.</p></div>
+  </Modal> : null;
   return { request, confirmation };
 }

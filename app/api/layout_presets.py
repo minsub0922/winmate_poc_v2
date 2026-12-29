@@ -17,7 +17,7 @@
   직접 만든 파트(``cp_…``)는 ``parts`` 에 있어야 한다. 코드 목차 키가 실제로 있는지는 앱이 확인한다(모르는 키가 든 구성은 건너뛴다).
   끄기 · 순서 · 기본 구성은 코드 구성과 같이 ``items`` · ``order`` · ``fixed`` 로 정한다.
 
-앱은 ``/api/bootstrap`` 의 ``layout_presets`` 로 받는다(다음에 앱을 열 때 반영). 구성 id 가 실제로 있는지는 화면(관리자 · 앱)이 확인한다 —
+앱은 ``/api/bootstrap`` 의 ``layout_presets`` 로 처음 받고, 열려 있는 동안 바뀐 값은 ``/api/layout-presets`` 로 받는다. 구성 id 가 실제로 있는지는 화면(관리자 · 앱)이 확인한다 —
 서버는 형식만 검사하고, 앱은 모르는 id 를 건너뛴다.
 """
 from __future__ import annotations

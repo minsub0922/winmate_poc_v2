@@ -1,12 +1,14 @@
 """Integration façade: ``initialize()``, ``capabilities()`` and job dispatch used by ``routes.py`` — strict real-only."""
 from __future__ import annotations
 
+from collections import OrderedDict
 import logging
 from datetime import datetime,timezone
 import threading
 from typing import Any, Dict
 
 from . import imports, knowledge
+from .. import telemetry
 from .adapters import layout as layout_adapter
 from .adapters import review as review_adapter
 from .adapters import rfp as rfp_adapter
@@ -14,8 +16,10 @@ from .adapters import requirements as requirements_adapter
 from .adapters import search as search_adapter
 from .adapters import storyboard as storyboard_adapter
 from .adapters import compose as compose_adapter
+from .adapters import industry as industry_adapter
+from .adapters import llm as llm_adapter
 from .adapters.common import Prepared
-from .jobs import KINDS, BadRequest, Conflict, Job, JobManager
+from .jobs import KINDS, BadRequest, Conflict, Job, JobManager, NotFound
 from .steps import StepStore
 from .provider import get_provider, provider_usage, ProviderError
 from .settings import FUNCTIONS, Settings, get_settings
@@ -26,7 +30,7 @@ JOBS = JobManager()
 # Model answers of resumable browser work (장 채우기) by step key — app/api/poc/steps.py
 STEPS = StepStore()
 _ADAPTERS = {'rfp': rfp_adapter, 'requirements': requirements_adapter, 'layout': layout_adapter, 'storyboard': storyboard_adapter, 'review': review_adapter,
-             'compose': compose_adapter}
+             'compose': compose_adapter, 'industry': industry_adapter}
 _NEEDS_KB = ('layout', 'search', 'rerank', 'review', 'storyboard')
 _IMPORT_OF = {'rfp': 'rfp', 'layout': 'layout', 'search': 'layout', 'rerank': 'layout', 'review': 'review', 'storyboard': 'storyboard'}
 _STATE: Dict[str, Any] = {'initialized': False, 'warm': 'idle', 'warm_error': None, 'import_errors': {}}
@@ -154,6 +158,41 @@ def submit(body: Any) -> tuple[int, dict]:
     settings = get_settings()
     prepared: Prepared = _ADAPTERS[kind].prepare(body, settings)  # raises 422 / 503 before any job exists
     job = JOBS.submit(kind, prepared.title, prepared.params, prepared.fn)
+    return 202, job.snapshot(0)
+
+
+# 화면이 만든 요청 열쇠(job_key) → 작업 id. 응답을 받지 못한 제출을 다시 보내도 같은 작업을 돌려준다(모델을 두 번 부르지 않는다)
+_LLM_KEYS: 'OrderedDict[tuple, str]' = OrderedDict()
+_LLM_LOCK = threading.Lock()
+
+
+def submit_llm(body: Any) -> tuple[int, dict]:
+    """``POST /api/llm`` 과 같은 요청을 서버 작업으로 — 화면을 떠나거나 새로 고쳐도 끝까지 만들고, id 로 결과를 받는다.
+
+    ``{…/api/llm 요청, job_title?, job_key?}`` → 202 작업 스냅샷(``kind: 'llm'``, 결과 = ``/api/llm`` 의 응답)."""
+    if not isinstance(body, dict):
+        raise BadRequest('요청 본문은 JSON 객체여야 합니다.')
+    title, key = body.get('job_title') or 'AI 작업', body.get('job_key')
+    if not isinstance(title, str) or (key is not None and (not isinstance(key, str) or not 0 < len(key) <= 300)):
+        raise BadRequest('job_title · job_key 는 문자열이어야 합니다.')
+    slot = (str(telemetry.current().get('username') or ''), key)
+    with _LLM_LOCK:
+        if key and slot in _LLM_KEYS:
+            try:
+                return 202, JOBS.get(_LLM_KEYS[slot]).snapshot(0)
+            except NotFound:
+                _LLM_KEYS.pop(slot)
+        request, provider = llm_adapter.parse({k: v for k, v in body.items() if k not in ('job_title', 'job_key', 'stream')}, get_settings())
+
+        def run(job: Job) -> dict:
+            result = llm_adapter.complete(request, provider)
+            job.check_cancel()
+            return {**result, 'llm': {'effective': 'llm', 'calls_ok': 1, 'model': result.get('model')}}
+        job = JOBS.submit('llm', title.strip()[:80] or 'AI 작업', {'feature': request.feature}, run)
+        if key:
+            _LLM_KEYS[slot] = job.id
+            while len(_LLM_KEYS) > 500:
+                _LLM_KEYS.popitem(last=False)
     return 202, job.snapshot(0)
 
 

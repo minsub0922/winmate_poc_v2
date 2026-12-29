@@ -24,7 +24,7 @@ try {
  const examples=await page.evaluate(async ({ids,version,layoutRevision})=>{
   const {scenarioStoryboard}=await import('/src/domain/templates/scenario_storyboard.js');
   const {SC,STRATEGIES}=await import('/src/domain/templates/scenarios.js');
-  const {deckOrder,layoutHtml}=await import('/src/services/catalog.js');
+  const {deckOrder,layoutHtml}=await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
   const {applyOverrides}=await import('/src/domain/slides/Slide.jsx');
   const {retainHistoryLayouts}=await import('/src/domain/slides/context-policy.js');
   const {buildProfile,selectCriteria}=await import('/src/domain/review/analyze.js');

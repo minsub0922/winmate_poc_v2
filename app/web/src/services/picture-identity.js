@@ -14,6 +14,10 @@ const norm = (src) => {
 
 /** the picture's identity — the first address of its group of the same photo, else its own address */
 export const pictureId = (src) => { const s = norm(src); return OF.get(s) || s; };
+export const isGeneratedPicture = (value) => {
+  const src = norm(value);
+  return !!(value?.generated || value?.generatedBy === "ai-image" || src.startsWith("img/generated-space/") || src.replace(/^\//, "").startsWith("api/account-data/blobs/ai-image-"));
+};
 
 /** two addresses show the same picture */
 export const samePicture = (a, b) => !!a && !!b && pictureId(a) === pictureId(b);

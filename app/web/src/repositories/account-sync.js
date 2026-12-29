@@ -14,15 +14,13 @@
 import { browserStorage } from './browser.js';
 import { recordJson } from './record-json.js';
 import { fetchResource } from '../api/client.js';
+import { withDeadline } from "../api/deadline.js";
 import { inspecting, withInspect } from '../api/inspect.js';
+import { recoverComposeProgress } from "../domain/proposals/compose-progress.js";
+import { recoverPhotoEdits } from "../services/share-patch.js";
+import { acknowledgePhotoDrafts, restorePhotoDrafts } from "./photo-drafts.js";
 
-export const COLLECTIONS = {
-  proposals: { key: 'winmate.v2.proposals', id: 'id', time: r => r.updatedAt || r.createdAt || 0 },
-  reviews: { key: 'winmate.v2.reviews', id: 'id', time: r => r.updatedAt || r.finishedAt || r.createdAt || r.at || 0 },
-  simulations: { key: 'winmate.v2.sims', id: 'id', time: r => r.updatedAt || r.createdAt || 0 },
-  personas: { key: 'winmate.v2.simPersonas', id: 'key', time: r => r.updatedAt || r.createdAt || 0 },
-  favorites: { key: 'winmate.v2.favs', id: 'id', time: r => r.at || 0 },
-};
+export const COLLECTIONS = { proposals: { key: "winmate.v2.proposals", id: "id", time: (r) => r.updatedAt || r.createdAt || 0 }, reviews: { key: "winmate.v2.reviews", id: "id", time: (r) => r.updatedAt || r.finishedAt || r.createdAt || r.at || 0 }, simulations: { key: "winmate.v2.sims", id: "id", time: (r) => r.updatedAt || r.createdAt || 0 }, "simulation-examples": { key: "winmate.v2.simExamples", id: "id", time: (r) => r.updatedAt || r.createdAt || 0 }, personas: { key: "winmate.v2.simPersonas", id: "key", time: (r) => r.updatedAt || r.createdAt || 0 }, favorites: { key: "winmate.v2.favs", id: "id", time: (r) => r.at || 0 } };
 const META = 'winmate.v2.sync.';
 const BASE = '/api/account-data/';
 const RID = /^[A-Za-z0-9_.:@-]{1,200}$/;
@@ -67,8 +65,9 @@ function readList(collection, storage = browserStorage) {
   try { const value = JSON.parse(storage.getItem(COLLECTIONS[collection].key) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; }
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetchResource(BASE + path, method === 'GET' ? {} : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+async function api(path, { method = "GET", body, signal, traceId } = {}) {
+  const headers = { ...body === void 0 ? {} : { "Content-Type": "application/json" }, ...traceId ? { "X-Winmate-Trace": traceId } : {} };
+  const response = await fetchResource(BASE + path, { method, signal, headers, ...body === void 0 ? {} : { body: JSON.stringify(body) } });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
     const error = new Error(typeof detail.detail === 'string' ? detail.detail : detail.detail?.message || `동기화 실패 (${response.status})`);
@@ -76,22 +75,32 @@ async function api(path, { method = 'GET', body } = {}) {
   }
   return response.json();
 }
-async function manifest(collection) {
-  const items = []; let after = '';
+async function manifest(collection, signal, renew) {
+  const items = [];
+ let after = '';
   do {
-    const page = await api(collection + (after ? '?after=' + encodeURIComponent(after) : ''));
-    if (account && page.owner !== account) { const error = new Error('로그인 계정이 바뀌었습니다. 새로고침해 주세요.'); error.status = 409; throw error; }
-    items.push(...page.items); after = page.next;
+    const page = await api(collection + (after ? "?after=" + encodeURIComponent(after) : ""), { signal });
+    if (account && page.owner !== account) {
+      const error = new Error("로그인 계정이 바뀌었습니다. 새로고침해 주세요.");
+      error.status = 409;
+      throw error;
+    }
+    items.push(...page.items);
+    after = page.next;
+    renew?.();
   } while (after);
   return items;
 }
-export async function fetchRecords(collection, ids) {
-  const out = new Map(); let rest = [...ids];
+export async function fetchRecords(collection, ids, signal, renew) {
+  const out = new Map();
+ let rest = [...ids];
   while (rest.length) {
-    const batch = rest.slice(0, 200); rest = rest.slice(200);
-    const page = await api(collection + '/fetch', { method: 'POST', body: { ids: batch } });
+    const batch = rest.slice(0, 200);
+    rest = rest.slice(200);
+    const page = await api(collection + "/fetch", { method: "POST", body: { ids: batch }, signal });
     for (const item of page.items) out.set(item.id, item);
     if (page.remaining?.length) rest = [...page.remaining, ...rest];
+    renew?.();
   }
   return out;
 }
@@ -115,6 +124,7 @@ export function planReconcile(local, meta, items, idOf) {
   return { fetch, drop };
 }
 const cacheDiffers = (record, known) => !!known?.[1] && hashOf(record) !== known[1];
+const mergeProposalProgress = (document, other) => recoverPhotoEdits(recoverComposeProgress(document, other), other);
 /** This browser's cache is not what it last synced (missing or older copies of records the index knows). */
 export function cacheBehind(local, meta, idOf) {
   const byId = new Map(local.map(r => [idOf(r), r]));
@@ -129,11 +139,23 @@ export function mergeRecords(collection, local, meta, fetched, drop) {
   for (const id of drop) { if (byId.delete(id)) dropped.add(id); delete meta.records[id]; }
   for (const [id, item] of fetched) {
     if (item.missing) continue;
-    if (item.deleted) { if (byId.delete(id)) dropped.add(id); delete meta.records[id]; continue; }
+    if (item.deleted) {
+      if (byId.delete(id)) dropped.add(id);
+      delete meta.records[id];
+      continue;
+    }
     const mine = byId.get(id), known = meta.records[id];
     const dirty = mine && (!known || hashOf(mine) !== known[1]);
-    if (dirty && time(mine) > (item.updated_at || time(item.data))) { meta.records[id] = [item.revision, known?.[1] || '']; continue; }
-    byId.set(id, item.data); meta.records[id] = [item.revision, hashOf(item.data)]; adopted.push(item.data);
+    const preferLocal = dirty && time(mine) > (item.updated_at || time(item.data));
+    const primary = preferLocal ? mine : item.data;
+    const record = collection === "proposals" ? restorePhotoDrafts(mine ? mergeProposalProgress(primary, preferLocal ? item.data : mine) : primary) : primary;
+    if (preferLocal && record === mine) {
+      meta.records[id] = [item.revision, known?.[1] || ""];
+      continue;
+    }
+    byId.set(id, record);
+    meta.records[id] = [item.revision, hashOf(item.data)];
+    adopted.push(record);
   }
   const list = [...byId.values()];
   const changed = adopted.length > 0 || dropped.size > 0;
@@ -141,25 +163,26 @@ export function mergeRecords(collection, local, meta, fetched, drop) {
   return { list, changed, adopted, dropped };
 }
 
-async function reconcile(collection, storage = browserStorage, cached = null) {
+async function reconcile(collection, storage, cached, signal, renew) {
   const meta = readMeta(collection, storage);
   if (meta.owner !== account) { meta.owner = account; meta.records = {}; meta.pending = []; delete meta.replacements; }
   const local = cached || readList(collection, storage), idOf = r => r?.[COLLECTIONS[collection].id];
-  const items = await manifest(collection);
+  const items = await manifest(collection, signal, renew);
   const { fetch, drop } = planReconcile(local.filter(r => r && RID.test(String(idOf(r) || ''))), meta, items, idOf);
-  const fetched = fetch.length ? await fetchRecords(collection, fetch) : new Map();
+  const fetched = fetch.length ? await fetchRecords(collection, fetch, signal, renew) : /* @__PURE__ */ new Map();
+  if (signal.aborted) throw signal.reason;
   const merged = mergeRecords(collection, local, meta, fetched, drop);
   // Records the server no longer knows (a restored server) lose their stale index and are uploaded again.
   const server = new Set(items.map(item => item.id));
   for (const id of Object.keys(meta.records)) if (!server.has(id)) delete meta.records[id];
   if (merged.changed) { try { storage.setItem(COLLECTIONS[collection].key, JSON.stringify(merged.list)); } catch { /* Memory keeps them. */ } }
   writeMeta(collection, meta, storage);
-  reconciled.set(collection, { adopted: merged.adopted, dropped: merged.dropped });
+  reconciled.set(collection, { adopted: merged.adopted, dropped: merged.dropped, revisions: meta.records });
   return merged;
 }
 
 /** Fill the local cache before the repositories read it. A primed cache does not wait for the network. */
-export async function hydrateAccountData(user, { timeout = 5000 } = {}) {
+export async function hydrateAccountData(user, { timeout = 5e3 } = {}) {
   account = user && !user.guest && user.auth_enabled !== false && user.username ? user.username : null;
   if (!account) return { active: false };
   const names = Object.keys(COLLECTIONS);
@@ -170,31 +193,42 @@ export async function hydrateAccountData(user, { timeout = 5000 } = {}) {
   const behind = names.filter(name => !unprimed.includes(name) && cacheBehind(cached.get(name), readMeta(name), r => r?.[COLLECTIONS[name].id]));
   const started = Date.now();
   settled = false;
-  const work = Promise.allSettled(names.map(name => reconcile(name, browserStorage, cached.get(name)))).then(results => {
-    const failed = results.map((result, i) => result.status === 'rejected' ? names[i] + ': ' + (result.reason?.message || result.reason) : null).filter(Boolean);
-    if (failed.length) status.error = failed.join(' · ');
+  collectionHydration = new Map(names.map((name) => [name, withDeadline((signal, renew) => reconcile(name, browserStorage, cached.get(name), signal, renew), Math.max(1e4, timeout + 5e3))]));
+  const work = Promise.allSettled(collectionHydration.values()).then((results) => {
+    const failed = results.map((result, i) => result.status === "rejected" ? names[i] + ": " + (result.reason?.message || result.reason) : null).filter(Boolean);
+    status.error = failed.join(" · ");
     status.hydrated = !failed.length;
     status.hydrationMs = Date.now() - started;
-  }).finally(() => { settled = true; });
-  status.waitedFor = [...unprimed, ...behind];
+  }).finally(() => {
+    settled = true;
+  });
+  const waitingFor = [...unprimed, ...behind];
+  status.waitedFor = waitingFor;
   hydration = work;
-  if (unprimed.length || behind.length) await Promise.race([work, new Promise(resolve => setTimeout(resolve, timeout))]);
-  return { active: true, waited: unprimed.length > 0 || behind.length > 0 };
+  if (waitingFor.length) {
+    await Promise.race([Promise.allSettled(waitingFor.map((name) => collectionHydration.get(name))), new Promise((resolve) => setTimeout(resolve, timeout))]);
+  }
+  return { active: true, waited: waitingFor.length > 0 };
 }
 let hydration = Promise.resolve(), settled = true;
+let collectionHydration = /* @__PURE__ */ new Map();
 /** Resolves when background hydration (and the repositories' apply of its result) has finished. */
-export const accountSyncReady = () => hydration.then(() => new Promise(resolve => setTimeout(resolve, 0)));
+export const accountSyncReady = (collection) => (collectionHydration.get(collection) || hydration).catch(() => {
+}).then(() => new Promise((resolve) => setTimeout(resolve, 0)));
 /** The server's records have reached the repositories (or no account sync runs) — a copy in memory is now the account's. */
 export const accountSyncSettled = () => settled;
 
 /** Repositories register once their module state exists. apply(records, removedIds) replaces records in memory. */
 export function registerCollection(collection, { list, apply, isReplaceable }) {
   if (!COLLECTIONS[collection]) throw new Error('unknown collection ' + collection);
-  const entry = { list, apply, isReplaceable, seen: new Set(list().map(r => r?.[COLLECTIONS[collection].id])), timer: null, flight: null, again: false };
+  const entry = { list, apply, isReplaceable, seen: new Set(list().map((r) => r?.[COLLECTIONS[collection].id])), timer: null, flight: null, again: false, revisions: collection === "proposals" ? readMeta(collection).records : null };
   registry.set(collection, entry);
   if (!account) return;
-  // Background hydration (primed cache) may bring records from other browsers: apply them to the live state.
-  hydration.then(() => { applyServerList(collection); noteChange(collection); });
+  const finish = () => {
+    applyServerList(collection);
+    noteChange(collection);
+  };
+  (collectionHydration.get(collection) || hydration).then(finish, finish);
 }
 /** Apply what background hydration took from the server to a repository that already rendered its cache. */
 function applyServerList(collection) {
@@ -202,9 +236,16 @@ function applyServerList(collection) {
   if (!entry || !result) return;
   reconciled.delete(collection);
   const { id: field, time } = COLLECTIONS[collection];
+  if (entry.revisions) entry.revisions = result.revisions;
   const memory = new Map(entry.list().map(r => [r?.[field], r]));
   // An edit made in this tab after the page opened (newer than the server copy) is kept and pushed instead.
-  const incoming = result.adopted.filter(r => { const mine = memory.get(r[field]); return !mine || (hashOf(mine) !== hashOf(r) && time(r) >= time(mine)); });
+  const incoming = result.adopted.map((r) => {
+    const mine = memory.get(r[field]);
+    if (!mine) return r;
+    const preferLocal = time(mine) > time(r);
+    const primary = preferLocal ? mine : r;
+    return collection === "proposals" ? mergeProposalProgress(primary, preferLocal ? r : mine) : primary;
+  }).filter((r) => !memory.has(r[field]) || hashOf(memory.get(r[field])) !== hashOf(r));
   const removed = [...result.dropped].filter(id => memory.has(id));
   if (incoming.length || removed.length) entry.apply(incoming, removed);
   for (const r of incoming) entry.seen.add(r[field]);
@@ -231,13 +272,18 @@ export function noteChange(collection, removedId, replacedRecord) {
   entry.timer = setTimeout(() => void push(collection), 1200);
 }
 /** Push now (used before navigation-sensitive steps and by tests). */
-export async function flushAccountSync() {
-  for (const [collection, entry] of registry) { clearTimeout(entry.timer); await push(collection); }
+export async function flushAccountSync(only) {
+  for (const [collection, entry] of registry) {
+    if (only && collection !== only) continue;
+    clearTimeout(entry.timer);
+    await push(collection);
+  }
 }
 
 async function push(collection) {
   const entry = registry.get(collection);
   if (!account || !entry || inspecting()) return;
+  if (!settled) await accountSyncReady();
   if (entry.flight) { entry.again = true; return entry.flight; }
   entry.flight = (async () => {
     try { await pushOnce(collection, entry); }
@@ -263,26 +309,44 @@ async function pushOnce(collection, entry) {
   const upserts = [];
   for (const record of records) {
     if (meta.replacements?.[record[field]] && entry.isReplaceable?.(record)) continue;
-    const hash = hashOf(record), known = meta.records[record[field]];
+    const hash = hashOf(record), known = (entry.revisions || meta.records)[record[field]];
     if (known && known[1] === hash) continue;
     upserts.push({ record, hash, bytes: recordJson(record).length * 2, item: { id: record[field], data: record, base_revision: known?.[0] || 0, updated_at: time(record) } });
   }
-  const deletes = meta.pending.filter(id => !present.has(id)).map(id => {
-    const known = meta.records[id], expected = meta.replacements?.[id];
+  const deletes = meta.pending.filter((id) => !present.has(id)).map((id) => {
+    const known = (entry.revisions || meta.records)[id], expected = meta.replacements?.[id];
     return { id, base_revision: !expected || expected === known?.[1] ? known?.[0] || 0 : 0 };
   });
   if (!upserts.length && !deletes.length) return;
   const sent = new Map(upserts.map(u => [u.item.id, u]));
   for (const batch of batches(upserts, deletes)) {
-    const result = await api(collection, { method: 'POST', body: batch });
+    const result = await api(collection, { method: "POST", body: batch });
     const next = readMeta(collection);
     next.owner = account;
+    const adopted = [];
     for (const applied of result.applied) {
-      if (applied.deleted) { delete next.records[applied.id]; delete next.replacements?.[applied.id]; next.pending = next.pending.filter(id => id !== applied.id); continue; }
-      next.records[applied.id] = [applied.revision, sent.get(applied.id)?.hash || ''];
+      if (applied.deleted) {
+        delete next.records[applied.id];
+        if (entry.revisions) delete entry.revisions[applied.id];
+        delete next.replacements?.[applied.id];
+        next.pending = next.pending.filter((id) => id !== applied.id);
+        continue;
+      }
+      const outgoing = sent.get(applied.id);
+      const saved = applied.data || outgoing?.record;
+      next.records[applied.id] = [applied.revision, applied.data ? hashOf(saved) : outgoing?.hash || ""];
+      if (entry.revisions) entry.revisions[applied.id] = next.records[applied.id];
+      if (collection === "proposals" && saved) {
+        acknowledgePhotoDrafts(saved);
+        if (applied.data) {
+          const latest = entry.list().find((record) => record[field] === applied.id);
+          if (latest) adopted.push(hashOf(latest) === outgoing?.hash ? saved : mergeProposalProgress(latest, saved));
+        }
+      }
       status.pushed++;
     }
     writeMeta(collection, next);
+    if (adopted.length) entry.apply(adopted, []);
     if (result.conflicts?.length) await resolveConflicts(collection, entry, result.conflicts, sent);
   }
 }
@@ -301,48 +365,91 @@ async function resolveConflicts(collection, entry, conflicts, sent) {
   status.conflicts += conflicts.length;
   for (const conflict of conflicts) {
     const mine = sent.get(conflict.id)?.record;
-    if (conflict.missing) { delete meta.records[conflict.id]; if (mine) retry.push({ id: conflict.id, data: mine, base_revision: 0, updated_at: time(mine) }); else meta.pending = meta.pending.filter(id => id !== conflict.id); continue; }
-    if (conflict.deleted) { delete meta.records[conflict.id]; delete meta.replacements?.[conflict.id]; meta.pending = meta.pending.filter(id => id !== conflict.id); remove.push(conflict.id); continue; }
-    if (!mine) { // our deletion raced an edit elsewhere: the edited record comes back
+    if (conflict.missing) {
+      delete meta.records[conflict.id];
+      if (entry.revisions) delete entry.revisions[conflict.id];
+      if (mine) retry.push({ id: conflict.id, data: mine, base_revision: 0, updated_at: time(mine) });
+      else meta.pending = meta.pending.filter((id) => id !== conflict.id);
+      continue;
+    }
+    if (conflict.deleted) {
+      delete meta.records[conflict.id];
+      if (entry.revisions) delete entry.revisions[conflict.id];
+      delete meta.replacements?.[conflict.id];
+      meta.pending = meta.pending.filter((id) => id !== conflict.id);
+      remove.push(conflict.id);
+      continue;
+    }
+    if (!mine) {
       const hash = hashOf(conflict.data);
       meta.records[conflict.id] = [conflict.revision, hash];
-      // An automatic link can have arrived after the click. Retry against the
-      // returned revision only if this newer record is itself still replaceable.
+      if (entry.revisions) entry.revisions[conflict.id] = meta.records[conflict.id];
       if (meta.replacements?.[conflict.id] && entry.isReplaceable?.(conflict.data)) {
         meta.replacements[conflict.id] = hash;
         entry.again = true;
         continue;
       }
       delete meta.replacements?.[conflict.id];
-      meta.pending = meta.pending.filter(id => id !== conflict.id);
-      adopt.push(conflict.data); continue;
+      meta.pending = meta.pending.filter((id) => id !== conflict.id);
+      adopt.push(conflict.data);
+      continue;
     }
-    if (time(mine) > (conflict.updated_at || 0)) retry.push({ id: conflict.id, data: mine, base_revision: conflict.revision, updated_at: time(mine) });
-    else { meta.records[conflict.id] = [conflict.revision, hashOf(conflict.data)]; adopt.push(conflict.data); }
+    const current = collection === "proposals" ? entry.list().find((record) => record[field] === conflict.id) || mine : mine;
+    const preferLocal = time(current) > (conflict.updated_at || 0);
+    const primary = preferLocal ? current : conflict.data;
+    const merged = collection === "proposals" ? mergeProposalProgress(primary, preferLocal ? conflict.data : current) : primary;
+    meta.records[conflict.id] = [conflict.revision, hashOf(conflict.data)];
+    if (entry.revisions) entry.revisions[conflict.id] = meta.records[conflict.id];
+    if (preferLocal && merged === current) retry.push({ id: conflict.id, data: current, base_revision: conflict.revision, updated_at: time(current) });
+    else {
+      adopt.push(merged);
+      if (merged !== conflict.data) entry.again = true;
+    }
   }
   writeMeta(collection, meta);
   if (adopt.length || remove.length) entry.apply(adopt, remove);
   for (const record of adopt) entry.seen.add(record[field]);
   for (const id of remove) entry.seen.delete(id);
   if (retry.length) {
-    const result = await api(collection, { method: 'POST', body: { items: retry } });
+    const result = await api(collection, { method: "POST", body: { items: retry } });
     const next = readMeta(collection);
-    for (const applied of result.applied) next.records[applied.id] = [applied.revision, hashOf(retry.find(r => r.id === applied.id).data)];
+    const adopted = [];
+    for (const applied of result.applied) {
+      const outgoing = retry.find((r) => r.id === applied.id).data;
+      const saved = applied.data || outgoing;
+      next.records[applied.id] = [applied.revision, hashOf(saved)];
+      if (entry.revisions) entry.revisions[applied.id] = next.records[applied.id];
+      if (collection === "proposals") {
+        acknowledgePhotoDrafts(saved);
+        if (applied.data) {
+          const latest = entry.list().find((record) => record[field] === applied.id);
+          if (latest) adopted.push(hashOf(latest) === hashOf(outgoing) ? saved : mergeProposalProgress(latest, saved));
+        }
+      }
+    }
+    if (result.conflicts?.length) entry.again = true;
     writeMeta(collection, next);
+    if (adopted.length) entry.apply(adopted, []);
   }
 }
 
 // ---------------------------------------------------------------- single documents and binary files
 // Keyed documents (parsed review documents, full attachment text) and blobs (uploaded images) are written explicitly.
 export const accountSyncActive = () => !!account;
+export const accountSyncOwner = () => account;
 const docRevisions = new Map();
-export async function putDocument(collection, id, data) {
+export async function putDocument(collection, id, data, { signal, traceId, owner = account } = {}) {
   if (!account || inspecting() || !RID.test(id)) return false;
   const key = collection + '\n' + id;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const result = await api(collection, { method: 'POST', body: { items: [{ id, data, base_revision: docRevisions.get(key) || 0, updated_at: Date.now() }] } });
-    if (result.applied.length) { docRevisions.set(key, result.applied[0].revision); return true; }
-    docRevisions.set(key, result.conflicts[0]?.revision || 0); // last write wins for a document
+    if (account !== owner) return false;
+    const result = await api(collection, { method: "POST", signal, traceId, body: { items: [{ id, data, base_revision: docRevisions.get(key) || 0, updated_at: Date.now() }] } });
+    if (account !== owner) return false;
+    if (result.applied.length) {
+      docRevisions.set(key, result.applied[0].revision);
+      return true;
+    }
+    docRevisions.set(key, result.conflicts[0]?.revision || 0);
   }
   return false;
 }
@@ -375,7 +482,9 @@ export const blobUrl = id => withInspect(BASE + 'blobs/' + encodeURIComponent(id
 export async function putBlob(id, blob) {
   if (!account || inspecting() || !/^[A-Za-z0-9_.:-]{1,200}$/.test(id)) return false;
   const response = await fetchResource(blobUrl(id), { method: 'PUT', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
-  if (!response.ok) throw new Error('파일을 서버에 저장하지 못했어요 (' + response.status + ')');
+  if (!response.ok) {
+    throw Object.assign(new Error("파일을 서버에 저장하지 못했어요 (" + response.status + ")"), { status: response.status });
+  }
   return true;
 }
 export async function missingBlobs(ids) {
@@ -385,14 +494,26 @@ export async function missingBlobs(ids) {
   return out;
 }
 export function dataUrlBlob(dataUrl) {
-  const match = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(String(dataUrl || ''));
+    const match = /^data:([^,]+),(.*)$/s.exec(String(dataUrl || ""));
   if (!match) return null;
-  const bytes = match[2] ? Uint8Array.from(atob(match[3]), c => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(match[3]));
-  return new Blob([bytes], { type: match[1] });
+  const type = match[1].replace(/;base64$/i, "");
+  try {
+    const encoded = decodeURIComponent(match[2]);
+    const bytes = type !== match[1] ? Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)) : new TextEncoder().encode(encoded);
+    return new Blob([bytes], { type });
+  } catch {
+    return null;
+  }
 }
 
 /** Test hook: reset module state and point the engine at an account without hydration. */
 export function __resetAccountSync(user = null) {
-  account = user; registry.clear(); reconciled.clear(); docRevisions.clear(); hydration = Promise.resolve(); settled = true;
+  account = user;
+ registry.clear();
+ reconciled.clear();
+ docRevisions.clear();
+ hydration = Promise.resolve();
+ settled = true;
+  collectionHydration.clear();
   Object.assign(status, { hydrated: false, error: '', pushed: 0, conflicts: 0 });
 }

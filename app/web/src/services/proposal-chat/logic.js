@@ -8,9 +8,10 @@ import { CHAT_START, GREETINGS, EXAMPLES, DECK_USES, FILE_KIND_NAME, exampleOf }
 
 const line = (v, max) => (typeof v === 'string' && v.trim() && v.trim().length <= max ? v.trim() : null);
 const DEFAULT = Object.freeze({
-  stamp: '', greetings: GREETINGS, examples: EXAMPLES, deckUses: DECK_USES,
+  stamp: '', routingVersion: 2, greetings: GREETINGS, examples: EXAMPLES, deckUses: DECK_USES,
   others: { button: true, label: CHAT_START.others.button_label, prefix: CHAT_START.others.request_prefix.trim() },
   yes: CHAT_START.yes, fileNames: FILE_KIND_NAME, attach: true, recommendCount: CHAT_START.recommend_count, custom: [],
+  availableTasks: Object.freeze([]),
 });
 let view = DEFAULT;
 let loading = null;
@@ -27,6 +28,7 @@ export function logicView(raw) {
   const count = raw.recommend && Number.isInteger(raw.recommend.count) && raw.recommend.count >= 1 && raw.recommend.count <= 8 ? raw.recommend.count : DEFAULT.recommendCount;
   return {
     stamp: typeof raw.stamp === 'string' ? raw.stamp : '',
+    routingVersion: raw.routing_version === 2 ? 2 : 1,   // 서버가 넓은 턴(/v2/turn)을 받는가 — 말하지 않으면 예전 서버다
     greetings: greetings.length ? greetings : DEFAULT.greetings,
     examples: examples || DEFAULT.examples,
     deckUses: uses || DEFAULT.deckUses,
@@ -35,6 +37,7 @@ export function logicView(raw) {
     fileNames: names ? Object.fromEntries(Object.entries({ ...DEFAULT.fileNames, ...names }).map(([k, v]) => [k, line(v, 12) || DEFAULT.fileNames[k]]).filter(([k]) => k in DEFAULT.fileNames)) : DEFAULT.fileNames,
     attach: raw.attach !== false,   // 받는 파일 종류가 하나도 없으면 첨부를 받지 않는다
     recommendCount: count,
+    availableTasks: Array.isArray(raw.available_tasks) ? raw.available_tasks.map((t) => line(t, 40)).filter(Boolean) : DEFAULT.availableTasks,   // 켜 둔 일 — 「가능한 작업」 말풍선
     custom: Array.isArray(raw.custom) ? raw.custom.filter((c) => c && typeof c.key === 'string').map((c) => ({ key: c.key, button: c.button === true })) : [],
   };
 }

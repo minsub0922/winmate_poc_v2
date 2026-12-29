@@ -17,7 +17,8 @@ export function requirementSources(p, fileText = file => file.text || '', refTex
   const sources = [], r = p.req || {}, f = r.form || {};
   const add = (id, label, kind, value, extra = {}) => { const text = plain(value, refText); if (text) sources.push({ id, label, kind, text, ...extra }); };
   add('customer', '고객사', 'context', p.customer || f.customer);
-  add('industry', '업종', 'context', p.indName || p.ind);
+  // 앱이 추론해 적은 업종은 고객이 준 말이 아니다 — 추론하기 전 값을 쓴다(services/industry-inference.js). 그러지 않으면 추론이 끝날 때마다 「요구사항이 바뀜」이 된다
+  add('industry', '업종', 'context', p.industryRequirementContext !== undefined ? p.industryRequirementContext : p.indName || p.ind);
   add('free', '자유형식 요구사항', 'customer', r.free);
   for (const [key, label] of [['project', '프로젝트'], ['customer', '입력 폼 · 고객사'], ['target', '최종 제안 대상']]) add('form-' + key, label, 'context', f[key]);
   (f.keymen || []).forEach((keyman, i) => {
@@ -64,11 +65,18 @@ const PURPOSES = {
   fill: ['requirements', 'goals', 'constraints', 'decision_criteria', 'strategy', 'questions'],
   review: ['goals', 'requirements', 'constraints', 'decision_criteria', 'questions'],
 };
+/** 원문이 길어 다 싣지 못할 때 — 지금 쓰는 장 · 요청의 말이 많이 나오는 대목부터 싣는다(말이 없으면 원래 순서) */
+function rankWindows(windows, query) {
+  const words = [...new Set(String(query || '').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [])];
+  if (!words.length || windows.length < 2) return windows;
+  const score = text => { const low = text.toLowerCase(); return words.filter(word => low.includes(word)).length; };
+  return windows.map((text, i) => ({ text, i, n: score(text) })).sort((a, b) => b.n - a.n || a.i - b.i).map(x => x.text);
+}
 /**
  * Summary context for a task. Re-summarising after an edit is optional, so the last finished summary keeps serving;
  * when it describes older input it is marked `stale` and the (always current) originals win wherever the two disagree.
  */
-export function requirementContext(p, purpose = 'strategy', originals = requirementSources(p)) {
+export function requirementContext(p, purpose = 'strategy', originals = requirementSources(p), query = '') {
   const current = currentRequirementSummary(p), result = current || savedRequirementSummary(p);
   if (!result) return null;
   const context = { source_key: result.source_key, overview: result.summary.overview,
@@ -82,15 +90,15 @@ export function requirementContext(p, purpose = 'strategy', originals = requirem
     if (!source || budget <= 0) return null;
     const quotes = refs.filter(ref => ref.source_id === id);
     const located = quotes.map(ref => source.text.indexOf(ref.quote)).filter(at => at >= 0);
-    const windows = source.text.length <= 1800 ? [source.text] : [...new Set(located.map(at => source.text.slice(Math.max(0, at - 220), at + 460)))];
+    const windows = source.text.length <= 1800 ? [source.text] : rankWindows([...new Set(located.map(at => source.text.slice(Math.max(0, at - 220), at + 460)))], query);
     const text = (windows.join('\n[…]\n') || source.text.slice(0, 1000)).slice(0, Math.min(2400, budget));
     budget -= text.length;
     return { source_id: id, label: source.label, kind: source.kind, text, excerpt: text !== source.text, partial: !!source.partial || located.length < quotes.length };
   }).filter(Boolean);
   return context;
 }
-export function requirementContextText(p, purpose, originals) {
-  const context = requirementContext(p, purpose, originals);
+export function requirementContextText(p, purpose, originals, query) {
+  const context = requirementContext(p, purpose, originals, query);
   if (!context) return '';
   const kind = { fact: '원문 사실', inference: 'AI 해석·제안', question: '확인 필요' };
   const row = item => `[${kind[item.kind] || item.kind}] ${item.text} ${item.refs.map(ref => `(${ref.source_id}: “${ref.quote}”)`).join(' ')}`;

@@ -14,7 +14,8 @@ export function useCatalogSearch(kind, draft, context = {}, items) {
   const contextKey = JSON.stringify(context);
   const sourceKey = useMemo(() => items ? JSON.stringify(items) : '', [items]);
   const requestKey = JSON.stringify([kind, request, contextKey, sourceKey, libraryRevision]);
-  const keywordHits = useMemo(() => aiEnabled || !query ? null : searchCatalogKeywords(kind, query, items), [kind, query, aiEnabled, items, libraryRevision]);
+  const sheetLibrary = context.scope === "library";
+  const keywordHits = useMemo(() => aiEnabled || !query ? null : searchCatalogKeywords(kind, query, items, { sheetLibrary }), [kind, query, aiEnabled, items, libraryRevision, sheetLibrary]);
   const clear = () => { sequence.current++; controller.current?.abort(); setRequest(null); setState(null); };
   const setAIEnabled = enabled => { clear(); setEnabled(enabled); };
   const submit = text => {

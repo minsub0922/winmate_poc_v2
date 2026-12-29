@@ -6,7 +6,7 @@
 
 Endpoints
     GET  /api/poc/capabilities
-    POST /api/jobs                      {kind: rfp|layout|storyboard|review, ...}  → 202 job snapshot
+    POST /api/jobs                      {kind: rfp|layout|storyboard|review|industry, ...}  → 202 job snapshot
     GET  /api/jobs                      recent jobs
     GET  /api/jobs/{id}?since=N         poll (events with seq > N)
     GET  /api/jobs/{id}/events          SSE (event: text|state|result), resumes from ?since=N or Last-Event-ID
@@ -14,6 +14,7 @@ Endpoints
     POST /api/jobs/{id}/cancel
     POST /api/layouts/search            {q, part, industry, products, solutions, strategy, k, level}  BM25+TF-IDF → Gemini rerank
     POST /api/llm                       generic sample adapter (JSON or SSE), {feature, kind, prompt|turns, schema?}
+    POST /api/llm/jobs                  the same request as a background job, {…, job_title?, job_key?} → 202 job snapshot (kind llm)
     POST /api/catalog/rank              task catalog.rank {kind, query, filters, candidates, count} → {data: {order}}
                                         (decision model when configured, else LLM — same output)
     POST /api/research/trend-sheets     {spec, want, avoid?} → 업종 트렌드 장을 실제 웹 검색 · 원문 대조로 검증한 근거로 구성 (market_research.py)
@@ -271,6 +272,14 @@ def research_status():
 @router.post('/api/catalog/rank')
 def catalog_rank(body: Any = Body(...)):
     return _guard(lambda: catalog_rank_adapter.handle(body, get_settings()))
+
+
+@router.post('/api/llm/jobs')
+def llm_job(body: Any = Body(...)):
+    def run():
+        status, payload = service.submit_llm(body)
+        return JSONResponse(payload, status_code=status)
+    return _guard(run)
 
 
 @router.post('/api/llm')

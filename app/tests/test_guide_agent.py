@@ -16,8 +16,8 @@ class GuideAgentTests(unittest.TestCase):
     def setUp(self):
         self.context=guide.load_context()
     def test_full_context_includes_every_guide_step_and_five_questions(self):
-        self.assertEqual(len(self.context['guides']),10)
-        self.assertEqual(sum(len(g['steps']) for g in self.context['guides']),86)
+        self.assertEqual(len(self.context['guides']),6)
+        self.assertEqual(sum(len(g['steps']) for g in self.context['guides']),52)
         for item in self.context['guides']:
             self.assertEqual(len(item['questions']),5)
             self.assertEqual([s['page'] for s in item['steps']],list(range(1,len(item['steps'])+1)))
@@ -30,9 +30,9 @@ class GuideAgentTests(unittest.TestCase):
                      {'message':'hello','offline':True}]:
             with self.subTest(body=str(body)[:70]), self.assertRaises(BadRequest):guide.validate_request(body,self.context)
     def test_navigation_only_accepts_existing_guide_pages(self):
-        good={'answer':'가이드의 단계를 확인하세요.','guide_id':'storyboard','page':22}
+        good={'answer':'가이드의 단계를 확인하세요.','guide_id':'storyboard','page':7}
         self.assertEqual(guide.validate_output(good,self.context),'')
-        for change in [{'guide_id':'https://example.com'},{'page':24},{'page':True},{'answer':''},{'guide_id':'','page':22}]:
+        for change in [{'guide_id':'https://example.com'},{'page':9},{'page':True},{'answer':''},{'guide_id':'','page':7}]:
             with self.subTest(change=change):self.assertTrue(guide.validate_output({**good,**change},self.context))
         self.assertEqual(guide.validate_output({**good,'guide_id':'','page':0},self.context),'')
         self.assertEqual(guide.validate_output({**good,'guide_id':'none','page':0},self.context),'')
@@ -40,7 +40,7 @@ class GuideAgentTests(unittest.TestCase):
     def test_partial_stream_answer_decodes_escapes_unicode_and_never_exposes_json(self):
         expected='원문 "확인" 후 파일을 내보내세요.\n경로 \\ 및 이모지 😀'
         for ascii_only in (True,False):
-            raw=json.dumps({'answer':expected,'guide_id':'storyboard','page':22},ensure_ascii=ascii_only)
+            raw=json.dumps({'answer':expected,'guide_id':'storyboard','page':7},ensure_ascii=ascii_only)
             previous=''
             for length in range(len(raw)+1):
                 value=guide.partial_answer(raw[:length])
@@ -75,8 +75,8 @@ class GuideAgentTests(unittest.TestCase):
         self.assertEqual(len(calls),1)
         self.assertFalse(calls[0]['cache_allowed'])
         sent=json.loads(calls[0]['user'])
-        self.assertEqual(len(sent['GUIDE_CONTEXT']['guides']),10)
-        self.assertEqual(sum(len(g['steps']) for g in sent['GUIDE_CONTEXT']['guides']),86)
+        self.assertEqual(len(sent['GUIDE_CONTEXT']['guides']),6)
+        self.assertEqual(sum(len(g['steps']) for g in sent['GUIDE_CONTEXT']['guides']),52)
     def test_invalid_model_navigation_has_bounded_repair_and_no_success_fallback(self):
         calls=[]
         def invalid(**kwargs):calls.append(kwargs);return SimpleNamespace(data={'answer':'invalid','guide_id':'invented','page':1})

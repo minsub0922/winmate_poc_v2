@@ -49,23 +49,37 @@ function ParsedText({ p, file }) {
 function usePptxSlides(file, on) {
   const [state, setState] = useState({ status: 'idle', slides: [], note: '' });
   useEffect(() => {
-    if (!on || !file) return undefined;
-    let alive = true; const made = [], urls = [];
-    setState({ status: 'loading', slides: [], note: '' });
+    if (!on || !file) return void 0;
+    let alive = true;
+    const made = [], urls = [];
+    setState({ status: "loading", slides: [], note: "" });
     (async () => {
-      const prefix = 'src' + Date.now().toString(36);
-      const result = await restoreSlides(file, { id: prefix, maxSlides: PREVIEW_SLIDES, onProgress: ({ n, total, phase }) => { if (alive && total) setState((s) => ({ ...s, note: (phase === 'slide' ? '장 ' : '그림 ') + n + '/' + total })); } });
-      const map = new Map();
-      for (const [id, blob] of result.images) { const url = URL.createObjectURL(blob); urls.push(url); map.set(id, url); }
+      const prefix = "src" + Date.now().toString(36);
+      const result = await restoreSlides(file, { id: prefix, maxSlides: PREVIEW_SLIDES, onProgress: ({ n, total, phase }) => {
+        if (alive && total) setState((s) => ({ ...s, note: (phase === "slide" ? "장 " : "그림 ") + n + "/" + total }));
+      } });
+      if (!alive) return;
+      const map = /* @__PURE__ */ new Map();
+      for (const [id, blob] of result.images) {
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        map.set(id, url);
+      }
       const slides = result.slides.filter((s) => !s.hidden).map((s) => {
-        const f = 'L_MY_SRC' + prefix + '_' + s.n;
-        registerLayout({ f, name: s.title || s.n + '쪽', p: '', c: 'MY' }, s.html.replace(/wmimg:([\w-]+)/g, (token, id) => map.get(id) || token));
+        const f = "L_MY_SRC" + prefix + "_" + s.n;
+        registerLayout({ f, name: s.title || s.n + "쪽", p: "", c: "MY" }, s.html.replace(/wmimg:([\w-]+)/g, (token, id) => map.get(id) || token));
         made.push(f);
         return { n: s.n, f };
       });
-      if (alive) setState({ status: 'ready', slides, note: '' });
-    })().catch((error) => { if (alive) setState({ status: 'error', slides: [], note: error.message || '파일을 그리지 못했어요.' }); });
-    return () => { alive = false; for (const f of made) unregisterLayout(f); for (const url of urls) URL.revokeObjectURL(url); };
+      if (alive) setState({ status: "ready", slides, note: "" });
+    })().catch((error) => {
+      if (alive) setState({ status: "error", slides: [], note: error.message || "파일을 그리지 못했어요." });
+    });
+    return () => {
+      alive = false;
+      for (const f of made) unregisterLayout(f);
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
   }, [file, on]);
   return state;
 }

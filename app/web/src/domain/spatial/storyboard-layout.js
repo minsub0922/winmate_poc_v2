@@ -1,7 +1,16 @@
 import {current,isDraft} from 'immer';
 
-export function isSpatialStoryboardLayout(meta,html=''){
-  return !!meta&&(meta.my?.kind==='spatial'&&!!meta.my.spatialLayout||(meta.ik||[]).includes('aerial')||/^L_SPATIAL_(2D|3D)$/.test(meta.f)||/\bdata-spatial-(?:template|layout)=/.test(html));
+export function isSpatialStoryboardLayout(meta, html = "") {
+  return !!meta && (meta.my?.kind === "spatial" && !!meta.my.spatialLayout || (meta.ik || []).includes("aerial") || /^L_(?:SPATIAL_(2D|3D)|VS_BIRD_[SB]\d+)$/.test(meta.f) || /\bdata-spatial-(?:template|layout)=/.test(html));
+}
+export function currentStoryboardBirdseye(p, sheet) {
+  const b = p?.spacePlan?.birdseye;
+  if (b?.status === "done" && b.historyId) return { id: b.historyId, title: b.title || p.title, thumbnail: b.image, rooms: b.rooms, products: b.products, industry: p.ind };
+  const layouts = (p?.parts || []).flatMap((s) => s.layouts || []);
+  const own = layouts.find((x) => x.ov?.spatial?.scene?.source?.documentId === "sb-" + p.id) || (sheet?.ov?.spatial?.scene?.source?.documentId === "sb-" + p?.id ? sheet : null);
+  if (!own) return null;
+  const binding = own.ov.spatial, scene = binding.scene;
+  return { id: own.spatialHistoryId || own.birdseye || null, title: scene.title, thumbnail: binding.image || own.ov.img?.[0]?.src, rooms: scene.rooms.length, products: scene.objects.filter((o) => o.assetId.startsWith("product:")).length, industry: scene.industry, binding };
 }
 
 export const isSpatialLayoutSelection=sheet=>sheet?.spatialLayout?.version===1&&sheet.spatialLayout.templateId===sheet.f&&/^L_MY_/.test(sheet.f);

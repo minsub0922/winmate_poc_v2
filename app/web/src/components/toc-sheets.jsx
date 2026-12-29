@@ -3,7 +3,7 @@ import { Icon, partHue } from './common.jsx';
 import { partIcon } from './parteditor.jsx';
 import { useFitWidth } from './sheetview.jsx';
 import { Slide } from '../domain/slides/Slide.jsx';
-import { SC, slidesOfScenario } from '../domain/templates/scenarios.js';
+import { SC } from '../domain/templates/scenarios.js';
 import { ovOf, partTypeOf } from '../domain/templates/scenario_storyboard.js';
 import { TOCS, tocName, ensureTocScenario, tocVerticals } from '../domain/templates/toc_templates.js';
 import '../styles/toc-sheets.css';
@@ -17,16 +17,15 @@ import '../styles/toc-sheets.css';
 export const DEMO_V = 'fb_qsr'; // 목차 템플릿 화면과 같은 대표 업종
 const isDeck = (g) => !!g.deck || g.key === 'open';
 const stageLabel = (name) => String(name || '').replace(/^(목차 · )?\d{2}\s+/, '');
-const typesOf = (t) => t.tocs.map((k) => (TOCS[k] ? TOCS[k].type : 'free')).join();
 
 /** 이 구성의 대표 샘플 덱 — 반드시 구성과 같은 파트 구성(파트 유형 · 순서)인 덱만.
  *  1) 연결된 기존 샘플 버티컬 시나리오 중 파트 구성이 꼭 같은 첫 덱 → 2) 없으면 이 구성으로 조립한 대표 업종 덱(구성 그대로 조립되므로 늘 같다) */
 export function representativeDeck(t) {
-  const want = typesOf(t);
   for (const id of t.related || []) {
-    const s = SC[id]; if (!s || s.toc) continue;
+    const s = SC[id];
+    if (!s || s.toc) continue;
     const body = s.flow.filter((g) => !isDeck(g));
-    if (body.length && body.map((g) => partTypeOf(g, s.id)).join() === want) return { kind: 'rel', id };
+    if (body.length === t.tocs.length && body.every((g, i) => g.part === t.tocs[i])) return { kind: "rel", id };
   }
   return { kind: 'ind', id: DEMO_V };
 }

@@ -25,6 +25,7 @@ TOKEN = re.compile(r'^[A-Za-z0-9_-]{32,64}$')
 MAX_BODY = 40 * 1024 * 1024
 MISSING = object()
 LOCAL_FIELDS = {'_share', 'share', 'id', 'endPath', 'sample'}
+CHAT = 'chat:'     # a shared conversation is its own row: the same proposal can also share its Storyboard
 
 
 def validate_document(value):
@@ -43,6 +44,16 @@ def validate_document(value):
         if any(not isinstance(x, dict) or not isinstance(x.get('uid'), str) or not isinstance(x.get('f'), str) for x in part['layouts']):
             raise HTTPException(422, '레이아웃 형식이 올바르지 않습니다.')
     return {k: v for k, v in value.items() if k not in LOCAL_FIELDS}
+
+
+def validate_chat(value):
+    document = validate_document(value)
+    chat = document.get('chat')
+    if not isinstance(chat, dict) or not isinstance(chat.get('msgs'), list) or any(not isinstance(m, dict) for m in chat['msgs']):
+        raise HTTPException(422, '올바른 대화가 아닙니다.')
+    # The owner's server session and unanswered questions stay with the owner; a reader continues with a session of their own.
+    document['chat'] = {k: v for k, v in chat.items() if k not in {'session', 'pending', 'confirmCompose', 'improvement'}}
+    return document
 
 
 def encode_document(document):
@@ -89,6 +100,8 @@ class StoryboardStore:
                 CREATE TABLE IF NOT EXISTS storyboard_editors (
                   token TEXT NOT NULL, actor TEXT NOT NULL, PRIMARY KEY(token, actor));
             ''')
+            if 'kind' not in {row['name'] for row in db.execute('PRAGMA table_info(storyboards)')}:
+                db.execute("ALTER TABLE storyboards ADD COLUMN kind TEXT NOT NULL DEFAULT 'storyboard'")
         os.chmod(self.database, 0o600)
 
     def connect(self):
@@ -112,11 +125,12 @@ class StoryboardStore:
         return 'guest:' + value, value + '.' + hmac.new(self.secret, value.encode(), hashlib.sha256).hexdigest()
 
     def snapshot(self, row, actor, db):
-        return {'id': row['token'], 'endPath': '/s/' + row['token'],
+        chat = row['kind'] == 'chat'
+        return {'id': row['token'], 'kind': row['kind'], 'endPath': '/s/' + row['token'],
                 'token': row['token'], 'permission': row['permission'], 'revision': row['revision'],
-                'sourceId': row['source'] if row['owner'] == actor else None,
+                'sourceId': (row['source'][len(CHAT):] if chat else row['source']) if row['owner'] == actor else None,
                 'updatedAt': row['updated_at'], 'isOwner': row['owner'] == actor,
-                'canEdit': row['owner'] == actor or row['permission'] == 'edit',
+                'canEdit': not chat and (row['owner'] == actor or row['permission'] == 'edit'),
                 'hasEdited': bool(db.execute('SELECT 1 FROM storyboard_editors WHERE token=? AND actor=?', (row['token'], actor)).fetchone()),
                 'document': json.loads(row['content'])}
 
@@ -129,7 +143,7 @@ class StoryboardStore:
 
     def get_by_source(self, source, actor):
         with self.connect() as db:
-            row = db.execute('SELECT * FROM storyboards WHERE owner=? AND source=?', (actor, source)).fetchone()
+            row = db.execute("SELECT * FROM storyboards WHERE owner=? AND source=? AND kind='storyboard'", (actor, source)).fetchone()
             if row is None:
                 raise HTTPException(404, '이 계정에서 제안서 히스토리를 찾을 수 없습니다.')
             return self.snapshot(row, actor, db)
@@ -146,6 +160,19 @@ class StoryboardStore:
                 row = db.execute('SELECT * FROM storyboards WHERE token=?', (token,)).fetchone()
             return self.snapshot(row, actor, db)
 
+    def publish_chat(self, source, document, actor):
+        """Share a conversation as it is now. Sharing it again keeps the link and shows the newer conversation."""
+        content, at = encode_document(validate_chat(document)), int(time.time() * 1000)
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT * FROM storyboards WHERE owner=? AND source=?', (actor, CHAT + source)).fetchone()
+            if row is None:
+                db.execute("INSERT INTO storyboards(token, owner, source, content, updated_at, kind) VALUES(?,?,?,?,?,'chat')",
+                           (secrets.token_urlsafe(32), actor, CHAT + source, content, at))
+            elif row['content'] != content:
+                db.execute('UPDATE storyboards SET content=?, revision=revision+1, updated_at=? WHERE token=?', (content, at, row['token']))
+            return self.snapshot(db.execute('SELECT * FROM storyboards WHERE owner=? AND source=?', (actor, CHAT + source)).fetchone(), actor, db)
+
     def permission(self, token, actor, permission):
         if not isinstance(permission, str) or permission not in {'view', 'edit'}:
             raise HTTPException(422, '읽기전용 또는 편집가능을 선택하세요.')
@@ -154,6 +181,8 @@ class StoryboardStore:
             row = db.execute('SELECT * FROM storyboards WHERE token=?', (token,)).fetchone()
             if row is None:
                 raise HTTPException(404, '공유 Storyboard를 찾을 수 없습니다.')
+            if row['kind'] == 'chat':
+                raise HTTPException(403, '공유한 대화는 읽기전용입니다.')
             if row['owner'] != actor:
                 raise HTTPException(403, '공유 권한은 소유자만 변경할 수 있습니다.')
             if row['permission'] != permission:
@@ -168,6 +197,8 @@ class StoryboardStore:
             row = db.execute('SELECT * FROM storyboards WHERE token=?', (token,)).fetchone()
             if row is None:
                 raise HTTPException(404, '공유 Storyboard를 찾을 수 없습니다.')
+            if row['kind'] == 'chat':
+                raise HTTPException(403, '공유한 대화는 읽기전용입니다.')
             if row['owner'] != actor and row['permission'] != 'edit':
                 raise HTTPException(403, '이 Storyboard는 읽기전용입니다.')
             document = json.loads(row['content'])
@@ -248,9 +279,18 @@ def build_router():
             raise HTTPException(401, '로그인하거나 공유 링크로 접속하세요.')
         data = await body_json(request)
         source = data.get('source')
-        if not isinstance(source, str) or not source or len(source) > 200:
+        if not isinstance(source, str) or not source or len(source) > 200 or source.startswith(CHAT):
             raise HTTPException(422, '제안서 ID가 필요합니다.')
         return request.app.state.storyboards.ensure(source, data.get('document'), actor_for(request, response))
+
+    @router.post('/api/storyboards/chat')
+    async def publish_chat(request: Request, response: Response):
+        # Not in allows_shared_request: only a signed-in owner publishes a conversation; anyone with the link reads it.
+        data = await body_json(request)
+        source = data.get('source')
+        if not isinstance(source, str) or not source or len(source) > 190:
+            raise HTTPException(422, '제안서 ID가 필요합니다.')
+        return request.app.state.storyboards.publish_chat(source, data.get('document'), actor_for(request, response))
 
     @router.get('/api/storyboards/{token}')
     def get(token: str, request: Request, response: Response, version: str | None = None):

@@ -10,16 +10,21 @@
 //         한 제안서에 같은 그림은 한 번, 같은 줄의 전과 후는 서로 다른 사람, 문장이 없으면 일부러 비운다(「이미지 확인 필요」를 띄우지 않는다).
 //         AI 사진 채우기는 인물 칸을 건드리지 않는다(칸 모드 person). 사람이 바꿀 때는 인물 고르기(components/imagepick.jsx)에서 연출 컷만 고른다.
 import DOC from './vp_people.json' with { type: 'json' };
+import { postJson } from "../../api/client.js";
 
 /** 상황 이름 — { wait: '앉아서 · 서서 기다림', … } */
 export const VP_STAGES = DOC.stages;
 /** 업종 — [[id, 이름, 묶음 이름]] (표준 제안서 44종) */
 export const VP_VERTICALS = DOC.verticals;
-export const VP_CORE = /^L_VS_CORE_\d$/;
+export const VP_CORE = /^L_VS_CORE_[123]$/;
 /** 상세 장의 인물 칸: 그림 칸 번호 → { row 줄, phase 'B' | 'A', text 그 문장의 글 칸, tag 그 줄 제품 · 솔루션 이름의 글 칸 } */
 export const VP_CORE_SLOTS = { 2: { row: 0, phase: 'B', text: 7, tag: 5 }, 3: { row: 0, phase: 'A', text: 9, tag: 5 }, 4: { row: 1, phase: 'B', text: 14, tag: 12 }, 5: { row: 1, phase: 'A', text: 16, tag: 12 } };
-/** 상세 장의 예전 글 칸(요소 없음) — 줄 번호 3 · 10, 단계 2 의 8 · 15. 니즈 장은 열 이름 3 · 4 · 5 */
+/** 예전 칸(지금은 요소가 없다) — 상세 장은 줄 번호 3 · 10 과 단계 2 의 8 · 15, 니즈 장은 열 이름 3 · 4 · 5 */
 export const VP_DEAD = { core: ['3', '8', '10', '15'], needs: ['3', '4', '5'] };
+export const VP_REMOVED_TEXT = VP_DEAD.core;
+export function isLegacyVpDetail(f, ov) {
+  return VP_CORE.test(f) && !!ov?.t && VP_REMOVED_TEXT.some((i) => Object.hasOwn(ov.t, i)) && !Object.keys(VP_CORE_SLOTS).some((i) => Object.hasOwn(ov.img || {}, i));
+}
 
 // 표를 편다 — 업종은 VP_VERTICALS 차례의 자리를 켠 수(36진수), 빈 글자 = 어디나
 const places = (mask) => { if (!mask) return null; const n = parseInt(mask, 36); return new Set(VP_VERTICALS.filter((_, i) => Math.floor(n / 2 ** i) % 2).map(([id]) => id)); };
@@ -63,38 +68,40 @@ const plain = (v) => String((v && typeof v === 'object' ? v.html : v) ?? '').rep
  * 상세 장들의 인물 칸을 서버에 묻는다 — sheets: [{ f, t(글 값), img(지금 그림 값), was?: { 글 칸: 그 그림을 고를 때의 문장 } }]
  *   used: 이 제안서의 다른 장에 이미 쓴 연출 컷 주소. → 장마다 { 그림 칸: 그림 값 }(고르지 못한 칸은 일부러 비운 값) | 실패하면 null(지금 그림 그대로 둔다)
  */
-export async function pickVpPeople({ vertical = '', ind = '', sheets = [], used = [] } = {}, { signal } = {}) {
+export async function pickVpPeople({ vertical = "", ind = "", sheets = [], used = [] } = {}, { signal } = {}) {
   const slots = [];
   sheets.forEach((sh, n) => {
     if (!VP_CORE.test(sh.f)) return;
     for (const [i, at] of Object.entries(VP_CORE_SLOTS)) {
+      if (sh.skip?.includes(i)) continue;
       const now = sh.img && sh.img[i];
-      slots.push({ key: n + ':' + i, sheet: n, row: at.row, phase: at.phase, text: plain(sh.t && sh.t[at.text]), tag: plain(sh.t && sh.t[at.tag]),
-        keep: now && now.src && vpPersonOf(now.src) ? now.src : '', was: (sh.was && sh.was[at.text]) || '' });
+      slots.push({ key: n + ":" + i, sheet: n, row: at.row, phase: at.phase, text: plain(sh.t && sh.t[at.text]), tag: plain(sh.t && sh.t[at.tag]), keep: now && now.src && vpPersonOf(now.src) ? now.src : "", was: sh.was && sh.was[at.text] || "" });
     }
   });
   if (!slots.length) return sheets.map(() => ({}));
   let got;
   try {
-    const r = await fetch('/api/vp-people', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', signal, body: JSON.stringify({ vertical, ind, used, slots }) });
-    if (!r.ok) return null;
-    got = (await r.json()).picks || {};
+    got = (await postJson("/api/vp-people", { vertical, ind, used, slots, distinct: true }, signal)).picks || {};
   } catch (e) {
-    if (e && e.name === 'AbortError') throw e;
+    if (signal?.aborted || e?.code === "cancelled") throw e;
     return null;
   }
   return sheets.map((sh, n) => {
     if (!VP_CORE.test(sh.f)) return {};
     const out = {};
-    for (const i of Object.keys(VP_CORE_SLOTS)) { const c = got[n + ':' + i]; out[i] = c ? { src: c.src, fit: 'contain', name: c.name, keep: true } : vpEmpty(); }
+    for (const i of Object.keys(VP_CORE_SLOTS)) {
+      if (sh.skip?.includes(i)) continue;
+      const c = got[n + ":" + i];
+      out[i] = c ? { src: c.src, fit: "contain", name: c.name, keep: true } : vpEmpty();
+    }
     return out;
   });
 }
 
 /** 상세 장의 고객 요구사항(글 칸 2) — 같은 파트 니즈 장에서 이 제안이 답하는 니즈의 고객 목소리 그대로(없으면 빈 문자열) */
 export function vpNeedQuote(f, needsText) {
-  const m = /^L_VS_CORE_(\d)$/.exec(f || ''); if (!m || !needsText) return '';
-  const q = plain(needsText[String(7 + 7 * (Number(m[1]) - 1))]);
+  if (!VP_CORE.test(f) || !needsText) return "";
+  const q = plain(needsText[String(7 + 7 * (Number(f.at(-1)) - 1))]);
   return !q ? '' : /^[“"]/.test(q) ? q : '“' + q.replace(/^[”"]+|[”"]+$/g, '') + '”';
 }
 

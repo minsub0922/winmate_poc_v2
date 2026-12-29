@@ -3,6 +3,7 @@ import { Icon, Modal, toast } from './common.jsx';
 import { useImagePeek } from './imagepeek.jsx';
 import { BACKGROUND_INDUSTRIES, backgroundGroups } from '../services/backgrounds.js';
 import { fileToStoredImage } from '../services/images.js';
+import { BACKGROUND_SIZE, LOW_IMAGE_RESOLUTION } from "../services/image-resolution.js";
 
 export function BackgroundPicker({ context, current, onPick, onClose }) {
   const [query, setQuery] = useState('');
@@ -18,16 +19,20 @@ export function BackgroundPicker({ context, current, onPick, onClose }) {
     catch (error) { toast('배경 사진을 넣지 못했어요: ' + error.message, 'warn'); }
     finally { setBusy(false); }
   };
-  const upload = async selected => {
+  const upload = async (selected) => {
     if (!selected) return;
     setBusy(true);
     try {
-      const image = await fileToStoredImage(selected);
-      if (!image) throw new Error('이미지 파일을 선택해 주세요.');
-      await onPick({ ...image, id: 'upload', title: selected.name }); onClose();
-    } catch (error) { toast(error.message, 'warn'); }
-    finally { setBusy(false); }
-  };
+      const image = await fileToStoredImage(selected, BACKGROUND_SIZE);
+      if (!image) throw new Error(selected.type.startsWith("image/") ? LOW_IMAGE_RESOLUTION : "이미지 파일을 선택해 주세요.");
+      await onPick({ ...image, id: "upload", title: selected.name });
+      onClose();
+    } catch (error) {
+      toast(error.message, "warn");
+    } finally {
+      setBusy(false);
+    }
+};
   const group = (title, list) => list.length > 0 && <section className="background-section" aria-label={title}>
     <h3>{title}<span className="num">{list.length}</span></h3>
     <div className="background-grid">{list.map(image => {

@@ -1,3 +1,4 @@
+export const SPATIAL_PREVIEW_RENDER_VERSION = 5;
 export async function loadSpatialRenderer(){
   try{return await import('../domain/spatial/render-three.js');}
   catch(cause){

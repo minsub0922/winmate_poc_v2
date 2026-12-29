@@ -6,11 +6,11 @@
 //   · 자유 서술형 시장 장에 넣을 검증된 근거 목록(researchSources)
 // 만 한다. 값은 어디서도 지어내지 않는다 — 서버가 근거를 찾지 못하면 자리표시([00])가 남는다.
 import { postJson } from '../api/client.js';
-import { L, P, S, IND } from './catalog.js';
+import { L, P, S, IND, loadLayoutHtml } from "./catalog.js";
 import { reqText, inferIndustry } from './search.js';
 import { readUnits } from '../domain/slides/evidence.js';
 import { tocUaSheets, tocVerticals, loadTocContent } from '../domain/templates/toc_templates.js';
-import { TOC_SLOTS } from '../domain/templates/toc_layouts.js';
+import { TOC_SLOTS } from "../domain/templates/toc_layout_meta.js";
 import { taskRequirementContextText } from './requirement-summary.js';
 
 export const TREND_KIND = { L_TOC_TRLINE: 'line', L_TOC_TRSHARE: 'share', L_TOC_TRSTAT: 'stat', L_TOC_TRKEY: 'key' };
@@ -18,8 +18,7 @@ export const TREND_F = Object.fromEntries(Object.entries(TREND_KIND).map(([f, k]
 export const TREND_LABEL = { line: '연도별 추이', share: '구성비', stat: '핵심 지표', key: '키워드' };
 export const isTrendLayout = (f) => !!TREND_KIND[f];
 /** 시장 · 트렌드 장인가(자유 서술형 포함) — 바깥 사실이 필요한 장 */
-export const isMarketLayout = (f) => isTrendLayout(f) || (!!L[f] && L[f].p === 'market');
-
+export const isMarketLayout = (f) => isTrendLayout(f) || /^L_(?:PH_)?MI/.test(f) || !!L[f] && L[f].p === "market";
 const slim = (v) => (typeof v === 'string' && v.length > 600 ? undefined : v);
 const slimMap = (m) => Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k, slim(v)]).filter(([, v]) => v !== undefined));
 
@@ -48,13 +47,7 @@ export function researchSpec(p, hints = []) {
   const industry = (v && v.full) || (g && IND[g] ? IND[g].name : '');
   let sumText = '';
   try { sumText = taskRequirementContextText(p, 'layout') || ''; } catch (e) { sumText = ''; }
-  return {
-    industry, industry_short: (v && v.short) || industry.split(/[(（[]/)[0].split(' · ')[0].trim() || '', ind: g || '', customer: p.customer || '', title: p.title || '',
-    requirement: [sumText, reqText(p)].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(0, 2500),
-    products: (p.ctx.products || []).map((id) => P[id]).filter(Boolean).slice(0, 8).map((x) => `${x.name} (${x.cat})`),
-    solutions: (p.ctx.solutions || []).map((id) => S[id]).filter(Boolean).slice(0, 6).map((x) => x.name),
-    hints, today: new Date().toLocaleDateString('sv-SE'),
-  };
+  return { industry, industry_short: v && v.short || industry.split(/[(（[]/)[0].split(" · ")[0].trim() || "", ind: g || "", customer: p.customer || "", title: p.title || "", requirement: sumText.replace(/\s+/g, " ").slice(0, 2500), products: (p.ctx.products || []).map((id) => P[id]).filter(Boolean).slice(0, 8).map((x) => `${x.name} (${x.cat})`), solutions: (p.ctx.solutions || []).map((id) => S[id]).filter(Boolean).slice(0, 6).map((x) => x.name), hints, today: (/* @__PURE__ */ new Date()).toLocaleDateString("sv-SE") };
 }
 
 const namesOf = (f) => (TOC_SLOTS[f] && TOC_SLOTS[f].t) || {};
@@ -63,27 +56,34 @@ export function hintOf(f, t) {
   const n = namesOf(f); const val = (k) => (n[k] != null && typeof t[n[k]] === 'string' ? t[n[k]] : '');
   return { kind: TREND_KIND[f], title: val('title'), labels: ['ct', 'cl', 'lb0', 'lb1', 'lb2', 'lb3', 'kw0', 'kw1', 'kw2'].map(val).filter(Boolean) };
 }
+const evidenceKinds = /* @__PURE__ */ new Set(["req", "web", "file", "image", "product", "solution", "case", "subscription"]);
+const hasEvidenceAddress = (e) => !!e && (e.k === "req" || /^https?:\/\//i.test(e.url || "") || e.k === "file" && /^\/(?!\/)/.test(e.url || "") || !!e.ref && ["product", "solution", "case", "subscription", "image"].includes(e.k));
 
-const evItem = (e) => ({ k: 'web', title: String(e.title || e.host || '웹 자료').slice(0, 160), sub: String(e.sub || '').slice(0, 320), url: e.url, by: 'ai', ...(e.kind ? { kind: e.kind } : {}), ...(e.published ? { published: e.published } : {}),
-  // checked: 이 근거를 원문과 대조해 확인한 날(근거 DB에 쌓인 것을 다시 쓰면 그때의 날짜)
-  ...(e.checked ? { checked: String(e.checked).slice(0, 10) } : {}) });
+const evItem = (e) => ({ ...e.page ? { page: e.page } : {}, ...e.ftype ? { ftype: e.ftype } : {}, ...e.thumbnail ? { thumbnail: e.thumbnail } : {}, k: evidenceKinds.has(e.k) ? e.k : "web", ...e.ref ? { ref: e.ref } : {}, title: String(e.title || e.host || "웹 자료").slice(0, 160), sub: String(e.sub || "").slice(0, 320), ...e.url ? { url: e.url } : {}, by: "ai", ...e.kind ? { kind: e.kind } : {}, ...e.published ? { published: e.published } : {}, ...e.checked ? { checked: String(e.checked).slice(0, 10) } : {} });
 /**
  * 칸 번호별 근거 → 요소(unit)별 근거. slotEv: { [칸 번호]: [{ title, url, sub, kind }] }
  * 한 요소에 칸이 여럿이면 근거를 합친다(같은 주소 · 같은 인용은 한 번).
  */
-export function evidenceFromSlots(f, slotEv, reason = '') {
+export function evidenceFromSlots(f, slotEv, reason = "") {
   const ev = {};
   if (!slotEv || typeof slotEv !== 'object') return ev;
+  for (const [slot, entries] of Object.entries(slotEv)) {
+    if (!/^[ti]?\d+(?:-\d+)*$/.test(slot)) continue;
+    const key = /^\d/.test(slot) ? "t" + slot : slot;
+    const src = (Array.isArray(entries) ? entries : entries?.src || []).filter(hasEvidenceAddress).map(evItem);
+    if (src.length) ev[key] = { by: "ai", at: Date.now(), src: [...ev[key]?.src || [], ...src], ...reason ? { reason } : {} };
+  }
   for (const u of readUnits(f)) {
     if (u.isImg) continue;
-    const src = []; const seen = new Set();
-    for (const i of u.tbs) for (const e of slotEv[i] || slotEv[String(i)] || []) {
-      if (!e || !/^https?:\/\//.test(e.url || '')) continue;
-      const key = e.url + '|' + (e.sub || '');
+    const src = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const i of u.tbs) for (const e of ev["t" + i]?.src || []) {
+      const key = `${e.k}|${e.url || e.ref}|${e.page || ""}|${e.sub || ""}`;
       if (seen.has(key)) continue;
-      seen.add(key); src.push(evItem(e));
+      seen.add(key);
+      src.push(e);
     }
-    if (src.length) ev[u.key] = { by: 'ai', at: Date.now(), src: src.slice(0, 4), ...(reason ? { reason } : {}) };
+    if (src.length && !ev[u.key]) ev[u.key] = { by: "ai", at: Date.now(), src, ...reason ? { reason } : {} };
   }
   return ev;
 }
@@ -134,13 +134,13 @@ export async function researchTrendSheet(p, x, { signal, others = [] } = {}) {
 }
 
 /** 자유 서술형 시장 장에 넣을 검증된 근거 — [{ title, url, body(인용 포함), sub, kind }] (없으면 빈 배열 + reason) */
-export async function researchSources(p, { signal } = {}) {
+export async function researchSources(p, { signal, query } = {}) {
   try {
-    const res = await postJson('/api/research/market', { spec: researchSpec(p) }, signal);
-    return { ok: !!(res && res.ok), sources: (res && Array.isArray(res.sources) ? res.sources : []).filter((s) => s && /^https?:\/\//.test(s.url || '') && s.body), research: (res && res.research) || null, message: (res && res.message) || '' };
+    const res = await postJson("/api/research/market", { spec: { ...researchSpec(p), ...query ? { requirement: query.slice(0, 2500) } : {} } }, signal);
+    return { ok: !!(res && res.ok), sources: (res && Array.isArray(res.sources) ? res.sources : []).filter((s) => s && /^https?:\/\//.test(s.url || "") && s.body), research: res && res.research || null, message: res && res.message || "" };
   } catch (e) {
     if (signal && signal.aborted) throw e;
-    return { ok: false, sources: [], research: null, message: (e && e.message) || '시장 자료를 조사하지 못했어요.' };
+    return { ok: false, sources: [], research: null, message: e && e.message || "시장 자료를 조사하지 못했어요." };
   }
 }
 

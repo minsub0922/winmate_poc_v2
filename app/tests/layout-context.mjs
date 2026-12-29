@@ -113,7 +113,7 @@ try{
  if(!process.env.WINMATE_CONTEXT_LIVE)assert.equal(completion,true);
  pass(process.env.WINMATE_CONTEXT_LIVE?'Real Gemini reviewed/replaced example products with selected '+selectedModel:'Every added layout is announced as loading and is not done until reviewed; example values are replaced and only reviewed content completes');
  await page.locator('.lcard[data-layout-uid="ctx-sheet"]').click();
- await page.locator('.detail-left [data-img="0"]').click();
+ await page.locator('.detail-left .ed-live-preview [data-img="0"]').click();
  const imagePop=page.getByRole('dialog',{name:'대체 이미지 고르기',exact:true});
  await imagePop.waitFor();await imagePop.locator('.ip-opt').first().waitFor();
  assert.ok(!(await imagePop.innerText()).includes('OH55A'));

@@ -69,6 +69,21 @@ class LocalContracts(unittest.TestCase):
                         self.assertNotIn('sample_history',response.json()['user'])
         finally:app.state.auth.reconfigure(previous)
 
+    def test_layout_presets_are_live_and_open_to_guests(self):
+        """열어 둔 앱이 바뀐 구성을 받는 주소 — 공유 링크로 들어온 사람에게 401 을 주면 로그인 창이 뜬다."""
+        previous=app.state.auth.config
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                app.state.auth.reconfigure(replace(previous,enabled=True,auth_dir=Path(directory),iterations=1000))
+                app.state.auth.set_credentials('admin','synthetic-test-password-1234')
+                guest=self.client.get('/api/layout-presets')
+                self.assertEqual(guest.status_code,200)
+                self.assertEqual(guest.headers['cache-control'],'no-store')
+                self.assertEqual(guest.json(),self.client.get('/api/bootstrap').json()['layout_presets'])
+                self.assertNotIn('updated_by',guest.json())
+                self.assertEqual(self.client.post('/api/layout-presets',json={}).status_code,401)
+        finally:app.state.auth.reconfigure(previous)
+
     def test_admin_samples_stay_private_while_guest_bootstrap_allows_browsing(self):
         previous=app.state.auth.config
         try:

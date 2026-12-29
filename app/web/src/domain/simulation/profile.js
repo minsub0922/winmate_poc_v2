@@ -81,37 +81,25 @@ function kwOf(text) {
 }
 
 /** 예시 요구사항 = 샘플 버티컬 시나리오 (상황 · 신호 · 평가 기준 · 이의 · 연결 제품). */
-export const PRESETS = SCENARIOS.map((s) => ({
-  id: s.id, title: s.title, ind: s.ind, req: s.req, customer: FILL_CUSTOMER[s.id] || '고객사', role: s.audience.lead,
-  hue: REQ_TYPES[s.req] ? REQ_TYPES[s.req].hue : 'slate',
-}));
-export const PRESET_QUICK = ['bs01', 'bs07', 'bs10', 'bs13', 'bs17', 'bs03'];
+export const PRESETS = SCENARIOS.map((s) => ({ id: s.id, title: s.title, ind: s.ind, req: s.req, customer: FILL_CUSTOMER[s.id] || "고객사", role: s.audience.lead, hue: REQ_TYPES[s.req] ? REQ_TYPES[s.req].hue : "slate", personaKey: ({ compete: 3, scale: 1 }[s.req] || 2) + (hash(s.id) % 2 ? "F" : "M") }));
+export const PRESET_QUICK = ["bs_std_fb_cafe", "bs_std_ht_large", "bs_std_of_hq", "bs_std_ed_univ", "bs_std_mf_factory", "bs_sub_ht_large"].filter((id) => SC[id]);
 
 /** 설정 초안(setup) 만들기 */
 export function setupFromScenario(sid) {
-  const s = SC[sid]; if (!s) return null;
+  const s = SC[sid];
+ if (!s) return null;
   const sig = (s.signals || []).map((x) => x.replace(/[“”"]/g, '')).slice(0, 3);
   const text = s.situation + (sig.length ? '\n고객의 말: ' + sig.map((x) => '“' + x + '”').join(' ') : '');
-  return {
-    source: 'scenario', sid, pid: null, customer: FILL_CUSTOMER[sid] || '고객사', ind: s.ind || '', role: s.audience.lead,
-    req: seg(text), interests: (s.criteria || []).slice(0, 4),
-    refs: { products: [...(s.products || [])], solutions: [...(s.solutions || [])], cases: [...(s.cases || [])].map(String) },
-    title: s.title,
-  };
+  return { source: "scenario", sid, pid: null, customer: FILL_CUSTOMER[sid] || "고객사", ind: s.ind || "", role: s.audience.lead, req: seg(text), interests: (s.criteria || []).slice(0, 4), refs: { products: [...s.products || []], solutions: [...s.solutions || []], cases: [...s.cases || []].map(String) }, title: s.title, personaKey: PRESETS.find((p) => p.id === sid).personaKey };
 }
 export function setupFromProposal(p) {
-  const text = reqText({ ...p, title: '', customer: '' }).trim();
-  const keyReqs = ((p.req.form && p.req.form.keymen) || []).flatMap((k) => (k.reqs || []).map((r) => (Array.isArray(r) ? r.map((x) => x.t || '').join('') : String(r))))
-    .map((x) => x.trim()).filter(Boolean);
-  const ind = p.ind && IND[p.ind] ? p.ind : inferIndustry(reqText(p)) || '';
-  const lead = ((p.req.form && p.req.form.keymen) || [])[0];
-  const free = Array.isArray(p.req.free) && p.req.free.some((x) => (x.t || '').trim() || x.ref) ? p.req.free : seg(text.slice(0, 900));
-  return {
-    source: 'proposal', sid: null, pid: p.id, customer: p.customer || '', ind, role: (lead && lead.name) || '의사결정자',
-    req: free, interests: keyReqs.length ? keyReqs.slice(0, 4) : interestsFromText(text),
-    refs: { products: [...(p.ctx.products || [])], solutions: [...(p.ctx.solutions || [])], cases: [...(p.ctx.cases || [])].map(String) },
-    title: p.title,
-  };
+  const req = p.req || {}, form = req.form || {}, ctx = p.ctx || {};
+  const free = Array.isArray(req.free) ? req.free : req.free ? [{ t: String(req.free) }] : [];
+  const text = reqText({ ...p, req: { ...req, free }, title: "", customer: "" }).trim();
+  const details = [form.space, form.details, text].filter(Boolean).join("\n");
+  const ind = p.ind && IND[p.ind] ? p.ind : inferIndustry([p.title, p.customer, details].filter(Boolean).join("\n")) || "";
+  const lead = (form.keymen || []).find((person) => person.name && person.name !== "미배정");
+  return { source: "proposal", sid: null, pid: p.id, customer: p.customer || form.customer || "", ind, role: form.target || lead?.name || "", req: setupText({ req: free }) ? free : [{ t: details }], interests: [], refs: { products: [...ctx.products || []], solutions: [...ctx.solutions || []], cases: [...ctx.cases || []].map(String) }, title: p.title };
 }
 export function emptySetup() {
   return { source: 'free', sid: null, pid: null, customer: '', ind: '', role: '', req: [], interests: [], refs: { products: [], solutions: [], cases: [] }, title: '' };
@@ -126,6 +114,10 @@ export function completeSetup(setup) {
 export function interestsFromText(text) {
   const parts = String(text || '').split(/[\n.!?。]|(?:고 싶|원한다|원해요|필요)/).map((x) => x.replace(/^[\s\-•·*\d.)]+/, '').trim()).filter((x) => x.length >= 6 && x.length <= 60);
   return [...new Set(parts)].slice(0, 4);
+}
+export function setupInterests(setup) {
+  const interests = setup.interests || [];
+  return interests.length || setup.source === "proposal" ? interests : interestsFromText(setupText(setup));
 }
 export const setupText = (st) => (st.req || []).map((x) => (x.t != null ? x.t : refName(x.ref))).join('').trim();
 export function refName(r) {
@@ -161,11 +153,18 @@ function hash(s) { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charC
 export const defaultGender = (st) => (hash((st.customer || '') + (st.role || '')) % 2 ? 'F' : 'M');
 /** 프로필(세션 · 설정)의 인물 — 직접 만든 프로필은 얼굴(look)을 프로필 안에 들고 다녀, 원본을 지워도 기록의 얼굴은 그대로 */
 export function personaOf(pf) {
-  if (pf.look) return { key: pf.pkey || pf.key || 'cp', custom: true, level: pf.level || 2, gender: pf.gender === 'F' ? 'F' : 'M', name: pf.name, age: pf.age, role: pf.prole || '', career: pf.career || '', traits: pf.traits || [], quote: pf.quote || '', style: pf.style || '', face: pf.face || '', look: pf.look };
+  if (pf.look) return { key: pf.pkey || pf.key || "cp", custom: true, level: pf.level || 2, gender: pf.gender === "F" ? "F" : "M", name: pf.name, age: pf.age, role: pf.prole || "", career: pf.career || "", traits: pf.traits || [], quote: pf.quote || "", style: pf.style || "", face: pf.face || "", look: pf.look, ...pf.levelDetails ? { levelDetails: pf.levelDetails } : {}, ...pf.personaPlan ? { personaPlan: pf.personaPlan } : {} };
   return PERSONAS[pf.key] && PERSONAS[pf.key].level === pf.level ? PERSONAS[pf.key] : PERSONAS[(pf.level || 2) + (pf.gender === 'F' ? 'F' : 'M')];
 }
 /** 난이도를 바꿀 때의 인물: 기본 인물은 그 난이도의 같은 성별 인물로, 직접 만든 인물은 그대로 */
 export const personaForLevel = (per, level) => (per && per.custom ? per : PERSONAS[level + (per && per.gender === 'F' ? 'F' : 'M')]);
+export const PERSONA_LEVEL_FIELDS = [["relation", "관계"], ["perception", "삼성 인식"], ["competition", "경쟁"], ["budget", "예산"], ["tone", "말투"]];
+export function cleanLevelDetails(details) {
+  return Object.fromEntries([...PERSONA_LEVEL_FIELDS.map(([key]) => key), "ask"].flatMap((key) => {
+    const value = typeof details?.[key] === "string" ? details[key].trim().slice(0, key === "ask" ? 80 : 120) : "";
+    return value ? [[key, value]] : [];
+  }));
+}
 
 /** 세션의 고객 프로필(설정 + 난이도) */
 export function buildProfile(st, level, gender, persona) {
@@ -177,14 +176,16 @@ export function buildProfile(st, level, gender, persona) {
   const name = per.name;
   const s = st.sid ? SC[st.sid] : null;
   const text = setupText(st);
-  const interests = (st.interests && st.interests.length ? st.interests : interestsFromText(text)).slice(0, 4);
+  const interests = setupInterests(st).slice(0, 4);
   // 숨은 우려: 시나리오 이의를 먼저 섞고, 난이도별 공통 우려로 채움
   const pool = [];
   const generic = LEVEL_POOL[level].map((k) => ({ key: k, ...GENERIC[k], answer: '' }));
   const fromScenario = (s && s.objections ? s.objections : []).map(([q, a], i) => ({ key: 'obj' + i, text: q, short: q.length > 16 ? q.slice(0, 15) + '…' : q, ref: speakRef(q), say: speak(q), kwq: kwOf(q), kw: kwOf(q + ' ' + a), answer: a }));
-  if (level === 3) pool.push(generic[0], ...fromScenario.slice(0, 1), ...generic.slice(1));
+  const plan = per.personaPlan;
+  if (plan) pool.push(...plan.concerns.map((c, i) => ({ ...c, key: "ai" + i, ref: speakRef(c.text), say: speak(c.text), kwq: kwOf(c.text), kw: kwOf(c.text + " " + c.answer) })));
+  else if (level === 3) pool.push(generic[0], ...fromScenario.slice(0, 1), ...generic.slice(1));
   else if (level === 2) pool.push(...fromScenario.slice(0, 1), ...generic);
-  else pool.push(...(fromScenario.length ? fromScenario.slice(0, 1) : generic));
+  else pool.push(...fromScenario.length ? fromScenario.slice(0, 1) : generic);
   // 비슷한 우려는 하나만 (예: "경쟁사 단가" ≈ "기존 업체가 가격을 낮춘다")
   const TOPIC = { compete: /가격|단가|싸다|저가/, budget: /비용|예산|투자비|원가/, proof: /사례|실적|검증|정말|효과가/, switch: /교체 중|중단|병행|전환/, ops: /인력|운영팀|안 쓰|교육/ };
   const isObj = (x) => String(x.key).startsWith('obj');
@@ -193,19 +194,20 @@ export function buildProfile(st, level, gender, persona) {
   for (const c of pool) {
     if (!c || picked.length >= L.nConcern) continue;
     const ct = new Set(toks(c.text));
-    const dup = picked.some((p) => { const pt = toks(p.text); const hit = pt.filter((w) => ct.has(w)).length; return hit / Math.max(1, Math.min(pt.length, ct.size)) >= 0.3 || sameTopic(p, c); });
-    if (!dup) picked.push(c);
+    const dup = picked.some((p) => {
+      const pt = toks(p.text);
+      const hit = pt.filter((w) => ct.has(w)).length;
+      return hit / Math.max(1, Math.min(pt.length, ct.size)) >= 0.3 || sameTopic(p, c);
+    });
+    if (plan || !dup) picked.push(c);
   }
   for (const k of ['ops', 'proof', 'switch', 'security', 'budget']) { if (picked.length >= L.nConcern) break; if (!picked.some((p) => p.key === k)) picked.push({ key: k, ...GENERIC[k], answer: '' }); }
   const concerns = picked.slice(0, L.nConcern)
     .map((c, i) => ({ id: 'c' + (i + 1), key: c.key, text: c.text, short: c.short, ref: c.ref || c.short, say: c.say, kw: c.kw, kwq: c.kwq || null, answer: c.answer || '', revealed: false, resolved: false, at: null }));
-  const ask = s ? s.ask : '파일럿 · 다음 미팅 일정 합의';
-  return {
-    name, gender: g, age: per.age, career: per.career || '', traits: per.traits && per.traits.length ? per.traits : [], quote: per.quote || base.quote, style: per.style || base.style, key: per.key,
-    ...(per.custom ? { look: per.look, pkey: per.key, prole: per.role || '', face: per.face || '' } : {}),
-    role: (per.custom && per.role) || st.role || '의사결정자', company: st.customer || '고객사', ind: st.ind || '', level,
-    interests, concerns, ask, next: s ? s.next || [] : [], kpis: s ? s.kpis || [] : [],
-  };
+  const levelDetails = cleanLevelDetails(per.levelDetails);
+  const { ask: decision, ...conditions } = levelDetails;
+  const ask = decision || plan?.ask || (s ? s.ask : "파일럿 · 다음 미팅 일정 합의");
+  return { name, gender: g, age: per.age, career: per.career || "", traits: per.traits && per.traits.length ? per.traits : [], quote: per.quote || base.quote, style: per.style || base.style, key: per.key, ...per.custom ? { look: per.look, pkey: per.key, prole: per.role || "", face: per.face || "" } : {}, ...plan ? { personaPlan: plan } : {}, ...Object.keys(levelDetails).length ? { levelDetails } : {}, ...per.custom ? { lv: { ...conditions, ...per.style ? { style: per.style } : {} } } : {}, role: per.custom && per.role || st.role || "의사결정자", company: st.customer || "고객사", ind: st.ind || "", level, interests, concerns, ask, next: s ? s.next || [] : [], kpis: s ? s.kpis || [] : [] };
 }
 
 /** 받침에 맞는 조사: josa('승인', '으로/로') → '승인으로' */

@@ -36,7 +36,7 @@ export async function collect(onlyIds) {
     return await page.evaluate(async (ids) => {
       const { SCENARIOS, slidesOfScenario } = await import('/src/domain/templates/scenarios.js');
       const { ovOf } = await import('/src/domain/templates/scenario_storyboard.js');
-      const { layoutHtml, L } = await import('/src/services/catalog.js');
+      const { layoutHtml, L } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const { applyOverrides } = await import('/src/domain/slides/Slide.jsx');
       const { legacySrc } = await import('/src/domain/templates/legacy_img.js');
       const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;width:1280px;height:720px;overflow:hidden'; document.body.appendChild(host);

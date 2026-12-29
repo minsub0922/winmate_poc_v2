@@ -5,6 +5,7 @@ import { mediaPhotos } from './media.js';
 import { registerRanges } from './packs.js';
 import { offSet } from '../api/resource-switches.js';
 import PROPOSAL_PHOTOS from '../domain/templates/proposal_photo_assets.json' with { type: 'json' };
+import { imageFitsSlot } from './image-identity.js';
 import ACCOUNT_PHOTOS from '../domain/templates/account_photo_assets.json' with { type: 'json' };
 
 // Where a venue photo was taken, as an industry code (catalog INDUSTRIES). Catalog photos carry it in their id
@@ -43,7 +44,7 @@ export function productImages(ids = []) {
   });
 }
 /** `industry`: also offer the photos of every case in that industry (venue scenes for the customer's own kind of place). */
-export function imagePool(context = {}, extra = [], { allMedia = false, industry = '' } = {}) {
+export function imagePool(context = {}, extra = [], { allMedia = false, industry = '', kind = '' } = {}) {
   const cases = allMedia ? Object.keys(C) : [...new Set([...(context.cases || []).map(String), ...(industry ? Object.keys(C).filter(id => C[id].ind === industry) : [])])];
   const images = [...IMAGE_DB.map(im => ({ ...im, ind: imageIndustry(im), products: Object.values(P).filter(p => p.img === im.pid || p.model?.toUpperCase() === im.model?.toUpperCase()).map(p => p.id) })),
     ...extra, ...productImages(context.products || []),
@@ -51,13 +52,13 @@ export function imagePool(context = {}, extra = [], { allMedia = false, industry
     ...cases.flatMap(id => mediaPhotos('case', id, C[id]?.cust).map(im => ({ ...im, cases: [String(id)], ind: C[id]?.ind || '' })))];
   const by = new Map();
   const disabled = offSet('image');
-  for (const im of images) if (im.src && !disabled.has('composer/' + im.src)) {
+  for (const im of images) if (im.src && !disabled.has('composer/' + im.src) && (!kind || imageFitsSlot(im, kind))) {
     const prev = by.get(im.src);
     by.set(im.src, prev ? { ...prev, ...im, products: [...new Set([...(prev.products || []), ...(im.products || [])])] } : im);
   }
   return [...by.values()];
 }
-export function useImageLibrary(context = {}) {
+export function useImageLibrary(context = {}, kind = '') {
   const [state, setState] = useState(() => ({ images: library || [], loading: !library, error: '' }));
   useEffect(() => {
     let live = true;
@@ -65,6 +66,6 @@ export function useImageLibrary(context = {}) {
     return () => { live = false; };
   }, []);
   const key = JSON.stringify(context);
-  const images = useMemo(() => imagePool(context, state.images, { allMedia: true }), [state.images, key]);
+  const images = useMemo(() => imagePool(context, state.images, { allMedia: true, kind }), [state.images, key, kind]);
   return { ...state, images };
 }

@@ -21,6 +21,8 @@ from .image_cache import build_cache
 from .account_data import AccountDataStore, build_router as account_data_router
 from .guide_agent import router as guide_router
 from .proposal_chat import router as proposal_chat_router
+from .chat_actions import router as chat_actions_router
+from .ai_images import router as ai_images_router
 from .auth import bootstrap_default_admin, integrate_app
 from .inspect import InspectMiddleware, current as inspected
 from .my_templates import TemplateStore, build_router as my_templates_router
@@ -81,6 +83,8 @@ app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 app.include_router(poc_router)
 app.include_router(guide_router)
 app.include_router(proposal_chat_router)  # 새 제안서 「대화」 방식 — 턴 라우팅 · 샘플 활용 · 제안서 옮기기 (proposal_chat.py)
+app.include_router(chat_actions_router)   # 같은 대화의 넓은 턴 — 제작 시작 · 샘플 찾기 · DSS 수정 · 만든 제안서 고치기 (chat_actions.py)
+app.include_router(ai_images_router)      # 장의 그림 칸에 넣을 그림을 Claude 가 그린다 (ai_images.py)
 app.include_router(storyboards_router())
 app.include_router(spatial_router())
 app.include_router(spatial_previews_router())
@@ -162,6 +166,13 @@ async def mi_people_pick(request: Request):
 def live_layout_library(response: Response):
     response.headers['Cache-Control'] = 'no-store'
     return layout_library.public()
+
+
+@app.get('/api/layout-presets')
+def live_layout_presets(response: Response):
+    """관리자가 바꾼 레이아웃 구성 — 열어 둔 앱이 새로고침 없이 받는다(services/layout-presets.js)."""
+    response.headers['Cache-Control'] = 'no-store'
+    return layout_presets.public()
 
 
 @app.get('/api/layout-flows')
@@ -258,9 +269,23 @@ def index():
     return FileResponse(WEB/'index.html', headers={'Cache-Control':'no-store'})
 
 
+# 앱의 화면 주소(app/web/src/services/shared-path.js TAB_PATHS) — 새로 고치거나 주소로 바로 열어도 같은 앱 문서를 준다
+@app.get('/library')
+@app.get('/library/scenarios')
+@app.get('/library/sheets')
+@app.get('/my')
+@app.get('/favorites')
+@app.get('/toc')
+@app.get('/chat/{identifier}')
+@app.get('/reviews')
+@app.get('/reviews/{identifier}')
+@app.get('/simulation')
+@app.get('/simulation/{identifier}')
 @app.get('/spatial')
 @app.get('/spatial/{identifier}')
-def spatial_page(identifier: str = ''):
+@app.get('/building')
+@app.get('/building/{identifier}')
+def app_page(identifier: str = ''):
     return index()
 
 

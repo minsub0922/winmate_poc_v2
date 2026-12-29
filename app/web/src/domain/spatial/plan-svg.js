@@ -1,14 +1,14 @@
 import { STYLES,pavedGround } from './geometry.js';
 import { planAnchors } from './scene.js';
 import { spatialPartFootprint } from './part-plan.js';
-import {peopleRenderGroups} from './people-placement-geometry.js';
+import {attachedPersonId,peopleRenderGroups,spatialObjectAsset} from './people-placement-geometry.js';
 import {stateParts} from './object-state.js';
 
 export const escapeXml = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export const svgData = svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 const n=x=>Number(x.toFixed(3));
 // Annotation colors follow Winmate branding; room finishes and product materials remain scene data.
-export function planSvg(scene,library,{width=1280,height=820,selected,highlighted=[],labels=true,productPins=true,dimensions=true,transparentBackground=false}={}) {
+export function planSvg(scene,library,{width=1280,height=820,selected,highlighted=[],labels=true,productPins=true,dimensions=true,transparentBackground=false,interactive=false,selectPeople=false}={}) {
   const highlights=new Set(highlighted);
   const a=planAnchors(scene,{x:0,y:0,w:width,h:height}),k=a.scale,[ox,oy]=a.origin,s=STYLES[scene.style],styleOf=room=>STYLES[room?.style]||s,floorId=room=>'sp-floor'+(STYLES[room.style]&&room.style!==scene.style?'-'+room.style:''),assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
   const xy=(x,z)=>[n(ox+x*k),n(oy+z*k)];
@@ -27,10 +27,10 @@ export function planSvg(scene,library,{width=1280,height=820,selected,highlighte
   const ordered=[...scene.objects].sort((x,y)=>x.elevation-y.elevation||(assets[x.assetId].kind==='rug'?-1:0));
   let pin=0;
   for(const o of ordered){
-    const asset=assets[o.assetId];if(!asset)continue;
+    const asset=assets[o.assetId]&&spatialObjectAsset(o,assets[o.assetId]);if(!asset)continue;
     const s=styleOf(scene.rooms.find(r=>r.id===o.roomId)),[w,h,d]=asset.size,[x,y]=xy(o.x,o.z),W=w*k,D=d*k,kind=asset.kind,product=!!asset.productId;
     const colors={wood:s.wood,fabric:s.fabric,cushion:s.cushion,body:'#f7f8f7',black:'#2c3a41',metal:'#8a969b',silver:'#b6c0c3',screen:'#1c6a9e',screenOff:'#090c10',leaf:'#4c8061',grille:'#a4b1ad',linen:'#f6f1e5',stone:'#d4d2c6',rug:'#d2d8cd',pot:'#c6b89f',cardboard:'#bf9d75',glass:'#b8ced3',light:'#fcf9ec'};
-    out+=`<g data-object-id="${escapeXml(o.id)}" ${highlights.has(o.id)?'data-highlighted="true"':''} transform="translate(${x} ${y}) rotate(${o.rotation||0})" ${selected===o.id||highlights.has(o.id)?'filter="drop-shadow(0 0 3px #1428a0)"':''}>`;
+    out+=`<g data-object-id="${escapeXml(o.id)}" ${interactive?'style="cursor:grab"':''} ${highlights.has(o.id)?'data-highlighted="true"':''} transform="translate(${x} ${y}) rotate(${o.rotation||0})" ${selected===o.id||highlights.has(o.id)?'filter="drop-shadow(0 0 3px #1428a0)"':''}>`;
     const parts=library.recipes[asset.recipe||kind]||asset.parts||[];
     if(o.mount==='ceiling')out+=`<rect x="${n(-W/2-3)}" y="${n(-D/2-3)}" width="${n(W+6)}" height="${n(D+6)}" fill="none" stroke="#596170" stroke-dasharray="3 2" rx="4"/>`;
     if((library.geometryVersion||1)<2||selected===o.id)out+=rect(-W/2,-D/2,Math.max(W,3),Math.max(D,3),(library.geometryVersion||1)>=2?'none':product?'#dcebf2':(kind==='rug'?'#d6d6cb':s.wood),product?'#1428a0':'#6e7686',selected===o.id?2.5:.8);
@@ -44,7 +44,8 @@ export function planSvg(scene,library,{width=1280,height=820,selected,highlighte
     }
     for(const p of stateParts(o,asset))out+=`<polygon points="${spatialPartFootprint(p,{size:[1,1,1]}).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(colors[p.material]||p.material)}" stroke="#8a909d" stroke-width=".3"/>`;
     for(const occupant of peopleRenderGroups(o,scene,assets)){
-      out+=`<g data-person-role="${escapeXml(occupant.actor.role)}" data-person-source="${escapeXml(occupant.person.sourceAssetId)}"><title>${escapeXml(occupant.actor.role)}</title>`;
+      const personId=selectPeople?attachedPersonId(o.id,occupant.index):null;
+      out+=`<g ${personId?`data-attached-person="${escapeXml(personId)}" ${selected===personId?'filter="drop-shadow(0 0 3px #1428a0)"':''}`:''} data-person-role="${escapeXml(occupant.actor.role)}" data-person-source="${escapeXml(occupant.person.sourceAssetId)}"><title>${escapeXml(occupant.actor.role)}</title>`;
       for(const p of [...occupant.parts].sort((a,b)=>a.position[1]-b.position[1]))out+=`<polygon points="${spatialPartFootprint(p,{size:[1,1,1]}).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(colors[p.material]||p.material)}" stroke="#8a909d" stroke-width=".3"/>`;
       out+='</g>';
     }

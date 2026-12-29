@@ -107,6 +107,8 @@ def degenerate(text: str, unit: int = 40, times: int = 6) -> bool:
     """Same 40-char fragment repeated 6+ times inside a string value (runaway small-model JSON)."""
     if len(text) < unit * times:
         return False
+    if re.match(r'\s*(?:```\w*\s*)?<(?:\?xml|svg)\b', text):
+        return False  # an SVG drawing (ai_images.py) repeats the same attributes by nature; one cut short is still caught by MAX_TOKENS
     def repeated(value: str) -> bool:
         for i in range(0, len(value) - unit, max(1, len(value) // 50)):
             frag = value[i:i + unit]

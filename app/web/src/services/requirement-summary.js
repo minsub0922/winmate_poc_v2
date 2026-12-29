@@ -11,7 +11,7 @@ export const visibleRequirementSources = p => requirementSources(p, cachedAttach
   return info ? '@' + info.label + (info.short && info.short !== info.label ? ' (' + info.short + ')' : '') : '@' + ref;
 });
 export const taskRequirementContext = (p, purpose) => requirementContext(p, purpose, visibleRequirementSources(p));
-export const taskRequirementContextText = (p, purpose) => requirementContextText(p, purpose, visibleRequirementSources(p));
+export const taskRequirementContextText = (p, purpose, query) => requirementContextText(p, purpose, visibleRequirementSources(p), query);
 
 const waiting = new Map();
 let historyBackfill;
@@ -108,15 +108,29 @@ export async function ensureRequirementSummary(id, { force = false } = {}) {
   return request;
 }
 
+const SETTLE_MS = 700;
+/** 요구사항이 SETTLE_MS 동안 바뀌지 않을 때까지 기다린다 */
+async function settledInput(p, signal) {
+  for (;;) {
+    const key = requirementSourceKey(p);
+    await new Promise(resolve => setTimeout(resolve, SETTLE_MS));
+    if (signal?.aborted) throw Object.assign(new Error('요약 대기를 취소했습니다.'), { code: 'cancelled' });
+    const current = getProposal(p.id);
+    if (!current || requirementSourceKey(current) === key) return current || p;
+    p = current;
+  }
+}
 /**
  * Consumers get the proposal once its summary is settled: the summary of the current input when one exists, is being
  * made, or can be made (first summary); otherwise the last finished one. Re-summarising after an edit is the person's
  * choice (다시 요약), so a summary of older input never blocks a task — requirementContext marks it stale and the originals win.
+ * debounce: 글을 쓰는 중에 저절로 도는 작업 — 입력이 멈춘 뒤에 요약을 시작한다(한 글자마다 새 요약을 만들지 않는다).
  */
-export async function withRequirementSummary(p, { signal } = {}) {
+export async function withRequirementSummary(p, { signal, debounce = false } = {}) {
   if (!p?.id || !getProposal(p.id) || !requirementSources(p).length || !writable(p)) return p;
   // Older servers can still process the original requirements; never invent a substitute summary.
   if (!pocCapabilities()?.functions?.requirements) return p;
+  if (debounce && !savedRequirementSummary(p) && !requirementSummaryBusy(p)) p = await settledInput(p, signal);
   const key = requirementSourceKey(p);
   await hydrateAttachmentSources(p);
   if (!getProposal(p.id) || requirementSourceKey(getProposal(p.id)) !== key) throw Object.assign(new Error('요구사항이 바뀌었습니다. 다시 실행해 주세요.'), { code: 'context_changed' });

@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localProxyOrigin } from './dev-proxy.js';
 import { envPort, inhouseMode } from './ports.js';
+import zlib from 'node:zlib';
 import { build as esbuild } from 'esbuild';
+import { writeLayoutMeta } from './layout-modules.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const api = `http://127.0.0.1:${envPort('WINMATE_API_PORT')}`;
@@ -38,20 +40,32 @@ export default defineConfig({
     },
   }, {
     name: 'winmate-layout-data',
+    buildStart: () => writeLayoutMeta(),
+    // 첫 화면(최근 제안서)의 표지만 문서에 담는다 — 나머지 장(layouts.b64)은 장을 그릴 때 받는다(services/catalog.js)
     transformIndexHtml(html) {
-      return html.replace('<!-- layout-data -->', `<script id="wm-layouts" type="application/octet-stream">${fs.readFileSync(path.join(here, '../data/layouts.b64'), 'utf8').trim()}</script>`);
+      const all = JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync(path.join(here, '../data/layouts.b64'), 'utf8').trim(), 'base64')).toString('utf8'));
+      const covers = JSON.stringify(Object.fromEntries(Object.entries(all).filter(([f]) => /^L_C\d+$/.test(f)))).replaceAll('<', '\\u003c');
+      return html.replace('<!-- home-covers -->', () => `<script id="wm-covers" type="application/json">${covers}</script>`);
+    },
+  }, {
+    // 새로 배포된 첫 파일의 이름 — 오래 열어 둔 화면이 새 빌드를 알아챈다(platform/web-build.js)
+    name: 'winmate-web-entry',
+    writeBundle(options, bundle) {
+      const entry = Object.values(bundle).find((file) => file.type === 'chunk' && file.isEntry && file.name === 'app');
+      if (entry) fs.writeFileSync(path.join(options.dir, 'assets/web-entry.json'), JSON.stringify({ entry: '/' + entry.fileName }) + '\n');
     },
   }],
   server: {
     port: envPort('WINMATE_WEB_PORT'),
     strictPort: true,
-    proxy: Object.fromEntries(['/api', '/img', '/lib', '/tokens.css'].map(prefix => [prefix, { target: api, changeOrigin: true, configure(proxy) {
+    // '/lib/' 처럼 끝까지 적는다 — '/lib' 이면 화면 주소 /library 까지 API 로 넘어간다
+    proxy: Object.fromEntries(['/api/', '/img/', '/lib/', '/tokens.css'].map(prefix => [prefix, { target: api, changeOrigin: true, configure(proxy) {
       proxy.on('proxyReq', (outgoing, incoming) => {
         const origin = localProxyOrigin(incoming, api);
         if (origin) outgoing.setHeader('origin', origin);
       });
     } }])),
-    fs: { allow: [here] },
+    fs: { allow: [here, path.join(here, '../data/layouts.b64')] }, // 장 묶음(services/catalog.js) — app/data 의 나머지는 내주지 않는다
   },
   build: {
     // Open tabs can request lazy chunks from their original build hours later.
@@ -61,6 +75,4 @@ export default defineConfig({
     chunkSizeWarningLimit: 7000,
     rollupOptions: { input: { app: path.join(here, 'index.html'), migration: path.join(here, 'migration.html') } },
   },
-  // The GIF decoder runs in a Worker, which has no window object.
-  define: { global: 'globalThis' },
 });

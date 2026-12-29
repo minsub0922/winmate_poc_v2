@@ -5,7 +5,7 @@ import { GUIDES } from '../web/src/domain/guides/catalog.js';
 import { createGuideTestServer } from './fixtures/guide-server.mjs';
 const fixture=process.env.WINMATE_TEST_URL?null:await createGuideTestServer();
 const base=process.env.WINMATE_TEST_URL||fixture.base;
-const browser=await chromium.launch();
+const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
 const total=GUIDES.reduce((n,g)=>n+g.steps.length,0);
 try {
  const context=await browser.newContext({viewport:{width:1500,height:1000}}),page=await context.newPage(),errors=[],writes=[];
@@ -19,7 +19,7 @@ try {
  assert.ok(await page.evaluate(()=>{const g=document.querySelector('.sb-guide'),p=document.querySelector('.sb-foot');return g.parentElement===p.parentElement&&!!(g.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING);}));
  await page.waitForTimeout(300);const side=await page.locator('.sidebar').boundingBox(),menu=await page.locator('.guide-menu').boundingBox();assert.ok(Math.abs(menu.x-side.x-side.width-12)<=1);
  await page.screenshot({path:'/tmp/winmate-guides-menu-final.png'});
- console.log('PASS sidebar guide above profile; ten topics anchored beside sidebar');
+ console.log('PASS sidebar guide above profile; every topic anchored beside sidebar');
  for(const guide of GUIDES){
    if(!await page.locator('.guide-menu').count())await openMenu();
    await page.locator(`[data-topic="${guide.id}"]`).click();await page.locator('#winmate-guide-dialog').waitFor();
@@ -28,22 +28,22 @@ try {
    for(let i=0;i<guide.steps.length;i++){
      await page.waitForFunction(title=>document.querySelector('.guide-reading h2')?.textContent===title,guide.steps[i].title);
      assert.equal(await page.locator('.guide-actions>li').count(),3);
-     await page.locator('.guide-gif[data-status="ready"]').waitFor();
+     await page.locator('.guide-video[data-status="ready"]').waitFor();
      assert.equal(await page.locator('.guide-screen').count(),0);
-     assert.equal(await page.locator('.guide-gif canvas').count(),1);
+     assert.equal(await page.locator('.guide-video video').count(),1);
      assert.equal(await page.locator('.guide-dialog').getAttribute('data-guide-step'),String(i+1));
      if(guide.steps[i].ai)assert.equal(await page.locator('.guide-ai-explanation').count(),1);
      if(guide.id==='storyboard'&&i===0){
        assert.equal(await page.locator('.guide-reading h2').innerText(),'새 제안서 작성 시작하기');
        assert(!(await page.locator('.guide-reading').innerText()).includes('샘플 버티컬 시나리오'));
-       const target=await page.locator('.guide-gif canvas').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);
+       const target=await page.locator('.guide-video video').boundingBox();await page.mouse.click(target.x+target.width/2,target.y+target.height/2);
        assert.equal(await page.locator('.guide-dialog').count(),1);assert.equal(await page.locator('.mback').count(),0);
        for(let j=0;j<5;j++){await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>!!document.activeElement.closest('.guide-screen,canvas')),false);}
        await page.screenshot({path:'/tmp/winmate-guides-story-final.png'});
      }
      if(guide.id==='storyboard'&&i===5)assert((await page.locator('.guide-reading').innerText()).includes('저장'));
      if(guide.id==='storyboard'&&i===6)assert.equal(await page.locator('.guide-reading h2').innerText(),'요구에 맞는 제품 연결하기');
-     if(guide.id==='spatial'&&i===0)assert(await page.locator('.guide-gif canvas').isVisible());
+     if(guide.id==='spatial'&&i===0)assert(await page.locator('.guide-video video').isVisible());
      if(guide.id==='review'&&i===5)await page.screenshot({path:'/tmp/winmate-guides-review-final.png'});
      if(i<guide.steps.length-1)await page.getByRole('button',{name:'다음 가이드 단계',exact:true}).click();
    }

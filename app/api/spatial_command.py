@@ -6,7 +6,7 @@ objects with ``@`` and the sentence is turned into an operation list the client 
 
 * ``add``         assetId, roomId, quantity (1–30), optional absolute ``patch``
 * ``copy``        objectId, quantity, optional roomId (destination)
-* ``move``        objectId and exactly one of ``direction`` (+ optional ``distance`` in metres), ``roomId``, ``patch``
+* ``move``        objectId and exactly one of ``direction`` (+ optional ``distance`` in metres), ``amount: slight`` (+ optional ``direction``), ``roomId``, ``patch``
 * ``rotate``      objectId and ``angle`` (relative, clockwise positive) or ``rotation`` (absolute degrees)
 * ``remove``      objectId
 * ``style``       style
@@ -74,7 +74,7 @@ SYSTEM = (
     '원본이 있는 공간과 다른 공간에도 복제할 수 있습니다 — "@[거실] 에 @[사람] 2명 복사해"는 그 사람 인스턴스를 거실에 2개 복제하라는 뜻입니다. '
     '참조가 kind=asset(카탈로그)이면 copy가 아니라 add입니다. 사람 연출은 사람과 가구 · 소품이 묶인 한 오브젝트이고 "2명"은 그 묶음 2개입니다. 묶음 안의 사람이나 가구를 떼어 조작하지 마세요.\n'
     '[이동 move] 셋 중 하나만 씁니다. (1) 방향: 사용자가 오른쪽 · 왼쪽 · 앞 · 뒤(화면 위쪽 = back, 아래쪽 = forward)라고 하면 direction에 right · left · forward · back을 넣고, '
-    '거리를 말했으면 distance(미터), 말하지 않았으면 distance를 넣지 마세요. 방향을 좌표로 바꾸지 말고, 어느 좌표계 기준인지 되묻지도 마세요 — '
+    '거리를 말했으면 distance(미터), 말하지 않았으면 distance를 넣지 마세요. 「조금 · 살짝 · 약간」은 amount를 slight로 두고 distance는 넣지 않습니다(방향을 말하지 않았으면 direction도 비웁니다). 방향을 좌표로 바꾸지 말고, 어느 좌표계 기준인지 되묻지도 마세요 — '
     '화면 기준 계산은 앱이 합니다. (2) 다른 공간으로: roomId. '
     '(3) 사용자가 좌표를 직접 말한 경우에만 patch(전체 맵 절대 좌표 x · z, 높이 elevation). 가구를 옮기면 위에 얹힌 제품과 딸린 의자가 함께 움직이므로 따로 옮기지 마세요.\n'
     '[회전 rotate] 상대 회전은 angle(도, 오른쪽 · 시계 방향이 +, 왼쪽 · 반시계 방향이 −, "돌려"만 말하면 90), 특정 각도를 보게 하라는 요청은 rotation(0~359 절대 각도).\n'
@@ -83,6 +83,7 @@ SYSTEM = (
     '공간 삭제는 room_remove: roomId. 이름 · 용도 바꾸기는 room_update: roomId · name · purpose.\n'
     '[대상 공간] 공간을 말하지 않았으면 references의 room, 그다음 focusedRoomId, 그것도 없으면 용도가 맞는 공간을 고릅니다. 고를 근거가 없으면 조작하지 마세요.\n'
     '[장면이 없을 때] scene이 null이면 아직 공간이 없습니다. room_add로 시작해야 하고, 다른 조작은 그 room_add의 ref에만 할 수 있습니다.\n'
+    '[이거 · 더] @ 없이 "이거" "그거"라고 하면 selectedObjectId, 없으면 recentMove의 오브젝트입니다. "더"는 recentMove의 오브젝트를 같은 방향으로 한 번 더 옮기라는 뜻입니다.\n'
     '[모호할 때] 대상이나 공간을 전혀 정할 수 없을 때만 operations=[]로 두고 explanation에 무엇을 알려 주면 되는지 한 문장으로 물어보세요. '
     '@로 참조한 대상이 있고 조작이 분명하면 되묻지 말고 실행하세요. 겹침 · 여유 공간은 앱이 확인하니 걱정해서 거절하지 마세요.\n'
     '[예시] 요청 "@[거실] 에 @[사람] 2명 복사해" (references: room 거실, object 사람) → {"type":"copy","objectId":"사람의 id","quantity":2,"roomId":"거실의 id"}. '
@@ -114,7 +115,7 @@ def schema(styles) -> dict:
     return {'type': 'OBJECT', 'properties': {'explanation': {'type': 'STRING'}, 'operations': {'type': 'ARRAY', 'items': {'type': 'OBJECT', 'properties': {
         # Large identifier enums make Gemini reject the schema with HTTP 400. IDs stay in the prompt and are checked below.
         'type': {'type': 'STRING', 'enum': list(OPERATIONS)}, 'objectId': {'type': 'STRING'}, 'assetId': {'type': 'STRING'}, 'roomId': {'type': 'STRING'},
-        'quantity': {'type': 'INTEGER'}, 'patch': patch, 'direction': {'type': 'STRING', 'enum': list(DIRECTIONS)}, 'distance': {'type': 'NUMBER'},
+        'quantity': {'type': 'INTEGER'}, 'patch': patch, 'direction': {'type': 'STRING', 'enum': list(DIRECTIONS)}, 'distance': {'type': 'NUMBER'}, 'amount': {'type': 'STRING', 'enum': ['slight']},
         'angle': {'type': 'NUMBER'}, 'rotation': {'type': 'NUMBER'}, 'style': {'type': 'STRING', 'enum': list(styles)},
         'kind': {'type': 'STRING', 'enum': list(SPACE_KINDS)}, 'name': {'type': 'STRING'}, 'purpose': {'type': 'STRING'}, 'ref': {'type': 'STRING'}},
         'required': ['type']}}}, 'required': ['explanation', 'operations']}
@@ -163,6 +164,10 @@ class Context:
             raise HTTPException(422, '보기 방식이 올바르지 않습니다.')
         self.view = view
         self.feedback = str(body.get('feedback', ''))[:1000]
+        # 고른 것 · 방금 옮긴 것 — 「이거」 「더」가 가리키는 대상. 장면에 없으면 없는 것으로 본다
+        self.selected = body.get('selectedObjectId') if body.get('selectedObjectId') in self.objects else None
+        self.recent = body.get('recentObjectId') if body.get('recentObjectId') in self.objects else None
+        self.recent_direction = body.get('recentDirection') if self.recent and body.get('recentDirection') in DIRECTIONS else None
 
     def candidates(self) -> List[dict]:
         """Catalogue objects worth showing the model: tagged ones first, then by how well they match the sentence."""
@@ -190,7 +195,9 @@ class Context:
                                   'size': self.assets[o['assetId']]['size'],
                                   **({'onTopOf': o['supportId']} if o.get('supportId') else {}), **({'mount': o['mount']} if o.get('mount') else {}),
                                   **({'people': len(o['people'])} if o.get('people') else {})} for o in self.scene['objects'] if not o.get('carried')]}
-        return {'request': self.prompt, 'references': self.mentions, 'focusedRoomId': self.focus, 'view': self.view, 'scene': scene,
+        return {'request': self.prompt, 'references': self.mentions, **({'selectedObjectId': self.selected} if self.selected else {}),
+                **({'recentMove': {'objectId': self.recent, **({'direction': self.recent_direction} if self.recent_direction else {})}} if self.recent else {}),
+                'focusedRoomId': self.focus, 'view': self.view, 'scene': scene,
                 'industry': self.industry, 'styles': list(self.styles), 'spaceTypes': [{'kind': kind, 'name': name} for kind, name in SPACE_TYPES],
                 'availableAssets': [{'id': a['id'], 'name': a['name'], 'model': a.get('model'), 'size': a['size'],
                                      **({'composition': a['composition'], 'roles': a.get('roles', [])} if a.get('assetGroup') == 'people' else {})}
@@ -274,6 +281,10 @@ def normalise(out: Any, ctx: Context) -> dict:
                     if not _number(op['distance']) or not .05 <= op['distance'] <= 50:
                         fail('이동 거리가 올바르지 않습니다.')
                     item['distance'] = op['distance']
+                elif op.get('amount') == 'slight':
+                    item['amount'] = 'slight'
+            elif op.get('amount') == 'slight' and op.get('roomId') in (None, '') and not op.get('patch'):
+                item['amount'] = 'slight'
             elif op.get('roomId') not in (None, ''):
                 target = room(op['roomId'])
                 if not target:

@@ -17,9 +17,12 @@ export const canRestore = (file) => !!file && ['pptx', 'pdf'].includes(fileKind(
  * 파일을 복원해 보관한다. onProgress({ phase: 'slide' | 'image' | 'save', n, total }).
  * → deck = { v, id, name, size, type, kind, at, ratio, editable, slides: [{ n, f, html, title, text, nT, nI, pf }], images: [그림 id], warnings }
  */
-export async function restoreDeck(file, { id = newDeckId(), onProgress } = {}) {
+export async function restoreDeck(file, { id = newDeckId(), onProgress, signal } = {}) {
+  const stopped = () => { if (signal?.aborted) throw Object.assign(new Error('복원을 멈췄어요.'), { code: 'cancelled', name: 'AbortError' }); };
+  stopped();
   if (!canRestore(file)) throw new Error('PPTX · PDF 제안서만 복원할 수 있어요.');
   const read = await restoreSlides(file, { id, maxSlides: RESTORE_MAX_SLIDES, onProgress });
+  stopped();
   const slides = read.slides.filter((s) => !s.hidden).map((s) => ({ n: s.n, f: restoredLayoutId(id, s.n), html: s.html, title: s.title, text: s.text, nT: s.nT, nI: s.nI, pf: s.pf }));
   if (!slides.length) throw new Error('파일에서 복원할 장을 찾지 못했어요.');
   const deck = { v: RESTORE_VERSION, id, name: file.name, size: file.size, type: fileKind(file.name), kind: read.kind, at: Date.now(), ratio: read.ratio, editable: read.editable,

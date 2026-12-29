@@ -299,7 +299,7 @@ function canvasThumb(canvas, w = 360) {
   return c.toDataURL('image/jpeg', 0.72);
 }
 
-async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true, pageWidth = 1100, pageQuality = 0.82 } = {}) {
+async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true, pageWidth = 1100, pageQuality = 0.82, signal } = {}) {
   const lib = await loadPdfjs();
   const task = lib.getDocument({ data: new Uint8Array(buf), CMapReaderFactory: CMapFactory, cMapPacked: true, useWorkerFetch: false, isEvalSupported: false, disableFontFace: false });
   let pdf;try{pdf=await task.promise;}catch(error){await task.destroy().catch(()=>{});throw error;}
@@ -311,6 +311,7 @@ async function parsePdf(buf, onStep, { maxPages = Infinity, renders = true, page
   let aspect = 16 / 9, pageW = 960;
   const images = []; // {n, blob}
   for (let i = 1; i <= n; i++) {
+    signal?.throwIfAborted();
     onStep && onStep(i, n);
     const page = await pdf.getPage(i);
     const vp = page.getViewport({ scale: 1 });
@@ -437,9 +438,28 @@ function alignByText(slides, pages) {
   return out;
 }
 
+/** PDF 의 쪽 그림을 문서의 장에 붙인다 — 장 수가 같으면 차례대로, 숨긴 장이 빠졌거나 다르면 글로 맞춘다 */
+async function addPdfPages(doc, file, onStep, { signal } = {}) {
+  const pd = await parsePdf(await file.arrayBuffer(), (i, n) => onStep && onStep(`PDF ${i}/${n}쪽 화면을 그리는 중`), { signal });
+  const vis = doc.units.filter((u) => !u.hidden); // hidden slides are not exported
+  const map = pd.units.length === doc.units.length ? doc.units : pd.units.length === vis.length ? vis : alignByText(doc.units, pd.units);
+  pd.units.forEach((pu, i) => { if (map[i]) map[i].thumb = pu.thumb; });
+  doc.images = pd.images.map((im) => { const u = map[im.n - 1]; return u ? { n: u.n, blob: im.blob } : null; }).filter(Boolean);
+  if (doc.kind === 'pdf') return;
+  if (!doc.files.some((x) => x.name === file.name && x.kind === 'pdf')) doc.files.push({ name: file.name, size: file.size, kind: 'pdf', role: 'visual' });
+  doc.pairedPdf = true;
+}
+/** 본문만 읽은 문서에 원본 화면을 붙인다 — PPTX 는 장 그대로, PDF(또는 함께 올린 PDF)는 쪽 그림 */
+export async function prepareFilePreviews(doc, files, onStep, { signal } = {}) {
+  const by = (k) => Array.from(files).find((f) => fileKind(f.name) === k), ppt = by('pptx'), pdf = by('pdf');
+  if (doc.kind === 'pptx' && ppt) await addPptxPreviews(doc, await ppt.arrayBuffer(), onStep);
+  if (pdf) await addPdfPages(doc, pdf, onStep, { signal });
+  return doc;
+}
+
 /** Parse one or more files. A PPTX + PDF pair: PPTX structure, PDF page images. */
 // pageWidth · pageQuality: PDF 의 쪽 그림 크기 — 검토 화면은 1100px 이면 되고, 쪽 그림이 곧 장이 되는 제안서 복원(services/deck-restore)은 더 크게 그린다
-export async function parseFiles(files, onStep, { textOnly = false, pageWidth, pageQuality } = {}) {
+export async function parseFiles(files, onStep, { textOnly = false, pageWidth, pageQuality, signal } = {}) {
   const list = Array.from(files);
   const by = (k) => list.find((f) => fileKind(f.name) === k);
   const primary = by('pptx') || by('pdf') || by('docx') || by('txt');
@@ -451,7 +471,7 @@ export async function parseFiles(files, onStep, { textOnly = false, pageWidth, p
   const buf = kind === 'txt' ? null : await primary.arrayBuffer();
   let doc;
   if (kind === 'pptx') doc = await parsePptx(buf, (i, n) => onStep && onStep(`${i}/${n}장 구조를 읽는 중`));
-  else if (kind === 'pdf') doc = await parsePdf(buf, (i, n) => onStep && onStep(`${i}/${n}쪽 ${textOnly?'본문을 읽는 중':'화면을 그리는 중'}`), {renders:!textOnly,maxPages:textOnly?1000:Infinity,...(pageWidth?{pageWidth}:{}),...(pageQuality?{pageQuality}:{})});
+  else if (kind === 'pdf') doc = await parsePdf(buf, (i, n) => onStep && onStep(`${i}/${n}쪽 ${textOnly?'본문을 읽는 중':'화면을 그리는 중'}`), {signal,renders:!textOnly,maxPages:textOnly?1000:Infinity,...(pageWidth?{pageWidth}:{}),...(pageQuality?{pageQuality}:{})});
   else if (kind === 'docx') doc = await parseDocx(buf);
   else doc = parseText(await primary.text());
   doc.files = [{ name: primary.name, size: primary.size, kind }];
@@ -464,16 +484,8 @@ export async function parseFiles(files, onStep, { textOnly = false, pageWidth, p
   if(textOnly && doc.truncatedPages)throw new Error('원문이 1,000쪽을 넘습니다. 문서를 나눠 첨부하세요. 일부 본문으로 처리하지 않습니다.');
   const pdfSide = kind === 'pptx' && !textOnly ? by('pdf') : null;
   if (pdfSide) {
-    try {
-      const pd = await parsePdf(await pdfSide.arrayBuffer(), (i, n) => onStep && onStep(`함께 올린 PDF ${i}/${n}쪽 화면을 그리는 중`));
-      // map PDF pages to slides: same count, visible slides only (hidden slides are not exported), or by text
-      const vis = doc.units.filter((u) => !u.hidden);
-      const map = pd.units.length === doc.units.length ? doc.units : pd.units.length === vis.length ? vis : alignByText(doc.units, pd.units);
-      pd.units.forEach((pu, i) => { if (map[i]) map[i].thumb = pu.thumb; });
-      doc.images = pd.images.map((im) => { const u = map[im.n - 1]; return u ? { n: u.n, blob: im.blob } : null; }).filter(Boolean);
-      doc.files.push({ name: pdfSide.name, size: pdfSide.size, kind: 'pdf', role: 'visual' });
-      doc.pairedPdf = true;
-    } catch (e) { doc.pairWarn = '함께 올린 PDF는 읽지 못해 구조 점검만 했어요'; }
+    try { await addPdfPages(doc, pdfSide, onStep, { signal }); }
+    catch (e) { if (signal?.aborted) throw e; doc.pairWarn = '함께 올린 PDF는 읽지 못해 구조 점검만 했어요'; }
   }
   if (!doc.units.length || !doc.units.some((u) => u.words > 0)) {
     throw new Error(kind === 'pdf' ? '이 PDF에서 글자를 찾지 못했어요. 스캔본이라면 원본 PPTX를 올려 주세요.' : '파일에서 읽을 글자를 찾지 못했어요.');

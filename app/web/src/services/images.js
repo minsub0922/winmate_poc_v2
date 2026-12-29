@@ -1,12 +1,15 @@
 import { putImage } from '../repositories/proposals.js';
 import { P, S, C, IMAGE_DB } from './catalog.js';
 import { productImages, imageIndustry } from './image-library.js';
-import { productsNamedIn, deviceFamily, matchesDeviceFamily, knownImage } from './image-identity.js';
+import { mediaCaseIds } from "./media.js";
+import { productsNamedIn, deviceFamily, matchesDeviceFamily, knownImage, isIconAsset, imageFitsSlot } from "./image-identity.js";
 import { pictureId } from './picture-identity.js';
-import { sceneItemIssue, spacePhotoIssue } from './picture-items.js';
+import { pictureDescription, pictureItems, sameItems, sceneItemIssue, spacePhotoIssue } from "./picture-items.js";
+import { conceptCoverage, imageConcepts, otherRoom } from "./image-retrieval.js";
 import { getBootstrap } from '../api/bootstrap.js';
 import { requestJson } from '../api/client.js';
 import { useEffect, useState } from 'react';
+import { imageMeetsResolution, minimumPhotoSize, LOW_IMAGE_RESOLUTION } from "./image-resolution.js";
 
 const initialWeights = getBootstrap().image_weights || { caption: 1, place: 1, subject: 1 };
 let activeWeights = initialWeights;
@@ -29,7 +32,7 @@ export function useImageWeights() {
 
 export const GROUPS = [['', '전체'], ['cut', '제품 컷'], ['case', '설치 사례'], ['life', '공식 연출'], ['ui', '솔루션 화면'], ['gen', '생성 이미지']];
 export const KIND_GROUP = { cut: 'cut', detail: 'cut', kiosk: 'cut', signage: 'cut', ui: 'ui', cms: 'ui', energy: 'ui', phone: 'ui', insitu: 'life', photo: 'life', menuboard3: 'case', outdoor: 'case', pickup: 'case', space: 'life', people: 'life', kv: 'life', content: 'ui', aerial: 'life' };
-export const KIND_NAME = { photo: '사진', cms: 'CMS 화면', menuboard3: '메뉴보드 3면', energy: '에너지 화면', phone: '모바일 화면', outdoor: '옥외', kiosk: '키오스크', pickup: '픽업', signage: '사이니지', space: '공간 사진', people: '사람 · 장면', person: '인물', ui: '솔루션 화면', insitu: '설치 연출', aerial: '조감', kv: '키 비주얼', content: '콘텐츠', detail: '디테일 컷', cut: '제품 컷' };
+export const KIND_NAME = { photo: "사진", cms: "CMS 화면", menuboard3: "메뉴보드 3면", energy: "에너지 화면", phone: "모바일 화면", outdoor: "옥외", kiosk: "키오스크", pickup: "픽업", signage: "사이니지", space: "공간 사진", people: "사람 · 장면", person: "인물", ui: "솔루션 화면", insitu: "설치 연출", aerial: "조감", kv: "키 비주얼", content: "콘텐츠", detail: "디테일 컷", cut: "제품 컷", icon: "아이콘", logo: "로고" };
 
 const modelKey = v => String(v || '').toUpperCase().replace(/[^A-Z0-9가-힣]/g, '');
 const words = v => [...new Set((String(v || '').toLowerCase().match(/[a-z0-9]{3,}|[가-힣]{2,}/g) || []).filter(w => !/^\d+$/.test(w) && !['이미지', '제품', '사진', '공식', '삼성', 'samsung', '제품컷', '정면', '후면', '전면', '측면', 'image', 'photo', 'img', 'png', 'jpg', 'jpeg', 'webp'].includes(w)))];
@@ -45,7 +48,7 @@ export function imageProducts(image, list = []) {
   return family ? [] : productsNamedIn([image.model, image.name, image.desc, image.title, image.pid].filter(Boolean).join(' '));
 }
 /** Identity constrains replacements; a missing match never promotes unrelated products. */
-export function relatedImages(list, { current, productIds = [], models = [], kind, hint, contextText = '', weights = activeWeights } = {}) {
+export function relatedImages(list, { current, productIds = [], models = [], kind, hint, contextText = "", weights = activeWeights } = {}) {
   const currentMeta = knownImage(current, list);
   const identified = imageProducts(current, list);
   const chosen = identified.filter(id => productIds.includes(id));
@@ -58,25 +61,23 @@ export function relatedImages(list, { current, productIds = [], models = [], kin
   const target = focus.length ? focus : nearby.length ? nearby : !identity.length && !family && KIND_GROUP[kind] === 'cut' ? selected : [];
   const semantic = identity.length ? identity : words(hint);
   const context = words(contextText);
-  return list.map(im => {
-    const exact = target.length && (im.products || []).some(id => target.includes(id));
+  return list.filter((im) => imageFitsSlot(im, kind)).map((im) => {
+    const exact = target.length && (im.products || []).some((id) => target.includes(id));
     if (target.length && !exact) return null;
     if (!target.length && family && !matchesDeviceFamily(im, family)) return null;
-    // Deduplicated source assets can carry several family associations. An explicit
-    // different model title must not outrank the product actually being edited.
     if (target.length) {
-      const title = modelKey([im.title, im.desc].join(' '));
-      const named = Object.values(P).filter(p => p.cur && modelKey(p.model).length >= 4 && title.includes(modelKey(p.model)));
-      if (named.length && !named.some(p => target.includes(p.id))) return null;
+      const title = modelKey([im.title, im.desc].join(" "));
+      const named = Object.values(P).filter((p) => p.cur && modelKey(p.model).length >= 4 && title.includes(modelKey(p.model)));
+      if (named.length && !named.some((p) => target.includes(p.id))) return null;
     }
-    const tags = words([im.desc, im.title, im.note, im.model, ...(im.spaces || [])].join(' '));
-    const hit = semantic.filter(w => tags.some(t => t.includes(w) || w.includes(t))).length;
-    const ctx = context.filter(w => tags.includes(w)).length;
-    const sameSource = !!currentMeta && ['solutions', 'cases'].some(k => currentMeta[k]?.some(id => im[k]?.includes(id)));
+    const tags = words([im.desc, im.title, im.note, im.model, ...im.spaces || []].join(" "));
+    const hit2 = semantic.filter((w) => tags.some((t) => t.includes(w) || w.includes(t))).length;
+    const ctx = context.filter((w) => tags.includes(w)).length;
+    const sameSource = !!currentMeta && ["solutions", "cases"].some((k) => currentMeta[k]?.some((id) => im[k]?.includes(id)));
     if (!target.length && !family && (currentMeta?.solutions?.length || currentMeta?.cases?.length) && !sameSource) return null;
-    if (!target.length && !family && !hit && !sameSource && !identity.length && !(selected.length && im.products?.some(id => selected.includes(id)) && ctx)) return null;
-    if (!target.length && !family && identity.length && !hit && !sameSource) return null;
-    return { im, score: ((exact ? 100 : family ? 60 : 0) + (sameSource ? 50 : 0)) * weights.subject + (hit * 5 + ctx) * weights.caption + (KIND_GROUP[kind] === im.group ? 3 : 0) };
+    if (!target.length && !family && !hit2 && !sameSource && !identity.length && !(selected.length && im.products?.some((id) => selected.includes(id)) && ctx)) return null;
+    if (!target.length && !family && identity.length && !hit2 && !sameSource) return null;
+    return { im, score: ((exact ? 100 : family ? 60 : 0) + (sameSource ? 50 : 0)) * weights.subject + (hit2 * 5 + ctx) * weights.caption + (KIND_GROUP[kind] === im.group ? 3 : 0) };
   }).filter(Boolean).sort((a, b) => b.score - a.score).map(({ im }) => im);
 }
 
@@ -88,7 +89,7 @@ export function relatedImages(list, { current, productIds = [], models = [], kin
 const CUT_KINDS = new Set(['cut', 'detail']), UI_KINDS = new Set(['ui', 'cms', 'energy', 'phone', 'content', 'diagram']);
 /** Slots that hold drawings, not photographs — never re-picked from the photo library.
  *  person: 인물 칸 — 사진 칸과 다른 종류(전신 · 상반신 인물 누끼만, mi_people.js). 사진 라이브러리에서 고르지 않는다(사용자 지시 2026-12-14) */
-export const STATIC_KINDS = new Set(['icon', 'plan', 'aerial', 'person']);
+export const STATIC_KINDS = /* @__PURE__ */ new Set(["icon", "logo", "plan", "aerial", "person"]);
 const FAMILY_WORDS = [
   ['디스플레이', /사이니지|메뉴보드|키오스크|디스플레이|전자칠판|비디오월|전광판|모니터|(?:^|[^A-Za-z])TV(?![A-Za-z])|LED|스크린|이페이퍼/i],
   ['공조 · 에어컨', /에어컨|공조|냉난방|무풍|카세트|히트펌프|환기|실외기|칠러|냉방|난방|공기질/],
@@ -127,6 +128,16 @@ const tagsOf = im => {
   return t;
 };
 const hit = (word, tags) => tags.some(t => t === word || (t.length > 2 || word.length > 2) && (t.includes(word) || word.includes(t)));
+const retrievalCache = /* @__PURE__ */ new WeakMap();
+function retrievalTags(im) {
+  const visual = pictureDescription(im.src);
+  const cached = retrievalCache.get(im);
+  if (cached?.visual === visual) return cached;
+  const text = [tagsOf(im).text, visual].filter(Boolean).join(" ");
+  const tags = { visual, words: captionWords(text), concepts: imageConcepts(text) };
+  retrievalCache.set(im, tags);
+  return tags;
+}
 const noteNames = (ids, table, key) => ids.map(id => table[id]?.[key]).filter(Boolean);
 /** Linked products a text names by model or product name. */
 export function linkedProductsIn(text, ids = []) {
@@ -157,12 +168,12 @@ const productWords = new Map();
  * the product's name and category, each worth less the more linked products share it; a caption line that is the
  * product's own name or category ("스마트 사이니지", "LED 사이니지") counts double. */
 function describedProducts(near, ids) {
-  const words = captionWords(near), lines = String(near).split(' · ').map(modelKey).filter(k => k.length >= 4 && k.length <= 40);
+  const words2 = captionWords(near), lines = String(near).split(" · ").map(modelKey).filter((k) => k.length >= 4 && k.length <= 40);
   const all = ids.filter(id => P[id]).map(id => {
     if (!productWords.has(id)) productWords.set(id, { words: captionWords([P[id].name, P[id].cat, P[id].sc].filter(Boolean).join(' ')), names: [P[id].name, P[id].cat, P[id].sc].map(modelKey).filter(k => k.length >= 4) });
     return { id, ...productWords.get(id) };
   });
-  const said = w => words.some(t => t === w || t.length > w.length && t.startsWith(w));
+  const said = (w) => words2.some((t) => t === w || t.length > w.length && t.startsWith(w));
   const scored = all.map(p => ({ id: p.id, score: p.words.reduce((a, w) => a + (said(w) ? 1 / all.filter(o => o.words.includes(w)).length : 0), 0)
     + (lines.some(line => p.names.some(name => name.includes(line) || line.includes(name))) ? 2 : 0) })).sort((a, b) => b.score - a.score);
   return scored.length && scored[0].score >= 1 ? scored.filter(v => v.score >= scored[0].score - 1e-9).map(v => v.id) : [];
@@ -173,9 +184,13 @@ function describedProducts(near, ids) {
 export function slotTarget(slot = {}, ctx = {}) {
   const near = String(slot.near || ''), linked = ctx.products || [];
   let role = CUT_KINDS.has(slot.kind) || slot.fix === 'product' && !slot.kind ? 'cut' : UI_KINDS.has(slot.kind) ? 'ui' : slot.group === 'cut' && !slot.kind ? 'cut' : slot.group === 'ui' && !slot.kind ? 'ui' : 'scene';
-  const words = captionWords(near), families = familiesIn(near);
-  const solutions = linkedSolutionsIn(near, ctx.solutions || []);
-  let products = linkedProductsIn(near, linked), implied = [];
+  const words2 = captionWords(near), families = familiesIn(near);
+  const solutions = slot.binding?.solution ? [slot.binding.solution] : linkedSolutionsIn(near, ctx.solutions || []);
+  let products = slot.binding?.product ? [slot.binding.product] : linkedProductsIn(near, linked), implied = [];
+  if (slot.binding?.solution) {
+    role = "ui";
+    products = [];
+  }
   // A product-or-solution frame whose words name a linked solution and no linked product shows that solution — its screen or
   // key visual, never a product cut (2026-11-17, pn63a3to: every 가치 제안 frame beside 'MagicINFO' got the QM55C cut).
   //   (these frames are declared product frames in slot modes — fix 'product' — the hint is what says a solution may stand there)
@@ -191,7 +206,14 @@ export function slotTarget(slot = {}, ctx = {}) {
     }
   }
   const cases = (ctx.cases || []).map(String).filter(id => { const name = String(C[id]?.cust || '').split(/[\s(·,]/)[0]; return name.length >= 2 && near.includes(name); });
-  return { role, products, implied, families, solutions, cases, venues: [...new Set([...(ctx.venues || []), ...venuesIn(near + ' ' + (slot.title || ''))])], words, before: /도입 ?전|교체 ?전|기존|현재|지금|as-?is|before/i.test(near), solutionFrame };
+  return { role, products, implied, families, solutions, cases, venues: [.../* @__PURE__ */ new Set([...ctx.venues || [], ...venuesIn(near + " " + (slot.title || ""))])], words: words2, before: /도입 ?전|교체 ?전|기존|현재|지금|as-?is|before/i.test(near), solutionFrame };
+}
+export function boundImageMatches(im, binding) {
+  if (binding?.product) {
+    const scene = pictureItems(im.src);
+    return !!sameItems(scene ? scene.shows === "item" ? scene.items : [] : im.products || [], [binding.product]).length;
+  }
+  return !!(binding?.solution && im.solutions?.includes(binding.solution));
 }
 // The products a picture shows. Tags (library · gallery · the slot's own data) are exact. A product read only from the
 // caption is weaker: "객실 벽면 호텔 TV" names a kind of product, and the catalog item that happens to be called
@@ -238,22 +260,44 @@ export function venueFit(im, target, ctx = {}) {
  * current picture may be kept, and checks the model's pick afterwards. */
 export function slotImageIssue(im, slot, ctx = {}, target = slotTarget(slot, ctx)) {
   if (!im || !im.src) return '사진 없음';
-  // 사진 속 정확한 제품(사용자 지시 2026-11-18, services/picture-items.js): 공간 사진 칸은 제품이 없거나 그 공간의 제품이 든 사진만 —
-  // 같은 종류의 다른 제품(다른 세탁기)이나 무엇인지 모르는 제품이 든 사진은 안 된다. ctx.spaceItems: 그 칸이 보여 주는 공간의 제품(없으면 제안서의 제품)
-  if (slot.kind === 'space') { const why = spacePhotoIssue(im.src, ctx.spaceItems?.length ? ctx.spaceItems : ctx.products || []); if (why) return why; }
-  else if (target.role === 'scene' && slot.fix !== 'case') { const why = sceneItemIssue(im.src, ctx.products || []); if (why) return why; }
+  if (isIconAsset(im)) return "아이콘 전용 이미지";
+  if (!imageMeetsResolution(im, slot)) return LOW_IMAGE_RESOLUTION;
+  const cas = [.../* @__PURE__ */ new Set([...(im.cases || []).map(String), ...mediaCaseIds(im.src)])];
+  const caseSlot = ctx.partType === "case" || !ctx.partType && slot.fix === "case";
+  if (!caseSlot && (cas.length || /^\/?img\/case-/.test(im.src))) return "유관 사례 전용 사진";
+  if (slot.fix === "case") {
+    const want = target.cases.length ? target.cases : (ctx.cases || []).map(String);
+    return cas.some((id) => want.includes(id)) ? "" : target.cases.length ? "옆 글의 사례와 다른 사진" : "연결한 도입사례 사진이 아님";
+  }
+  if (slot.kind === "space") {
+    const focus = ctx.spaceFocus || (target.products.length === 1 ? target.products[0] : "");
+    const why = spacePhotoIssue(im.src, ctx.spaceItems ?? ctx.products ?? [], { focus, strict: ctx.strictSpace });
+    if (why) return why;
+    if (ctx.strictSpace && otherRoom(ctx.spaceName || slot.near || "", pictureDescription(im.src))) return "공간 사진: 다른 공간의 사진";
+  }
+  if (slot.binding?.product || slot.binding?.solution) {
+    return boundImageMatches(im, slot.binding) ? "" : "이 칸에 연결한 품목의 이미지가 아님";
+  }
+  if (slot.removedBinding && !target.products.length && !target.solutions.length && target.implied.length !== 1) {
+    return "교체할 품목을 이 칸에서 확인하지 못했어요";
+  }
+  if (slot.kind !== "space" && target.role === "scene" && !caseSlot) {
+    const why = sceneItemIssue(im.src, ctx.products || []);
+    if (why) return why;
+  }
   const ids = shownProducts(im, ctx.products), linked = ids.filter(id => (ctx.products || []).includes(id));
-  if (ids.length && !linked.length) return '연결하지 않은 제품 사진';
+  const roomMatch = slot.kind === "space" && pictureItems(im.src)?.shows === "item";
+  if (!roomMatch && ids.length && !linked.length) return "연결하지 않은 제품 사진";
   // A caption that names a product family the proposal has no product for ("주방가전") leaves the slot without a picture.
   // …and a product slot labelled with a solution shows a product that solution runs on.
   const through = target.solutions.flatMap(id => S[id]?.with || []).filter(id => (ctx.products || []).includes(id));
   const productSlot = target.role === 'cut' || slot.fix === 'product' && !target.solutionFrame;
   const wanted = target.products.length ? target.products : productSlot ? (target.implied.length ? target.implied : through.length ? through : target.families.length ? [] : ctx.products || []) : [];
-  const sol = im.solutions || [], cas = (im.cases || []).map(String);
+  const sol = im.solutions || [];
   if (productSlot) {
-    if (!ids.some(id => wanted.includes(id))) return target.products.length ? '옆 글의 제품과 다른 사진' : '연결한 제품 사진이 아님';
-    if (target.role === 'cut' && im.group === 'ui') return '제품 컷이 아님';
-  } else if (target.products.length && ids.length && !ids.some(id => target.products.includes(id))) return '옆 글의 제품과 다른 제품 사진';
+    if (!ids.some((id) => wanted.includes(id))) return target.products.length ? "옆 글의 제품과 다른 사진" : "연결한 제품 사진이 아님";
+    if (target.role === "cut" && im.group === "ui") return "제품 컷이 아님";
+  } else if (!roomMatch && target.products.length && ids.length && !ids.some((id) => target.products.includes(id))) return "옆 글의 제품과 다른 제품 사진";
   if (target.role === 'cut' || target.products.length && ids.some(id => target.products.includes(id))) {
     // Shared family assets: a title that names another curated model is that model's picture.
     const title = modelKey([im.title, im.desc].join(' '));
@@ -266,11 +310,6 @@ export function slotImageIssue(im, slot, ctx = {}, target = slotTarget(slot, ctx
     const runsOn = want.some(id => (S[id]?.with || []).some(pid => linked.includes(pid)));
     if (!sol.some(id => want.includes(id)) && !names.some(n => tagsOf(im).text.toLowerCase().includes(n)) && !runsOn) return target.solutions.length ? '옆 글의 솔루션과 다른 사진' : '연결한 솔루션 사진이 아님';
   } else if (target.solutions.length && sol.length && !sol.some(id => target.solutions.includes(id)) && !linked.length) return '옆 글의 솔루션과 다른 솔루션 사진';
-  if (slot.fix === 'case') {
-    const want = target.cases.length ? target.cases : (ctx.cases || []).map(String);
-    if (!cas.some(id => want.includes(id))) return target.cases.length ? '옆 글의 사례와 다른 사진' : '연결한 도입사례 사진이 아님';
-    return '';
-  }
   if (target.role === 'ui' && im.group && im.group !== 'ui') return '화면 · 구성도가 아님';
   // A screen beside a named solution is that solution's own screen · key visual (by tag, name or model).
   if (target.role === 'ui' && target.solutions.length && !sol.some(id => target.solutions.includes(id))
@@ -294,26 +333,37 @@ export function slotImageIssue(im, slot, ctx = {}, target = slotTarget(slot, ctx
 /** The short list for one slot, best first: [{ im, score, lex, entity, place }]. ctx.used: pictures already on other sheets of the deck (by picture identity — picture-identity.js).
  * entity: how firmly the picture is tied to what the caption names · lex: share of the caption's words its description carries. */
 export function slotCandidates(pool, slot, ctx = {}, limit = 8) {
+  if (STATIC_KINDS.has(slot.kind)) return [];
   const policy = ctx.imageWeights || activeWeights;
   const target = slotTarget(slot, ctx), N = pool.length || 1;
-  const weights = target.words.map(word => { let df = 0; for (const im of pool) if (hit(word, tagsOf(im).words)) df++; return { word, w: df ? Math.log(1 + N / df) : 0 }; }).filter(x => x.w);
+  const local = slot.near || slot.title || "";
+  const concepts = imageConcepts(local);
+  const queryWords = target.words.length ? target.words : captionWords(local);
+  const rewrites = (slot.imageQueries || []).map((text) => ({ words: captionWords(text), concepts: imageConcepts(text) }));
+  const weights = queryWords.map((word) => {
+    let df = 0;
+    for (const im of pool) if (hit(word, retrievalTags(im).words)) df++;
+    return { word, w: 1 + Math.log((N + 1) / (df + 1)) };
+  });
   const total = weights.reduce((a, x) => a + x.w, 0) || 1;
   const want = { cut: ['cut'], ui: ['ui'], scene: ['life', 'case'] }[target.role];
   const linkedCases = (ctx.cases || []).map(String);
   const ranked = [];
   for (const im of pool) {
     if (slotImageIssue(im, slot, ctx, target)) continue;
-    const tags = tagsOf(im).words, ids = shownProducts(im, ctx.products);
-    const lex = weights.reduce((a, x) => a + (hit(x.word, tags) ? x.w : 0), 0) / total;
-    const place = target.role === 'cut' ? '' : venueFit(im, target, ctx);
-    const entity = (ids.some(id => target.products.includes(id)) ? 10 : ids.some(id => target.implied.includes(id)) ? 3 : 0)
-      + ((im.solutions || []).some(id => target.solutions.includes(id)) ? 8 : 0) + ((im.cases || []).some(id => target.cases.includes(String(id))) ? 8 : 0);
-    // Without any tie to the caption, the product, or the customer's kind of place a photo is only filler.
-    if (target.role === 'scene' && !slot.fix && !entity && !lex && place !== 'same' && place !== 'kin') continue;
-    const score = entity * policy.subject + lex * 12 * policy.caption + (want.includes(im.group) ? (target.role === 'cut' ? 6 : 3) : 0) + (target.role === 'cut' && /정면/.test(im.desc || '') ? 1 : 0) + (place === 'same' ? 4 : place === 'kin' ? 2 : place ? -4 : 0) * policy.place
-      + (target.role === 'scene' && (im.cases || []).length && !linkedCases.some(id => im.cases.includes(id)) ? -1 : 0)
-      + (target.role !== 'cut' && ctx.used?.has(pictureId(im.src)) ? -6 : 0) + (slot.current?.src === im.src ? 1 : 0);
-    ranked.push({ im, score, lex, place, entity });
+    const tags = retrievalTags(im), ids = shownProducts(im, ctx.products);
+    const lex = weights.reduce((a, x) => a + (hit(x.word, tags.words) ? x.w : 0), 0) / total;
+    const semantic = conceptCoverage(concepts, tags.concepts);
+    const expanded = Math.max(0, ...rewrites.map((query) => {
+      const matched = query.words.filter((word) => hit(word, tags.words)).length;
+      return Math.max(conceptCoverage(query.concepts, tags.concepts), matched >= 2 ? matched / query.words.length : 0);
+    }));
+    const place = target.role === "cut" ? "" : venueFit(im, target, ctx);
+    const entity = (ids.some((id) => target.products.includes(id)) ? 10 : ids.some((id) => target.implied.includes(id)) ? 3 : 0) + ((im.solutions || []).some((id) => target.solutions.includes(id)) ? 8 : 0) + ((im.cases || []).some((id) => target.cases.includes(String(id))) ? 8 : 0);
+    if (target.role === "scene" && !slot.fix && target.families.length && !entity && !semantic && expanded < 0.5 && !imageFamilies(im).some((family) => target.families.includes(family))) continue;
+    if (target.role === "scene" && !slot.fix && !entity && !lex && !semantic && expanded < 0.5 && place !== "same" && place !== "kin") continue;
+    const score = entity * policy.subject + (lex * 10 + semantic * 7 + expanded * 3) * policy.caption + (want.includes(im.group) ? target.role === "cut" ? 6 : 3 : 0) + (target.role === "cut" && /정면/.test(im.desc || "") ? 1 : 0) + (place === "same" ? 4 : place === "kin" ? 2 : place ? -4 : 0) * policy.place + (target.role === "scene" && (im.cases || []).length && !linkedCases.some((id) => im.cases.includes(id)) ? -1 : 0) + (target.role !== "cut" && ctx.used?.has(pictureId(im.src)) ? -6 : 0) + (slot.current?.src === im.src ? 1 : 0);
+    ranked.push({ im, score, lex, semantic, place, entity });
   }
   ranked.sort((a, b) => b.score - a.score);
   // A named product photographed in another industry's venue only stands in when its own venue has too few pictures.
@@ -321,45 +371,57 @@ export function slotCandidates(pool, slot, ctx = {}, limit = 8) {
   const cuts = target.role === 'cut' && !slot.mixed ? ranked.filter(c => c.im.group === 'cut') : [];
   if (cuts.length >= 2) ranked.splice(0, ranked.length, ...cuts);
   const home = ranked.filter(c => c.place === 'same' || c.place === 'kin' || !c.place);
-  const seen = new Set(), list = [];
-  for (const item of home.length >= 3 ? home : [...home, ...ranked.filter(c => !home.includes(c))]) {
-    const key = item.im.desc || item.im.src; if (seen.has(key)) continue;
-    seen.add(key); list.push(item); if (list.length >= limit) break;
+  const seen = /* @__PURE__ */ new Set(), descriptions = /* @__PURE__ */ new Set(), list = [];
+  for (const item of home.length >= 3 ? home : [...home, ...ranked.filter((c) => !home.includes(c))]) {
+    const key = pictureId(item.im.src), desc = item.im.desc;
+    if (seen.has(key) || desc && descriptions.has(desc)) continue;
+    seen.add(key);
+    descriptions.add(desc);
+    list.push(item);
+    if (list.length >= limit) break;
   }
   return list;
 }
 
-export function rankImages(list, { models = [], kind, hint, current, productIds = [], contextText = '', wModel = 3, wGroup = 2 }) {
+export function rankImages(list, { models = [], kind, hint, current, productIds = [], contextText = "", wModel = 3, wGroup = 2 }) {
   if (current || productIds.length) return relatedImages(list, { models, kind, hint, current, productIds, contextText });
   const g = KIND_GROUP[kind];
   const h = String(hint || '').toLowerCase();
-  return list.map((im) => {
+  return list.filter((im) => imageFitsSlot(im, kind)).map((im) => {
     let s = 0;
     if (models.includes(String(im.model).toUpperCase())) s += wModel * activeWeights.subject;
     if (g && im.group === g) s += wGroup;
-    if (h && (im.desc + ' ' + im.model).toLowerCase().split(/\s+/).some((w) => w.length > 1 && h.includes(w))) s += 1.5 * activeWeights.caption;
+    if (h && (im.desc + " " + im.model).toLowerCase().split(/\s+/).some((w) => w.length > 1 && h.includes(w))) s += 1.5 * activeWeights.caption;
     return { im, s };
   }).sort((a, b) => b.s - a.s).map((x) => x.im);
 }
 
-export async function fileToStoredImage(file) {
+export async function fileToStoredImage(file, slot) {
   if (!file || !/^image\//.test(file.type)) return null;
   const dataUrl = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(file); });
   if (!dataUrl) return null;
-  const small = await new Promise((res) => {
+  const minimum = minimumPhotoSize(slot);
+  const result = await new Promise((res) => {
     const img = new Image();
     img.onload = () => {
+      if (minimum && !imageMeetsResolution({ w: img.naturalWidth, h: img.naturalHeight }, slot)) return res(null);
       const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-      if (k >= 1 && file.size < 900e3) return res(dataUrl);
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      res(c.toDataURL(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.86));
+      const size2 = { w: Math.round(img.width * k), h: Math.round(img.height * k) };
+      if (minimum && !imageMeetsResolution(size2, slot)) return res({ data: dataUrl, w: img.naturalWidth, h: img.naturalHeight });
+      if (k >= 1 && file.size < 9e5) return res({ data: dataUrl, ...size2 });
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      res({ data: c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.86), ...size2 });
     };
-    img.onerror = () => res(dataUrl);
+    img.onerror = () => res(minimum ? null : { data: dataUrl });
     img.src = dataUrl;
   });
-  const src = await putImage(small);
-  return { src, name: file.name };
+  if (!result) return null;
+  const { data, ...size } = result;
+  const src = await putImage(data);
+  return { src, name: file.name, ...size };
 }
 
 export function suggestImages(slots, x, productIds) {
@@ -367,11 +429,15 @@ export function suggestImages(slots, x, productIds) {
   const used = new Set();
   const out = [];
   for (const sl of slots) {
+    if (STATIC_KINDS.has(sl.kind)) continue;
     if (x.ov.img && x.ov.img[sl.i]) continue;
     const g = KIND_GROUP[sl.kind];
     const cand = relatedImages([...IMAGE_DB, ...productImages(productIds)], { productIds, kind: sl.kind, hint: sl.hint }).filter((im) => !used.has(im.pid));
-    const best = cand.find((im) => models.includes(String(im.model).toUpperCase()) && (!g || im.group === g || g === 'life'));
-    if (best) { used.add(best.pid); out.push({ i: sl.i, im: best, hint: sl.hint }); }
+    const best = cand.find((im) => imageMeetsResolution(im, sl) && models.includes(String(im.model).toUpperCase()) && (!g || im.group === g || g === "life"));
+    if (best) {
+      used.add(best.pid);
+      out.push({ i: sl.i, im: best, hint: sl.hint });
+    }
   }
   return out;
 }

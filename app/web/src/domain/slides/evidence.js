@@ -81,14 +81,16 @@ function unitKind(tbEls, texts, isImg, el) {
 }
 
 const UNIT_CACHE = new Map();
-export function readUnits(f) {
-  if (UNIT_CACHE.has(f)) return UNIT_CACHE.get(f);
-  const html = layoutHtml(f);
+/** ov: 이 장이 자기 HTML(ov.html)을 들고 있으면 그 그림에서 읽는다(캐시하지 않는다) */
+export function readUnits(f, ov) {
+  const own = typeof ov?.html === 'string' && !!ov.html;
+  if (!own && UNIT_CACHE.has(f)) return UNIT_CACHE.get(f);
+  const html = own ? layoutHtml(f, ov) : layoutHtml(f);
   if (!html) return [];
   const host = document.createElement('div');
   host.innerHTML = html;
   const units = markUnits(host.firstElementChild).filter((u) => !u.fixed);
-  UNIT_CACHE.set(f, units);
+  if (!own) UNIT_CACHE.set(f, units);
   return units;
 }
 export const unitByKey = (f, key) => readUnits(f).find((u) => u.key === key) || null;

@@ -19,7 +19,8 @@ function index() {
 
 /** one page or favourite ({f, ov}) — true when its space photo was added */
 export function fillSpacePhoto(item, scenario = '') {
-  if (item?.f !== 'L_VS_SPACE' || !item.ov || item.ov.img?.['1']?.src) return false;
+  // 화면에서 고친 장(editedLayout)은 사진이 그 장 안에 있다 — 칸 값이 비었다고 견본 사진을 넣으면 사람이 바꾼 사진이 덮인다
+  if (item?.f !== 'L_VS_SPACE' || !item.ov || item.ov.editedLayout?.html || item.ov.img?.['1']?.src) return false;
   const name = plain(item.ov.t?.['1']);
   const photo = name && (index().get(scenario + '\u0000' + name) || index().get(name));
   if (!photo) return false;

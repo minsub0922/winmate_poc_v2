@@ -1,7 +1,8 @@
 import { fetchResource } from '../../api/client.js';
 import JSZip from 'jszip';
 import { addNativePlan } from '../spatial/slide-binding.js';
-import { layoutHtml, L } from '../../services/catalog.js';
+import { renderLayout, L } from '../../services/catalog.js';
+import { DEFAULT_PROPOSAL_FONT, SAMSUNG_BODY, exportFontStyle, isSamsungSSFont } from './proposal-fonts.js';
 import { applyOverrides } from './Slide.jsx';
 import { loadBg } from '../../services/packs.js';
 import { fillReady } from '../../services/fill.js';
@@ -105,8 +106,18 @@ async function svgToPng(svg, w, h, untransformed = false, viewBox = null) {
     img.src = url;
   });
 }
+/** 한 글자 묶음의 글꼴 → { fontFace, bold }. 사내 글꼴은 굵기마다 이름이 다른 글꼴 파일이라 이름에 굵기를 붙인다(proposal-fonts.js exportFontStyle) */
 function fontFace(cs, mapFont, keep) {
+  const weight = parseInt(cs.fontWeight) || 400, face = fontFamilyOf(cs, mapFont, keep);
+  return exportFontStyle(face, weight, weight >= 600);
+}
+function fontFamilyOf(cs, mapFont, keep) {
   const fam = cs.fontFamily || '';
+  if (mapFont === DEFAULT_PROPOSAL_FONT) { // 제목은 Head, 나머지는 Body — 장의 글꼴 목록 맨 앞에 이미 나뉘어 있다
+    const first = fam.split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).find(isSamsungSSFont);
+    if (first) return first;
+    if (!keep) return SAMSUNG_BODY;
+  } else if (isSamsungSSFont(mapFont) && !keep) return mapFont;
   if (/manrope/i.test(fam)) return 'Manrope';
   if (keep) { const first = fam.split(',')[0].trim().replace(/^['"]|['"]$/g, ''); if (first && !/^(sans-serif|serif|system-ui)$/i.test(first)) return first; } // a My template from PPTX keeps the deck's own font
   return mapFont;
@@ -117,7 +128,7 @@ function runsOf(el, base, mapFont, keep) {
   const push = (text, cs) => {
     if (!text) return;
     const col = parseColor(cs.color);
-    runs.push({ text, options: { color: col ? col.hex : '121417', bold: (parseInt(cs.fontWeight) || 400) >= 600, fontSize: Math.max(5, parseFloat(cs.fontSize) * 0.75), fontFace: fontFace(cs, mapFont, keep) } });
+    runs.push({ text, options: { color: col ? col.hex : '121417', fontSize: Math.max(5, parseFloat(cs.fontSize) * 0.75), ...fontFace(cs, mapFont, keep) } });
   };
   const walk = (n, cs) => {
     for (const c of n.childNodes) {
@@ -157,6 +168,7 @@ async function addSlide(pptx, root, opts) {
   const bgSrc = root.getAttribute('data-bg');
   const effects = root.hasAttribute('data-bg-effects') ? readBackgroundEffects(root) : undefined;
   const bgData = bgSrc ? await bgDataUrl(bgSrc, getComputedStyle(root).backgroundColor, effects) : null;
+  if (bgData) opts.onEmbeddedImage?.(bgSrc, '');
   if (bgData) s.background = { data: bgData, path: /png/i.test(bgData.slice(0, 30)) ? 'bg.png' : 'bg.jpg' };
   else s.background = { color: 'FFFFFF' };
   const R = root.getBoundingClientRect();
@@ -199,14 +211,14 @@ async function addSlide(pptx, root, opts) {
         const css=getComputedStyle(cell),col=parseColor(css.color);
         rows[Number(cell.dataset.descRow)].push({text:cell.innerText,options:{
           colspan:Number(cell.dataset.descColspan)||1,rowspan:Number(cell.dataset.descRowspan)||1,
-          fontFace:fontFace(css,opts.font,keep),fontSize:parseFloat(css.fontSize)*.75,bold:Number(css.fontWeight)>=600,
+          ...fontFace(css,opts.font,keep),fontSize:parseFloat(css.fontSize)*.75,
           color:col?.hex||'121417',align:css.textAlign==='center'?'center':css.textAlign==='right'?'right':'left',valign:'mid',margin:0,
           fill:parseColor(css.backgroundColor)?.hex||'FFFFFF',border:{type:'solid',color:parseColor(css.borderTopColor)?.hex||'E2E5EA',pt:.5},
         }});
       }
       const columnScale=r.width/def.cols.reduce((a,v)=>a+v,0),rowScale=r.height/def.rows.reduce((a,v)=>a+v,0);
       s.addTable(rows,{...b,colW:def.cols.map(v=>v*columnScale*PX),rowH:def.rows.map(v=>v*rowScale*PX),margin:0,autoPage:false,verbose:false,
-        fontFace:opts.font,fontSize:12,color:'121417',border:{type:'solid',color:'D6E3FE',pt:.5}});
+        fontFace:opts.font===DEFAULT_PROPOSAL_FONT?SAMSUNG_BODY:opts.font,fontSize:12,color:'121417',border:{type:'solid',color:'D6E3FE',pt:.5}});
       continue;
     }
     if(solutionSet && el.hasAttribute('data-solution-arrow')){
@@ -251,6 +263,7 @@ async function addSlide(pptx, root, opts) {
     }
     if (tag === 'img') {
       const d0 = await toDataUrl(el.currentSrc || el.getAttribute('src'));
+      if (d0) opts.onEmbeddedImage?.(el.getAttribute('src'), el.alt);
       const tone = d0 && el.closest('[data-kind="person"]') ? toneOf(el, root) : null;   // 인물 칸의 그림만(다른 그림의 내보내기는 그대로)
       const d = tone ? await tonedDataUrl(d0, tone) : d0;
       const circle = el.closest('[data-layout-shape="circle"]'), circleBox = circle?.getBoundingClientRect();
@@ -334,7 +347,7 @@ async function addSlide(pptx, root, opts) {
         const l0 = Math.min(...rs.map((q) => q.left)), t0 = Math.min(...rs.map((q) => q.top)), r0 = Math.max(...rs.map((q) => q.right)), b0 = Math.max(...rs.map((q) => q.bottom));
         const col = parseColor(cs.color);
         const ml = new Set(rs.map((q) => Math.round(q.top))).size > 1;
-        s.addText([{ text: c.data.replace(/\s+/g, ' ').trim(), options: { color: col ? col.hex : '121417', bold: (parseInt(cs.fontWeight) || 400) >= 600, fontSize: Math.max(5, parseFloat(cs.fontSize) * 0.75), fontFace: fontFace(cs, opts.font, keep) } }],
+        s.addText([{ text: c.data.replace(/\s+/g, ' ').trim(), options: { color: col ? col.hex : '121417', fontSize: Math.max(5, parseFloat(cs.fontSize) * 0.75), ...fontFace(cs, opts.font, keep) } }],
           { x: (l0 - R.left) * PX, y: (t0 - R.top) * PX, w: Math.max(0.05, (r0 - l0) * 1.06 * PX), h: Math.max(0.05, (b0 - t0) * PX), margin: 0, valign: 'top', wrap: ml, fit: 'none', isTextBox: true });
       }
     }
@@ -382,8 +395,9 @@ async function addSlide(pptx, root, opts) {
 
 /**
  * Export slides: [{f, ov, part, name}] → Blob (.pptx)
+ * onEmbeddedImage(src, alt, slide): 파일에 실제로 들어간 그림(만든 그림 · 관리 자산의 쓰임 기록 — services/pptx-export.js)
  */
-export async function exportPptx(slides, { title = 'Winmate 제안서', font = 'Noto Sans KR', onProgress } = {}) {
+export async function exportPptx(slides, { title = 'Winmate 제안서', font = 'Noto Sans KR', onProgress, onEmbeddedImage } = {}) {
   const { default: PptxGenJS } = await import('pptxgenjs');
   const pptx = new PptxGenJS();
   const roundedSlides = new Map();
@@ -396,14 +410,14 @@ export async function exportPptx(slides, { title = 'Winmate 제안서', font = '
     for (let i = 0; i < slides.length; i++) {
       const sl = slides[i];
       if (sl.ov && sl.ov.bg && sl.ov.bg.src) await loadBg(sl.ov.bg.src); // background photo ready before the slide is read
-      host.innerHTML = layoutHtml(sl.f);
+      host.innerHTML = renderLayout(sl.f, undefined, sl.ov); // 화면과 같은 장 — 사용자가 고친 배치(ov.editedLayout) 포함
       const root = host.firstElementChild;
       applyOverrides(root, sl.ov, i + 1);
-      await fillReady(root); // the layout's own sample photos (packed)
+      await Promise.all([fillReady(root), root.__backgroundResolution, root.__fixedSolutionPhotos]); // the layout's own sample photos (packed) · 배경 사진 · 솔루션 장의 고정 사진
       // wait for images in this slide
       await Promise.all(Array.from(root.querySelectorAll('img')).map((im) => (im.complete ? 1 : new Promise((r) => { im.onload = im.onerror = r; }))));
       const corners = new Map();
-      const s = await addSlide(pptx, root, { font, corners });
+      const s = await addSlide(pptx, root, { font, corners, onEmbeddedImage: onEmbeddedImage && ((src, alt) => onEmbeddedImage(src, alt, sl)) });
       if (corners.size) roundedSlides.set(i + 1, corners);
       const meta = L[sl.f];
       const sourceNotes = sl.ov?.notes != null ? [String(sl.ov.notes)] : [...root.querySelectorAll('[data-proposal-note]')].map(el => el.textContent.trim()).filter(Boolean);

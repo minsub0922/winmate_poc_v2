@@ -75,13 +75,15 @@ export function candidates(sim) {
 }
 const tokRe = /@(product|solution|case):([A-Za-z0-9_-]+)/g;
 /** "@product:qm55c" 토큰이 섞인 문장 → segs */
-export function textToSegs(text) {
+/** allowed: 붙여도 되는 ref 목록 — 있으면 그 밖의 태그는 글로 둔다(추천 답변이 연결하지 않은 자료를 들고 오지 않게) */
+export function textToSegs(text, allowed) {
+  const pass = allowed ? new Set(allowed) : null;
   const out = []; let i = 0; let m;
   const s = String(text || '');
   tokRe.lastIndex = 0;
   while ((m = tokRe.exec(s))) {
     const [type, id] = [m[1], m[2]];
-    const ok = type === 'product' ? P[id] : type === 'solution' ? S[id] : C[id];
+    const ok = (!pass || pass.has(type + ':' + id)) && (type === 'product' ? P[id] : type === 'solution' ? S[id] : C[id]);
     if (m.index > i) out.push({ t: s.slice(i, m.index) });
     if (ok) out.push({ ref: type + ':' + id }); else out.push({ t: m[0].replace(/^@\w+:/, '') });
     i = m.index + m[0].length;

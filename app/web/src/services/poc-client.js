@@ -69,15 +69,17 @@ export const MODEL_FAILED_TEXT = '서버가 AI 응답을 받지 못했어요. �
 
 // ---------------------------------------------------------------- /api/jobs
 function err(message, code) { const e = new Error(message); e.code = code; return e; }
-export async function submitPocJob(body) {
-  const res = await postJson('/api/jobs', body);
-  if (res && (res.mode === 'dummy' || res.error)) throw err(res.message || reasonText(res.error || 'dummy'), res.error || 'dummy');
+export async function submitPocJob(body, { signal, traceId } = {}) {
+    const res = await postJson("/api/jobs", body, signal, { traceId });
+  const jobSnapshot = typeof res?.id === "string" && ["queued", "running", "waiting", "done", "error", "cancelled"].includes(res.status);
+  if (res && (res.mode === "dummy" || res.error && !jobSnapshot)) throw err(res.message || reasonText(res.error || "dummy"), res.error || "dummy");
   if (!res || !res.id) throw err('서버가 작업을 만들지 못했어요.', 'bad_response');
   return res;
 }
-export const fetchPocJob = (id, since = 0) => requestJson(`/api/jobs/${encodeURIComponent(id)}?since=${Math.max(0, since | 0)}`);
+export const fetchPocJob = (id, since = 0, signal) => requestJson(`/api/jobs/${encodeURIComponent(id)}?since=${Math.max(0, since | 0)}`, { signal });
 export const answerPocJob = (id, answers, useDefaults = false) => postJson(`/api/jobs/${encodeURIComponent(id)}/answer`, { answers: answers || {}, use_defaults: !!useDefaults });
 export const cancelPocJob = (id) => postJson(`/api/jobs/${encodeURIComponent(id)}/cancel`, {});
+export const cancelPocElement = (id, token) => postJson(`/api/jobs/${encodeURIComponent(id)}/cancel-element`, { token });
 
 /** Readable Korean message for a failed request (no server internals beyond the redacted detail). */
 export function requestErrorText(e) {

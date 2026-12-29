@@ -57,7 +57,7 @@ async function downloadScenario(s) {
     message: '이 시나리오에는 더 이상 판매하지 않는 제품이 있어요. 그대로 받거나, 활용하기로 내 제안서를 만든 뒤 제품을 바꿔 주세요.',
     items: deprecated.map(deprecatedLine) }))) return;
   const blob = await exportPptx(deck, { title: s.title });
-  const r = await saveBlob(blob, safeName('Winmate ' + s.title) + '.pptx');
+  const r = await saveBlob(blob, safeName("WinMate " + s.title) + ".pptx");
   if (r.ok) toast(s.title + ' PPTX를 저장했어요'); else toast(r.err, 'warn');
 }
 /** 활용하기 — 이 시나리오의 Storyboard(고객 요구사항 · 제품 · 솔루션 매칭 · 목차 · 채운 레이아웃)를 그대로 내 제안서로 만들어
@@ -463,7 +463,7 @@ function SheetBrowser({ s, slides, pages, index, onIndex, onZoom, active = true 
    every part with its layouts already filled. Bubbles open view-only popups beside them, a layout card opens that sheet big
    (prev / next through the deck). Nothing can be edited or inserted here — 활용하기 copies it into the history as my proposal. */
 // onUse: 대화형 제안서의 미리 보기 — 함수면 '선택'(이 샘플을 고르고 닫는다 — 샘플을 복사하지 않는다. 활용은 대화의 「선택한 샘플 활용하기」), false 면 보기만(버튼 없음)
-export function ScenarioStoryboard({ s, go, onClose, ownId = null, onUse = null }) {
+export function ScenarioStoryboard({ s, go, onClose, ownId = null, onPick = null, picked = false }) {
   const p = useMemo(() => scenarioStoryboard(s.id), [s.id]);
   const slides = useMemo(() => slidesOfScenario(s), [s.id]);
   const pages = useMemo(() => Object.fromEntries(flatSlides(p).map((z) => [z.x.uid, z.n])), [p]);
@@ -473,6 +473,11 @@ export function ScenarioStoryboard({ s, go, onClose, ownId = null, onUse = null 
   const [cur, setCur] = useState(0); // the sheet shown big in the 시트 tab
   const [ask, setAsk] = useState(false);
   const [busy, run] = useBusy();
+  const inChat = onPick !== null;
+  const download = <button className={inChat ? "btn btn-lg" : "btn"} disabled={busy} onClick={() => run(() => downloadScenario(s))}>
+    {busy ? <span className="spin" /> : <Icon name="download" size={15} />}
+    {busy ? "만드는 중…" : "PPTX로 받기"}
+  </button>;
   const parts = p.parts.filter((x) => !x.deck);
   const nL = slides.length;
   // a part's popup opens to the right of its bubble — bring the bubble to the left first when there is no room beside it
@@ -488,44 +493,54 @@ export function ScenarioStoryboard({ s, go, onClose, ownId = null, onUse = null 
   };
   const part = pop && pop.t === 'part' ? p.parts.find((x) => x.id === pop.id) : null;
   const close = () => setPop(null);
-  return (
-    <Modal size="sbv" bodyClass="mbody sbv-body" onClose={() => { if (pop) close(); else onClose(); }}
-      title={<span className="bsd-t">{s.title}</span>}
-      sub={indShort(s.ind) + ' · ' + s.short}
-      footer={<>
-        <button className="btn" onClick={() => setSheet(view === 'sheet' ? cur : 0)}><Icon name="layers" size={15} />전체 PPT 보기</button>
-        <span className="note sbv-note">목차 {parts.length}개 · 레이아웃 {nL}장</span>
-        <span className="sp" />
-        <button className="btn" onClick={onClose}>닫기</button>
-        <button className="btn" disabled={busy} onClick={() => run(() => downloadScenario(s))}>{busy ? <span className="spin" /> : <Icon name="download" size={15} />}{busy ? '만드는 중…' : 'PPTX로 받기'}</button>
-        {/* opened from a [샘플] history card (ownId): that copy is already in the history — open it instead of adding another */}
-        {ownId
-          ? <button className="btn btn-primary" onClick={() => { onClose(); go({ name: 'proposal', id: ownId }); }}><Icon name="route" size={15} />내 제안서 열기</button>
-          : onUse ? <button className="btn btn-primary" data-use-sample={s.id} onClick={() => { onClose(); onUse(s); }}><Icon name="check" size={15} stroke={2.4} />선택</button>
-          : onUse === false ? null
-          : <button className="btn btn-primary" onClick={() => setAsk(true)}><Icon name="plus" size={15} stroke={2.4} />활용하기</button>}
-      </>}>
-      <div className="sbv-bar">
-        <div className="sbv-tabs" role="tablist" aria-label="보기">
-          {[['sheet', '시트'], ['story', 'Storyboard']].map(([k, label]) => (
-            <button key={k} type="button" role="tab" className="sbv-tab" aria-selected={view === k} onClick={() => { setPop(null); setView(k); }}>{label}</button>
-          ))}
-        </div>
+  return <Modal size={inChat ? "sbv sbv-chat" : "sbv"} bodyClass="mbody sbv-body" onClose={() => {
+    if (pop) close();
+    else onClose();
+  }} title={<span className="bsd-t">{s.title}</span>} sub={indShort(s.ind) + " · " + s.short} footer={<>
+      {inChat ? download : <button className="btn" onClick={() => setSheet(view === "sheet" ? cur : 0)}><Icon name="layers" size={15} />전체 PPT 보기</button>}
+      <span className="note sbv-note">목차 {parts.length}개 · 레이아웃 {nL}장</span>
+      <span className="sp" />
+      {onPick && <button type="button" className="btn btn-primary btn-lg" data-use-sample={s.id} aria-label={s.title + " 선택"} aria-pressed={picked} onClick={onPick}>
+        {picked ? "선택 해제" : "선택하기"}
+      </button>}
+      {!inChat && <><button className="btn" onClick={onClose}>닫기</button>{download}</>}
+      {ownId ? <button className="btn btn-primary" onClick={() => {
+    onClose();
+    go({ name: "proposal", id: ownId });
+  }}>
+        <Icon name="route" size={15} />내 제안서 열기</button> : inChat ? null : <button className="btn btn-primary" onClick={() => setAsk(true)}><Icon name="plus" size={15} stroke={2.4} />활용하기</button>}
+    </>}>
+    <div className="sbv-bar">
+      <div className="sbv-tabs" role="tablist" aria-label="보기">
+        {[["sheet", "시트"], ["story", "Storyboard"]].map(([k, label]) => <button key={k} type="button" role="tab" className="sbv-tab" aria-selected={view === k} onClick={() => {
+    setPop(null);
+    setView(k);
+  }}>
+          {label}
+        </button>)}
       </div>
-      {view === 'sheet' && <SheetBrowser s={s} slides={slides} pages={pages} index={cur} onIndex={setCur} onZoom={() => setSheet(cur)} active={sheet == null && !ask} />}
-      {view === 'story' && <div className="story sbv-story" role="tabpanel" aria-label="Storyboard">
-        <StoryCanvas p={p} open={open} stage="story" readOnly activePart={part ? part.id : null} pop={pop && pop.t !== 'part' ? pop : null}
-          onReq={() => setPop((v) => (v && v.t === 'req' ? null : { t: 'req' }))} onMatch={() => setPop((v) => (v && v.t === 'match' ? null : { t: 'match' }))}
-          pageOf={(u) => pages[u] || ''}>
-          {pop && pop.t === 'req' && <ReqView s={s} p={p} onClose={close} />}
-          {pop && pop.t === 'match' && <MatchView s={s} p={p} onClose={close} />}
-          {part && <PartView p={p} part={part} pages={pages} onClose={close} onSheet={(u) => { const k = slideOfUid(s.id, u); if (k >= 0) setSheet(k); }} />}
-        </StoryCanvas>
-      </div>}
-      {sheet != null && <SheetDetail s={s} index={sheet} onNav={setSheet} onClose={() => { if (view === 'sheet') setCur(sheet); setSheet(null); }} />}
-      {ask && <UseConfirm s={s} onCancel={() => setAsk(false)} onConfirm={() => { setAsk(false); onClose(); activateScenario(s, go); }} />}
-    </Modal>
-  );
+    </div>
+    {view === "sheet" && <SheetBrowser s={s} slides={slides} pages={pages} index={cur} onIndex={setCur} onZoom={() => setSheet(cur)} active={sheet == null && !ask} />}
+    {view === "story" && <div className="story sbv-story" role="tabpanel" aria-label="Storyboard">
+      <StoryCanvas p={p} open={open} stage="story" readOnly activePart={part ? part.id : null} pop={pop && pop.t !== "part" ? pop : null} onReq={() => setPop((v) => v && v.t === "req" ? null : { t: "req" })} onMatch={() => setPop((v) => v && v.t === "match" ? null : { t: "match" })} pageOf={(u) => pages[u] || ""}>
+        {pop && pop.t === "req" && <ReqView s={s} p={p} onClose={close} />}
+        {pop && pop.t === "match" && <MatchView s={s} p={p} onClose={close} />}
+        {part && <PartView p={p} part={part} pages={pages} onClose={close} onSheet={(u) => {
+    const k = slideOfUid(s.id, u);
+    if (k >= 0) setSheet(k);
+  }} />}
+      </StoryCanvas>
+    </div>}
+    {sheet != null && <SheetDetail s={s} index={sheet} onNav={setSheet} onClose={() => {
+    if (view === "sheet") setCur(sheet);
+    setSheet(null);
+  }} />}
+    {ask && <UseConfirm s={s} onCancel={() => setAsk(false)} onConfirm={() => {
+    setAsk(false);
+    onClose();
+    activateScenario(s, go);
+  }} />}
+  </Modal>;
 }
 
 const RO_NOTE = <span className="bp-note"><Icon name="eye" size={13} />보기 전용</span>;
@@ -585,32 +600,26 @@ export function MatchView({ s, p, onClose }) {
   );
 }
 /** 목차 — view only: what the part says (내용) and its layouts */
-export function PartView({ p, part, pages, onClose, onSheet }) {
+export function PartView({ p, part, pages, onClose, onSheet, editableSheets = false, renderLayout }) {
   const t = PARTS[part.type] || PARTS.free;
-  return (
-    <BubblePopup cls="sbp" extra="ro" anchor={'.col[data-pid="' + part.id + '"] .node'} icon={<Icon name={partIcon(part)} size={17} />} title={part.name} onClose={onClose}
-      sub={<span className="bp-sub"><span>{t.label}</span></span>}
-      footer={<>{RO_NOTE}<span className="sp" /><button className="btn btn-sm" onClick={onClose}>닫기</button></>}>
-      <section className="rov">
-        {part.goal && <p className="rov-goal">{part.goal}</p>}
-        <h4>내용</h4>
-        <ul className="rov-items">{part.items.map((x, i) => <li key={i}>{x}</li>)}</ul>
-      </section>
-      <section className="rov">
-        <h4>PPT 레이아웃<span className="num">{part.layouts.length}</span></h4>
-        <div className="rov-lays">
-          {part.layouts.map((x) => (
-            <button key={x.uid} type="button" className="rov-lay" onClick={() => onSheet(x.uid)} aria-label={(pages[x.uid] || '') + '쪽 ' + (L[x.f] ? L[x.f].name : '') + ' 크게 보기'}>
-              <span className="pg num">{pages[x.uid]}</span>
-              <FitSlide f={x.f} ov={x.ov} pageNo={pages[x.uid]} lazy />
-              <FavButton f={x.f} ov={x.ov} from={'샘플 버티컬 시나리오 · ' + (p.title || '')} />
-              <span className="nm">{L[x.f] ? L[x.f].name : x.f}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-    </BubblePopup>
-  );
+  return <BubblePopup cls="sbp" extra="ro" anchor={'.col[data-pid="' + part.id + '"] .node'} icon={<Icon name={partIcon(part)} size={17} />} title={part.name} onClose={onClose} sub={<span className="bp-sub"><span>{t.label}</span></span>} footer={<>{!editableSheets && RO_NOTE}<span className="sp" /><button className="btn btn-sm" onClick={onClose}>닫기</button></>}>
+    <section className="rov">
+      {part.goal && <p className="rov-goal">{part.goal}</p>}
+      <h4>내용</h4>
+      <ul className="rov-items">{part.items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    </section>
+    <section className="rov">
+      <h4>PPT 레이아웃<span className="num">{part.layouts.length}</span></h4>
+      <div className="rov-lays">
+        {part.layouts.map((x) => renderLayout?.(x) || <button key={x.uid} type="button" className="rov-lay" onClick={() => onSheet(x.uid)} aria-label={(pages[x.uid] || "") + "쪽 " + (L[x.f] ? L[x.f].name : "") + (editableSheets ? " 상세 열기" : " 크게 보기")}>
+          <span className="pg num">{pages[x.uid]}</span>
+          <FitSlide f={x.f} ov={x.ov} pageNo={pages[x.uid]} lazy />
+          <FavButton f={x.f} ov={x.ov} from={"샘플 버티컬 시나리오 · " + (p.title || "")} />
+          <span className="nm">{L[x.f] ? L[x.f].name : x.f}</span>
+        </button>)}
+      </div>
+    </section>
+  </BubblePopup>;
 }
 
 /* =========================================================
@@ -744,3 +753,4 @@ export function ScenarioDetail({ s, go, onClose, onSwitch }) {
     </Modal>
   );
 }
+export { downloadScenario as downloadSimulationScenario, UseConfirm as SimulationUseConfirm };

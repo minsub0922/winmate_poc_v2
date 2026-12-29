@@ -1,8 +1,15 @@
 // 제안서에 연결한 DSS(제품 · 솔루션 · 서비스) — Storyboard '제품 · 솔루션 · 서비스' 버블이 보여 주고, 구성 생성 · 목차 추가가 이것으로 파트를 넣고 뺀다.
 //   서비스 = 솔루션 카탈로그의 '서비스' 분류(케어 · 유지관리 서비스 · 콘텐츠 제작 지원 — p.ctx.solutions 에 그대로 연결) + 구독(B2B 삼성 AI 구독 레지스트리 — p.ctx.subscriptions).
 //   (사용자 지시 2026-11-16: "서비스 항목에 솔루션 하위의 서비스 항목들이랑 구독이 들어가야해")
-import { P, S, SUB, dssKindOf } from './catalog.js';
+import { P, S, SUB, dssKindOf, canonicalSolutionId } from "./catalog.js";
 import { DSS_PARTS, DSS_LABEL, BRANCH, SERVICE_BRANCHES } from '../domain/templates/part_catalog.js';
+import { productCats } from "../domain/proposals/space-plan.js";
+export function productKinds(id) {
+  const p = P[id];
+  if (!p) return [];
+  const kinds = productCats(p).filter((c) => !c.startsWith("s_"));
+  return kinds.length ? kinds : [p.cat || p.fam || ""].filter(Boolean);
+}
 
 export const SERVICE_CAT = '서비스';
 /** 솔루션 카탈로그에서 서비스로 묶는 항목인가 */
@@ -13,14 +20,22 @@ export const isServiceSolution = (id) => !!S[id] && S[id].cat === SERVICE_CAT;
 export function dssOf(p) {
   const c = (p && p.ctx) || {};
   const prods = (c.products || []).filter((id) => P[id]);
-  const moved = prods.filter((id) => dssKindOf(P[id]) !== 'device').map((id) => (P[id].dssSame && S[P[id].dssSame] ? P[id].dssSame : id)).filter((id) => S[id]);
-  const sols = [...new Set([...(c.solutions || []).filter((id) => S[id]), ...moved])];
+  const moved = prods.filter((id) => dssKindOf(P[id]) !== "device");
+  const sols = [...new Set([...c.solutions || [], ...moved].map(canonicalSolutionId).filter((id) => S[id]))];
   return {
     products: prods.filter((id) => dssKindOf(P[id]) === 'device'),
     solutions: sols.filter((id) => !isServiceSolution(id)),
     services: sols.filter(isServiceSolution),
     subscriptions: (c.subscriptions || []).filter((id) => SUB[id]),
   };
+}
+export function unlinkSolution(ctx, id) {
+  const canonical = canonicalSolutionId(id);
+  ctx.solutions = (ctx.solutions || []).filter((x) => canonicalSolutionId(x) !== canonical);
+  if (ctx.products) ctx.products = ctx.products.filter((x) => dssKindOf(P[x]) === "device" || canonicalSolutionId(x) !== canonical);
+}
+export function dssRefs(dss) {
+  return [...dss.products.map((id) => "product:" + id), ...[...dss.solutions, ...dss.services].map((id) => "solution:" + id), ...dss.subscriptions.map((id) => "subscription:" + id)];
 }
 // 서비스 제안의 갈래(사용자 지시 2026-11-17 — 구독 상품 제안은 서비스 제안 아래로, 고른 서비스에 따라 흐름이 나뉜다):
 //   구독(B2B 삼성 AI 구독)을 고르면 → 구독 흐름. 케어 서비스(서비스 분류에서 케어 · 유지관리 · A/S · 보증)를 고르면 → 삼성케어플러스 장 —

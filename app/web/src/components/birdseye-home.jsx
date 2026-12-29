@@ -41,7 +41,7 @@ function BuildingCard({item,onOpen,onDelete}){
   </article>;
 }
 
-export function BirdseyeHome({go}){
+export function BirdseyeHome({ go }) {
   const {guest}=useSession();
   const [library,setLibrary]=useState(null),[error,setError]=useState('');
   const [spatial,setSpatial]=useState({items:[],total:0,offset:0}),[buildings,setBuildings]=useState([]),[page,setPage]=useState(lastPage);
@@ -78,7 +78,8 @@ export function BirdseyeHome({go}){
     }catch(e){if(mounted.current&&id===request.current)setHistoryError(e.message);}
     finally{if(mounted.current&&id===request.current){setLoading(false);setReady(true);}}
   };
-  const latest=useRef(load);latest.current=load;
+  const latest=useRef(load);
+latest.current=load;
   const account=useRef(guest);
   useEffect(()=>{const same=account.current===guest;account.current=guest;void latest.current(same?lastPage:1);},[guest]);
   useEffect(()=>onBuildingsChange(()=>{listBuildings().then(list=>{if(mounted.current)setBuildings(list);}).catch(()=>{});}),[]);
@@ -101,35 +102,64 @@ export function BirdseyeHome({go}){
       setDeleting(null);await latest.current(page);
     }catch(e){setError(e.message);setDeleting(null);}
   };
-
-  return <div className="sp-page be-home" ref={root}><div className="sp-page-in">
-    <div className="sp-topbar"><header className="tl-head sp-header">
-      <div className="tl-title"><span className="eyebrow">WINMATE · 공간 제안</span><h1>공간 조감도<span className="sp-beta">BETA</span></h1><p>공간과 건물 조감도를 새로 만들거나, 저장한 조감도를 이어서 편집하세요.</p></div>
-      {/* 보기 전용 카탈로그 — 고르고 넣는 것은 스튜디오 안에서 한다 */}
-      <div className="sp-header-actions"><button type="button" className="btn btn-primary sp-object-trigger" disabled={!library} aria-haspopup="dialog" onClick={()=>setCatalogue(true)}><Icon name="product" size={19}/><span>제품 · 가구 오브젝트</span></button></div>
-    </header></div>
-    <FeedbackPopup message={error}/>
-    {!library&&!error&&<div className="boot" role="status" aria-live="polite"><span className="spin"/>조감도를 준비하는 중…</div>}
-    {library&&<>
-      <div className="sp-home-launches be-launch"><button type="button" className="sp-studio-launch" aria-haspopup="dialog" onClick={()=>{if(requireLogin())setStarting(true);}}>
-        <span className="sp-launch-icon"><StudioIcon/></span><span className="sp-launch-copy"><strong>조감도 스튜디오 시작</strong><small>업종과 공간을 정하면 스튜디오가 바로 열려요. 제안서에서 불러올 수도 있어요.</small></span></button></div>
-      <section className="sp-library sp-history" aria-label="조감도 히스토리" aria-busy={pending}>
-        <div className="sp-library-intro"><div><h2>조감도 히스토리 {!pending&&!historyError&&<span className="sp-history-count">{view.total}</span>}</h2></div></div>
-        <FeedbackPopup message={historyError} title="히스토리를 불러오지 못했어요" actionLabel="다시 불러오기" onAction={()=>latest.current(asked.current)}/>
-        {view.items.length>0?<>
-          <div className="sp-map-grid" data-history-page={view.page}>{view.items.map(entry=><div key={entry.type+':'+entry.id} className="be-entry" data-type={entry.type}>
-            <span className="be-type" aria-label={entry.type==='building'?'건물 조감도':'공간 조감도'}>{entry.type==='building'?'건물':'공간'}</span>
-            {entry.type==='building'
-              ?<BuildingCard item={entry.source} onOpen={()=>go({name:'building',id:entry.id})} onDelete={()=>setDeleting(entry)}/>
-              :<SpatialHistoryCard item={entry.source} library={library} defaultView="3d" onOpen={()=>go({name:'spatial',id:entry.id})} onDelete={()=>setDeleting(entry)}/>}
-          </div>)}</div>
-          <SpatialHistoryPagination page={view.page} total={view.total} pageSize={BIRDSEYE_PAGE_SIZE} loading={loading} onChange={next=>{if(next!==view.page&&!loading)void latest.current(next,{scroll:true});}}/>
-        </>:pending?<div className="sp-empty" role="status"><span className="spin"/><p>조감도 히스토리를 불러오는 중…</p></div>
-          :!historyError&&<div className="sp-empty"><Icon name="history" size={30}/><h3>저장한 조감도가 없어요</h3><p>조감도 스튜디오 시작을 눌러 첫 조감도를 만들어 보세요.</p></div>}
-      </section>
-    </>}
-    {catalogue&&library&&<SpatialObjectDrawer library={library} canSelect={false} rooms={[]} roomId="" onRoomChange={()=>{}} onAdd={()=>{}} onClose={()=>setCatalogue(false)}/>}
-    {starting&&library&&<BirdseyeStartDialog library={library} go={go} onClose={()=>setStarting(false)}/>}
-    {deleting&&<Modal title={deleting.type==='building'?'건물을 삭제할까요?':'조감도를 삭제할까요?'} size="narrow" onClose={()=>setDeleting(null)} footer={<><button className="btn" onClick={()=>setDeleting(null)}>취소</button><button className="btn btn-danger" onClick={remove}>삭제</button></>}><p>{deleting.title}</p></Modal>}
-  </div></div>;
+  return <div className="sp-page be-home" ref={root}>
+    <div className="sp-page-in">
+      <div className="sp-topbar">
+        <header className="tl-head sp-header">
+          <div className="tl-title">
+            <span className="eyebrow">WinMate · 공간 제안</span>
+            <h1>공간 조감도<span className="sp-beta">BETA</span></h1>
+            <p>공간과 건물 조감도를 새로 만들거나, 저장한 조감도를 이어서 편집하세요.</p>
+          </div>
+          <div className="sp-header-actions">
+            <button type="button" className="btn btn-primary sp-object-trigger" disabled={!library} aria-haspopup="dialog" onClick={() => setCatalogue(true)}>
+              <Icon name="product" size={19} />
+              <span>제품 · 가구 오브젝트</span>
+            </button>
+          </div>
+        </header>
+      </div>
+      <FeedbackPopup message={error} />
+      {!library && !error && <div className="boot" role="status" aria-live="polite"><span className="spin" />조감도를 준비하는 중…</div>}
+      {library && <>
+        <div className="sp-home-launches be-launch">
+          <button type="button" className="sp-studio-launch" aria-haspopup="dialog" onClick={() => {
+    if (requireLogin()) setStarting(true);
+  }}>
+            <span className="sp-launch-icon"><StudioIcon /></span>
+            <span className="sp-launch-copy"><strong>조감도 스튜디오 시작</strong><small>업종과 공간을 정하면 스튜디오가 바로 열려요. 제안서에서 불러올 수도 있어요.</small></span>
+          </button>
+        </div>
+        <section className="sp-library sp-history" aria-label="조감도 히스토리" aria-busy={pending}>
+          <div className="sp-library-intro">
+            <div><h2>조감도 히스토리 {!pending && !historyError && <span className="sp-history-count">{view.total}</span>}</h2></div>
+          </div>
+          <FeedbackPopup message={historyError} title="히스토리를 불러오지 못했어요" actionLabel="다시 불러오기" onAction={() => latest.current(asked.current)} />
+          {view.items.length > 0 ? <>
+            <div className="sp-map-grid" data-history-page={view.page}>
+              {view.items.map((entry) => <div key={entry.type + ":" + entry.id} className="be-entry" data-type={entry.type}>
+                <span className="be-type" aria-label={entry.type === "building" ? "건물 조감도" : "공간 조감도"}>
+                  {entry.type === "building" ? "건물" : "공간"}
+                </span>
+                {entry.type === "building" ? <BuildingCard item={entry.source} onOpen={() => go({ name: "building", id: entry.id })} onDelete={() => setDeleting(entry)} /> : <SpatialHistoryCard item={entry.source} library={library} defaultView="3d" onOpen={() => go({ name: "spatial", id: entry.id })} onDelete={() => setDeleting(entry)} />}
+              </div>)}
+            </div>
+            <SpatialHistoryPagination page={view.page} total={view.total} pageSize={BIRDSEYE_PAGE_SIZE} loading={loading} onChange={(next) => {
+    if (next !== view.page && !loading) void latest.current(next, { scroll: true });
+  }} />
+          </> : pending ? <div className="sp-empty" role="status"><span className="spin" /><p>조감도 히스토리를 불러오는 중…</p></div> : !historyError && <div className="sp-empty"><Icon name="history" size={30} /><h3>저장한 조감도가 없어요</h3><p>조감도 스튜디오 시작을 눌러 첫 조감도를 만들어 보세요.</p></div>}
+        </section>
+      </>}
+      {catalogue && library && <SpatialObjectDrawer library={library} canSelect={false} rooms={[]} roomId="" onRoomChange={() => {
+  }} onAdd={() => {
+  }} onClose={() => setCatalogue(false)} />}
+      {starting && library && <BirdseyeStartDialog library={library} go={go} onClose={() => setStarting(false)} />}
+      {deleting && <Modal title={deleting.type === "building" ? "건물을 삭제할까요?" : "조감도를 삭제할까요?"} size="narrow" onClose={() => setDeleting(null)} footer={<>
+          <button className="btn" onClick={() => setDeleting(null)}>취소</button>
+          <button className="btn btn-danger" onClick={remove}>삭제</button>
+        </>}>
+        <p>{deleting.title}</p>
+      </Modal>}
+    </div>
+  </div>;
 }

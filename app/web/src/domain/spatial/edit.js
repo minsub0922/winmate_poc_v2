@@ -2,6 +2,7 @@ import { addAsset,addedObject,moveObject,sceneHash,validateScene } from './scene
 import { STYLES } from './geometry.js';
 import {clearMissingPeopleTargets} from './people-placement-geometry.js';
 import {heldBy} from './object-state.js';
+import {spatialMoveGroup as moveGroup} from './natural-layout.js';
 
 // Apply a whole instruction to a private copy. A failed operation never changes the editor.
 export function applySpatialEdit(scene,plan,library){
@@ -38,11 +39,8 @@ function checkedPatch(patch){
   return patch;
 }
 
-export function spatialMoveGroup(scene,id){
-  const ids=new Set([heldBy(scene,id)?.id||id]);let count;
-  do{count=ids.size;for(const o of scene.objects)if(ids.has(o.supportId)||o.facing?.moveWithTarget&&ids.has(o.facing.targetId))ids.add(o.id);}while(count!==ids.size);
-  return ids;
-}
+/** 함께 움직이는 것 — 얹힌 것까지. includeFacing: 이 가구를 바라보는 의자까지(복제할 때). 손에 든 것을 누르면 든 쪽이 기준이다 */
+export const spatialMoveGroup=(scene,id,options)=>moveGroup(scene,heldBy(scene,id)?.id||id,options);
 
 // Keep the structured input in step with direct map edits, preserving ungenerated input changes.
 export function mergeSpatialEditForm(form,before,after,library){

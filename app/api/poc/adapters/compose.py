@@ -106,9 +106,39 @@ def auto_settings() -> dict:
     return {'workers': workers, 'verify': verify}
 
 
+def _improved(raw: Any, improvement: Any) -> Any:
+    """사용자의 의견(대화의 「3쪽을 더 간결하게」)을 고칠 파트의 목표 · 장의 역할 앞에 싣는다 — 덱 계획 · 파트 지시 · 장의 문구가 모두 그 둘을 읽는다.
+
+    ``improvement`` = ``{feedback, directions: {파트 id: {part: 파트 지시, layouts: [{f, occurrence, direction}]}}}`` (services/proposal-chat/improvement.js)"""
+    if improvement is None:
+        return raw
+    rows = improvement.get('directions') if isinstance(improvement, dict) else None
+    if not isinstance(rows, dict) or not isinstance(improvement.get('feedback'), str) or len(improvement['feedback']) > 6000 or not isinstance(raw, list):
+        raise BadRequest('improvement 형식이 올바르지 않습니다.')
+    text = lambda v, n: ' '.join(v.split())[:n] if isinstance(v, str) else ''  # noqa: E731
+    out = copy.deepcopy(raw)
+    for part in out:
+        said = rows.get(part.get('id')) if isinstance(part, dict) else None
+        if not isinstance(said, dict):
+            continue
+        whole = text(said.get('part'), 150)
+        sheets = [x for x in said.get('layouts') or [] if isinstance(x, dict) and text(x.get('direction'), 1)] if isinstance(said.get('layouts'), list) else []
+        about = whole or text(' / '.join(text(x['direction'], 70) for x in sheets), 150) or text(improvement['feedback'], 150)
+        part['goal'] = f"이번에 고칠 것: {about} · {part.get('goal') or ''}".rstrip(' ·')
+        counts: dict = {}
+        for sheet in part.get('exemplar') or []:
+            f = sheet.get('f') if isinstance(sheet, dict) else None
+            n = counts[f] = counts.get(f, -1) + 1
+            mine = next((x for x in sheets if x.get('f') == f and x.get('occurrence', 0) == n), None)
+            if mine:
+                sheet['role'] = f"{text(mine['direction'], 100)} — {sheet.get('role') or ''}".rstrip(' —')
+    return out
+
+
 def _auto_body(body: dict) -> dict:
     """validated, size-capped request of step ``auto`` (the composer validates the same way when it runs)."""
     auto = _auto()
+    body = {**body, 'parts': _improved(body.get('parts'), body.get('improvement'))}
     try:
         parts = auto.clean_parts(body.get('parts'))
         auto.clean_space_plan(body.get('space_plan'))
@@ -236,8 +266,16 @@ def run_auto(job: Job, pr: dict, body: dict, plan: Any, *, engine=None, settings
         return market_research.trend_sheets(spec, want, provider, cancel=job.check_cancel, log=job.log)
     # 시장 분석 (MI) 표준 장: 근거 묶음 그대로(검증 · 감사까지) — 장마다 칸에 거는 일은 구성기의 MI 흐름이 한다(app/api/poc/mi_flow.py)
     research.collect = lambda spec: market_research.collect(spec, provider, cancel=job.check_cancel, log=job.log)
+    def emit(type_: str, **data: Any) -> None:
+        # 구성 화면의 진행 글(domain/proposals/compose-progress.js) — 덱 계획 → 파트별 준비 → 파트마다 쓰는 중
+        if type_ == 'plan':
+            job.emit('compose_progress', phase='layouts')
+        elif type_ == 'part' and data.get('status') == 'started':
+            job.emit('compose_progress', id=data.get('id'), phase='writing')
+        job.emit(type_, **data)
+    job.emit('compose_progress', phase='planning')
     try:
-        out = auto.run_auto(pr, body, llm, emit=job.emit, log=job.log, check_cancel=job.check_cancel, workers=cfg['workers'], verify=cfg['verify'],
+        out = auto.run_auto(pr, body, llm, emit=emit, log=job.log, check_cancel=job.check_cancel, workers=cfg['workers'], verify=cfg['verify'],
                             market=research if searchable else None)
     except JobCancelled:
         raise

@@ -36,7 +36,7 @@ from .provider import redact
 
 log = logging.getLogger('winmate.poc.jobs')
 TERMINAL = ('done', 'error', 'cancelled')
-KINDS = ('rfp', 'requirements', 'layout', 'storyboard', 'review', 'compose')
+KINDS = ('rfp', 'requirements', 'layout', 'storyboard', 'review', 'compose', 'industry')
 
 
 class JobCancelled(Exception):

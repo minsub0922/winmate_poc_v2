@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { STYLES } from './geometry.js';
+import { STYLES,roomCorners } from './geometry.js';
 import { roomShell,SLAB } from './room-shell.js';
 import { spatialMoveGroup } from './edit.js';
 import { spatialPartGeometry,spatialPartPosition,spatialDisplayFaceGeometry,spatialMetreUv } from './part-geometry.js';
 import {createSpatialMaterials} from './render-materials.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {peopleRenderGroups} from './people-placement-geometry.js';
+import {attachedPersonId,attachedPersonPoints,peopleRenderGroups,spatialObjectAsset} from './people-placement-geometry.js';
 import {productFamily} from './product-families.js';
 import {stateParts,pickedId,inUse} from './object-state.js';
 import {screenContent,screenCanvas,outdoorContent,pictureVariant,deviceCanvas} from './screen-content.js';
@@ -56,7 +56,8 @@ function screenOrders(scene,assets,arrays){
 }
 // 빛의 세기 — 해(그림자) · 하늘(위아래로 고른 빛) · 반대쪽 보조광 · 방 안처럼 둘러싼 빛
 const LIGHT=globalThis.__SPATIAL_LIGHT||{sun:2.15,sky:.36,fill:1.05,room:.34};
-export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCameraEdit,onError,onRestore,objectOnly=false,transparentBackground=false,pixelRatio=Math.min(window.devicePixelRatio||1,2)}={}) {
+/** selectPeople: 가구에 앉거나 선 사람을 한 사람씩 고른다(고른 것의 id 는 attachedPersonId) · selectPeopleWhileReadOnly: 배치를 바꿀 수 없는 화면에서도 사람은 고를 수 있다 */
+export function createSpatialRenderer(host,{selectPeople=false,selectPeopleWhileReadOnly=false,onSelect,onMove,onDrag,onChange,onCameraEdit,onError,onRestore,objectOnly=false,transparentBackground=false,pixelRatio=Math.min(window.devicePixelRatio||1,2)}={}) {
   let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});}
   catch(error){onError?.(error);throw new Error('이 브라우저에서 WebGL을 사용할 수 없습니다. 2D 평면도로 전환해 주세요.');}
@@ -74,7 +75,7 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
     highlightedIds=[...new Set(ids)];clearHighlights();
     for(const object of current?.objects||[]){
       if(!highlightedIds.includes(object.id))continue;
-      const asset=library.assets.find(a=>a.id===object.assetId);if(!asset)continue;
+      const source=library.assets.find(a=>a.id===object.assetId),asset=source&&spatialObjectAsset(object,source);if(!asset)continue;
       const group=new THREE.Group(),box=new THREE.BoxGeometry(...asset.size.map(n=>n+.08)),edges=new THREE.EdgesGeometry(box);
       const fill=new THREE.Mesh(box,new THREE.MeshBasicMaterial({color:'#2563eb',transparent:true,opacity:.16,depthTest:false,depthWrite:false}));
       const line=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:'#2563eb',transparent:true,opacity:1,depthTest:false,depthWrite:false}));
@@ -155,9 +156,9 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
       for(const t of shell.trims)block(t,library3.surface('wall',t.surface,roomStyles[t.roomId]||style,{tone:t.part==='base'?-.1:t.part==='rail'?-.12:0}));
     }
     for(const object of scene.objects){
-      const asset=assets[object.assetId];if(!asset)continue;
+      const asset=assets[object.assetId]&&spatialObjectAsset(object,assets[object.assetId]);if(!asset)continue;
       const group=new THREE.Group();group.position.set(object.x,object.elevation,object.z);group.rotation.order='YXZ';group.rotation.set((object.tilt||0)*Math.PI/180,-(object.rotation||0)*Math.PI/180,(object.roll||0)*Math.PI/180);group.userData={objectId:object.id,roomId:object.roomId,...(asset.assetGroup==='people'?{assetId:asset.id,title:asset.name,roles:asset.roles,actors:asset.actors,composition:asset.composition,assetRevision:scene.assetRevision||lib.sourceHash}: {})};
-      const recipe=lib.recipes[asset.recipe||asset.kind]||asset.parts||[];
+      const recipe=asset.recipe===null?asset.parts:lib.recipes[asset.recipe||asset.kind]||asset.parts||[];
       const screens=[];
       // Unit recipes are scaled only once by the stored catalogue dimensions.
       for(const part of recipe){
@@ -210,10 +211,14 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
         }).catch(error=>{if(generation===sceneGeneration)textureErrors.push(error);});pendingTextures.push(task);
       }
       for(const occupant of peopleRenderGroups(object,scene,assets)){
-        const person=new THREE.Group();person.userData={objectId:object.id,occupantRole:occupant.actor.role,roleId:occupant.actor.roleId,sourceAssetId:occupant.person.sourceAssetId,actorId:occupant.person.actorId,peopleLayoutVersion:occupant.person.version};
+        const personId=attachedPersonId(object.id,occupant.index),person=new THREE.Group();person.userData={objectId:object.id,personId,occupantRole:occupant.actor.role,roleId:occupant.actor.roleId,sourceAssetId:occupant.person.sourceAssetId,actorId:occupant.person.actorId,peopleLayoutVersion:occupant.person.version};
         for(const part of occupant.parts){
           const shape=spatialPartGeometry(part,[1,1,1]),mesh=new THREE.Mesh(shape,mat(part.material,roomStyles[object.roomId]||style,part));
-          mesh.position.set(...part.position);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={objectId:object.id};person.add(mesh);resources.push(shape);
+          mesh.position.set(...part.position);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={objectId:object.id,personId};person.add(mesh);resources.push(shape);
+        }
+        if(selectPeople&&selectedId===personId){
+          const bounds=new THREE.Box3();for(const mesh of person.children){mesh.geometry.computeBoundingBox();bounds.union(mesh.geometry.boundingBox.clone().translate(mesh.position));}
+          const line=new THREE.Box3Helper(bounds,'#267fc4');line.userData.selectionHelper=true;person.add(line);resources.push(line.geometry,line.material);
         }
         group.add(person);
       }
@@ -264,9 +269,13 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
   const project=v=>{const p=v.clone().project(camera);return {x:(p.x+1)/2*width,y:(1-p.y)/2*height,visible:p.z>=-1&&p.z<=1};};
   function anchors(){
     if(!current)return null;camera.updateMatrixWorld();const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-    return {width,height,rooms:Object.fromEntries(current.rooms.map(r=>[r.id,project(new THREE.Vector3(r.x+r.width/2,.08,r.z+r.depth/2))])),
-      objects:Object.fromEntries(current.objects.map(o=>[o.id,project(new THREE.Vector3(o.x,o.elevation+assets[o.assetId].size[1]/2,o.z))]))};
+    const point=v=>project(new THREE.Vector3(...v));
+    return {width,height,people:attachedPersonPoints(current,assets,point),
+      roomFootprints:Object.fromEntries(current.rooms.map(r=>[r.id,roomCorners(r).map(({x,z})=>point([x,.08,z]))])),
+      rooms:Object.fromEntries(current.rooms.map(r=>[r.id,project(new THREE.Vector3(r.x+r.width/2,.08,r.z+r.depth/2))])),
+      objects:Object.fromEntries(current.objects.map(o=>[o.id,project(new THREE.Vector3(o.x,o.elevation+spatialObjectAsset(o,assets[o.assetId]).size[1]/2,o.z))]))};
   }
+  const picked=hit=>selectPeople&&hit.object.userData.personId||pickedId(current,hit.object.userData.objectId);
   let start,drag=null,editable=true;
   const ray=e=>{const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);};
   const down=e=>{
@@ -278,7 +287,7 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
     e.stopImmediatePropagation();controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId);
     const object=current.objects.find(o=>o.id===hit.object.userData.objectId),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-hit.point.y),point=raycaster.ray.intersectPlane(plane,new THREE.Vector3());
     const ids=spatialMoveGroup(current,object.id);
-    drag={object,plane,point,dx:0,dz:0,pointerId:e.pointerId,groups:model.children.filter(g=>ids.has(g.userData.objectId)).map(g=>({group:g,position:g.position.clone()}))};
+    drag={object,selection:picked(hit),plane,point,dx:0,dz:0,pointerId:e.pointerId,groups:model.children.filter(g=>ids.has(g.userData.objectId)).map(g=>({group:g,position:g.position.clone()}))};
   };
   const move=e=>{
     if(!drag||e.pointerId!==drag.pointerId)return;e.stopImmediatePropagation();
@@ -296,9 +305,10 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
       for(const {group,position} of d.groups)group.position.copy(position);
       if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);
       controls.enabled=true;renderer.domElement.style.cursor='';onDrag?.(false);render();
-      if(!cancel){if(d.dx||d.dz)onMove?.(d.object.id,{x:Math.round((d.object.x+d.dx)*20)/20,z:Math.round((d.object.z+d.dz)*20)/20});onSelect?.(d.moved?null:pickedId(current,d.object.id));}else if(d.moved)onSelect?.(null);
-    }else if(!cancel&&editable&&start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=5){
-      ray(e);const hit=raycaster.intersectObjects(model?.children||[],true).find(h=>h.object.userData.objectId);onSelect?.(hit?pickedId(current,hit.object.userData.objectId):null);
+      if(!cancel){if(d.dx||d.dz)onMove?.(d.object.id,{x:Math.round((d.object.x+d.dx)*20)/20,z:Math.round((d.object.z+d.dz)*20)/20});onSelect?.(d.moved?null:d.selection);}else if(d.moved)onSelect?.(null);
+    }else if(!cancel&&(editable||selectPeopleWhileReadOnly)&&start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=5){
+      ray(e);const hit=raycaster.intersectObjects(model?.children||[],true).find(h=>h.object.userData.objectId);
+      onSelect?.(hit&&(editable||hit.object.userData.personId)?picked(hit):null);
     }
     start=null;
   };

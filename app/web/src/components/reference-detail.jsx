@@ -6,7 +6,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { createPortal } from 'react-dom';
 import IMAGES from '../../../data/images.json' with { type: 'json' };
 import { Icon, Modal } from './common.jsx';
-import { P, S, C, IND, PRODUCTS, SOLUTIONS, CASES, refInfo, TYPE_LABEL } from '../services/catalog.js';
+import { P, S, C, IND, PRODUCTS, SOLUTIONS, CASES, refInfo, TYPE_LABEL, serviceSourceRows } from "../services/catalog.js";
 import { Thumb } from './Thumbs.jsx';
 import { useProductDetail, ecatUrl, PImg } from '../services/products.js';
 import { mediaPhotos, mediaCover } from '../services/media.js';
@@ -57,7 +57,7 @@ function packPhotos(x) {
   });
 }
 function solutionPhotos(x) {
-  return [...uiPhotos(x), ...mediaPhotos('solution', x.id, x.name)];
+  return [...uiPhotos(x), ...mediaPhotos("solution", x.id, x.name), ...(serviceSourceRows[x.id] || []).flatMap(packPhotos)];
 }
 function uiPhotos(x) {
   const main = x.img && PIDS[x.img]; if (!main) return [];
@@ -232,29 +232,38 @@ function ProductBody({ x, r, p, ind, linked, children }) {
   const sols = SOLUTIONS.filter((s) => s.with.includes(x.id)).sort((a, b) => ctx.solutions.includes(b.id) - ctx.solutions.includes(a.id));
   const { detail: dt, loading } = useProductDetail(x.id);
   const models = dt?.models || (x.models || []).map((m) => [m, '', '']);
-  return (
-    <>
-      <div className="dpk-top">
-        <Gallery r={r} imgs={galleryImages(own, caseImgs, x.model + ' 제품 이미지')} />
-        <div className="dpk-info">
-          <div className="dpk-title"><span className="dpk-model num">{x.model}</span><span className="dpk-name">{x.name}</span></div>
-          <Chips items={(x.spec || '').split(' · ').filter(Boolean)} cls="key" />
-          <dl className="dpk-dl">
-            {models.length > 1 && <><dt>모델</dt><dd><ModelList models={models} cur={x.model} /></dd></>}
-            {(x.spaces || []).length > 0 && <><dt>공간</dt><dd>{(x.spaces || []).join(' · ')}</dd></>}
-            {(x.ind || []).length > 0 && <><dt>업종</dt><dd><IndChips codes={x.ind} ind={ind} /></dd></>}
-            {sols.length > 0 && <><dt>연동 솔루션</dt><dd><span className="dpk-minis">{sols.slice(0, 4).map((s) => <RefMini key={s.id} r={'solution:' + s.id} linked={ctx.solutions.includes(s.id)} />)}</span></dd></>}
-            <dt>출처</dt><dd className="dpk-srcs">{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">samsung.com/business<Icon name="ext" size={11} /></a> : x.src === 'catalog' ? <span>e-카탈로그 전용(사이트 목록에 없음)</span> : <span>Winmate 큐레이션</span>}{x.sc && x.sc !== x.cat ? <span className="faint">{x.fam} › {x.sc}</span> : null}</dd>
-          </dl>
-        </div>
+  return <>
+    <div className="dpk-top">
+      <Gallery r={r} imgs={galleryImages(own, caseImgs, x.model + " 제품 이미지")} />
+      <div className="dpk-info">
+        <div className="dpk-title"><span className="dpk-model num">{x.model}</span><span className="dpk-name">{x.name}</span></div>
+        <Chips items={(x.spec || "").split(" · ").filter(Boolean)} cls="key" />
+        <dl className="dpk-dl">
+          {models.length > 1 && <><dt>모델</dt><dd><ModelList models={models} cur={x.model} /></dd></>}
+          {(x.spaces || []).length > 0 && <><dt>공간</dt><dd>{(x.spaces || []).join(" · ")}</dd></>}
+          {(x.ind || []).length > 0 && <><dt>업종</dt><dd><IndChips codes={x.ind} ind={ind} /></dd></>}
+          {sols.length > 0 && <>
+            <dt>연동 솔루션</dt>
+            <dd>
+              <span className="dpk-minis">
+                {sols.slice(0, 4).map((s) => <RefMini key={s.id} r={"solution:" + s.id} linked={ctx.solutions.includes(s.id)} />)}
+              </span>
+            </dd>
+          </>}
+          <dt>출처</dt>
+          <dd className="dpk-srcs">
+            {x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">samsung.com/business<Icon name="ext" size={11} /></a> : x.src === "catalog" ? <span>e-카탈로그 전용(사이트 목록에 없음)</span> : <span>WinMate 큐레이션</span>}
+            {x.sc && x.sc !== x.cat ? <span className="faint">{x.fam} › {x.sc}</span> : null}
+          </dd>
+        </dl>
       </div>
-      {dt && dt.note && <p className="dpk-note-line">{dt.note}</p>}
-      {dt && <ProductDetail dt={dt} x={x} />}
-      <CaseSec cases={cases} ind={ind} what="모델명 · 키워드" />
-      {children}
-      <ProductSpecs dt={dt} x={x} loading={loading} />
-    </>
-  );
+    </div>
+    {dt && dt.note && <p className="dpk-note-line">{dt.note}</p>}
+    {dt && <ProductDetail dt={dt} x={x} />}
+    <CaseSec cases={cases} ind={ind} what="모델명 · 키워드" />
+    {children}
+    <ProductSpecs dt={dt} x={x} loading={loading} />
+  </>;
 }
 function ModelList({ models, cur }) {
   const [all, setAll] = useState(false);

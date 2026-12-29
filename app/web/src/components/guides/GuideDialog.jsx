@@ -12,7 +12,8 @@ export default function GuideDialog({ id, index = 0, onClose }) {
   const step=guide.steps[index],last=index===guide.steps.length-1;
   const setIndex=value=>openGuidePage(id,value+1);
   const next=()=>moveGuidePage(1),prev=()=>moveGuidePage(-1);
-  const closeRef=useRef(onClose);closeRef.current=onClose;
+  const closeRef=useRef(onClose);
+closeRef.current=onClose;
   useLayoutEffect(()=>{
     const app=document.querySelector('.app'),oldInert=app?.inert,overflow=document.body.style.overflow;
     if(app)app.inert=true;document.body.style.overflow='hidden';if(!document.activeElement?.closest('[data-guide-chat]'))dialog.current?.focus({preventScroll:true});
@@ -39,21 +40,44 @@ export default function GuideDialog({ id, index = 0, onClose }) {
     document.addEventListener('keydown',key,true);return()=>document.removeEventListener('keydown',key,true);
   },[guide,index]);
   useLayoutEffect(()=>{reading.current?.scrollTo({top:0});body.current?.scrollTo({top:0});rail.current?.querySelector('[aria-current="step"]')?.scrollIntoView({block:'nearest',inline:'nearest'});},[guide.id,index]);
-  return createPortal(<div className="guide-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <section id="winmate-guide-dialog" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="guide-dialog-title" className="guide-dialog" data-guide-step={index+1}>
-      <header className="guide-dialog-head"><span className="guide-topic-icon"><Icon name={guide.icon} size={22}/></span><div><h1 id="guide-dialog-title">{guide.title}</h1></div><button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="가이드 닫기"><Icon name="x" size={19}/></button></header>
-
-      <nav className="guide-step-rail" ref={rail} aria-label="가이드 단계 이동">{guide.steps.map((s,i)=><button key={i} type="button" aria-current={i===index?'step':undefined} onClick={()=>setIndex(i)}><span>{String(i+1).padStart(2,'0')}</span>{s.title}</button>)}</nav>
+  return createPortal(<div className="guide-overlay" onMouseDown={(e) => {
+    if (e.target === e.currentTarget) onClose();
+  }}>
+    <section id="winmate-guide-dialog" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="guide-dialog-title" className="guide-dialog" data-guide-step={index + 1}>
+      <header className="guide-dialog-head">
+        <span className="guide-topic-icon"><Icon name={guide.icon} size={22} /></span>
+        <div><h1 id="guide-dialog-title">{guide.title}</h1></div>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="가이드 닫기"><Icon name="x" size={19} /></button>
+      </header>
+      <nav className="guide-step-rail" ref={rail} aria-label="가이드 단계 이동">
+        {guide.steps.map((s, i) => <button key={i} type="button" aria-current={i === index ? "step" : void 0} onClick={() => setIndex(i)}>
+          <span>{String(i + 1).padStart(2, "0")}</span>
+          {s.title}
+        </button>)}
+      </nav>
       <div className="guide-dialog-body" ref={body}>
-        <div className="guide-visual-column"><div className="guide-preview-transition" key={index}><GuidePreview guide={guide} step={step}/></div></div>
-        <article className="guide-reading" ref={reading} key={index}><div className="guide-reading-title"><h2>{step.title}</h2><p>{step.summary}</p></div><ol className="guide-actions">{step.actions.map((action,i)=><li key={i}><span>{i+1}</span><p>{action}</p></li>)}</ol>
-          {step.ai&&<section className="guide-ai-explanation"><h3><Icon name="sparkle" size={17}/>이 단계의 AI</h3><p>{step.ai}</p></section>}
-          {step.tip&&<aside className="guide-tip"><h3><Icon name="info" size={16}/>확인할 점</h3><p>{step.tip}</p></aside>}
-          {step.result&&<aside className="guide-result"><Icon name="check" size={16}/><p>{step.result}</p></aside>}
+        <div className="guide-visual-column">
+          <div className="guide-preview-transition" key={guide.id + ":" + index}><GuidePreview guide={guide} step={step} /></div>
+        </div>
+        <article className="guide-reading" ref={reading} key={index}>
+          <div className="guide-reading-title"><h2>{step.title}</h2><p>{step.summary}</p></div>
+          <ol className="guide-actions">{step.actions.map((action, i) => <li key={i}><span>{i + 1}</span><p>{action}</p></li>)}</ol>
+          {step.ai && <section className="guide-ai-explanation"><h3><Icon name="sparkle" size={17} />이 단계의 AI</h3><p>{step.ai}</p></section>}
+          {step.tip && <aside className="guide-tip"><h3><Icon name="info" size={16} />확인할 점</h3><p>{step.tip}</p></aside>}
+          {step.result && <aside className="guide-result"><Icon name="check" size={16} /><p>{step.result}</p></aside>}
         </article>
       </div>
-      <footer className="guide-dialog-foot"><div className="guide-page-controls"><button className="btn" disabled={index===0} onClick={prev} aria-label="이전 가이드 단계"><Icon name="chevL" size={16}/>이전</button><span className="guide-page-number" aria-live="polite">{index+1}<i>/ {guide.steps.length}</i></span><button className="btn btn-primary" onClick={last?onClose:next} aria-label={last?'가이드 완료':'다음 가이드 단계'}>{last?'완료':'다음'}<Icon name={last?'check':'chev'} size={16}/></button></div></footer>
-      <GuideChat guideId={id} page={index+1} />
+      <footer className="guide-dialog-foot">
+        <div className="guide-page-controls">
+          <button className="btn" disabled={index === 0} onClick={prev} aria-label="이전 가이드 단계"><Icon name="chevL" size={16} />이전</button>
+          <span className="guide-page-number" aria-live="polite">{index + 1}<i>/ {guide.steps.length}</i></span>
+          <button className="btn btn-primary" onClick={last ? onClose : next} aria-label={last ? "가이드 완료" : "다음 가이드 단계"}>
+            {last ? "완료" : "다음"}
+            <Icon name={last ? "check" : "chev"} size={16} />
+          </button>
+        </div>
+      </footer>
+      <GuideChat guideId={id} page={index + 1} />
     </section>
-  </div>,document.body);
+  </div>, document.body);
 }

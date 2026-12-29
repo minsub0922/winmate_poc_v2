@@ -25,6 +25,9 @@ HTTP contract (see ``app/api/DEPLOY_NOTES.md``)
   POST /api/auth/logout  → 200 {"ok": true}, cookie cleared, session id revoked in this process
   GET  /api/auth/status  → {"enabled", "configured", "authenticated"} (public)
   GET  /login.html       → standalone login page (public)
+  POST /api/auth/password-reset {"username"} → {"receipt", "pending": true}; the browser keeps the receipt and polls
+  GET  /api/auth/password-reset?username= + X-Winmate-Recovery: <receipt> → {} | {"pending"} | {"approved"} (public; an
+                         administrator answers in 사용자 관리. Unknown accounts get the same answers as known ones.)
 
 ``integrate_app(app)`` adds these routes and an ASGI middleware that (1) rejects cross-origin unsafe requests
 on every path and (2) allows public catalog browsing and requires a valid session for private reads and all writes.
@@ -75,7 +78,9 @@ MAX_LOGIN_BODY = 8192
 LOCKOUT_STEPS = ((5, 30), (10, 60), (20, 300))
 SAFE_METHODS = frozenset({'GET', 'HEAD', 'OPTIONS'})
 LOOPBACK = frozenset({'127.0.0.1', 'localhost', '::1'})
-PUBLIC_PATHS = frozenset({'/login.html', '/api/auth/login', '/api/auth/logout', '/api/auth/status', '/api/health', '/favicon.ico', '/tokens.css'})
+RECOVERY_HEADER = 'X-Winmate-Recovery'
+RECOVERY_SECONDS = 7 * 86400            # = admin/users.RESET_DAYS
+PUBLIC_PATHS = frozenset({'/login.html', '/api/auth/login', '/api/auth/password-reset', '/api/auth/logout', '/api/auth/status', '/api/health', '/favicon.ico', '/tokens.css'})
 PUBLIC_PREFIXES = ('/fonts/',)
 
 log = logging.getLogger('winmate.auth')
@@ -335,6 +340,7 @@ class Auth:
         self.config = config or config_from_env()
         self.clock = clock
         self.limiter = LoginRateLimiter(self.config.lockout_steps, self.config.failure_window, self.config.global_failures, clock)
+        self.recovery_limiter = LoginRateLimiter(clock=clock)   # 「비밀번호 찾기」 requests, counted apart from logins
         self._lock = threading.RLock()
         self._creds: Tuple[Optional[Tuple[int, int, int]], Optional[Credentials]] = (None, None)
         self._secret: Tuple[Optional[Tuple[int, int, int]], bytes] = (None, b'')
@@ -350,6 +356,7 @@ class Auth:
         with self._lock:
             previous, self.config = self.config, config
             self.limiter = LoginRateLimiter(config.lockout_steps, config.failure_window, config.global_failures, self.clock)
+            self.recovery_limiter = LoginRateLimiter(clock=self.clock)
             self._creds, self._secret, self._revoked = (None, None), (None, b''), {}
             self.last_error = ''
         return previous
@@ -566,6 +573,19 @@ class Auth:
             self._revoked[str(payload['sid'])] = float(payload['exp'])
 
     # status ------------------------------------------------------
+    # password recovery -------------------------------------------
+    def recovery_receipt(self, username: str) -> str:
+        body = f'{int(self.clock())}.{secrets.token_urlsafe(18)}'
+        return body + '.' + self._recovery_mac(username, body)
+
+    def _recovery_mac(self, username: str, body: str) -> str:
+        return hmac.new(self.secret(), f'recovery\0{username}\0{body}'.encode('utf-8'), hashlib.sha256).hexdigest()
+
+    def valid_receipt(self, username: str, receipt: Optional[str]) -> bool:
+        match = re.fullmatch(r'((\d{9,12})\.[A-Za-z0-9_-]{20,40})\.([0-9a-f]{64})', receipt or '')
+        return bool(match and hmac.compare_digest(match[3], self._recovery_mac(username, match[1]))
+                    and 0 <= self.clock() - int(match[2]) < RECOVERY_SECONDS)
+
     def status(self, token: Optional[str]) -> Dict[str, Any]:
         if not self.config.enabled:
             return {'enabled': False, 'configured': self.configured(), 'authenticated': True}
@@ -607,9 +627,9 @@ def _error(status: int, code: str, detail: str, headers: Optional[Dict[str, str]
 def _allows_browsing(method: str, path: str) -> bool:
     if method not in {'GET', 'HEAD'}:
         return False
-    return path in {'/', '/spatial', '/api/bootstrap', '/api/layout-library', '/api/catalog/metrics', '/api/products', '/api/poc/capabilities'} or path.startswith((
+    return path in {'/', '/library', '/library/scenarios', '/library/sheets', '/my', '/favorites', '/toc', '/reviews', '/simulation', '/spatial', '/building', '/api/bootstrap', '/api/layout-library', '/api/layout-presets', '/api/catalog/metrics', '/api/products', '/api/poc/capabilities'} or path.startswith((
         '/assets/', '/img/', '/lib/', '/api/products/', '/api/product-packs/',
-        '/api/spatial/library', '/api/spatial/templates/', '/spatial/', '/storyboard/',
+        '/api/spatial/library', '/api/spatial/templates/', '/spatial/', '/building/', '/chat/', '/reviews/', '/simulation/', '/storyboard/',
     ))
 
 
@@ -745,6 +765,58 @@ def build_router(auth: Auth):
         response = _no_store(JSONResponse({'ok': True, 'expires_in': config.session_seconds}))
         response.set_cookie(config.cookie_name, token, max_age=config.session_seconds, **cookie_args(request))
         return response
+
+    def recovery_state(username: str, receipt: str) -> Dict[str, Any]:
+        if not auth.valid_receipt(username, receipt):
+            return {}
+        state = auth.accounts.reset_state(username, hashlib.sha256(receipt.encode()).hexdigest())
+        # No row = an account that does not exist; it looks like any request nobody has answered yet.
+        return {'pending': state in (None, 'pending'), 'approved': state == 'approved'}
+
+    def recovery_ready():
+        if not auth.config.enabled:
+            return _error(409, 'auth_disabled', '로그인이 꺼져 있습니다(WINMATE_AUTH=off).')
+        if not hasattr(auth.accounts, 'request_reset'):   # no account directory, or one whose admin screens cannot answer requests yet
+            return _error(503, 'recovery_unavailable', '이 서버에서는 비밀번호 재설정을 요청할 수 없습니다. 운영자에게 직접 문의해 주세요.')
+        return None
+
+    @router.get('/api/auth/password-reset')
+    def recovery_status(request: Request, username: str = ''):
+        return recovery_ready() or _no_store(JSONResponse(
+            recovery_state(username[:MAX_USERNAME], request.headers.get(RECOVERY_HEADER, ''))))
+
+    @router.post('/api/auth/password-reset')
+    async def request_recovery(request: Request):
+        unavailable = recovery_ready()
+        if unavailable:
+            return unavailable
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw += chunk
+            if len(raw) > MAX_LOGIN_BODY:
+                return _error(413, 'body_too_large', '요청이 너무 큽니다.')
+        try:
+            data = json.loads(bytes(raw).decode('utf-8'))
+        except (UnicodeDecodeError, ValueError):
+            return _error(400, 'bad_request', 'JSON 본문이 올바르지 않습니다.')
+        username = data.get('username') if isinstance(data, dict) else None
+        username = username.strip() if isinstance(username, str) else ''
+        if not username or len(username) > MAX_USERNAME:
+            return _error(400, 'bad_request', '아이디를 입력해 주세요.')
+        current = request.headers.get(RECOVERY_HEADER, '')
+        if (await run_in_threadpool(recovery_state, username, current)).get('pending'):   # asked again from the same browser
+            return _no_store(JSONResponse({'ok': True, 'receipt': current, 'pending': True}))
+        key = _client_key(request.scope)
+        wait = auth.recovery_limiter.retry_after(key)
+        if wait:
+            return _error(429, 'too_many_attempts', f'요청이 많아 {wait}초 뒤에 다시 보낼 수 있습니다.', {'Retry-After': str(wait)})
+        auth.recovery_limiter.failure(key)
+        receipt = auth.recovery_receipt(username)
+        known = await run_in_threadpool(auth.accounts.request_reset, username, hashlib.sha256(receipt.encode()).hexdigest())
+        if known:
+            from .telemetry import emit
+            emit('auth.recovery', username=username, status='ok', feature='auth', action='password_reset_request')
+        return _no_store(JSONResponse({'ok': True, 'receipt': receipt, 'pending': True}))
 
     @router.post('/api/auth/logout')
     def logout(request: Request):

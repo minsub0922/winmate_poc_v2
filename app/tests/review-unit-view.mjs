@@ -42,7 +42,7 @@ async function contextFor() {
   });
   page = await context.newPage(); page.setDefaultTimeout(20000);
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('http://127.0.0.1:' + vite.httpServer.address().port);
+  await page.goto('http://127.0.0.1:' + vite.httpServer.address().port + '/reviews');
   await page.getByRole('heading', { name: '제안서 검토', exact: true }).waitFor();
   return context;
 }

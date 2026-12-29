@@ -4796,6 +4796,8 @@ def run_auto(pr: dict, body: dict, llm, *, emit: Optional[Callable[..., Any]] = 
         slides_by[p['id']] = compose_part(ctx, p, pp_by[p['id']], lay_reg, reserved)
     ctx['slides_by'] = slides_by
     number_deck(ctx, plan, slides_by)
+    for p in parts:  # which sheets each part will have — the screen draws their places before the words arrive
+        emit('part_layout', id=p['id'], status='planned', layouts=[s['f'] for s in slides_by[p['id']]])
     # pictures of the fixed and kept pages stay — no part may pick the same photo for another slot (fixed pages first: their
     # pictures cannot change, a kept page's can when the final check below finds it repeats a fixed one)
     # pictures already on the board in the parts this request does not rebuild come first of all (the request lists them)

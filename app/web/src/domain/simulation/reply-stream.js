@@ -22,8 +22,9 @@ export async function withAbort(task, signal) {
   }
 }
 
-/** onText stays a cumulative string. finish() drains before the caller commits the turn. */
-export function createReplyStream({ onText, signal } = {}) {
+/** onText stays a cumulative string. finish() drains before the caller commits the turn. windowMs: how long a buffered reply takes to appear. */
+export function createReplyStream({ onText, signal, windowMs = 1280 } = {}) {
+  const steps = Math.max(1, Math.round(windowMs / 32));
   let target = '', shown = '', glyphs = [], cursor = 0;
   let timer = null, closed = false, sealed = false, failure;
   const waiters = [];
@@ -38,8 +39,8 @@ export function createReplyStream({ onText, signal } = {}) {
   const tick = () => {
     timer = null;
     if (closed || signal?.aborted) { stop(); return; }
-    // Roughly 40 updates for a buffered reply; never an update per code unit.
-    cursor = Math.min(glyphs.length, cursor + Math.max(2, Math.ceil(glyphs.length / 40)));
+    // A buffered reply appears within windowMs; never an update per code unit.
+    cursor = Math.min(glyphs.length, cursor + Math.max(2, Math.ceil(glyphs.length / steps)));
     const next = glyphs.slice(0, cursor).join('');
     if (next !== shown) {
       shown = next;

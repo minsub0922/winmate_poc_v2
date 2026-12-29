@@ -35,8 +35,8 @@ export async function requestJson(url, options = {}) {
   }
   return res.json();
 }
-export const postJson = (url, body, signal) => requestJson(url, {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+export const postJson = (url, body, signal, { traceId } = {}) => requestJson(url, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...(traceId ? { 'X-Winmate-Trace': traceId } : {}) }, body: JSON.stringify(body), signal,
 });
 
 function completionHttpError(response, body) {

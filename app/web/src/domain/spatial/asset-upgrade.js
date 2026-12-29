@@ -1,5 +1,12 @@
 import {objectBounds,sceneHash,validateScene} from './scene.js';
 
+const drawn=(library,id)=>{const asset=library.assets.find(a=>a.id===id);return asset?JSON.stringify([asset,library.recipes?.[asset.recipe]]):null;};
+/** 저장된 판과 지금 판에서 이 조감도의 물건이 하나라도 다르게 그려지는가 (판 번호는 배치 엔진만 바뀌어도 달라진다) */
+export function spatialAssetsDiffer(scene,library,current){
+  if(!scene||!library||!current||library.sourceHash===current.sourceHash)return false;
+  return [...new Set(scene.objects.map(o=>o.assetId))].some(id=>drawn(library,id)!==drawn(current,id));
+}
+
 // Keep edited coordinates and immutable old asset revisions. A larger measured
 // product must pass real placement validation before the revision is adopted.
 export function upgradeSpatialAssets(scene,library,previousLibrary){

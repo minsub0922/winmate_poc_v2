@@ -10,10 +10,19 @@
 /* 시트 탭 — 왼쪽 세로 썸네일 · 오른쪽 큰 시트 (팝업 크기는 탭과 상관없이 .modal.sbv 그대로) */
 .sbs { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--measure-200px) minmax(0, var(--measure-1fr)); background: var(--bg); }
 .sbs-rail { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-6px); padding: var(--space-12px) var(--space-10px); border-right: var(--stroke-1px) solid var(--line); background: var(--surface); }
+.sbs-item { position: relative; flex: 0 0 auto; min-width: 0; }
+.sbs-item > .sbs-th { width: 100%; }
+.sbs-remove { position: absolute; z-index: 1; top: 6px; right: 6px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface); color: var(--muted); cursor: pointer; opacity: 0; pointer-events: none; }
+.sbs-item:is(:hover, :has(:focus-visible)) .sbs-remove { opacity: 1; pointer-events: auto; }
+.sbs-remove:hover { color: var(--danger); background: var(--danger-soft); }
+@media (hover: none) {
+  .sbs-remove { opacity: 1; pointer-events: auto; }
+}
 .sbs-th { flex-shrink: 0; display: flex; align-items: flex-start; gap: var(--space-6px); padding: var(--space-4px); border: 0; border-radius: var(--radius-8px); background: none; text-align: left; color: var(--muted); cursor: pointer; }
 .sbs-th .n { flex-shrink: 0; width: var(--measure-18px); padding-top: var(--space-2px); text-align: right; font-size: var(--text-11-5px); font-weight: var(--weight-700); }
 .sbs-th .pv { flex: 1; min-width: 0; display: block; border-radius: var(--radius-5px); overflow: hidden; outline: var(--stroke-1px) solid var(--line); pointer-events: none; }
-.sbs-th:hover .pv { outline-color: var(--accent-line); }
+.sbs-th:hover:not(:disabled) .pv { outline-color: var(--accent-line); }
+.sbs-th:disabled { cursor: default; }
 .sbs-th[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
 .sbs-th[aria-current="true"] .pv { outline: var(--stroke-2px) solid var(--accent); }
 .sbs-main { min-width: 0; min-height: 0; display: flex; align-items: center; gap: var(--space-12px); padding: var(--space-20px) var(--space-12px); }
@@ -23,9 +32,14 @@
 .sbs-nav { flex-shrink: 0; width: var(--measure-40px); height: var(--measure-40px); display: grid; place-items: center; padding: 0; border-radius: var(--radius-999px); border: var(--stroke-1px) solid var(--line-2); background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow); cursor: pointer; }
 .sbs-nav:hover:not(:disabled) { border-color: var(--accent-line); color: var(--accent); }
 .sbs-nav:disabled { opacity: .35; box-shadow: none; cursor: default; }
+.deck-sheet-loading { --sh: var(--surface-3); --sh-hi: var(--surface); position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+.deck-sheet-loading > .shimmer { position: absolute; inset: 0; opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-sheet-loading > .shimmer { animation: none; }
+}
 .sbv-story { flex: 1; min-height: 0; }
 .sbv-note { font-family: var(--num); }
-
+.sbv-chat > .mfoot > .sp { flex-basis: 0; }
 /* read-only canvas: no edit affordances; cards are plain (no status border), the open part's bubble is ringed */
 .canvas-wrap.ro .lcard.st-view { border: var(--stroke-1px) solid var(--line); }
 .canvas-wrap.ro .lcard.st-view:hover { border-color: var(--accent-line); }
@@ -34,7 +48,6 @@
 .canvas-wrap.ro .col.on .node { box-shadow: 0 0 0 var(--measure-6px) var(--bg), 0 0 0 var(--measure-9px) var(--hc); }
 .canvas-wrap.ro .col.on .node-name { color: var(--hc); }
 .canvas-wrap.ro .board { padding-right: var(--space-96px); }
-
 /* view-only bubble popups */
 .bpop.sbp-pop:not(.sheet) { width: min(var(--measure-480px), calc(var(--measure-100) - var(--measure-24px))) !important; }
 .sbp-pop .bp-ic { background: var(--accent-soft); color: var(--accent); }
@@ -61,14 +74,14 @@
 .rov-none { margin: 0; font-size: var(--text-12-5px); }
 .rov-lays { display: grid; grid-template-columns: repeat(2, minmax(0, var(--measure-1fr))); gap: var(--space-8px); }
 .rov-lay { position: relative; display: flex; flex-direction: column; gap: var(--space-5px); padding: var(--space-5px); border-radius: var(--radius-9px); border: var(--stroke-1px) solid var(--line); background: var(--surface); text-align: left; color: var(--ink); cursor: zoom-in; }
-.rov-lay:hover { border-color: var(--accent-line); }
+.rov-lay:hover:not(:disabled) { border-color: var(--accent-line); }
+.rov-lay:disabled, .canvas-wrap.ro .deck-card-loading { cursor: default; }
 .rov-lay .slide { border-radius: var(--radius-5px); }
 .rov-lay .pg { position: absolute; z-index: 1; top: var(--measure-9px); right: var(--measure-9px); font-size: var(--text-10-5px); font-weight: var(--weight-800); background: var(--ink); color: var(--surface); border-radius: var(--radius-5px); padding: 0 var(--space-6px); height: var(--measure-18px); display: grid; place-items: center; }
 .rov-lay .nm { font-size: var(--text-12px); font-weight: var(--weight-600); padding: 0 var(--space-2px) var(--space-2px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 560px) {
   .rov-grid, .rov-km, .rov-tags { grid-template-columns: minmax(0, var(--measure-1fr)); }
 }
-
 /* 활용하기 확인 */
 .bsu { display: flex; flex-direction: column; gap: var(--space-10px); }
 .bsu-t { margin: 0; font-size: var(--text-15px); }
@@ -77,7 +90,6 @@
 .bsu-list { list-style: none; margin: 0; padding: var(--space-10px) var(--space-12px); display: flex; flex-direction: column; gap: var(--space-6px); border-radius: var(--radius-10px); background: var(--surface-2); font-size: var(--text-12-5px); color: var(--ink-2); }
 .bsu-list li { display: flex; align-items: center; gap: var(--space-8px); }
 .bsu-list li svg { color: var(--accent); flex-shrink: 0; }
-
 @media (max-width: 760px) {
   .modal.sbv { height: calc(var(--measure-100vh) - var(--measure-24px)); }
   .sbv-bar { padding: 0 var(--space-14px); }
@@ -87,3 +99,5 @@
   .sbs-nav { width: var(--measure-28px); height: var(--measure-28px); }
   .sbv-note { display: none; }
 }
+.sbs.pdk-empty { grid-template-columns: 1fr; place-items: center; }
+.sbs.pdk-empty p { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--text-13px); font-weight: 600; }

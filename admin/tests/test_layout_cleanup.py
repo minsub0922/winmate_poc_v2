@@ -110,7 +110,7 @@ def test_agent_inventory_counts_structures_and_accepts_archived_aliases(client):
     from app.api.poc import knowledge
     result = knowledge.verify_bundle(knowledge.bundle())
     assert result['counts_ok']
-    assert result['counts']['layouts_active'] == 837
+    assert result['counts']['layouts_active'] == 835   # 2026-12-28: 공간 조감도 2D · 3D 는 「공간 조감도 · 공간 범례」 한 장으로
     assert result['errors'] == []
     assert result['warnings'] == []
 

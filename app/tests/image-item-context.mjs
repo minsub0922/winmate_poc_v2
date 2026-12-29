@@ -44,7 +44,7 @@ try{
  });
  await context.route(url=>!['127.0.0.1','localhost'].includes(url.hostname),route=>route.abort());
  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
- await page.goto('http://127.0.0.1:'+server.httpServer.address().port);
+ await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/storyboard/'+document.id);
  await page.waitForFunction(()=>window.document.querySelector('.app')&&!window.document.querySelector('.boot'));
  await page.locator('[data-layout-uid="galaxy-sheet"]').click();
  await page.locator('.modal .detail').waitFor();
@@ -91,7 +91,7 @@ try{
   await page.screenshot({path:path.join(out,`hover-${name}.png`),animations:'disabled'});
   return geometry;
  };
- await page.locator('.detail-left [data-img="1"]').click();await popup().waitFor();await popup().locator('.ip-opt').first().waitFor();
+ await page.locator('.detail-left .ed-live-preview [data-img="1"]').click();await popup().waitFor();await popup().locator('.ip-opt').first().waitFor();
  const popupText=await popup().innerText();assert.ok(/갤럭시|S26/.test(popupText));assert.ok(!/무풍|호텔 TV|공기청정기|에어드레서/.test(popupText));
  await page.screenshot({path:path.join(out,'galaxy-related.png'),animations:'disabled'});
  pass('The real layout replacement popup shows Galaxy images instead of proposal-wide connected products');
@@ -127,7 +127,7 @@ try{
  await page.locator('.detail-left [data-img="2"]').click();await popup().locator('.ip-opt').first().waitFor();
  const tabletText=await popup().innerText();assert.ok(/태블릿|갤럭시 탭|Tab|S11/i.test(tabletText));assert.ok(!/에어드레서|무풍|호텔 TV/.test(tabletText));
  await popup().getByRole('button',{name:'닫기',exact:true}).click();
- await page.locator('.detail-left [data-img="1"]').click();await popup().locator('.ip-opt').first().waitFor();
+ await page.locator('.detail-left .ed-live-preview [data-img="1"]').click();await popup().locator('.ip-opt').first().waitFor();
  const beforeImageEdit=await page.evaluate(()=>{
   window.__imageEditPhases=[];
   window.__stopImageEditWatch=window.__itemRepo.onProposalChange(p=>{if(p.id==='galaxy-hotel-history')window.__imageEditPhases.push(p.parts[0].layouts[0].adaptation?.phase);});
@@ -150,7 +150,7 @@ try{
  assert.equal(await page.locator('.context-slide[aria-busy="true"]').count(),0);
  await page.screenshot({path:path.join(out,'image-replaced-without-reloading.png'),animations:'disabled'});
  pass('A manual image replacement changes only that image, with zero model requests or full-layout loading');
- await page.locator('.detail-left [data-img="1"]').click();await popup().locator('.ip-opt').first().waitFor();
+ await page.locator('.detail-left .ed-live-preview [data-img="1"]').click();await popup().locator('.ip-opt').first().waitFor();
  await popup().getByRole('button',{name:'이미지 더 보기',exact:true}).click();await picker.locator('.imgopt').first().waitFor();
  await picker.locator('.imgopt').first().click();
  await page.waitForTimeout(650);

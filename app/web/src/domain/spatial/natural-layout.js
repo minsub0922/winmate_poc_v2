@@ -20,46 +20,82 @@ export function facingTarget(object,scene){
   if(object.facing?.alignment==='parallel'&&target)return {x:object.x,z:target.z};
   return target||object.facing?.point||null;
 }
-export function bindNaturalRelations(scene,assets,{refresh=false}={}){
-  for(const object of scene.objects){
-    const asset=assets[object.assetId],room=scene.rooms.find(r=>r.id===object.roomId);if(!asset||!room)continue;
-    if(object.facing?.manual)continue; // 사용자가 직접 돌린 방향(domain/spatial/object-ops.js) — 다시 묶거나 돌리지 않는다
-    if(!refresh&&object.facing?.targetId&&scene.objects.some(o=>o.id===object.facing.targetId&&o.roomId===object.roomId))continue;
-    let target,activity,carry=false,alignment;
-    // 구성 6 은 설계가 좌석의 방향을 정한다. 사용자가 더한 의자만 손 닿는 테이블에 묶는다.
-    if(room.layoutCompositionVersion>=6){
-      if(object.facing||!seats.has(asset.kind))continue;
-      const target=nearest(object,scene.objects,asset.kind==='sofa'?['coffeetable','roundtable','table']:['roundtable','table','conference','desk','reception','counter','island'],assets);
-      if(target&&targetGap(object,target,assets)<=.45)object.facing={activity:['desk','reception'].includes(assets[target.assetId].kind)?'work':'dine',targetId:target.id,automatic:true,moveWithTarget:true};
+export function spatialMoveGroup(scene, id, { includeFacing = false } = {}) {
+  const root = scene.objects.find((o) => o.id === id), ids = /* @__PURE__ */ new Set([id]);
+  let count;
+  if (!root) return ids;
+  do {
+    count = ids.size;
+    for (const o of scene.objects) if (o.roomId === root.roomId && (ids.has(o.supportId) || includeFacing && o.facing?.moveWithTarget && ids.has(o.facing.targetId))) ids.add(o.id);
+  } while (count !== ids.size);
+  return ids;
+}
+export function bindNaturalRelations(scene, assets, { refresh = false } = {}) {
+  for (const object of scene.objects) {
+    const asset = assets[object.assetId], room = scene.rooms.find((r) => r.id === object.roomId);
+    if (!asset || !room) continue;
+    if (object.facing?.manual) continue;
+    if (!refresh && object.facing?.targetId && scene.objects.some((o) => o.id === object.facing.targetId && o.roomId === object.roomId)) continue;
+    let target, activity, carry = false, alignment;
+    if (room.layoutCompositionVersion >= 6) {
+      if (object.facing || !seats.has(asset.kind)) continue;
+      const target2 = nearest(object, scene.objects, asset.kind === "sofa" ? ["coffeetable", "roundtable", "table"] : ["roundtable", "table", "conference", "desk", "reception", "counter", "island"], assets);
+      if (target2 && targetGap(object, target2, assets) <= 0.45) object.facing = { activity: ["desk", "reception"].includes(assets[target2.assetId].kind) ? "work" : "dine", targetId: target2.id, automatic: true, moveWithTarget: true };
       continue;
     }
-    if(seats.has(asset.kind)){
-      // A character states how its seats relate: 'fixed' keeps the planned direction, 'near' faces the nearest table · desk · counter.
-      const seating=room.character?characterSeating(room):null;
-      if(seating==='fixed')continue;
-      if(seating==='near'){
-        target=nearest(object,scene.objects,asset.kind==='sofa'?['coffeetable','roundtable','table']:['roundtable','table','coffeetable','conference','desk','reception','counter','island'],assets);carry=true;
-        // Nothing within reach (a waiting sofa, a wheelchair): the seat keeps its planned direction.
-        if(!target||targetGap(object,target,assets)>(asset.kind==='sofa'?.85:.65))continue;
-        const kind=target&&assets[target.assetId].kind;activity=['desk','reception'].includes(kind)?'work':kind==='coffeetable'?'conversation':'dine';
-      }else if(room.kind==='theatre'){target=nearest(object,scene.objects,['stage'],assets);activity='presentation';alignment='parallel';}
-      else if(room.kind==='medical'){target=nearest(object,scene.objects,room.spaceProfile==='clinic'?['desk']:['hospitalbed','bed'],assets);activity=room.spaceProfile==='clinic'?'work':'visit';carry=room.spaceProfile==='clinic';}
-      else if(asset.kind==='sofa'||room.kind==='lounge'&&asset.kind==='chair'||room.kind==='reception'&&asset.kind==='chair'){
-        target=nearest(object,scene.objects,['coffeetable','roundtable'],assets);activity='conversation';carry=true;
-      }else if(room.kind==='dining'){target=nearest(object,scene.objects,['roundtable','table'],assets);activity='dine';carry=true;}
-      else if(room.kind==='meeting'){target=nearest(object,scene.objects,['table','conference'],assets);activity='collaborate';carry=true;}
-      else if(room.kind==='kitchen'){target=nearest(object,scene.objects,['island','counter'],assets);activity='dine';carry=true;}
-      else {target=nearest(object,scene.objects,['desk','reception','counter'],assets);activity='work';carry=true;}
-      if(!target){
-        object.facing={activity:asset.kind==='sofa'?'conversation':'waiting',point:{x:room.x+room.width/2,z:room.z+room.depth/2},automatic:true};continue;
+    if (seats.has(asset.kind)) {
+      const seating = room.character ? characterSeating(room) : null;
+      if (seating === "fixed") continue;
+      if (seating === "near") {
+        target = nearest(object, scene.objects, asset.kind === "sofa" ? ["coffeetable", "roundtable", "table"] : ["roundtable", "table", "coffeetable", "conference", "desk", "reception", "counter", "island"], assets);
+        carry = true;
+        if (!target || targetGap(object, target, assets) > (asset.kind === "sofa" ? 0.85 : 0.65)) continue;
+        const kind = target && assets[target.assetId].kind;
+        activity = ["desk", "reception"].includes(kind) ? "work" : kind === "coffeetable" ? "conversation" : "dine";
+      } else if (room.kind === "theatre") {
+        target = nearest(object, scene.objects, ["stage"], assets);
+        activity = "presentation";
+        alignment = "parallel";
+      } else if (room.kind === "medical") {
+        target = nearest(object, scene.objects, room.spaceProfile === "clinic" ? ["desk"] : ["hospitalbed", "bed"], assets);
+        activity = room.spaceProfile === "clinic" ? "work" : "visit";
+        carry = room.spaceProfile === "clinic";
+      } else if (asset.kind === "sofa" || room.kind === "lounge" && asset.kind === "chair" || room.kind === "reception" && asset.kind === "chair") {
+        target = nearest(object, scene.objects, ["coffeetable", "roundtable"], assets);
+        activity = "conversation";
+        carry = true;
+      } else if (room.kind === "dining") {
+        target = nearest(object, scene.objects, ["roundtable", "table"], assets);
+        activity = "dine";
+        carry = true;
+      } else if (room.kind === "meeting") {
+        target = nearest(object, scene.objects, ["table", "conference"], assets);
+        activity = "collaborate";
+        carry = true;
+      } else if (room.kind === "kitchen") {
+        target = nearest(object, scene.objects, room.roomDesign ? ["roundtable", "island", "counter"] : ["island", "counter"], assets);
+        activity = "dine";
+        carry = true;
+      } else {
+        target = nearest(object, scene.objects, ["desk", "reception", "counter"], assets);
+        activity = "work";
+        carry = true;
       }
-    }else if(asset.kind==='sink'){
-      target=nearest(object,scene.objects,['island','table'],assets);activity='access';
-    }else if(['monitor','laptop','tablet'].includes(asset.kind)&&object.supportId){
-      const chair=scene.objects.find(o=>o.facing?.targetId===object.supportId&&o.facing.activity==='work');
-      if(chair){target=chair;activity='screen';}
+      if (!target) {
+        object.facing = { activity: asset.kind === "sofa" ? "conversation" : "waiting", point: { x: room.x + room.width / 2, z: room.z + room.depth / 2 }, automatic: true };
+        continue;
+      }
+    } else if (asset.kind === "sink") {
+      target = nearest(object, scene.objects, ["island", "table"], assets);
+      activity = "access";
+    } else if (["monitor", "laptop", "tablet"].includes(asset.kind) && object.supportId) {
+      const chair = scene.objects.find((o) => o.facing?.targetId === object.supportId && o.facing.activity === "work");
+      if (chair) {
+        target = chair;
+        activity = "screen";
+      }
     }
-    if(target)object.facing={activity,targetId:target.id,automatic:true,...(carry?{moveWithTarget:true}:{}),...(alignment?{alignment}:{})};
+    if (target) object.facing = { activity, targetId: target.id, automatic: true, ...carry ? { moveWithTarget: true } : {}, ...alignment ? { alignment } : {} };
   }
 }
 export function orientNaturalRelations(scene,assets,canPlace){

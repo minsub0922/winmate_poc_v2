@@ -35,19 +35,20 @@ export const useFavs = () => useSyncExternalStore((f) => { subs.add(f); return (
 export const favList = () => LIST;
 
 const nonEmpty = (o) => !!o && Object.values(o).some((v) => v != null && v !== '' && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length));
-/** does this sheet carry its own values? (text · images · fixed-text replacements · background) */
+/** does this sheet carry its own values? (the sheet as edited on screen · text · images · fixed-text replacements · background) */
 export function hasValues(ov) {
   if (!ov) return false;
-  return nonEmpty(ov.t) || nonEmpty(ov.img) || (Array.isArray(ov.r) && ov.r.length > 0) || !!(ov.bg && ov.bg.src);
+  return !!ov.editedLayout?.html || nonEmpty(ov.t) || nonEmpty(ov.img) || (Array.isArray(ov.r) && ov.r.length > 0) || !!(ov.bg && ov.bg.src);
 }
 /** the values that make a filled sheet what it is (status · evidence etc. left out) */
 function valuesOf(ov) {
   if (!hasValues(ov)) return null;
   const o = {};
+  if (ov.editedLayout?.html) o.editedLayout = ov.editedLayout; // 화면에서 고친 글 · 사진 · 배치는 여기에만 있다
   if (nonEmpty(ov.t)) o.t = ov.t;
   if (nonEmpty(ov.img)) o.img = ov.img;
   if (Array.isArray(ov.r) && ov.r.length) o.r = ov.r;
-  if (ov.bg && ov.bg.src) o.bg = { src: ov.bg.src, theme: ov.bg.theme || '' };
+  if (ov.bg && ov.bg.src) o.bg = { src: ov.bg.src, theme: ov.bg.theme || '', ...(ov.bg.embedded ? { embedded: true } : {}) };
   return JSON.parse(JSON.stringify(o));
 }
 const stable = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}') : JSON.stringify(v));

@@ -12,17 +12,11 @@
 //     목차 템플릿 레지스트리(TPL)에 올려 두어 조립(ensureTocScenario) · 이미 그 변형으로 만든 제안서(layoutPlan.tpl)가 그대로 찾는다.
 import { TOCS, TPL, TOC_TEMPLATES, tocName, SPEC_TOC } from './toc_templates.js';
 import { SERVICE_BRANCHES } from './service_branches.js';
+import { CATALOG_PARTS, PART_LABEL, LEGACY_PART_LABEL } from './part_labels.js';
+export { CATALOG_PARTS, PART_LABEL };
 
 /** 제품 스펙 — 늘 구성의 맨 끝(관리자 규칙). Storyboard 에서 목차를 넣거나 옮겨도 맨 끝에 남는다 */
 export const SPEC_KEY = SPEC_TOC;
-/** 관리자 목록의 파트 — 목록 순서 */
-//   구독 상품 제안(subx)은 2026-11-17 서비스 제안의 갈래로 들어가 목록에서 빠졌다(이미 그 파트를 넣은 제안서는 그대로 열린다)
-//   제품 제안 (CV)(spacecv)는 2026-12-08 에 더한 크로스 버티컬 파트 — 제품 제안 바로 뒤(색 · 아이콘도 제품 제안과 같다)
-export const CATALOG_PARTS = ['overview', 'ua', 'needs', 'space', 'spacecv', 'value', 'sol', 'pspec', 'svc', 'case', 'why'];
-/** 관리자 목록 이름 — 목록에 이름이 따로 없는 파트(Why Samsung)는 목차 이름 그대로. 2026-11-17: 공간별 제안 → 제품 제안 · 서비스 → 서비스 제안 */
-export const PART_LABEL = { overview: '제안 개요', ua: '시장 분석 (MI)', needs: '가치 제안 (VP)', space: '제품 제안', spacecv: '제품 제안 (CV)', value: '고객/공간 시나리오', sol: '솔루션 제안', case: '유관 사례', pspec: '제품 스펙', svc: '서비스 제안' };
-// 없어진 목차의 이름 — 그 파트를 넣어 둔 예전 제안서의 버블 이름으로만 쓴다(subx 구독 상품 제안: 2026-11-17 서비스 제안의 갈래가 되고 2026-12-01 목차에서 삭제)
-const LEGACY_PART_LABEL = { subx: '구독 상품 제안' };
 /** 파트 이름 — 관리자 목록 이름, 없으면 목차 이름({업종}은 그 업종 이름) */
 export const partLabel = (key, short) => PART_LABEL[key] || (TOCS[key] ? tocName(key, short) : LEGACY_PART_LABEL[key] || String(key || ''));
 

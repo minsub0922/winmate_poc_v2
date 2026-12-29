@@ -24,6 +24,7 @@ export function loadPictureItems() {
 export function setPictureItems(value) { table = value; }
 
 const norm = src => { const s = String((src && typeof src === 'object' ? src.src : src) || ''); return s.startsWith('/img/') ? s.slice(1) : s; };
+export const pictureDescription = (src) => table?.visual?.[norm(src)] || "";
 /** { shows: 'item' | 'none' | 'unknown', items: [product id], fams: ['display' …] } — null: not a library photo (an uploaded picture) or no table yet */
 export function pictureItems(src) {
   if (!table && !pending && Date.now() - failedAt > 60e3) loadPictureItems(); // (a screen that only reviews sheets asks for it on first use)
@@ -35,17 +36,26 @@ export function sameItems(a = [], b = []) {
   const keys = table?.keys || {};
   return a.filter(x => b.some(y => x === y || (keys[x] || []).some(k => (keys[y] || []).includes(k))));
 }
+function sameRoomItems(a, b) {
+  const series = table?.series || {};
+  const exact = new Set(sameItems(a, b));
+  return a.filter((x) => exact.has(x) || series[x] && b.some((y) => series[x] === series[y]));
+}
 const familyOf = id => FAMILY[P[id]?.fam] || '';
 
 /** why the photo cannot stand in a space frame ('' when it can) — allowed: that space's products (a space without products: the proposal's) */
-export function spacePhotoIssue(src, allowed = []) {
+export function spacePhotoIssue(src, allowed = [], { focus, strict = false } = {}) {
+  if (/^\/?img\/generated-space\/[0-9a-f]{64}\.jpg$/.test(src)) return "";
   const meta = pictureItems(src);
-  if (!meta || meta.shows === 'none') return '';
+  if (!meta) return strict ? "공간 사진: 어떤 제품인지 확인되지 않은 사진" : "";
+  if (meta.shows === "none") return "";
   const fams = new Set(allowed.map(familyOf).filter(Boolean));
   const installed = meta.fams.filter(f => f !== 'mobile' || fams.has('mobile'));
-  if (meta.shows !== 'item') return installed.length ? '공간 사진: 어떤 제품인지 확인되지 않은 사진' : '';
-  if (!sameItems(meta.items, allowed).length) return '공간 사진: 이 공간의 제품과 다른 이미지';
+  if (meta.shows !== "item") return strict || installed.length ? "공간 사진: 어떤 제품인지 확인되지 않은 사진" : "";
+  const matched = sameRoomItems(meta.items, allowed);
+  if (!matched.length || strict && (matched.length !== meta.items.length || focus && !sameRoomItems(meta.items, [focus]).length)) return "공간 사진: 이 공간의 제품과 다른 이미지";
   if (fams.size && installed.some(f => !fams.has(f))) return '공간 사진: 이 공간에 없는 제품이 함께 보여요';
+  if (strict && installed.some((f) => !meta.items.some((id) => familyOf(id) === f))) return "공간 사진: 어떤 제품인지 확인되지 않은 사진";
   return '';
 }
 /** any other photo frame: a photo known to show an item the customer did not select */
@@ -55,11 +65,17 @@ export function sceneItemIssue(src, linked = []) {
 }
 /** the products of the space a sheet's photo frame shows — the space the server left on the sheet (agent.img[frame].space · agent.bind.space),
  * that space's products in the space plan (else the sheet's own list); a frame of no known space: the proposal's products */
-export function slotSpaceItems(p, x, i) {
+export function slotSpaceItems(p, x, i, { strict = false } = {}) {
   const linked = p?.ctx?.products || [];
-  const a = x?.agent || {};
+  const a = x?.composition || x?.agent || {};
   const sid = a.img?.[i]?.space || a.bind?.space;
   const sp = sid ? (p?.spacePlan?.spaces || []).find(s => s.id === sid) : null;
   const own = (sp?.products || (a.bind?.space === sid ? a.bind?.products : null) || []).filter(id => linked.includes(id));
-  return own.length ? own : linked;
+  return own.length || strict && sp ? own : linked;
+}
+export function slotSpaceFocus(x, i, allowed) {
+  if (!/^L_VS_SPACE(?:_\d+)?$/.test(x.f)) return "";
+  const a = x.composition || x.agent || {};
+  const id = a.img?.[i]?.product || a.img?.[i - 1]?.product || a.bind?.product;
+  return allowed.includes(id) ? id : "";
 }

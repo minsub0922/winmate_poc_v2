@@ -1,115 +1,171 @@
-import {FeedbackPopup} from './feedback-popup.jsx';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from './common.jsx';
+import { SimIcon } from "./sim-icon.jsx";
 import { fillReady } from '../services/fill.js';
-import { detectLayoutRepeats } from '../services/layout-repeat.js';
-import { layoutFingerprint, suggestLayoutPrompts, planLayoutEdit, executeLayoutEdit } from '../services/layout-prompt.js';
-import { actionView } from '../services/layout-actions.js';
+import { runLayoutEdit } from "../services/layout-prompt.js";
 import { useWorkContext } from '../services/customer-voice-context.js';
 
-const ISSUE = { target_missing: '변경할 대상을 구체적으로 지정해 주세요.', asset_missing: '현재 이미지 후보에서 대상을 찾지 못했어요.', unsupported: '현재 지원하는 레이아웃 조작 범위를 벗어난 요청이에요.', split_reflow: '반복 영역 재배치와 그 안의 개별 수정은 나누어 요청해 주세요.' };
-function ActionPopover({ plan, busy, progress, error, onApprove, onCancel }) {
-  const cancelRef = useRef(null);
-  useEffect(() => { cancelRef.current?.focus({ preventScroll: true }); }, [plan]);
-  return <div className="ed-action-popover" role="dialog" aria-modal="false" aria-label="레이아웃 변경 작업 확인" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); } }}>
-    <div className="ed-action-head"><strong>변경 작업 확인 <span>{plan.actions.length}개</span></strong><button type="button" className="btn btn-sm btn-icon" aria-label="변경 작업 취소" onClick={onCancel}><Icon name="x" size={14} /></button></div>
-    <ol className="ed-action-list">{plan.actions.map(a => {
-      const view = actionView(a, plan.evidence), oldCount = a.type === 'reflow' ? plan.evidence.targets[a.values.target].count : 0;
-      return <li key={a.id} data-action-type={a.type}><div className="ed-action-label"><b>{view.title}</b><span>{view.target}</span></div>
-        <dl>{view.rows.map((row, i) => <React.Fragment key={i}><dt>{row.label}</dt><dd>{row.value}</dd></React.Fragment>)}</dl>
-        {view.asset && <img className="ed-action-image" src={view.asset.src} alt={view.asset.label} />}
-        {a.type === 'reflow' && a.values.count !== oldCount && <small>{a.values.count < oldCount ? `뒤의 ${oldCount - a.values.count}개 항목을 제거합니다.` : `${a.values.count - oldCount}개의 빈 입력 칸을 추가합니다.`}</small>}
-      </li>;
-    })}</ol>
-    {error && <p className="ed-reflow-error ed-action-error" role="alert">{error}</p>}
-    <div className="ed-action-footer">{busy ? <span role="status"><span className="spin" />{progress}</span> : <small>승인하면 이 작업만 실행합니다.</small>}
-      <div><button ref={cancelRef} type="button" className="btn btn-sm" onClick={onCancel}>{busy ? '작업 취소' : '취소'}</button><button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={onApprove}>승인</button></div></div>
-  </div>;
-}
-export function LayoutPromptAgent({ getRoot, meta, context = {}, onApply, onBusy, onPrepare }) {
-  const [input, setInput] = useState(''), [prompts, setPrompts] = useState([]), [suggesting, setSuggesting] = useState(false);
-  const [suggestError, setSuggestError] = useState(''), [error, setError] = useState(''), [status, setStatus] = useState('');
-  const [plan, setPlan] = useState(null), [busy, setBusy] = useState(''), [progress, setProgress] = useState(''), [units, setUnits] = useState([]);
-  useWorkContext('layout_agent', () => ({ f: meta?.f, input, busy, progress, status, error, suggesting, suggestError, prompts,
-    plan: plan ? { status: plan.status, actions: plan.actions, issues: plan.issues, fingerprint: plan.fingerprint } : null }));
-  const current = useRef({}); current.current = { getRoot, meta, context, onApply, onBusy, onPrepare };
-  const alive = useRef(false), running = useRef(false), controller = useRef(null), suggestions = useRef(null), inputRef = useRef(null);
-  const contextKey = JSON.stringify(context), recommendedFor = useRef(''), needsSuggestions = useRef(false);
-  const refresh = async () => {
-    const { getRoot, meta, context } = current.current, root = getRoot(); if (!root) return;
-    suggestions.current?.abort(); const task = new AbortController(); suggestions.current = task;
-    recommendedFor.current = layoutFingerprint(root); needsSuggestions.current = false;
-    const key = JSON.stringify(context); setSuggesting(true); setSuggestError(''); setPrompts([]);
-    try {
-      await fillReady(root); if (!alive.current || task.signal.aborted) return;
-      const before = layoutFingerprint(root); recommendedFor.current = before;
-      const result = await suggestLayoutPrompts(root, { meta, context, signal: task.signal });
-      if (alive.current && !task.signal.aborted && before === layoutFingerprint(current.current.getRoot()) && key === JSON.stringify(current.current.context)) setPrompts(result);
-    } catch (e) { if (alive.current && !task.signal.aborted) setSuggestError('추천을 불러오지 못했어요. 직접 요청하거나 다시 불러와 주세요.'); }
-    finally { if (alive.current && suggestions.current === task) setSuggesting(false); }
-  };
+const ISSUE = { no_omissions: "현재 시트에 채울 수 있는 누락 표시가 없어요.", no_evidence: "이 시트의 자료만으로 채울 수 있는 내용이 없어 원본을 유지했어요.", no_missing_images: "채울 수 있는 누락 이미지 칸이 없어요.", target_missing: "수정할 요소를 선택하거나 이름을 알려 주세요.", asset_missing: "요청한 이미지에 맞는 후보를 찾지 못했어요.", unsupported: "이 요청은 레이아웃 에이전트에서 지원하지 않아요.", split_reflow: "반복 영역 재배치와 개별 요소 수정은 나눠 요청해 주세요." };
+export function LayoutPromptAgent({ getRoot, meta, context, selection, omittedSlots, sessions, sessionKey, disabled, onApply, onBusy, onPrepare, onTargets, findImages, floating = false }) {
+  const [input, setInput] = useState("");
+  const [turns, setTurns] = useState(() => sessions?.get(sessionKey) || []);
+  const turn = turns.at(-1);
+  const followLatest = useRef(true);
+  const setTurn = (update) => setTurns((items) => [...items.slice(0, -1), update(items.at(-1))]);
+  const [expanded, setExpanded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const taskRef = useRef(null), inputRef = useRef(null), transcript = useRef(null), latestTurn = useRef(null);
+  const replyId = useId();
+  const current = useRef(null);
+  current.current = { getRoot, context };
+  const contextKey = JSON.stringify(context);
+  useWorkContext("layout_agent", () => ({ f: meta?.f, input, busy, reply: turn }));
+  useLayoutEffect(() => () => taskRef.current?.abort(), []);
   useEffect(() => {
-    alive.current = true; let frame, observer, timer, suggestionTimer;
-    const start = () => {
-      const root = current.current.getRoot(); if (!root) { frame = requestAnimationFrame(start); return; }
-      const read = () => {
-        const r = current.current.getRoot(); if (!r) return;
-        setUnits(detectLayoutRepeats(r, current.current.meta).targets.map(t => `${t.label} ${t.count}개`));
-        if (recommendedFor.current && recommendedFor.current !== layoutFingerprint(r)) {
-          suggestions.current?.abort(); setPrompts([]); setSuggesting(false); needsSuggestions.current = true; clearTimeout(suggestionTimer);
-          suggestionTimer = setTimeout(() => { if (!running.current && needsSuggestions.current) refresh(); }, 1000);
-        }
-      };
-      read(); refresh(); observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(read, 160); });
-      observer.observe(root.parentElement, { subtree: true, childList: true, characterData: true, attributes: true });
+    if (!busy && turns.length) sessions?.set(sessionKey, turns);
+  }, [busy, turns, sessions, sessionKey]);
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    const resize = () => {
+      el.style.height = "0px";
+      if (el.value) el.style.height = `${el.scrollHeight}px`;
     };
-    start();
-    return () => { alive.current = false; observer?.disconnect(); clearTimeout(timer); clearTimeout(suggestionTimer); cancelAnimationFrame(frame); controller.current?.abort(); suggestions.current?.abort(); };
-  }, [meta?.f, contextKey]);
-  const begin = stage => {
-    if (running.current) return false;
-    running.current = true; current.current.onPrepare?.(); suggestions.current?.abort(); setSuggesting(false);
-    controller.current = new AbortController(); setBusy(stage); current.current.onBusy?.(true); setError(''); setStatus(''); return true;
-  };
-  const finish = () => { running.current = false; if (alive.current) { setBusy(''); setProgress(''); current.current.onBusy?.(false); if (needsSuggestions.current) refresh(); } };
-  const fail = e => {
-    if (!alive.current) return;
-    if (controller.current?.signal.aborted || e.code === 'cancelled') { setStatus('작업 취소됨'); setPlan(null); }
-    else { if (e.code === 'stale_layout') setPlan(null); setError(['invalid_json', 'invalid_output'].includes(e.code) ? '변경 작업을 정확히 구조화하지 못했어요. 대상을 구체적으로 지정해 다시 요청해 주세요.' : e.message || '요청을 처리하지 못했어요.'); }
-  };
-  const submit = async event => {
-    event?.preventDefault(); const prompt = input.trim(); if (!prompt || !current.current.getRoot() || !begin('extracting')) return;
-    setPlan(null); setProgress('요청을 변경 작업으로 변환하는 중…');
+    resize();
+    let width = el.parentElement.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === el.parentElement.clientWidth) return;
+      width = el.parentElement.clientWidth;
+      resize();
+    });
+    observer.observe(el.parentElement);
+    return () => observer.disconnect();
+  }, [input]);
+  useLayoutEffect(() => {
+    if (!expanded || !latestTurn.current || !transcript.current) return;
+    const el = transcript.current, newest = latestTurn.current;
+    const fitLatest = () => {
+      el.style.setProperty("--ed-agent-turn-height", `${newest.getBoundingClientRect().height}px`);
+      if (followLatest.current) el.scrollTop = el.scrollHeight;
+    };
+    fitLatest();
+    const observer = new ResizeObserver(fitLatest);
+    observer.observe(newest);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, turns.length]);
+  const finish = (text, error = false) => setTurn((previous) => ({ ...previous, text, error }));
+  const submit = async (event) => {
+    event.preventDefault();
+ const prompt = input.trim();
+    if (!prompt || disabled || taskRef.current || !getRoot()) return;
+    const task = new AbortController(), { signal } = task;
+    taskRef.current = task;
+    const clarification = turn?.clarification;
+    const history = turns.slice(-10).map(({ prompt: prompt2, text, changes, appliedTargets }) => ({ request: prompt2.slice(0, 800), response: text.slice(0, 400), changes: appliedTargets && changes.join("\n").slice(0, 1e3), appliedTargets }));
+    setInput("");
+    setExpanded(true);
+    setBusy(true);
+    onBusy(true);
+    followLatest.current = true;
+    setTurns([...turns, { prompt, text: "수정할 요소를 찾는 중…", changes: [] }]);
+    let appliedChanges = [];
+    const progress = (text) => {
+      if (!signal.aborted) finish(text);
+    };
+    const timeout = setTimeout(() => {
+      if (taskRef.current !== task || signal.aborted) return;
+      task.abort();
+      taskRef.current = null;
+      setBusy(false);
+      onBusy(false);
+      onTargets([]);
+      finish("처리 시간이 길어져 중지했어요. 원본을 유지했어요.", true);
+    }, 12e4);
+    signal.addEventListener("abort", () => clearTimeout(timeout), { once: true });
     try {
-      const { getRoot, meta, context } = current.current;
-      const result = await planLayoutEdit(getRoot(), { meta, context, prompt, signal: controller.current.signal });
-      if (!alive.current || controller.current.signal.aborted) return;
-      if (result.fingerprint !== layoutFingerprint(current.current.getRoot()) || result.contextKey !== JSON.stringify(current.current.context)) throw Object.assign(new Error('작업 추출 중 레이아웃이나 요구사항이 바뀌었어요. 다시 요청해 주세요.'), { code: 'stale_layout' });
-      if (result.status === 'ready') { setPlan(result); setInput(''); }
-      else setError(result.issues.map(i => [ISSUE[i.code], i.reference].filter(Boolean).join(' ')).join(' · '));
-    } catch (e) { fail(e); } finally { finish(); }
-  };
-  const approve = async () => {
-    if (!plan || !begin('executing')) return;
-    try {
-      const { getRoot, meta, context } = current.current, source = getRoot();
-      const result = await executeLayoutEdit(source, plan, { meta, context, signal: controller.current.signal, onProgress: p => { if (alive.current) setProgress(p); } });
-      if (!alive.current || controller.current.signal.aborted) return;
-      if (source !== current.current.getRoot() || plan.fingerprint !== layoutFingerprint(current.current.getRoot()) || plan.contextKey !== JSON.stringify(current.current.context)) throw Object.assign(new Error('적용 전에 레이아웃이나 요구사항이 바뀌었어요. 다시 요청해 주세요.'), { code: 'stale_layout' });
-      current.current.onApply(result); setPlan(null); setStatus(`변경 작업 ${result.actionCount}개 적용 완료 · 되돌리기 가능`); refresh();
-    } catch (e) { fail(e); } finally { finish(); }
-  };
+      if (await onPrepare?.() === false) throw new Error("현재 레이아웃을 저장한 후 다시 요청해 주세요.");
+      if (signal.aborted) return;
+      const root = getRoot();
+      if (!root) throw new Error("레이아웃이 바뀌었어요. 다시 요청해 주세요.");
+      await Promise.all([fillReady(root), root.__backgroundResolution]);
+      if (signal.aborted) return;
+      const { plan, result } = await runLayoutEdit(root, { meta, context, selection, omittedSlots, prompt, clarification, history, signal, findImages, onProgress: progress, isCurrent: () => current.current.getRoot() === root && JSON.stringify(current.current.context) === contextKey, onActions: (changes, targets) => {
+        if (signal.aborted) return;
+        appliedChanges = changes;
+        onTargets(targets);
+      } });
+      if (signal.aborted) return;
+      if (plan.status !== "ready") {
+        const issue = plan.issues[0];
+        const reference = issue?.reference?.trim();
+        const text2 = reference || ISSUE[issue?.code] || "수정할 내용을 조금 더 구체적으로 알려 주세요.";
+        setTurn((previous) => ({ ...previous, changes: [], text: text2, clarification: plan.status === "needs_input" ? { request: clarification?.request || prompt, question: text2 } : null }));
+        return;
+      }
+      if (current.current.getRoot() !== root || JSON.stringify(current.current.context) !== contextKey) throw new Error("레이아웃이 바뀌었어요. 다시 요청해 주세요.");
+      onApply(result);
+      const ids = new Set(plan.actions.flatMap((a) => a.targets));
+      const appliedTargets = plan.evidence.nodes.filter((n) => ids.has(n.id)).map(({ type, slot, x, y }) => ({ type, slot, x, y }));
+      const remaining = (plan.skippedText || 0) + (plan.skippedImages || 0);
+      const text = remaining ? `${plan.actions.length}칸을 채웠어요. 나머지 ${remaining}칸은 그대로 두었어요.` : "레이아웃에 적용했어요.";
+      setTurn((previous) => ({ ...previous, text, appliedTargets, changes: appliedChanges }));
+    } catch (error) {
+      if (!signal.aborted) finish(error.code === "invalid_output" ? "수정 내용을 확인할 수 없어 원본을 유지했어요." : /[가-힣]/.test(error.message || "") ? error.message : "요청을 처리하지 못했어요. 다시 시도해 주세요.", true);
+    } finally {
+      clearTimeout(timeout);
+      if (taskRef.current === task) {
+        taskRef.current = null;
+        setBusy(false);
+        onBusy(false);
+        onTargets([]);
+      }
+    }
+};
   const cancel = () => {
-    if (running.current) { controller.current?.abort(); return; }
-    setPlan(null); setStatus('변경 작업 취소됨'); setError(''); inputRef.current?.focus();
-  };
-  return <section className="ed-agent" aria-label="프롬프트로 레이아웃 수정" aria-busy={!!busy}>
-    <div className="ed-agent-top"><strong><Icon name="sparkle" size={14} />레이아웃 에이전트</strong><span className="ed-agent-units">{units.join(' · ')}</span><button type="button" className="btn btn-sm" disabled={!!busy || suggesting} onClick={refresh} aria-label="추천 프롬프트 새로고침">추천 새로고침</button></div>
-    <FeedbackPopup message={status} kind="info"/><FeedbackPopup message={!plan?error:""}/><FeedbackPopup message={busy&&!plan?progress:""} kind="progress" actionLabel="작업 취소" onAction={cancel}/>
-    <div className="ed-agent-prompts" aria-label="추천 프롬프트">{suggesting ? <FeedbackPopup message="현재 장과 요구사항에 맞는 요청 3개를 추천하는 중…" kind="progress"/> : prompts.map((s, i) => <button type="button" key={i} disabled={!!busy} onClick={() => { setInput(s); inputRef.current?.focus(); }}>{s}</button>)}<FeedbackPopup message={suggestError}/></div>
-    <div className="ed-agent-composer">
-      {plan && <ActionPopover plan={plan} busy={busy === 'executing'} progress={progress} error={error} onApprove={approve} onCancel={cancel} />}
-      <form className="ed-agent-form" onSubmit={submit}><textarea ref={inputRef} className="input" aria-label="레이아웃 수정 요청" value={input} rows={2} maxLength={2000} disabled={!!busy} placeholder="옮기기, 글·이미지 추가, 문구 수정, 이미지 교체 등을 요청해 보세요." onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }} /><button type="submit" className="btn btn-primary" disabled={!!busy || !input.trim()}>요청하기</button></form>
-    </div>
+    taskRef.current?.abort();
+    taskRef.current = null;
+    setBusy(false);
+    onBusy(false);
+    onTargets([]);
+    setTurn((previous) => ({ ...previous, changes: [], text: "작업을 중지했어요." }));
+ inputRef.current?.focus();
+};
+  return <section className="ed-agent" aria-label="레이아웃 에이전트">
+    {turn && <div className="ed-agent-popover">
+      <button type="button" className="ed-agent-toggle" aria-expanded={expanded} aria-controls={replyId} onClick={() => {
+    if (!expanded) followLatest.current = true;
+    setExpanded(!expanded);
+  }}>
+        {busy && !expanded && <span className="spin" />}
+        <span>최근 응답</span>
+        <Icon name={expanded ? "chevD" : "chevU"} size={14} />
+      </button>
+      <div className="ed-agent-transcript" id={replyId} hidden={!expanded} ref={transcript} tabIndex={0} onKeyDown={(e) => {
+    if (e.key.startsWith("Arrow")) e.stopPropagation();
+  }} onScroll={({ currentTarget: el }) => {
+    if (!el.hidden) followLatest.current = el.scrollHeight - el.scrollTop - el.clientHeight < 12;
+  }}>
+        {turns.map((item, index) => <div className="ed-agent-turn" key={index} ref={item === turn ? latestTurn : null}>
+          <div className="pc-msg me"><p className="pc-b">{item.prompt}</p></div>
+          <div className={"pc-msg bot" + (item.error ? " err" : "")}>
+            <div className={"pc-b" + (item === turn ? " ed-agent-reply" : "")}>
+              {!!item.changes.length && <ul>{item.changes.map((change, i) => <li key={i}>{change}</li>)}</ul>}
+              <div role={item === turn ? "status" : void 0}>
+                {item === turn && busy && <span className="spin" aria-hidden="true" />}
+                {item.text}
+              </div>
+            </div>
+          </div>
+        </div>)}
+      </div>
+    </div>}
+    <form className="ed-agent-form pc-comp pc-comp-row" onSubmit={submit}>
+      <textarea ref={inputRef} className="pc-shared-input" rows={1} aria-label="레이아웃 수정 요청" placeholder={floating ? "프롬프트로 레이아웃 수정하기" : "레이아웃 수정 요청"} value={input} disabled={disabled} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) submit(e);
+  }} />
+      {busy ? <button type="button" className="pc-stop" onClick={cancel} aria-label="멈추기" title="멈추기"><SimIcon name="stop" size={12} /></button> : <button type="submit" className="pc-send" disabled={disabled || !input.trim()} aria-label="보내기" title="보내기">
+        <SimIcon name="send" size={22} />
+      </button>}
+    </form>
   </section>;
 }

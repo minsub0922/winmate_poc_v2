@@ -2,7 +2,7 @@ const EDGE = 12, GAP = 12, FRAME_X = 36, FRAME_Y = 32;
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 
 /** Compare the slide size that actually fits on every side, keeping the anchor clear. */
-export function layoutPeekPlacement(rect, viewport, { headerHeight = 90, metadataHeight = 200 } = {}) {
+export function layoutPeekPlacement(rect, viewport, { headerHeight = 90, metadataHeight = 200, initialPlacement = null } = {}) {
   const { width: vw, height: vh } = viewport;
   const usableWidth = Math.max(0, vw - EDGE * 2), usableHeight = Math.max(0, vh - EDGE * 2);
   const wanted = Math.min(1080, usableWidth, Math.max(720, Math.round(rect.width * 2.5 + 14)));
@@ -32,7 +32,9 @@ export function layoutPeekPlacement(rect, viewport, { headerHeight = 90, metadat
   candidates.sort((a, b) => b.slideWidth - a.slideWidth
     || Math.min(metadataHeight, b.metadataVisible) - Math.min(metadataHeight, a.metadataVisible)
     || b.width * b.height - a.width * a.height);
-  const best = candidates[0];
+  // 처음 정한 쪽 · 모양을 지킨다 — 글 높이를 잰 뒤에 팝업이 반대쪽으로 튀지 않는다
+  const kept = initialPlacement && candidates.find((x) => x.side === initialPlacement.side && x.layout === initialPlacement.layout);
+  const best = kept || candidates[0];
   if (!best) return null;
   const beside = best.side === 'left' || best.side === 'right';
   const left = best.side === 'right' ? rect.right + GAP : best.side === 'left' ? rect.left - GAP - best.width

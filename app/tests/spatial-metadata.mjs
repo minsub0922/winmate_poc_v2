@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {lexiconCharacter,lexiconKey} from '../web/src/domain/spatial/space-lookup.js';
 import {recommendedSpaces,searchSpaces} from '../web/src/domain/birdseye/start.js';
+import {searchRoomTemplates} from '../web/src/domain/spatial/room-template-search.js';
 const read=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url)));
 const index=read('../data/spatial/space-index.json'),metadata=read('../data/spatial/space-metadata.json'),library=read('../data/spatial/library.json'),scenes=read('../data/spatial/scenes.json'),additions=read('../data/spatial/space-additions.json');
 
@@ -63,5 +64,10 @@ for(const code of ['MD','PB','RT']){const spaces=recommendedSpaces(library,code)
 const queries=read('fixtures/space-queries.json'),rank=q=>{const want=new Set([].concat(q.space));return findSpaces(q.query,{limit:10}).findIndex(hit=>want.has(hit.record.id));},ranks=queries.map(rank),share=n=>ranks.filter(r=>r>=0&&r<n).length/queries.length;
 assert(queries.every(q=>[].concat(q.space).every(id=>index.spaces.some(r=>r.id===id))),'the queries name real spaces');
 assert(share(1)>=.6&&share(5)>=.85,`first ${(share(1)*100).toFixed(0)}% · within five ${(share(5)*100).toFixed(0)}%`);
+// 5. 앱의 「공간 템플릿 검색」(room-template-search.js)도 같은 설명을 읽는다 — 이름을 몰라도, 별칭만 쳐도 그 공간이 나온다
+const inApp=q=>{const want=new Set([].concat(q.space).map(id=>index.spaces.find(r=>r.id===id).template));return searchRoomTemplates(library,[q.query]).slice(0,10).findIndex(row=>want.has(row.template.id));},appRanks=queries.map(inApp),appShare=n=>appRanks.filter(r=>r>=0&&r<n).length/queries.length;
+assert(appShare(1)>=.55&&appShare(5)>=.72,`template search: first ${(appShare(1)*100).toFixed(0)}% · within five ${(appShare(5)*100).toFixed(0)}%`);
+for(const [typed,name]of [['투석실','인공신장실'],['ICU','중환자실 (ICU)']])assert.equal(searchRoomTemplates(library,[typed])[0].template.rooms[0].name,name,`"${typed}" finds ${name}`);
 void scenes;
+console.log(`PASS template search in the app: first ${(appShare(1)*100).toFixed(0)}% · within five ${(appShare(5)*100).toFixed(0)}%`);
 console.log(`PASS ${index.spaces.length} spaces described · ${owner.size} other names · ${queries.length} customer sentences: first ${(share(1)*100).toFixed(0)}% · within three ${(share(3)*100).toFixed(0)}% · within five ${(share(5)*100).toFixed(0)}%`);

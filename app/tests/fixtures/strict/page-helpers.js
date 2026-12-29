@@ -7,6 +7,8 @@ import { exportPptx } from '/src/domain/slides/export-pptx.js';
 import { convertPptx } from '/src/domain/slides/import/pptx2html.js';
 import { applyOverrides, readBlocks, readImageSlots } from '/src/domain/slides/Slide.jsx';
 
+await catalog.loadLayoutHtml(); // the app fetches the layout HTML only when a screen needs it
+
 const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 const sha256 = async (bytes) => hex(await crypto.subtle.digest('SHA-256', bytes));
 async function toB64(blob) {

@@ -29,13 +29,25 @@ function VoicePopup({ slot, anchor, text, onText, busy, error, onClose, onSend }
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key, true); };
   }, [onClose]);
   return createPortal(<section ref={root} id="customer-voice-popup" className="voice-popup" data-customer-voice role="dialog" aria-modal="false" aria-label="사용자님의 목소리" style={position}>
-    <header><div><span>WINMATE FEEDBACK</span><h2>사용자님의 목소리</h2></div><button type="button" className="btn btn-ghost btn-icon" aria-label="의견 창 닫기" onClick={() => onClose(true)}><Icon name="x" size={17}/></button></header>
+    <header>
+      <div><span>WinMate FEEDBACK</span><h2>사용자님의 목소리</h2></div>
+      <button type="button" className="btn btn-ghost btn-icon" aria-label="의견 창 닫기" onClick={() => onClose(true)}>
+        <Icon name="x" size={17} />
+      </button>
+    </header>
     <p>사용 중 불편한 점이나 바라는 점을 알려주세요.</p>
     <form onSubmit={onSend}>
-      <textarea ref={input} aria-label="고객 의견" placeholder="어떤 점을 개선하면 좋을까요?" value={text} onChange={event => onText(event.target.value)} maxLength={5000} rows={6} disabled={busy}
-        onKeyDown={event => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) onSend(event); }}/>
+      <textarea ref={input} aria-label="고객 의견" placeholder="어떤 점을 개선하면 좋을까요?" value={text} onChange={(event) => onText(event.target.value)} maxLength={5e3} rows={6} disabled={busy} onKeyDown={(event) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) onSend(event);
+  }} />
       {error && <p className="voice-error" role="alert">{error}</p>}
-      <footer><small>현재 작업 정보도 함께 전달됩니다.</small><button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>{busy ? <span className="spin"/> : <Icon name="arrowR" size={15}/>}<span>{busy ? '보내는 중…' : 'Send'}</span></button></footer>
+      <footer>
+        <small>현재 작업 정보도 함께 전달됩니다.</small>
+        <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
+          {busy ? <span className="spin" /> : <Icon name="arrowR" size={15} />}
+          <span>{busy ? "보내는 중…" : "Send"}</span>
+        </button>
+      </footer>
     </form>
   </section>, document.body);
 }

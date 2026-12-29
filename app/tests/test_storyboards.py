@@ -219,6 +219,38 @@ class SharingTests(unittest.TestCase):
         result = self.owner.get(self.url).json()['document']
         self.assertEqual((result['title'], result['customer']), ('Title', 'Company'))
 
+    # 공유한 대화: 스토리보드 공유와 따로 · 읽기전용 · 다시 공유하면 같은 링크에 새 내용
+    def chat(self, text='안녕하세요'):
+        return {**document(), 'mode': 'chat', 'chat': {'v': 1, 'stage': 'ready', 'session': 'private-session', 'pending': {'kind': 'file'},
+                                                      'msgs': [{'id': 'm1', 'role': 'user', 'segs': [{'t': text}]}]}}
+
+    def publish(self, client, doc, source='local'):
+        return client.post('/api/storyboards/chat', json={'source': source, 'document': doc})
+
+    def test_chat_link(self):
+        first = self.publish(self.owner, self.chat()); self.assertEqual(first.status_code, 200, first.text)
+        shared = first.json()
+        self.assertEqual((shared['kind'], shared['sourceId'], shared['isOwner'], shared['canEdit']), ('chat', 'local', True, False))
+        self.assertNotEqual(shared['token'], self.token)                         # the same proposal's Storyboard link is another one
+        self.assertEqual(self.owner.get('/api/history/local').json()['token'], self.token)
+        url = '/api/storyboards/' + shared['token']
+        seen = self.guest.get(url).json()
+        self.assertEqual((seen['kind'], seen['isOwner'], seen['sourceId'], seen['canEdit']), ('chat', False, None, False))
+        self.assertEqual(seen['document']['chat']['msgs'][0]['segs'][0]['t'], '안녕하세요')
+        self.assertNotIn('session', seen['document']['chat']); self.assertNotIn('pending', seen['document']['chat'])
+        again = self.publish(self.owner, self.chat('이어서')).json()
+        self.assertEqual((again['token'], again['revision']), (shared['token'], 2))
+        self.assertEqual(self.guest.get(url).json()['document']['chat']['msgs'][0]['segs'][0]['t'], '이어서')
+        for client, refused in ((self.owner, 403), (self.guest, 401)):              # read-only for its owner too; guests stop at login
+            self.assertEqual(client.patch(url, json={'operations': [change(['title'], 'Original', 'x')]}).status_code, refused)
+            self.assertEqual(client.patch(url + '/permission', json={'permission': 'edit'}).status_code, refused)
+        self.assertEqual(self.created['kind'], 'storyboard')
+
+    def test_chat_needs_login_and_a_conversation(self):
+        self.guest.get(self.url)                                                  # holding a share link does not allow publishing
+        self.assertEqual(self.publish(self.guest, self.chat()).status_code, 401)
+        self.assertEqual(self.publish(self.owner, document()).status_code, 422)
+        self.assertEqual(self.owner.post('/api/storyboards', json={'source': 'chat:local', 'document': document()}).status_code, 422)
 
 if __name__ == '__main__':
     unittest.main()

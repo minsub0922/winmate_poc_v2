@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Winmate · 로그인</title>
+<title>WinMate · 로그인</title>
 <link rel="stylesheet" href="/tokens.css">
 <style>
 :root {
@@ -15,6 +15,7 @@
 html, body { height: var(--measure-100); }
 body {
   margin: 0;
+  word-break: keep-all;
   display: grid;
   place-items: center;
   padding: var(--space-24px);
@@ -23,7 +24,7 @@ body {
     radial-gradient(var(--auth-measure-6) var(--auth-measure-7) at var(--auth-measure-8) var(--auth-measure-9), var(--auth-color-10), transparent var(--measure-60)),
     var(--auth-bg);
   color: var(--auth-ink);
-  font: var(--measure-15px)/1.5 var(--auth-font-11);
+  font: var(--text-body)/1.5 var(--auth-font-11);
   -webkit-font-smoothing: antialiased;
 }
 main {
@@ -80,7 +81,9 @@ button[type="submit"]:disabled { opacity: .6; cursor: default; }
 .msg { border-radius: var(--radius-10px); padding: var(--space-10px) var(--space-12px); font-size: var(--text-13px); margin-bottom: var(--space-16px); }
 .msg.error { background: var(--auth-danger-bg); color: var(--auth-danger); }
 .msg.warn { background: var(--auth-warn-bg); color: var(--auth-warn); }
-.msg code { font: var(--measure-12px)/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+.msg.info { background: var(--auth-focus); color: var(--auth-ink); margin-top: var(--space-16px); }
+#find-password { display: block; margin: var(--space-16px) auto 0; border: 0; background: transparent; color: var(--auth-accent); font: inherit; cursor: pointer; }
+.msg code { font: var(--text-min)/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
 footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var(--text-12px); text-align: center; }
 [hidden] { display: none !important; }
 </style>
@@ -92,10 +95,10 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
       <rect width="32" height="32" rx="8" fill="var(--auth-accent)"/>
       <path d="M7 10l3.2 12h1.6L16 13.5 20.2 22h1.6L25 10h-2.4l-2.1 8.6L16.6 10h-1.2l-3.9 8.6L9.4 10z" fill="var(--auth-accent-ink)"/>
     </svg>
-    <div><b>WINMATE</b><br><span>제안서 작업 공간</span></div>
+    <div><b>WinMate</b><br><span>제안서 작업 공간</span></div>
   </div>
   <h1>로그인</h1>
-  <p class="lead">이 컴퓨터에서 실행 중인 Winmate 에 접속합니다.</p>
+  <p class="lead">이 컴퓨터에서 실행 중인 WinMate 에 접속합니다.</p>
 
   <div id="msg" class="msg" role="alert" aria-live="polite" hidden></div>
 
@@ -114,7 +117,9 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
     </div>
     <button type="submit" id="submit">로그인</button>
   </form>
-  <footer>세션은 12시간 동안 유지됩니다.</footer>
+  <button type="button" id="find-password" hidden>비밀번호 찾기</button>
+  <div id="recovery-status" class="msg info" role="status" hidden></div>
+  <footer>세션은 <!-- session-duration -->30일 동안 유지됩니다.</footer>
 </main>
 <script>
 (function () {
@@ -126,12 +131,34 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
   var msg = document.getElementById('msg');
   var toggle = document.getElementById('toggle');
   var caps = document.getElementById('caps');
+  var findPassword = document.getElementById('find-password');
+  var recoveryStatus = document.getElementById('recovery-status');
+  var recoveryKey = 'winmate.passwordRecovery';
+  var receiptHeader = 'X-Winmate-Recovery';
+  var recoveryRequest = null;
 
-  // Only same-site absolute paths are accepted as a post-login destination.
+  var authBase = location.pathname === '/admin/login.html' ? '/admin' : '';
+  if (!authBase) {
+    try { recoveryRequest = JSON.parse(sessionStorage.getItem(recoveryKey)); } catch {}
+  }
+  function recoveryHeaders(username) {
+    return recoveryRequest && recoveryRequest.username === username && recoveryRequest.receipt
+      ? { [receiptHeader]: recoveryRequest.receipt } : {};
+  }
+  function saveRecoveryRequest(request) {
+    recoveryRequest = request;
+    try {
+      if (request) sessionStorage.setItem(recoveryKey, JSON.stringify(request));
+      else sessionStorage.removeItem(recoveryKey);
+    } catch {}
+  }
+  // Keep the post-login destination inside the corresponding application.
   function nextUrl() {
-    var raw = new URLSearchParams(location.search).get('next') || '/';
-    if (raw.charAt(0) !== '/' || raw.charAt(1) === '/' || raw.charAt(1) === '\\' || /[\u0000-\u001f]/.test(raw)) return '/';
-    if (raw.indexOf('/login.html') === 0) return '/';
+    var home = authBase + '/';
+    var raw = new URLSearchParams(location.search).get('next') || home;
+    if (raw.charAt(0) !== '/' || raw.charAt(1) === '/' || raw.charAt(1) === '\\' || /[\u0000-\u001f]/.test(raw)) return home;
+    if (raw.indexOf(authBase + '/login.html') === 0) return home;
+    if (/^\/admin(?:\/|$)/.test(raw) !== !!authBase) return home;
     return raw;
   }
 
@@ -149,11 +176,56 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
 
   function setBusy(busy) {
     submit.disabled = busy;
+    findPassword.disabled = busy;
     submit.textContent = busy ? '확인 중…' : '로그인';
   }
 
   function lockForm(locked) {
-    user.disabled = locked; pass.disabled = locked; submit.disabled = locked;
+    user.disabled = locked; pass.disabled = locked; submit.disabled = locked; findPassword.disabled = locked;
+  }
+
+  function showRecovery(status, username) {
+    if (username !== user.value.trim()) return;
+    var text = status.approved ? '비밀번호가 재설정되었습니다.'
+      : status.pending ? '비밀번호 재설정을 요청했습니다. 관리자 승인을 기다려 주세요.' : '';
+    if (recoveryStatus.textContent !== text) recoveryStatus.textContent = text;
+    recoveryStatus.hidden = !text;
+  }
+  function checkRecovery() {
+    var username = user.value.trim();
+    var headers = recoveryHeaders(username);
+    if (document.hidden || findPassword.disabled || !headers[receiptHeader]) return;
+    fetch('/api/auth/password-reset?' + new URLSearchParams({ username: username }), { cache: 'no-store', headers: headers })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (status) { showRecovery(status, username); }).catch(function () {});
+  }
+  if (!authBase) {
+    findPassword.hidden = false;
+    void checkRecovery();
+    setInterval(checkRecovery, 4000);
+    document.addEventListener('visibilitychange', checkRecovery);
+    user.addEventListener('input', function () { showRecovery({}, user.value.trim()); });
+    findPassword.addEventListener('click', async function () {
+      var username = user.value.trim();
+      if (!username) { show('error', '아이디를 입력해 주세요.'); user.focus(); return; }
+      if (!window.confirm('운영자에게 알림이 갑니다. 전송하시겠습니까?')) return;
+      setBusy(true);
+      msg.hidden = true;
+      try {
+        var response = await fetch('/api/auth/password-reset', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', ...recoveryHeaders(username) },
+          body: JSON.stringify({ username: username })
+        });
+        var status = await response.json();
+        if (!response.ok) throw new Error(status.detail || '요청을 전송하지 못했습니다.');
+        saveRecoveryRequest({ username: username, receipt: status.receipt });
+        showRecovery(status, username);
+      } catch (error) {
+        show('error', error.message);
+      } finally {
+        setBusy(false);
+      }
+    });
   }
 
   toggle.addEventListener('click', function () {
@@ -170,7 +242,7 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
   pass.addEventListener('keydown', capsCheck);
   pass.addEventListener('keyup', capsCheck);
 
-  fetch('/api/auth/status', { credentials: 'same-origin', cache: 'no-store' })
+  fetch(authBase + '/api/auth/status', { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (s) {
       if (!s.enabled || s.authenticated) { location.replace(nextUrl()); return; }
@@ -192,7 +264,7 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
       return;
     }
     setBusy(true);
-    fetch('/api/auth/login', {
+    fetch(authBase + '/api/auth/login', {
       method: 'POST',
       credentials: 'same-origin',
       cache: 'no-store',
@@ -200,7 +272,12 @@ footer { margin-top: var(--space-20px); color: var(--auth-muted); font-size: var
       body: JSON.stringify({ username: user.value.trim(), password: pass.value })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
-        if (r.ok && body.ok) { pass.value = ''; location.replace(nextUrl()); return; }
+        if (r.ok && body.ok) {
+          if (!authBase) saveRecoveryRequest(null);
+          pass.value = '';
+          location.replace(nextUrl());
+          return;
+        }
         pass.value = '';
         if (r.status === 429) {
           var wait = parseInt(r.headers.get('Retry-After') || '0', 10);

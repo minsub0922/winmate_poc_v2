@@ -2,14 +2,15 @@ import {isSpatialLayoutSelection} from '../spatial/storyboard-layout.js';
 import { isFixedSheet, isFixedPart, partToc } from '../templates/fixed_content.js';
 import { layoutLibraryEntry } from '../templates/layout_library.js';
 import { isRestoredLayout } from '../proposals/deck-restore.js';
+import { DSS_FIELDS, dssLayoutSource, dssLayoutChanges, hasDssLayoutChanges, layoutDssImpact, spatialDssLayout } from "./dss-impact.js";
+export { dssImageAffected } from "./dss-impact.js";
 // Serializable lifecycle shared by every path that inserts or changes a proposal layout.
 const digest = value => {
   const text = JSON.stringify(value); let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36);
 };
-export const proposalContextKey = p => digest([p.title, p.customer, p.ind, p.req, p.ctx,
-  p.spacePlan?.spaces?.map(s => [s.id, s.name, s.kind, s.products]), p.spacePlan?.scope]);
+export const proposalContextKey = (p) => digest([p.title, p.customer, p.ind, p.req, p.ctx, p.spacePlan?.spaces?.map((s) => [s.id, s.name, s.kind, s.products]), p.spacePlan?.scope, ...p.industrySelection ? [p.industrySelection.id] : []]);
 export const layoutContextKey = (p, part, rootKey = proposalContextKey(p)) => digest([rootKey, part.type, part.name, part.items, part.text]);
 /** Compare with the context behind the saved contents, including a queued/failed refresh. */
 export function layoutContextChanged(p, part, x) {
@@ -24,13 +25,14 @@ export function layoutContextChanged(p, part, x) {
 const canonical = value => Array.isArray(value) ? value.map(canonical)
   : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
 const contentDigest = value => digest(canonical(value));
+const dssFields = new Set(Object.values(DSS_FIELDS));
+const nonMatchingContext = (p) => [p.title, p.customer, p.ind, p.req, p.industrySelection?.id, p.spacePlan?.scope, Object.entries(p.ctx || {}).filter(([field]) => !dssFields.has(field)), p.spacePlan?.spaces?.map((s) => [s.id, s.name, s.kind])];
 export const layoutContentKey = x => contentDigest([x.f, x.ov, x.ev]);
 export const LAYOUT_CONTEXT_VERSION = 3;
 // Image overrides and their evidence are direct edits, not a request to rewrite
 // the sheet. Keep the full content key above for in-flight result protection.
 // 조감도 시트의 배치 형태(spatialMode: 좌우 ↔ 가운데) · 버블 자리(spatialBubbles)는 같은 내용을 다르게 놓을 뿐이다 — 다시 쓸 이유가 아니다.
-const layoutNonImageKey = x => contentDigest([x.f, { t: {}, ...x.ov, img: undefined, spatialMode: undefined, spatialBubbles: undefined },
-  Object.fromEntries(Object.entries(x.ev || {}).filter(([key]) => !/^i\d+$/.test(key)))]);
+const layoutNonImageKey = (x) => contentDigest([x.f, { t: {}, ...x.ov, img: void 0, logo: void 0, bg: void 0, editedLayout: void 0, spatialMode: void 0, spatialBubbles: void 0 }, Object.fromEntries(Object.entries(x.ev || {}).filter(([key]) => !/^i\d+$/.test(key)))]);
 export const contextPending = x => ['queued', 'running'].includes(x?.adaptation?.phase);
 // 사람이 PPT 레이아웃 추가로 직접 넣은 장은 바로 채우지 않는다: 먼저 이 장에 들어갈 제품 · 솔루션 · 개략 내용을 추론하고(briefing),
 // 사람이 그 내용을 확인 · 수정하기를 기다린 뒤(brief) 그 방향(x.brief)으로 채운다 — services/layout-brief.js · components/layout-brief.jsx
@@ -39,7 +41,7 @@ export const briefWaiting = x => x?.adaptation?.phase === 'brief';
 export function queueBrief(x, key) {
   x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'manual', phase: 'briefing', key, request: Math.random().toString(36).slice(2), queuedAt: Date.now() };
 }
-export const hasSavedLayoutContent = x => !!(Object.keys(x?.ov?.t || {}).length || Object.keys(x?.ov?.img || {}).length || Object.keys(x?.ev || {}).length || /^L_MY_/.test(x?.f || '') || x?.status === 'done' || x?.adaptation?.previousStatus === 'done');
+export const hasSavedLayoutContent = (x) => !!(x?.ov?.editedLayout?.html || Object.keys(x?.ov?.t || {}).length || Object.keys(x?.ov?.img || {}).length || Object.keys(x?.ev || {}).length || /^L_MY_/.test(x?.f || "") || x?.status === "done" || x?.adaptation?.previousStatus === "done");
 /**
  * 내용이 고정인 장 — 관리자 「전체 파트」의 완전 고정 · 업종별 고정 파트(제안 개요 · Why Samsung · 서비스)의 장과 자물쇠 장(마무리 · 구독 비교 · 케어 ·
  * 구독 조건 · 결제 — domain/templates/fixed_content.json), 그리고 내용이 들어 있는 도입사례 장(어느 사례를 넣을지만 고르고 내용은 그 사례의 장 그대로).
@@ -57,8 +59,23 @@ export const isFixedContentLayout = (x, part = null) => {
 };
 /** 고정 장을 '채우기 대기' 대신 그대로 둔다 — 사람이 고친 내용도 그대로 */
 export function retainFixedLayout(x, key) {
-  x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'fixed', phase: 'retained', key };
-  x.status = 'done';
+  const missing = missingOfficialImageSlots(x);
+  x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: "fixed", phase: missing.length ? "review" : "retained", key };
+  x.status = missing.length ? "partial" : "done";
+  if (missing.length) {
+    const agent = x.composition || x.agent;
+    const saved = agent.missingEvidence;
+    agent.missingEvidence = { layout: x.f, slots: { ...saved?.layout === x.f ? saved.slots : {}, ...Object.fromEntries(missing.map((slot) => ["i" + slot, missingOfficialImage])) } };
+    x.adaptation.missing = [missingOfficialImage.reason];
+  }
+}
+const missingOfficialImage = { reason: "이 칸에 사용할 공식 이미지 근거를 확인하지 못했어요.", action: "해당 항목의 공식 이미지나 직접 확인한 사진을 넣어 주세요." };
+function missingOfficialImageSlots(x) {
+  const images = (x.composition || x.agent)?.img || {};
+  return Object.keys(images).filter((key) => {
+    const image = x.ov?.img?.[key];
+    return images[key]?.why === "missing_authoritative_image" && image?.hidden && !image.intentional && image.selectedBy !== "user";
+  });
 }
 export function queueLayout(x, key, origin = 'context') {
   if (isFixedContentLayout(x)) { retainFixedLayout(x, key); return; }
@@ -67,67 +84,103 @@ export function queueLayout(x, key, origin = 'context') {
   x.adaptation = { ...(appliedKey ? { appliedKey } : {}), version: LAYOUT_CONTEXT_VERSION, origin, previousStatus, phase: 'queued', key, request: Math.random().toString(36).slice(2), queuedAt: Date.now() };
   x.status = 'partial';
 }
+export function queueDssLayout(x, key) {
+  const a = x.adaptation;
+  const beforeDss = a?.origin === "dss" ? a.beforeDss : a;
+  const { added, removed, spaces } = x.dssImpact;
+  queueLayout(x, key, "dss");
+  Object.assign(x.adaptation, { dss: { added, removed, spaces }, beforeDss });
+}
+function pauseDssLayout(x, key) {
+  const a = x.adaptation;
+  x.status = a.previousStatus || "done";
+  x.adaptation = a.beforeDss || { version: LAYOUT_CONTEXT_VERSION, origin: "history", phase: "retained", key };
+}
 /** Reading history is not a request to regenerate it. Migrate the old eager sweep
  * without changing saved text, images or evidence, or claiming an AI review. */
 export function retainHistoryLayouts(p) {
   let changed = false;
   for (const part of p.parts || []) for (const x of part.layouts || []) {
     const old = x.adaptation;
+    if (!x.dssImpact && old?.dss && ["queued", "running", "error"].includes(old.phase)) {
+      const baseline = dssLayoutSource(p);
+      for (const [kind, list] of Object.entries(baseline.items)) baseline.items[kind] = [.../* @__PURE__ */ new Set([...list, ...old.dss.removed[kind] || []])];
+      x.dssImpact = { kind: "layout", baseline, ...dssLayoutChanges(baseline, dssLayoutSource(p)), spaces: old.dss.spaces };
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: "history", phase: "retained", key: old.appliedKey || old.key };
+      x.status = old.previousStatus || "done";
+      changed = true;
+      continue;
+    }
+    if (!x.composeFailure && isFixedContentLayout(x, part) && missingOfficialImageSlots(x).length && (x.status !== "partial" || old?.phase !== "review" || old?.version !== LAYOUT_CONTEXT_VERSION)) {
+      retainFixedLayout(x, layoutContextKey(p, part));
+      changed = true;
+      continue;
+    }
     if (old?.version === LAYOUT_CONTEXT_VERSION) continue;
-    // Version 2 automatically regenerated saved sheets after image edits and
-    // initial sharing hydration. Those failed/pending jobs are obsolete; retain
-    // their contents for review without treating them as a successful AI fill.
-    const obsolete = old?.version === 2 && ['error', 'queued', 'running'].includes(old.phase)
-      && hasSavedLayoutContent(x);
-    if (old?.version === 2 && !obsolete || old && ['ready', 'review'].includes(old.phase)) {
+    const obsolete = old?.version === 2 && ["error", "queued", "running"].includes(old.phase) && hasSavedLayoutContent(x);
+    if (old?.version === 2 && !obsolete || old && ["ready", "review"].includes(old.phase)) {
       x.adaptation = { ...old, version: LAYOUT_CONTEXT_VERSION };
     } else {
-      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'history', phase: 'retained', key: layoutContextKey(p, part),
-        ...(old ? { needsReview: true } : {}), ...(old?.error ? { previousError: old.error } : {}) };
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: "history", phase: "retained", key: layoutContextKey(p, part), ...old ? { needsReview: true } : {}, ...old?.error ? { previousError: old.error } : {} };
       if (old?.previousStatus) x.status = old.previousStatus;
     }
     changed = true;
   }
   return changed;
 }
-export function markLayoutChanges(draft, original, { untouched = new Set() } = {}) {
+export function markLayoutChanges(draft, original, { untouched = /* @__PURE__ */ new Set() } = {}) {
   const oldRoot = original ? proposalContextKey(original) : '', root = proposalContextKey(draft);
   const before = new Map((original?.parts || []).flatMap(s => { if(untouched.has(s.id))return [];const key = layoutContextKey(original, s, oldRoot); return (s.layouts || []).map(x => [x.uid, { x, key }]); }));
-  for (const part of draft.parts || []) if(!untouched.has(part.id)) for (const x of part.layouts || []) {
-    // Explicitly selected aerial layouts keep their authored text and geometry.
-    if (x.ov?.spatial||isSpatialLayoutSelection(x)) {
-      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'spatial', phase: 'retained', key: layoutContextKey(draft, part, root) };
-      x.status = x.quality?.status === 'review' ? 'partial' : 'done';
-      if (x.quality?.status === 'review') Object.assign(x.adaptation, { phase: 'review', missing: x.quality.issues || [], needsReview: true });
-      continue;
-    }
+  const oldDss = original && oldRoot !== root ? dssLayoutSource(original) : null;
+  const newDss = oldDss && dssLayoutSource(draft);
+  const dssChanged = oldDss && hasDssLayoutChanges(dssLayoutChanges(oldDss, newDss));
+  const matchingOnly = oldDss && contentDigest(nonMatchingContext(original)) === contentDigest(nonMatchingContext(draft));
+  for (const part of draft.parts || []) if (!untouched.has(part.id)) for (const x of part.layouts || []) {
+    if (x.composeFailure) continue;
     const old = before.get(x.uid), key = layoutContextKey(draft, part, root);
-    // 내용 고정 장(제안 개요 · Why Samsung · 서비스 · 구독 자물쇠 장 · 도입사례) — 맥락이 바뀌어도 다시 채우지 않는다(사람이 고친 내용도 그대로)
+    const a = x.adaptation;
+    const newlyComposed = !old || old.x.composeFailure || a?.origin === "compose" && a.checkedAt > (old.x.adaptation?.checkedAt || 0) && (!a.key || a.appliedKey === key);
+    const spatial = spatialDssLayout(x);
+    if ((dssChanged || matchingOnly) && old && old.x.f === x.f && !newlyComposed && hasSavedLayoutContent(x) && !briefRunning(x) && !briefWaiting(x) && !x.solutionKey) {
+      const canReview = spatial || !isFixedContentLayout(x, part) && !x.ov?.spatial && !isSpatialLayoutSelection(x);
+      const impact = canReview && (dssChanged ? layoutDssImpact(oldDss, newDss, part, x, spatial ? "spatial" : "layout") : x.dssImpact);
+      if (impact) x.dssImpact = impact;
+      else if (x.dssImpact) delete x.dssImpact;
+      if (contextPending(x) && (impact || a?.origin === "dss")) {
+        pauseDssLayout(x, old.key);
+      }
+      if ((impact || matchingOnly) && x.adaptation && !contextPending(x)) {
+        if (!impact && (x.adaptation.appliedKey === old.key || old.x.dssImpact && x.adaptation.appliedKey)) x.adaptation.appliedKey = key;
+        if (!impact) x.adaptation.key = key;
+      }
+      if (impact || matchingOnly) continue;
+    }
+    if (x.dssImpact) continue;
+    if (x.ov?.spatial || isSpatialLayoutSelection(x)) {
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: "spatial", phase: "retained", key: layoutContextKey(draft, part, root) };
+      x.status = x.quality?.status === "review" ? "partial" : "done";
+      if (x.quality?.status === "review") Object.assign(x.adaptation, { phase: "review", missing: x.quality.issues || [], needsReview: true });
+      continue;
+    }
     if (isFixedContentLayout(x, part)) {
-      if (x.adaptation?.origin !== 'fixed' || x.adaptation.key !== key || x.status !== 'done') retainFixedLayout(x, key);
+      const status = missingOfficialImageSlots(x).length ? "partial" : "done";
+      if (x.adaptation?.origin !== "fixed" || x.adaptation.key !== key || x.status !== status) retainFixedLayout(x, key);
       continue;
     }
-    // 직접 넣은 장의 방향을 추론 중이거나 사람의 확인을 기다리는 장 — 확인하기 전에는 채우지 않는다(맥락이 바뀌어도 그대로 기다린다)
     if (briefRunning(x) || briefWaiting(x)) continue;
-    // 레이아웃 자동 구성(서버가 덱 전체 계획에 따라 목차별로 쓴 장)은 이미 이 제안서에 맞춰 채워져 들어온다 — 장마다 따로 다시 쓰지 않는다
-    // (다시 쓰면 목차 사이에 나눠 둔 내용 · 제품 · 사진이 겹친다). 나중에 요구사항 · 연결 항목이 바뀌면 다른 장과 똑같이 다시 맞춘다.
-    //   대화형 제안서가 샘플 버티컬 시나리오를 활용해 그대로 두기로 한 장(origin 'sample' — services/proposal-chat/sample-adapt.js)도 같다:
-    //   고칠 장만 따로 골라 넘기고 나머지는 샘플 그대로 둔다.
-    if (!old && ['compose', 'sample'].includes(x.adaptation?.origin) && x.adaptation.phase === 'ready') {
-      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: x.adaptation.origin, phase: 'ready', key, appliedKey: key, checkedAt: x.adaptation.checkedAt || Date.now() };
+    if (newlyComposed && ["compose", "sample"].includes(a?.origin) && a.phase === "ready") {
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: x.adaptation.origin, phase: "ready", key, appliedKey: key, checkedAt: x.adaptation.checkedAt || Date.now() };
       continue;
     }
-    // 자동 구성이 시장 근거로 채웠지만 사람이 원문에서 확인할 것이 남은 장(기준 연도가 인용에 없음 · 업계 사이트 출처): 다시 쓰지 않고 '확인 필요'로 둔다
-    if (!old && x.adaptation?.origin === 'compose' && x.adaptation.phase === 'review' && x.adaptation.missing?.length) {
-      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: 'compose', phase: 'review', key, appliedKey: key, missing: x.adaptation.missing, checkedAt: x.adaptation.checkedAt || Date.now() };
-      x.status = 'partial';
+    if (newlyComposed && a?.origin === "compose" && a.phase === "review" && a.missing?.length) {
+      x.adaptation = { version: LAYOUT_CONTEXT_VERSION, origin: "compose", phase: "review", key, appliedKey: key, missing: x.adaptation.missing, checkedAt: x.adaptation.checkedAt || Date.now() };
+      x.status = "partial";
       continue;
     }
-    const edited = old && ['ready', 'retained', 'review', 'error'].includes(old.x.adaptation?.phase) && x.adaptation?.phase === old.x.adaptation.phase && layoutNonImageKey(old.x) !== layoutNonImageKey(x);
-    // 업종 트렌드 장은 채우는 과정에서 근거의 형태에 맞는 종류의 장으로 바뀔 수 있다(layout-context.js run · swappedFrom) — 그 바뀜은 다시 채울 이유가 아니다
-    const swapped = !!old && old.x.f !== x.f && x.adaptation?.swappedFrom === old.x.f && ['ready', 'review'].includes(x.adaptation.phase);
-    if (!old || (old.x.f !== x.f && !swapped) || old.key !== key || edited) queueLayout(x, key, !old ? 'added' : 'context');
-    if (x.adaptation && (!['ready', 'retained'].includes(x.adaptation.phase) || x.adaptation.missing?.length)) x.status = 'partial';
+    const edited = old && ["ready", "retained", "review", "error"].includes(old.x.adaptation?.phase) && x.adaptation?.phase === old.x.adaptation.phase && layoutNonImageKey(old.x) !== layoutNonImageKey(x);
+    const swapped = !!old && old.x.f !== x.f && x.adaptation?.swappedFrom === old.x.f && ["ready", "review"].includes(x.adaptation.phase);
+    if (!old || old.x.f !== x.f && !swapped || old.key !== key || edited) queueLayout(x, key, !old ? "added" : "context");
+    if (x.adaptation && (!["ready", "retained"].includes(x.adaptation.phase) || x.adaptation.missing?.length)) x.status = "partial";
   }
 }
 /**
@@ -139,7 +192,7 @@ export function markLayoutChanges(draft, original, { untouched = new Set() } = {
  *  · 예전 장(retained)은 저장된 내용이 없을 때만.
  */
 export function sheetShowsSample(x) {
-  if (!x?.f || x.status === 'done') return false;
+  if (!x?.f || x.composeFailure || x.status === "done") return false;
   if (isFixedContentLayout(x) || x.ov?.spatial || isSpatialLayoutSelection(x) || /^L_MY_/.test(x.f)) return false;
   const a = x.adaptation || {};
   if (a.appliedKey || ['ready', 'review'].includes(a.phase)) return false;

@@ -53,7 +53,7 @@ try {
     const React = (await import(window.__backgroundReactModule)).default;
     const { createRoot } = (await import(window.__backgroundDomModule)).default;
     const { LayoutEditor } = await import('/src/components/mytpl.jsx');
-    const { registerLayout } = await import('/src/services/catalog.js');
+    const { registerLayout } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
     const { FitSlide } = await import('/src/domain/slides/Slide.jsx');
     const f = 'L_TEST_BACKGROUND';
     window.__backgroundOriginal = '<div style="position:relative;width:1280px;height:720px;background:#fff;color:#121417;font-family:sans-serif"><div style="position:absolute;inset:0;width:1280px;height:720px;background:#fff"><h1 data-tb="0" style="position:absolute;left:64px;top:64px;font-size:38px">호텔 객실 TV · 투숙 경험 개선</h1><p data-tb="1" style="position:absolute;left:64px;top:180px;font-size:22px">객실과 로비의 디지털 서비스</p><div data-img="0" style="position:absolute;left:880px;top:400px;width:240px;height:160px"><img src="/img/cover/FB.jpg" style="width:100%;height:100%;object-fit:cover" alt="유지할 이미지"></div></div></div>';
@@ -183,10 +183,10 @@ try {
   await editor.getByRole('button', { name: '저장', exact: true }).click(); await editor.waitFor({ state: 'detached' });
   const exported = await page.evaluate(async () => {
     const { rawHtml } = await import('/src/repositories/templates.js');
-    const { layoutHtml } = await import('/src/services/catalog.js');
+    const { layoutHtml } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
     const { exportPptx } = await import('/src/domain/slides/export-pptx.js');
     const f = window.__backgroundSaved;
-    const { layoutHtml: drawnHtml } = await import('/src/services/catalog.js');
+    const { layoutHtml: drawnHtml } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
     const holder = document.createElement('div'); holder.innerHTML = drawnHtml(f);
     const savedRoot = holder.firstElementChild;
     const previewBlob = await (await fetch(savedRoot.getAttribute('data-bg-rendered'))).blob();
@@ -212,7 +212,7 @@ try {
   await fs.writeFile(path.join(output, 'background.pptx'), Buffer.from(exported.pptx, 'base64'));
   await page.reload(); await page.locator('.app').waitFor(); await page.waitForFunction(() => !document.querySelector('.boot'));
   const restored = await page.evaluate(async f => {
-    const { layoutHtml } = await import('/src/services/catalog.js'); const html = layoutHtml(f);
+    const { layoutHtml } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const html = layoutHtml(f);
     const root = document.createElement('div'); root.innerHTML = html;
     const image = new Image(); image.src = root.firstElementChild.getAttribute('data-bg'); await image.decode();
     const preview = new Image(); preview.src = root.firstElementChild.getAttribute('data-bg-rendered'); await preview.decode();
@@ -252,7 +252,7 @@ try {
     const React = (await import(window.__backgroundReactModule)).default;
     const { createRoot } = (await import(window.__backgroundDomModule)).default;
     const { LayoutEditor } = await import('/src/components/mytpl.jsx');
-    const { registerLayout } = await import('/src/services/catalog.js');
+    const { registerLayout } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
     registerLayout({ f: 'L_TEST_FULL_BG', name: '기존 표지', p: 'cover', c: 'CM', ind: 'HT' }, '<div style="width:1280px;height:720px;position:relative;background:#121417;color:white"><img data-img="0" src="/img/cover/HT.jpg" style="position:absolute;inset:0;width:1280px;height:720px;object-fit:cover"><h1 data-tb="0" style="position:absolute;left:60px;top:80px">그대로 유지할 표지 문구</h1></div>');
     document.querySelector('.app').style.display = 'none';
     const host = document.createElement('div'); document.body.appendChild(host);

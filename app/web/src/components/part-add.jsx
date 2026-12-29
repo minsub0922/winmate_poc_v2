@@ -13,7 +13,7 @@ import { L } from '../services/catalog.js';
 import { TOCS, loadTocContent, tocContent, tocVerticals } from '../domain/templates/toc_templates.js';
 import { CATALOG_PARTS, partLabel, partKey } from '../domain/templates/part_catalog.js';
 import { PARTS } from '../domain/proposals/parts.js';
-import { addCatalogPart, partSheets, partVertical, chosenCross } from '../services/layout-compose.js';
+import { addCatalogPart, partSheets, partVertical, chosenCross, hasEod } from "../services/layout-compose.js";
 import { leadVertical } from '../domain/templates/cross_vertical.js';
 import { dssLack, dssFolder } from '../services/dss.js';
 import '../styles/part-add.css';
@@ -94,6 +94,7 @@ export function PartAddPopup({ p, at = null, onClose, onMatch }) {
   const v = vid ? tocVerticals().find((x) => x.id === leadVertical(vid)) : null; // 크로스 버티컬이면 대표 버티컬
   const short = v ? v.short : null;
   const have = new Set(p.parts.map(partKey).filter(Boolean));
+  if (hasEod(p)) have.add("eod");
   // 크로스 버티컬 파트(제품 제안 (CV))는 크로스 버티컬 제안서에서만, 제품 제안은 그 밖의 제안서에서만 고른다 — 이미 넣은 파트는 그대로 보인다
   const cross = ready ? !!chosenCross(p) : false;
   const parts = CATALOG_PARTS.filter((k) => have.has(k) || (TOCS[k] && TOCS[k].cross ? cross : !(cross && k === 'space')));

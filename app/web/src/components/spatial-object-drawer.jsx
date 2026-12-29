@@ -5,7 +5,7 @@ import {useSpatialObjectPeek} from './spatial-object-preview.jsx';
 import {groupSpatialAssets,spatialAssetLabel,spatialAssetMatches,spatialAssetInFamily,isSpatialCatalogAsset} from '../domain/spatial/catalog.js';
 
 // inline — 스튜디오 오른쪽에 고정된 패널(모달 아님). 추가한 뒤에도 닫히지 않고 선택만 비운다.
-export function SpatialObjectDrawer({library,canSelect,rooms,roomId,onRoomChange,onAdd,onClose,busy=false,inline=false,style}){
+export function SpatialObjectDrawer({ library, canSelect, rooms, roomId, onRoomChange, onAdd, onClose, busy = false, inline = false, panelId, columns = 1, onColumnsChange }) {
   const [family,setFamily]=useState('all'),[category,setCategory]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(1),[chosen,setChosen]=useState([]),[preview,setPreview]=useState(null),[error,setError]=useState('');
   const peek=useSpatialObjectPeek(),groups=useMemo(()=>groupSpatialAssets(library.assets),[library]);
   const scrollRoot=useRef(null),loadNext=useRef(null);
@@ -35,19 +35,77 @@ export function SpatialObjectDrawer({library,canSelect,rooms,roomId,onRoomChange
       <div className="sp-drawer-add"><label>추가할 공간<select aria-label="오브젝트 배치 공간" disabled={busy||!rooms.length} value={roomId} onChange={e=>onRoomChange(e.target.value)}><option value="" disabled>공간을 선택하세요</option>{rooms.map((room,i)=><option key={room.id} value={room.id}>{room.name||'공간 '+(i+1)}</option>)}</select></label><button type="button" className="btn btn-primary" disabled={busy||!roomId||!selected.length} onClick={add}>{busy?'추가하는 중…':`선택한 ${selected.length}개 추가`}</button></div>
     </>}
   </div>;
-  const body=<>
+  const search = <input aria-label="오브젝트 검색" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={inline ? "오브젝트 검색" : family === "people" ? "직종 · 행동 · 공간 검색" : "제품명 · 가구 · 업종 · 공간 검색"} />;
+  const nextColumns = columns % 3 + 1;
+  const columnsLabel = `오브젝트 목록 ${columns}열 · ${nextColumns}열로 변경`;
+  const body = <>
     <div id="sp-library-popup" className="sp-popup-scroll" ref={scrollRoot} onScroll={peek.hide}>
-      <div className="sp-filterbar"><select aria-label="오브젝트 제품군" value={family} onChange={e=>{setFamily(e.target.value);setCategory('all');}}><option value="all">전체 제품 · 가구</option><option value="furniture">공용 가구 · 소품</option><option value="people">사람 · 직종 연출</option>{[...new Set(library.assets.map(a=>a.family).filter(Boolean))].map(value=><option key={value}>{value}</option>)}</select>{['furniture','people'].includes(family)&&<select aria-label={family==='people'?'사람 연출 종류':'공용 가구 종류'} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">{family==='people'?'모든 사람 연출':'모든 공용 가구'}</option>{[...new Set(library.assets.filter(a=>isSpatialCatalogAsset(a)&&spatialAssetInFamily(a,family)).map(a=>a.category).filter(Boolean))].map(value=><option key={value}>{value}</option>)}</select>}<input aria-label="오브젝트 검색" value={query} onChange={e=>setQuery(e.target.value)} placeholder={family==='people'?'직종 · 행동 · 공간 검색':'제품명 · 가구 · 업종 · 공간 검색'}/><span>{filtered.length}개</span></div>
-      <div className="sp-object-grid">{filtered.slice(0,page*40).map(group=>{const a=group.representative,isChosen=chosen.includes(a.id);return <button type="button" key={group.id} className="sp-object-card" title={a.productId?undefined:a.description} aria-label={spatialAssetLabel(a)} aria-pressed={canSelect&&a.physical?isChosen:undefined} disabled={busy} onMouseEnter={e=>peek.show(a,e.currentTarget)} onMouseLeave={peek.hide} onPointerDown={()=>peek.hide()} onFocus={e=>{if(e.target===e.currentTarget&&e.currentTarget.matches(':focus-visible'))peek.show(a,e.currentTarget,true);}} onBlur={peek.hide} onClick={e=>{peek.hide();setPreview(a);if(canSelect&&a.physical)toggle(a);else if(a.productId)peek.open(a,e.currentTarget);}}><SpatialObjectThumb asset={a}/>{canSelect&&a.physical&&<span className={'sp-drawer-check'+(isChosen?' selected':'')} aria-hidden="true">{isChosen&&<Icon name="check" size={13}/>}</span>}<strong>{query?spatialAssetLabel(a):group.name}</strong>{!a.physical&&<small>설치 대상 아님</small>}</button>;})}</div>
-      {!filtered.length&&<p className="sp-empty-results">검색어에 맞는 오브젝트가 없어요.</p>}{filtered.length>0&&<div ref={loadNext} className="sp-object-pagination" role="status" aria-live="polite" data-visible-count={shown} data-total-count={filtered.length}>{hasMore?'스크롤하면 다음 오브젝트를 표시합니다.':'모든 오브젝트를 표시했어요.'}<span>{shown} / {filtered.length}</span></div>}
+      <div className="sp-filterbar">
+        <select aria-label="오브젝트 제품군" value={family} onChange={(e) => {
+    setFamily(e.target.value);
+    setCategory("all");
+  }}>
+          <option value="all">전체 제품 · 가구</option>
+          <option value="furniture">공용 가구 · 소품</option>
+          <option value="people">사람 · 직종 연출</option>
+          {[...new Set(library.assets.map((a) => a.family).filter(Boolean))].map((value) => <option key={value}>{value}</option>)}
+        </select>
+        {["furniture", "people"].includes(family) && <select aria-label={family === "people" ? "사람 연출 종류" : "공용 가구 종류"} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="all">{family === "people" ? "모든 사람 연출" : "모든 공용 가구"}</option>
+          {[...new Set(library.assets.filter((a) => isSpatialCatalogAsset(a) && spatialAssetInFamily(a, family)).map((a) => a.category).filter(Boolean))].map((value) => <option key={value}>{value}</option>)}
+        </select>}
+        {inline && onColumnsChange ? <div className="sp-panel-search">
+          {search}
+          <button type="button" className="be-icon-tab sp-panel-columns" aria-label={columnsLabel} title={columnsLabel} onClick={() => onColumnsChange(nextColumns)}>
+            <span className="sp-panel-columns-icon" aria-hidden="true">
+              {Array.from({ length: columns }, (_, index) => <i key={index} />)}
+            </span>
+          </button>
+        </div> : search}
+        <span>{filtered.length}개</span>
+      </div>
+      <div className="sp-object-grid">
+        {filtered.slice(0, page * 40).map((group) => {
+    const a = group.representative, isChosen = chosen.includes(a.id);
+    return <button type="button" key={group.id} className="sp-object-card" title={a.productId ? void 0 : a.description} aria-label={spatialAssetLabel(a)} aria-pressed={canSelect && a.physical ? isChosen : void 0} disabled={busy} onMouseEnter={(e) => peek.show(a, e.currentTarget)} onMouseLeave={peek.hide} onPointerDown={() => peek.hide()} onFocus={(e) => {
+      if (e.target === e.currentTarget && e.currentTarget.matches(":focus-visible")) peek.show(a, e.currentTarget, true);
+    }} onBlur={peek.hide} onClick={(e) => {
+      peek.hide();
+      setPreview(a);
+      if (canSelect && a.physical) toggle(a);
+      else if (a.productId) peek.open(a, e.currentTarget);
+    }}>
+            <SpatialObjectThumb asset={a} />
+            {canSelect && a.physical && <span className={"sp-drawer-check" + (isChosen ? " selected" : "")} aria-hidden="true">
+              {isChosen && <Icon name="check" size={13} />}
+            </span>}
+            <strong>{query ? spatialAssetLabel(a) : group.name}</strong>
+            {!a.physical && <small>설치 대상 아님</small>}
+          </button>;
+  })}
+      </div>
+      {!filtered.length && <p className="sp-empty-results">검색어에 맞는 오브젝트가 없어요.</p>}
+      {filtered.length > 0 && <div ref={loadNext} className="sp-object-pagination" role="status" aria-live="polite" data-visible-count={shown} data-total-count={filtered.length}>
+        {hasMore ? "스크롤하면 다음 오브젝트를 표시합니다." : "모든 오브젝트를 표시했어요."}
+        <span>{shown} / {filtered.length}</span>
+      </div>}
     </div>
-    {preview&&<div className="sp-drawer-preview">{preview.productId?<button type="button" className="sp-placement-product" {...peek.props(preview)}>{spatialAssetLabel(preview)}</button>:<strong>{spatialAssetLabel(preview)}</strong>}{previewGroup?.members.length>1&&<select aria-label="제품 모델 선택" disabled={busy} value={preview.id} onChange={e=>changeModel(assetMap[e.target.value])}>{previewGroup.members.map(a=><option key={a.id} value={a.id}>{spatialAssetLabel(a)}</option>)}</select>}{preview.productId&&<button type="button" className="btn btn-ghost btn-sm" onClick={e=>peek.open(preview,e.currentTarget)}>상세 보기</button>}</div>}
-    {error&&<div className="sp-drawer-error" role="alert">{error}</div>}
+    {preview && <div className="sp-drawer-preview">
+      {preview.productId ? <button type="button" className="sp-placement-product" {...peek.props(preview)}>{spatialAssetLabel(preview)}</button> : <strong>{spatialAssetLabel(preview)}</strong>}
+      {previewGroup?.members.length > 1 && <select aria-label="제품 모델 선택" disabled={busy} value={preview.id} onChange={(e) => changeModel(assetMap[e.target.value])}>
+        {previewGroup.members.map((a) => <option key={a.id} value={a.id}>{spatialAssetLabel(a)}</option>)}
+      </select>}
+      {preview.productId && <button type="button" className="btn btn-ghost btn-sm" onClick={(e) => peek.open(preview, e.currentTarget)}>상세 보기</button>}
+    </div>}
+    {error && <div className="sp-drawer-error" role="alert">{error}</div>}
   </>;
-  if(inline)return <><aside className="sp-object-drawer sp-objects-popup sp-objects-panel" aria-label="제품 · 가구 오브젝트" style={style}>
-    <div className="sp-objects-panel-body">{body}</div>
-    <div className="sp-objects-panel-foot">{footer}</div>
-  </aside>{peek.node}</>;
+  if (inline) return <>
+    <aside id={panelId} className="sp-object-drawer sp-objects-popup sp-objects-panel" aria-label="제품 · 가구 오브젝트" style={{ "--be-cols": columns }}>
+      <div className="sp-objects-panel-body">{body}</div>
+      <div className="sp-objects-panel-foot">{footer}</div>
+    </aside>
+    {peek.node}
+  </>;
   return <><Modal title="제품 · 가구 오브젝트" size="sp-object-drawer sp-objects-popup" bodyStyle={{padding:0,gap:0}} onClose={()=>{if(!busy){peek.hide();onClose();}}} footer={footer}>
     {body}
   </Modal>{peek.node}</>;

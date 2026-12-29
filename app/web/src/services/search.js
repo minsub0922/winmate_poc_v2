@@ -1,6 +1,7 @@
 import { ALL_LAYOUTS, ACTIVE_PRODUCTS, SOLUTIONS, CASES, IND, IND_KW, P, S, C, libraryOf } from './catalog.js';
 import { PARTS, RELATED, classifyPart, partText, effectiveType } from '../domain/proposals/parts.js';
 import { groupCountResults } from '../domain/templates/layout_count_groups.js';
+import { imageFitsSlot } from './image-identity.js';
 
 // ---------- tokenizer: latin words + Hangul bigrams ----------
 export function toks(s) {
@@ -256,9 +257,16 @@ export function inferIndustry(text, min = 1.5) {
   return bs >= min ? best : null;
 }
 
-export function recommendContext(pr, ind, kind, limit = 6) {
-  const text = reqText(pr);
-  const linked = new Set((pr.ctx && pr.ctx[kind]) || []);
+/** query: 요구사항 대신 볼 글 · exclude: 빼고 볼 ref 목록 · distinctBy: 같은 값(제품군)은 하나만 */
+export function recommendContext(pr, ind, kind, limit = 6, { query, exclude = [], distinctBy } = {}) {
+  const text = query ?? reqText(pr);
+  const type = { products: 'product:', solutions: 'solution:', cases: 'case:' }[kind];
+  const linked = new Set([...((pr.ctx && pr.ctx[kind]) || []).map(String), ...[...exclude].map(String).filter((ref) => ref.startsWith(type)).map((ref) => ref.slice(type.length))]);
+  const distinct = (rows) => {
+    if (!distinctBy) return rows;
+    const seen = new Set();
+    return rows.filter((row) => { const key = distinctBy(row.id); if (key == null) return true; if (seen.has(key)) return false; seen.add(key); return true; });
+  };
   const tl = text.toLowerCase();
   const tk = new Set(toks(text));
   if (kind === 'products') {
@@ -274,18 +282,18 @@ export function recommendContext(pr, ind, kind, limit = 6) {
       return { ref: 'product:' + p.id, id: p.id, label: p.name, sub: p.model + ' · ' + p.cat, s, why: why[0] || p.cat, sc: p.sc || p.cat };
     }).filter((x) => x.s > 1.2).sort((a, b) => b.s - a.s);
     const per = {}, out = [];
-    for (const x of all) { if ((per[x.sc] = (per[x.sc] || 0) + 1) > 4) continue; out.push(x); if (out.length >= limit) break; }
+    for (const x of distinct(all)) { if ((per[x.sc] = (per[x.sc] || 0) + 1) > 4) continue; out.push(x); if (out.length >= limit) break; }
     return out;
   }
   if (kind === 'solutions') {
-    return SOLUTIONS.filter((x) => !linked.has(x.id)).map((x) => {
+    return distinct(SOLUTIONS.filter((x) => !linked.has(x.id)).map((x) => {
       let s = 0; const why = [];
       if (ind && x.ind.includes(ind)) { s += 2.5; why.push(IND[ind].name + ' 사례 다수'); }
       for (const w of [x.name, ...x.kw]) if (tl.includes(w.toLowerCase())) { s += 3; why.push('"' + w + '" 관련'); break; }
       const withLinked = x.with.filter((pid) => ((pr.ctx && pr.ctx.products) || []).includes(pid));
       if (withLinked.length) { s += 1.5 + withLinked.length * 0.5; why.push(P[withLinked[0]].model + '와 연동'); }
       return { ref: 'solution:' + x.id, id: x.id, label: x.name, sub: x.cat, s, why: why[0] || x.cat };
-    }).filter((x) => x.s > 1).sort((a, b) => b.s - a.s).slice(0, limit);
+    }).filter((x) => x.s > 1).sort((a, b) => b.s - a.s)).slice(0, limit);
   }
   // cases
   const lp = ((pr.ctx && pr.ctx.products) || []).map((id) => P[id]).filter(Boolean);
@@ -305,7 +313,7 @@ export function recommendContext(pr, ind, kind, limit = 6) {
 }
 
 /** Image DB search for image slots. */
-export function searchImages(db, q, group) {
+export function searchImages(db, q, group, kind = '') {
   q = String(q || '').trim().toLowerCase();
-  return db.filter((im) => (!group || im.group === group) && (!q || (im.model + ' ' + im.desc + ' ' + im.groupName + ' ' + im.pid).toLowerCase().includes(q)));
+  return db.filter((im) => (!group || im.group === group) && (!kind || imageFitsSlot(im, kind)) && (!q || (im.model + ' ' + im.desc + ' ' + im.groupName + ' ' + im.pid).toLowerCase().includes(q)));
 }

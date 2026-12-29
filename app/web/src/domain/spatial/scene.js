@@ -3,10 +3,10 @@ import {withObject} from './catalog.js';
 import { contextFurniture } from './furniture-catalog.js';
 import { detailSupportError,placeDetailAsset } from './detail-placement.js';
 import {roomGridColumns,templateDimensions,TEMPLATE_ROOM,currentTemplateId} from './template-composition.js';
-import {populateScenePeople} from './people-layout.js';
+import { placeClassroomTeacher, populateScenePeople } from "./people-layout.js";
 import {SPACE_EQUIPMENT_VERSION,equipmentSupports} from './space-equipment.js';
-import {spaceFurniturePlan,characterFurniture,essentialCharacterFurniture,dressSpace} from './space-dressing.js';
-import {peopleObjectError,objectBlocksPeople} from './people-placement-geometry.js';
+import { spaceFurniturePlan, purposeFurniturePlan, purposeSeatCount, characterFurniture, essentialCharacterFurniture, dressSpace, prioritizeRoomFixtures, hasPurposeFurniture } from "./space-dressing.js";
+import { detachedPersonAsset, peopleObjectError, objectBlocksPeople, partsBounds, spatialServingsError } from "./people-placement-geometry.js";
 import {createComposer,isStaged,productPool,STAGED_COMPOSITION} from './space-compose.js';
 import {composeSpace,SEATING_PLAN} from './space-plans.js';
 import {PACK_OUTDOORS} from './plans/packs.js';
@@ -16,7 +16,11 @@ import {productFamily} from './product-families.js';
 import {addUsage} from './product-usage.js';
 import {heldBy} from './object-state.js';
 import {spaceCharacter,characterPlan,characterExtras,characterSwap,characterCapacity,dressCharacter} from './space-characters.js';
-import { NATURAL_LAYOUT_VERSION, CLEARANCE, bindNaturalRelations, orientNaturalRelations, inspectNaturalLayout, reflowNaturalSeating, frontVector, faceRotation, facingTarget } from './natural-layout.js';
+import { dssProductOrder, placeDssProduct, preservesDssAccess } from "./dss-placement.js";
+import { interiorOptions, ROOM_DESIGN_VERSION } from "./interior-agent.js";
+import { clearsDesignAisle, furnitureOptions, planFurniture, reachesDesignFixtures } from "./furniture-agent.js";
+import { fitDefaultFurniture, furniturePlanningLibrary } from "./default-furniture-scale.js";
+import { NATURAL_LAYOUT_VERSION, CLEARANCE, bindNaturalRelations, orientNaturalRelations, inspectNaturalLayout, reflowNaturalSeating, frontVector, faceRotation, facingTarget, spatialMoveGroup } from "./natural-layout.js";
 export { inspectNaturalLayout, NATURAL_LAYOUT_VERSION } from './natural-layout.js';
 
 export const SCENE_VERSION = 1;
@@ -29,13 +33,7 @@ export function fingerprint(value) {
   return (h>>>0).toString(16).padStart(8,'0');
 }
 export function roomKind(name) {
-  const rules=[['office',/대표실|대표이사실|사장실|회장실|임원실|이사실|부사장실|전무실|상무실|본부장실|실장실|팀장실|부장실|센터장실|소장실|국장실|지점장실|집무실/],['dining',/홀 테이블|레스토랑|식당/],['kitchen',/주방|키친|냉장|다이닝|식품관/],['fitness',/피트니스|체력|재활|스파/],
-    ['bedroom',/객실|침실|기숙사|생활관/],['medical',/병실|호실|간호|진료/],['warehouse',/생산|물류|창고|출하|작업장|검사|클린룸/],
-    ['utility',/기계실|열원|설비|실외기|천장|세탁|드레스|케어 존/],['meeting',/회의|협업|미팅|상담실/],
-    ['classroom',/강의|교실|모둠|학원|학교|가정 학습/],['study',/스터디|집중실|도서관|전산실|출력/],
-    ['theatre',/강당|공연|무대|빅보드|관중석|몰입|체험관|스튜디오/],['office',/업무|본사|운영|관리실|관제|컨트롤|기록실|데스크|행정|영업점 창구/],
-    ['outdoor',/외벽|광장|거리|야외|공원|하천|등하교|골프장|탐방로|외부/],['reception',/입구|게이트|카운터|접수|리셉션|매표|로비|현관|개통/],
-    ['retail',/매장|쇼룸|VMD|모델하우스|기념품/],['lounge',/홀 테이블|라운지|거실|휴게|대기|대합실|컨코스|카페|식당/]];
+    const rules = [["office", /대표실|대표이사실|사장실|회장실|임원실|이사실|부사장실|전무실|상무실|본부장실|실장실|팀장실|부장실|센터장실|소장실|국장실|지점장실|집무실/], ["dining", /홀 테이블|레스토랑|식당/], ["kitchen", /주방|키친|냉장|다이닝|식품관/], ["fitness", /피트니스|체력|재활|스파/], ["bedroom", /객실|침실|기숙사|생활관/], ["medical", /병실|호실|간호|진료/], ["warehouse", /생산|물류|창고|출하|작업장|검사|클린룸/], ["utility", /기계실|열원|설비|실외기|천장|세탁|드레스|케어 존/], ["meeting", /회의|협업|미팅|상담실/], ["classroom", /강의|교실|모둠|수업실|학원|학교|가정 학습|\bclassroom\b/i], ["study", /스터디|집중실|도서관|전산실|출력/], ["theatre", /강당|공연|무대|빅보드|관중석|몰입|체험관|스튜디오/], ["office", /업무|본사|운영|관리실|관제|컨트롤|기록실|데스크|행정|영업점 창구/], ["outdoor", /외벽|광장|거리|야외|공원|하천|등하교|골프장|탐방로|외부/], ["reception", /입구|게이트|카운터|접수|리셉션|매표|로비|현관|개통/], ["retail", /매장|쇼룸|VMD|모델하우스|기념품/], ["lounge", /홀 테이블|라운지|거실|휴게|대기|대합실|컨코스|카페|식당/]];
   return rules.find(([,re])=>re.test(name))?.[0] || 'lounge';
 }
 
@@ -131,8 +129,14 @@ function furniturePlan(room,capacity){
   if(room.kind==='theatre')return PLANS.theatre.map(p=>p[0]==='chair'?[...p.slice(0,3),180]:p);
   return PLANS[room.kind]||PLANS.lounge;
 }
-const aabb = (o,assets) => {
-  const a=assets[o.assetId]; if(!a)return null;
+const aabb = (o, assets) => {
+  const a=assets[o.assetId];
+ if(!a)return null;
+  const person = detachedPersonAsset(o, a);
+  if (person) {
+    const { min: [x, y, z], max: [right, top, bottom] } = partsBounds(person.parts, o);
+    return { x, y, z, w: right - x, h: top - y, d: bottom - z };
+  }
   const t=(o.rotation||0)*Math.PI/180, [w,h,d]=a.size;
   const ew=Math.abs(w*Math.cos(t))+Math.abs(d*Math.sin(t)),ed=Math.abs(d*Math.cos(t))+Math.abs(w*Math.sin(t));
   return {x:o.x-ew/2,z:o.z-ed/2,w:ew,d:ed,y:o.elevation||0,h};
@@ -140,21 +144,22 @@ const aabb = (o,assets) => {
 const intersects = (a,b,pad=.06,tolerance=.02) => a.x < b.x+b.w+pad && a.x+a.w+pad>b.x && a.z<b.z+b.d+pad && a.z+a.d+pad>b.z
   && a.y < b.y+b.h-tolerance && a.y+a.h > b.y+tolerance;
 export const objectBounds = aabb;
-export const canPlace = (o,room,objects,assets,preserveAisle=true) => {
-  const b=aabb(o,assets); if(!b)return false;
-  // 구성 6: 벽 줄은 벽에 바짝 붙고, 같은 묶음(zone)끼리는 맞닿아도 된다. 손에 든 기기는 사람과 함께 검사한다(people-placement-geometry.js).
-  const staged=isStaged(room),edge=staged?.004:.12;
+export const canPlace = (o, room, objects, assets, options = {}) => {
+  const { preserveAisle = true, respectManualPlacement = false } = typeof options === "boolean" ? { preserveAisle: options } : options;
+  const b=aabb(o,assets);
+ if(!b)return false;
+  const manual = respectManualPlacement && o.manualPlacement === true, staged = isStaged(room), edge = manual ? -0.01 : staged ? 4e-3 : 0.12;
   if(o.mount==='held')return !!objects.find(host=>host.id===o.supportId)?.people?.some(p=>p.uses?.includes(o.id));
   if(b.x<room.x+edge||b.z<room.z+edge||b.x+b.w>room.x+room.width-edge||b.z+b.d>room.z+room.depth-edge)return false;
-  // Door clear zone is always empty, including its swing.
-  if (b.y<2 && b.z+b.d>room.z+room.depth-1.15 && b.x<room.x+room.width/2+.66 && b.x+b.w>room.x+room.width/2-.66) return false;
-  if(objects.some(other=>{
-    if(other.id===o.id||other.id===o.supportId||other.supportId===o.id||other.roomId!==room.id||other.mount==='held'||assets[other.assetId]?.kind==='rug')return false;
-    const small=assets[o.assetId]?.placement?.mode==='surface'||assets[other.assetId]?.placement?.mode==='surface';
-    const together=staged&&o.zone&&o.zone===other.zone;
-    return intersects(b,aabb(other,assets),together?-.004:small?.012:.06,small?.001:.02);
-  }))return false;
-  if(assets[o.assetId]?.kind!=='rug'&&(peopleObjectError(o,room,objects,assets)||objectBlocksPeople(o,objects,assets)))return false;
+  if (!manual && b.y < 2 && b.z + b.d > room.z + room.depth - 1.15 && b.x < room.x + room.width / 2 + 0.66 && b.x + b.w > room.x + room.width / 2 - 0.66) return false;
+  if (!manual && objects.some((other) => {
+    if (other.id === o.id || other.id === o.supportId || other.supportId === o.id || other.roomId !== room.id || other.mount === "held" || assets[other.assetId]?.kind === "rug") return false;
+    if (respectManualPlacement && other.manualPlacement === true) return false;
+    const small = assets[o.assetId]?.placement?.mode === "surface" || assets[other.assetId]?.placement?.mode === "surface";
+    const together = staged && o.zone && o.zone === other.zone;
+    return intersects(b, aabb(other, assets), together ? -4e-3 : small ? 0.012 : 0.06, small ? 1e-3 : 0.02);
+  })) return false;
+  if (assets[o.assetId]?.kind !== "rug" && (peopleObjectError(o, room, objects, assets, { respectManualPlacement }) || !manual && objectBlocksPeople(o, objects, assets, { respectManualPlacement }))) return false;
   // Preserve the chair's pull-out/approach aisle when adding cabinets, plants or products.
   if(preserveAisle&&b.y<.95&&assets[o.assetId]?.kind!=='rug')for(const chair of objects){
     if(chair.id===o.id||chair.roomId!==room.id||chair.elevation>.05||staged&&(chair.zone===o.zone||chair.facing?.activity!=='work'))continue;
@@ -166,121 +171,249 @@ export const canPlace = (o,room,objects,assets,preserveAisle=true) => {
   }
   return true;
 };
-function naturalPlacement(scene,assets){
+function naturalPlacement(scene, assets) {
   bindNaturalRelations(scene,assets);
-  orientNaturalRelations(scene,assets,o=>canPlace(o,scene.rooms.find(r=>r.id===o.roomId),scene.objects,assets));
+  orientNaturalRelations(scene, assets, (o) => !o.manualPlacement && canPlace(o, scene.rooms.find((r) => r.id === o.roomId), scene.objects, assets));
+}
+function fitsRoomDesign(object, room, objects, assets) {
+  return canPlace(object, room, objects, assets) && (!room.roomDesign || clearsDesignAisle(room, room.roomDesign.layout, aabb(object, assets)));
+}
+function placeFurniturePlan(scene, room, assets, { plan, required }, { authored = true, fits = canPlace } = {}) {
+  for (const [i, entry] of plan.entries()) {
+    const [kind] = entry, assetId = "furniture:" + kind;
+    const spots = Array.isArray(entry[1]) ? entry[1] : [entry.slice(1)];
+    let placed = false;
+    for (const [x, z, rotation = 0] of spots) {
+      const o = { id: `${room.id}-f${i}`, assetId, roomId: room.id, x: round(room.x + room.width * x), z: round(room.z + room.depth * z), elevation: 0, rotation };
+      const preferred = authored ? contextFurniture(kind, room, scene.industry, assets) : assetId;
+      if (preferred !== assetId && fits({ ...o, assetId: preferred }, room, scene.objects, assets)) o.assetId = preferred;
+      if (kind !== "rug" && !fits(o, room, scene.objects, assets)) continue;
+      scene.objects.push(o);
+      if (room.equipmentPolicyVersion === SPACE_EQUIPMENT_VERSION) bindNaturalRelations(scene, assets);
+      placed = true;
+      break;
+    }
+    if (!placed && (i < required || authored && room.layoutCompositionVersion >= 4 && !room.character && essentialCharacterFurniture(kind))) throw new Error(`${room.name}: ${withObject(assets[assetId].name)} 배치할 공간이 부족합니다.`);
+  }
+}
+function placeTemplateEquipment(scene, room, spec, assets, { dss, classroom, fits = canPlace }) {
+  if (spec.equipmentPolicyVersion === SPACE_EQUIPMENT_VERSION && spec.equipment) {
+    for (const [i, equipment] of spec.equipment.entries()) {
+      const asset = assets["product:" + equipment.productId];
+      if (!asset?.physical) throw new Error("필수 제품을 찾을 수 없습니다: " + equipment.productId);
+      const supports = equipmentSupports(equipment.quantity, scene, room, assets);
+      for (let n = 0; n < (supports?.length ?? equipment.quantity); n++) placeProduct(scene, room, asset, assets, i + n, { supportId: supports?.[n]?.id, reason: equipment.reason, teachingBoard: classroom, fits });
+    }
+  } else if (!dss) {
+    const ids = [...new Set(spec.productIds || [])];
+    for (const [i, pid] of ids.entries()) {
+      const asset = assets["product:" + pid];
+      if (asset?.physical) placeProduct(scene, room, asset, assets, i, { teachingBoard: classroom, fits });
+    }
+  }
+}
+function tryDesignedRoom(scene, room, spec, assets, dss) {
+  const preferred = spec.roomDesign;
+  if (preferred?.layout === "source") return false;
+  const layouts = interiorOptions(room).sort((a, b) => Number(b.id === preferred?.layout) - Number(a.id === preferred?.layout));
+  for (const { id: layout } of layouts) {
+    const kits = furnitureOptions(room, layout, assets, room.capacity).sort((a, b) => Number(layout === preferred?.layout && b.id === preferred?.kit) - Number(layout === preferred?.layout && a.id === preferred?.kit));
+    for (const { id: kit } of kits) {
+      const draft = { ...room, roomDesign: { layout, kit } };
+      const trial = { ...scene, rooms: [draft], objects: [] };
+      const { entries, required } = planFurniture(draft, layout, kit, room.capacity);
+      placeFurniturePlan(trial, draft, assets, { plan: entries, required: 0 }, { authored: false, fits: fitsRoomDesign });
+      if (required.some(([id, count]) => trial.objects.filter((o) => o.assetId === id).length < count)) continue;
+      naturalPlacement(trial, assets);
+      if (trial.objects.some((o) => !clearsDesignAisle(draft, layout, aabb(o, assets)))) continue;
+      try {
+        placeTemplateEquipment(trial, draft, spec, assets, { dss, fits: fitsRoomDesign });
+      } catch (error) {
+        if (!(error instanceof Error) || !error.message.startsWith(draft.name + ":")) throw error;
+        continue;
+      }
+      if (!reachesDesignFixtures(draft, trial.objects, required, (o) => aabb(o, assets))) continue;
+      room.roomDesign = draft.roomDesign;
+      scene.objects.push(...trial.objects);
+      return true;
+    }
+  }
+  return false;
+}
+export function classroomBoardObject(room, id) {
+  return { id, assetId: "furniture:whiteboard-plain", roomId: room.id, x: round(room.x + room.width * 0.5), z: round(room.z + 0.35), elevation: 0, rotation: 0, stationRole: "teaching-board" };
+}
+function placeClassroomCore(scene, room, library, assets) {
+  const center = room.x + room.width * 0.5;
+  const board = classroomBoardObject(room, room.id + "-teaching-board");
+  const lectern = { id: room.id + "-lectern", assetId: "furniture:lectern-wood", roomId: room.id, x: round(center - Math.min(room.width * 0.24, 1.15)), z: round(room.z + 1.35), elevation: 0, rotation: 0, stationRole: "teacher" };
+  for (const object of [board, lectern]) {
+    if (!canPlace(object, room, scene.objects, assets)) throw new Error(`${room.name}: 칠판과 교탁을 배치할 공간이 필요해요.`);
+    scene.objects.push(object);
+  }
+  placeClassroomTeacher(scene, room, lectern, library, assets);
+}
+function placeClassroomSeats(scene, room, capacity, assets) {
+  const first = Math.min(1.95, room.depth - 2.25), columns = Math.max(1, Math.floor((room.width - 1.5) / 1.85));
+  const count = capacity ? Math.min(capacity, columns) : 3;
+  const groupRoom = !capacity && room.spaceProfile === "digitalclass";
+  const groupBack = Math.min(room.depth * 0.67, room.depth - 2.2);
+  const rows = capacity ? Array.from({ length: Math.ceil(capacity / columns) }, (_, i) => first + i * CLEARANCE.workRowPitch) : groupRoom ? [Math.min(room.depth * 0.49, groupBack - 0.75), groupBack] : [.../* @__PURE__ */ new Set([first, Math.min(first + CLEARANCE.workRowPitch, room.depth - 2.2)])];
+  const xs = capacity ? Array.from({ length: count }, (_, i) => room.width * 0.5 + (i - (count - 1) / 2) * 1.85) : [0.24, 0.5, 0.76].map((x) => x * room.width);
+  let placed = 0;
+  for (const z of rows) for (const x of xs) {
+    if (capacity && placed === capacity) return;
+    const opposite = groupRoom && z === rows[0];
+    const base = { roomId: room.id, x: round(room.x + x), elevation: 0 };
+    const desk = { ...base, id: `${room.id}-student-desk-${placed}`, assetId: "furniture:desk-student", z: round(room.z + z), rotation: opposite ? 180 : 0 };
+    const chair = { ...base, id: `${room.id}-student-chair-${placed}`, assetId: "furniture:school-chair", z: round(room.z + z + (opposite ? -0.785 : 0.785)), rotation: opposite ? 0 : 180, facing: { activity: "work", targetId: desk.id, automatic: true, moveWithTarget: true } };
+    if (!canPlace(desk, room, scene.objects, assets) || !canPlace(chair, room, [...scene.objects, desk], assets)) continue;
+    scene.objects.push(desk, chair);
+    placed++;
+  }
+  if (placed < (capacity || 1)) throw new Error(`${room.name}: 칠판·교탁과 출입 동선을 확보하면 ${placed}석이 들어가요. 면적을 늘려 주세요.`);
+}
+export function mountTeachingDisplay(objects, room, asset, assets, reason) {
+  if (asset.kind !== "display" || asset.placementSurface || !/전자칠판|\bFlip\s*Pro\b/i.test(asset.name)) return false;
+  const board = objects.find((o) => o.roomId === room.id && o.stationRole === "teaching-board" && assets[o.assetId].kind === "whiteboard");
+  if (!board) return false;
+  const display = { ...board, assetId: asset.id, mount: "wall", z: round(room.z + 0.15 + asset.size[2] / 2), elevation: round(Math.min(1.2, room.height - asset.size[1] - 0.15)), ...reason ? { placementReason: reason } : {} };
+  if (display.elevation < 0 || !canPlace(display, room, objects, assets)) return false;
+  Object.assign(board, display);
+  return true;
 }
 
 export function createScene(config, library) {
-  const templates=library.templates, assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-  const template=templates.find(t=>t.id===config.templateId) || templates.find(t=>t.id===currentTemplateId(config.templateId)) || templates.find(t=>t.industry===config.industry&&t.scope===(config.scope||'full'));
-  if(!template)throw new Error('선택한 업종·공간 템플릿을 찾지 못했습니다.');
-  // 구성 6 은 작은 크기 하나뿐이다 — 크기 배율은 예전 라이브러리(소형 · 표준 · 확장)의 템플릿에만 쓴다.
-  const scale=template.compositionVersion>=STAGED_COMPOSITION?1:{compact:.85,standard:1,spacious:1.25}[config.variant||template.variant||'standard'];
-  const latest=library.peopleLayoutVersion>=3?STAGED_COMPOSITION:STAGED_COMPOSITION-1;
-  let specs=template.rooms;
-  if(config.roomKeys?.length) { specs=specs.filter(r=>config.roomKeys.includes(r.key)||r.includedSpaces?.some(s=>config.roomKeys.includes(s.key))); if(!specs.length)throw new Error('선택한 공간이 템플릿에 없습니다.'); }
-  const cols=template.compositionVersion?roomGridColumns(specs.length):specs.length===1?1:Math.min(3,specs.length),rows=Math.ceil(specs.length/cols),gap=1.8;
-  const baseSize=template.compositionVersion&&!template.custom&&config.roomKeys?.length?templateDimensions(specs.length,template.roomReference):template;
-  // Scale room interiors, retaining physical wall gaps and the 1.8 m corridor.
-  // Consequently a compact room has the same size in an overview or alone.
-  const fixedGaps=template.compositionVersion>=3&&!template.custom;
-  const width=Number(config.width ?? baseSize.width ?? (cols*9))*scale+(fixedGaps?(cols-1)*.22*(1-scale):0),depth=Number(config.depth ?? baseSize.depth ?? (rows*7.6+(rows-1)*gap))*scale+(fixedGaps?(rows-1)*gap*(1-scale):0);
-  if(!Number.isFinite(width)||!Number.isFinite(depth)||width<4||depth<4||width>150||depth>150)throw new Error('가로·세로는 4~150m로 입력해 주세요.');
-  const cellWidth=(width-(cols-1)*.22)/cols,cellDepth=(depth-(rows-1)*gap)/rows;
-  if(!template.custom&&(cellWidth<4||cellDepth<4))throw new Error('선택한 공간 수에 비해 면적이 작습니다. 공간당 가로·세로 4m 이상이 필요해요.');
-  const scene={version:SCENE_VERSION,engine:'winmate-spatial-1',assetVersion:library.version,assetRevision:library.sourceHash||null,title:String(config.title||template.name).slice(0,150),
-    industry:template.industry,templateId:template.id,style:STYLES[config.style]?config.style:template.style||'warm',width:round(width),depth:round(depth),
-    height:3.1,scope:specs.length===1?'single':'full',rooms:[],objects:[],source:template.source||null,
-    provenance:{kind:config.provenance?.kind||'template',...config.provenance},notes:['개념 배치 · 실측 도면 아님','치수가 없는 제품은 카탈로그 유형에 따른 추정 형상'],camera:{azimuth:40,elevation:48,zoom:1},revision:1};
-  for (const [index,spec] of specs.entries()) {
-    const setting=config.roomSettings?.find(s=>s.roomId===spec.key);
-    const rw=template.custom?spec.geometry.width*scale:cellWidth,rd=template.custom?spec.geometry.depth*scale:cellDepth;
-    const room={id:spec.key,name:spec.name,kind:spec.kind||roomKind(spec.name),purpose:spec.purpose||'',
-      x:round(template.custom?spec.geometry.x*scale:(index%cols)*(cellWidth+.22)),z:round(template.custom?spec.geometry.z*scale:Math.floor(index/cols)*(cellDepth+gap)),width:round(rw),depth:round(rd),height:3.1,
-      ...(template.roomReference?.referenceWidth&&!template.custom&&config.width==null&&config.depth==null?{layoutReference:{width:template.roomReference.referenceWidth*scale,depth:template.roomReference.referenceDepth*scale}}:{}),...(spec.includedSpaces?{includedSpaces:structuredClone(spec.includedSpaces)}:{}),
-      ...(spec.equipmentPolicyVersion?{equipmentPolicyVersion:spec.equipmentPolicyVersion,spaceProfile:spec.spaceProfile}:{}),
-      ...(template.compositionVersion>=3||spec.layoutCompositionVersion>=3?{layoutCompositionVersion:Math.min(latest,template.compositionVersion||spec.layoutCompositionVersion)}:{}),
-      floor:spec.floor||'1F',outdoor:spec.kind==='outdoor',sourceNumber:spec.sourceNumber||String(index+1)};
-    // The space's own character (café counter · hotel front desk · operating room …) — domain/spatial/space-characters.js
-    const character=spaceCharacter(room,scene.industry);if(character)room.character=character;
-    if(isStaged(room)&&(OPEN_AIR.has(character)||PACK_OUTDOORS.has(character)||character==='rooftop-plant'&&/옥상/.test(room.name)&&!/기계실/.test(room.name)))room.outdoor=true; // 야외 무대 · 입장 게이트 · 정류장에는 벽이 없다 — 용도를 실외로 고르지 않았어도
-    if(isStaged(room)){composeStagedRoom(scene,room,spec,{capacity:setting?.capacity??null,placements:config.placements||[],misses:config.misses,storey:config.storey},assets);continue;}
-    const explicit=setting?.capacity??spec.capacity??characterCapacity(room);
-    const capacity=explicit??(['office','study'].includes(room.kind)?Math.min(12,Math.max(4,Math.floor((room.layoutReference?room.layoutReference.width*room.layoutReference.depth:rw*rd)/11))):room.kind==='meeting'?8:0);
-    if(!Number.isInteger(capacity)||capacity<0||capacity>60)throw new Error('좌석 수는 공간별 1~60석으로 입력해 주세요.');
-    room.capacity=capacity;
+    const scene = createSceneLayout(config, furniturePlanningLibrary(library));
+  applyDefaultObjectScale(scene, library);
+  return scene;
+}
+export function applyDefaultObjectScale(scene, library) {
+  if (!library.defaultFurnitureScale) return;
+  fitDefaultFurniture(scene, library, { canPlace, objectBounds, inspectNaturalLayout });
+  const { errors } = validateScene(scene, library);
+  if (errors.length) throw new Error(errors[0]);
+  scene.contentHash = sceneHash(scene);
+}
+function createSceneLayout(config, library) {
+  const templates = library.templates, assets = Object.fromEntries(library.assets.map((a) => [a.id, a]));
+  const template = templates.find((t) => t.id === config.templateId) || templates.find((t) => t.id === currentTemplateId(config.templateId)) || templates.find((t) => t.industry === config.industry && t.scope === (config.scope || "full"));
+  if (!template) throw new Error("선택한 업종·공간 템플릿을 찾지 못했습니다.");
+  const scale = template.compositionVersion >= STAGED_COMPOSITION ? 1 : { compact: 0.85, standard: 1, spacious: 1.25 }[config.variant || template.variant || "standard"];
+  const latest = library.peopleLayoutVersion >= 3 ? STAGED_COMPOSITION : STAGED_COMPOSITION - 1;
+  let specs = template.rooms;
+  if (config.roomKeys?.length) {
+    specs = specs.filter((r) => config.roomKeys.includes(r.key) || r.includedSpaces?.some((s) => config.roomKeys.includes(s.key)));
+    if (!specs.length) throw new Error("선택한 공간이 템플릿에 없습니다.");
+  }
+  const cols = template.compositionVersion ? roomGridColumns(specs.length) : specs.length === 1 ? 1 : Math.min(3, specs.length), rows = Math.ceil(specs.length / cols), gap = 1.8;
+  const baseSize = template.compositionVersion && !template.custom && config.roomKeys?.length ? templateDimensions(specs.length, template.roomReference) : template;
+  const fixedGaps = template.compositionVersion >= 3 && !template.custom;
+  const width = Number(config.width ?? baseSize.width ?? cols * 9) * scale + (fixedGaps ? (cols - 1) * 0.22 * (1 - scale) : 0), depth = Number(config.depth ?? baseSize.depth ?? rows * 7.6 + (rows - 1) * gap) * scale + (fixedGaps ? (rows - 1) * gap * (1 - scale) : 0);
+  if (!Number.isFinite(width) || !Number.isFinite(depth) || width < 4 || depth < 4 || width > 150 || depth > 150) throw new Error("가로·세로는 4~150m로 입력해 주세요.");
+  const cellWidth = (width - (cols - 1) * 0.22) / cols, cellDepth = (depth - (rows - 1) * gap) / rows;
+  if (!template.custom && (cellWidth < 4 || cellDepth < 4)) throw new Error("선택한 공간 수에 비해 면적이 작습니다. 공간당 가로·세로 4m 이상이 필요해요.");
+  const scene = { version: SCENE_VERSION, engine: "winmate-spatial-1", assetVersion: library.version, assetRevision: library.sourceHash || null, title: String(config.title || template.name).slice(0, 150), industry: template.industry, templateId: template.id, style: STYLES[config.style] ? config.style : template.style || "warm", width: round(width), depth: round(depth), height: 3.1, scope: specs.length === 1 ? "single" : "full", rooms: [], objects: [], source: template.source || null, provenance: { kind: config.provenance?.kind || "template", ...config.provenance, ...config.roomEssentials && !template.custom && specs.some((spec) => spec.kind === "classroom") ? { classroomFixtures: true } : {}, ...config.roomEssentials && !template.custom && specs.some(hasPurposeFurniture) ? { purposeFurniture: true } : {} }, notes: ["개념 배치 · 실측 도면 아님", "치수가 없는 제품은 카탈로그 유형에 따른 추정 형상"], camera: { azimuth: 40, elevation: 48, zoom: 1 }, revision: 1 };
+  const dss = config.productPlacement === "dss";
+  const designed = library.roomDesignVersion === ROOM_DESIGN_VERSION && (!template.custom || config.roomDesignVersion === ROOM_DESIGN_VERSION);
+  if (designed) scene.roomDesignVersion = ROOM_DESIGN_VERSION;
+  for (const [index, spec] of specs.entries()) {
+    const setting = config.roomSettings?.find((s) => s.roomId === spec.key);
+    const rw = template.custom ? spec.geometry.width * scale : cellWidth, rd = template.custom ? spec.geometry.depth * scale : cellDepth;
+    const room = { id: spec.key, name: spec.name, kind: spec.kind || roomKind(spec.name), purpose: spec.purpose || "", x: round(template.custom ? spec.geometry.x * scale : index % cols * (cellWidth + 0.22)), z: round(template.custom ? spec.geometry.z * scale : Math.floor(index / cols) * (cellDepth + gap)), width: round(rw), depth: round(rd), height: 3.1, ...template.roomReference?.referenceWidth && !template.custom && config.width == null && config.depth == null ? { layoutReference: { width: template.roomReference.referenceWidth * scale, depth: template.roomReference.referenceDepth * scale } } : {}, ...spec.includedSpaces ? { includedSpaces: structuredClone(spec.includedSpaces) } : {}, ...spec.equipmentPolicyVersion ? { equipmentPolicyVersion: spec.equipmentPolicyVersion, spaceProfile: spec.spaceProfile } : {}, ...template.compositionVersion >= 3 || spec.layoutCompositionVersion >= 3 ? { layoutCompositionVersion: Math.min(latest, template.compositionVersion || spec.layoutCompositionVersion) } : {}, floor: spec.floor || "1F", outdoor: spec.kind === "outdoor", sourceNumber: spec.sourceNumber || String(index + 1) };
+    if (spec.sourceTemplateId) room.sourceTemplateId = spec.sourceTemplateId;
+    if (spec.templateCandidates?.length) room.templateCandidates = [...spec.templateCandidates];
+    if (designed && spec.designUse) room.designUse = spec.designUse;
+    const character = spec.character || spaceCharacter(room, scene.industry);
+    if (character) room.character = character;
+    if (isStaged(room) && (OPEN_AIR.has(character) || PACK_OUTDOORS.has(character) || character === "rooftop-plant" && /옥상/.test(room.name) && !/기계실/.test(room.name))) room.outdoor = true;
+    if (isStaged(room)) {
+      composeStagedRoom(scene, room, spec, { capacity: setting?.capacity ?? null, placements: config.placements || [], misses: config.misses, storey: config.storey }, assets);
+      continue;
+    }
+    const explicit = setting?.capacity ?? spec.capacity ?? characterCapacity(room);
+    const purposePlan = config.roomEssentials && purposeFurniturePlan(room, { explicitCapacity: explicit });
+    const purposeCapacity = purposePlan ? purposeSeatCount(room) : void 0;
+    const capacity = explicit ?? purposeCapacity ?? (["office", "study"].includes(room.kind) ? Math.min(12, Math.max(4, Math.floor((room.layoutReference ? room.layoutReference.width * room.layoutReference.depth : rw * rd) / 11))) : room.kind === "meeting" ? 8 : 0);
+    if (!Number.isInteger(capacity) || capacity < 0 || capacity > 60) throw new Error("좌석 수는 공간별 1~60석으로 입력해 주세요.");
+    room.capacity = capacity;
     scene.rooms.push(room);
-    const ownPlan=characterPlan(room);
-    let plan=ownPlan||furniturePlan(room,capacity);
-    if(room.equipmentPolicyVersion===SPACE_EQUIPMENT_VERSION){
-      const office=['office','study'].includes(room.kind),learning=['library','study','focus','homestudy'].includes(room.spaceProfile);
-      plan=plan.map(([kind,x,z,rotation=0])=>[kind==='desk'?(learning?'desk-reading':room.kind==='classroom'?'desk-student':office?'desk-office':kind):kind==='taskchair'&&office?(learning?'library-chair':'office-mesh'):kind==='shelf'&&learning?'shelf-library':kind==='stage'&&room.kind==='classroom'?'stage-teaching':kind,x,z,rotation]);
-      if(learning)plan.push(['shelf-library',.2,.9],['shelf-library',.8,.9]);
-      if(room.spaceProfile==='library')plan.push(['shelf-library',.88,.42,90]);
-      if(room.spaceProfile==='ward'&&spec.includedSpaces?.some(s=>s.spaceProfile==='nursing'))plan.push(['desk-office',.84,.62],['office-mesh',.84,.62+.805/rd,180]);
+    const classroom = config.roomEssentials && room.kind === "classroom";
+    if (classroom) {
+      placeClassroomCore(scene, room, library, assets);
+      placeClassroomSeats(scene, room, capacity, assets);
     }
-    if(room.layoutCompositionVersion>=4)plan=plan.map(([kind,...position])=>[characterFurniture(kind,room),...position]);
-    if(room.character){
-      // In a character's own plan and in its additions, tables · desks · counters go in before the seats, so every seat is
-      // bound to its own table rather than to the only one placed so far. A profile plan keeps its order and its priority.
-      const seat=([kind])=>['chair','taskchair','sofa','stool'].includes(assets['furniture:'+kind]?.kind),tablesFirst=list=>[...list.filter(entry=>!seat(entry)),...list.filter(seat)];
-      const base=plan.map(([kind,...position])=>[characterSwap(kind,room),...position]).filter(([kind])=>kind);
-      plan=[...(ownPlan?tablesFirst(base):base),...tablesFirst(characterExtras(room))];
+    if (designed && !classroom && tryDesignedRoom(scene, room, spec, assets, dss)) continue;
+    const ownPlan = characterPlan(room);
+    let plan = classroom ? [["shelf", 0.88, 0.15]] : purposePlan || ownPlan || furniturePlan(room, capacity);
+    if (room.equipmentPolicyVersion === SPACE_EQUIPMENT_VERSION) {
+      const office = ["office", "study"].includes(room.kind), learning = ["library", "study", "focus", "homestudy"].includes(room.spaceProfile);
+      plan = plan.map(([kind, x, z, rotation = 0]) => [kind === "desk" ? learning ? "desk-reading" : room.kind === "classroom" ? "desk-student" : office ? "desk-office" : kind : kind === "taskchair" && office ? learning ? "library-chair" : "office-mesh" : kind === "shelf" && learning ? "shelf-library" : kind === "stage" && room.kind === "classroom" ? "stage-teaching" : kind, x, z, rotation]);
+      if (learning) plan.push(["shelf-library", 0.2, 0.9], ["shelf-library", 0.8, 0.9]);
+      if (room.spaceProfile === "library") plan.push(["shelf-library", 0.88, 0.42, 90]);
+      if (room.spaceProfile === "ward" && spec.includedSpaces?.some((s) => s.spaceProfile === "nursing")) plan.push(["desk-office", 0.84, 0.62], ["office-mesh", 0.84, 0.62 + 0.805 / rd, 180]);
     }
-    // A character entry may list several spots ([kind,[[x,z,rotation],…]]): the first one that fits is used.
-    for(const [i,entry] of plan.entries())for(const [kind,x,z,rotation=0] of Array.isArray(entry[1])?entry[1].map(spot=>[entry[0],...spot]):[entry]) {
-      const o={id:`${room.id}-f${i}`,assetId:`furniture:${kind}`,roomId:room.id,x:round(room.x+rw*x),z:round(room.z+rd*z),elevation:0,rotation};
-      const preferred=contextFurniture(kind,room,scene.industry,assets);
-      if(preferred!==o.assetId&&canPlace({...o,assetId:preferred},room,scene.objects,assets))o.assetId=preferred;
-      // Rugs may sit under objects. Other furniture always obeys doors/bounds/collisions.
-      if(kind==='rug'||canPlace(o,room,scene.objects,assets)){
-        scene.objects.push(o);
-        if(room.equipmentPolicyVersion===SPACE_EQUIPMENT_VERSION)bindNaturalRelations(scene,assets);
-        break;
-      }else if(room.layoutCompositionVersion>=4&&!room.character&&essentialCharacterFurniture(kind))throw new Error(`${room.name}: ${withObject(assets[o.assetId].name)} 배치할 공간이 부족합니다.`);
+    if (room.layoutCompositionVersion >= 4) plan = plan.map(([kind, ...position]) => [characterFurniture(kind, room), ...position]);
+    if (room.character) {
+      const seat = ([kind]) => ["chair", "taskchair", "sofa", "stool"].includes(assets["furniture:" + kind]?.kind), tablesFirst = (list) => [...list.filter((entry) => !seat(entry)), ...list.filter(seat)];
+      const base = plan.map(([kind, ...position]) => [characterSwap(kind, room), ...position]).filter(([kind]) => kind);
+      plan = [...ownPlan && !purposePlan ? tablesFirst(base) : base, ...tablesFirst(characterExtras(room))];
     }
-    if(explicit&&['office','study','classroom','meeting'].includes(room.kind)){
-      const seats=scene.objects.filter(o=>o.roomId===room.id&&['chair','taskchair'].includes(assets[o.assetId].kind)).length;
-      if(seats<capacity)throw new Error(`${room.name}: 출입 동선 때문에 ${seats}석만 들어가요. 면적을 늘려 주세요.`);
+    const fixtures = config.roomEssentials && (template.custom || purposePlan) ? prioritizeRoomFixtures(room, plan, assets) : { plan, required: 0 };
+    placeFurniturePlan(scene, room, assets, fixtures);
+    if (explicit && ["office", "study", "classroom", "meeting"].includes(room.kind)) {
+      const seats = scene.objects.filter((o) => o.roomId === room.id && ["chair", "taskchair"].includes(assets[o.assetId].kind)).length;
+      if (seats < capacity) throw new Error(`${room.name}: 출입 동선 때문에 ${seats}석만 들어가요. 면적을 늘려 주세요.`);
     }
-    naturalPlacement(scene,assets);
-    if(spec.equipmentPolicyVersion===SPACE_EQUIPMENT_VERSION&&spec.equipment){
-      for(const [i,equipment]of spec.equipment.entries()){
-        const asset=assets['product:'+equipment.productId];if(!asset?.physical)throw new Error('필수 제품을 찾을 수 없습니다: '+equipment.productId);
-        const supports=equipmentSupports(equipment.quantity,scene,room,assets);
-        for(let n=0;n<(supports?.length??equipment.quantity);n++)placeProduct(scene,room,asset,assets,i+n,{supportId:supports?.[n]?.id,reason:equipment.reason});
-      }
-    }else{
-      const ids=[...new Set(spec.productIds||[])];
-      for(const [i,pid] of ids.entries()) {
-        const asset=assets['product:'+pid];if(!asset?.physical)continue;
-        placeProduct(scene,room,asset,assets,i);
-      }
-    }
+    naturalPlacement(scene, assets);
+    placeTemplateEquipment(scene, room, spec, assets, { dss, classroom });
   }
-  for(const p of [...(config.placements||[]),...(config.furniture||[])]) {
-    const asset=assets['product:'+p.productId]||assets[p.assetId],room=scene.rooms.find(r=>r.id===p.roomId);
-    if(!asset?.physical||!room)throw new Error('제품 또는 공간 참조가 올바르지 않습니다.');
-    const existing=scene.objects.filter(o=>o.roomId===room.id&&o.assetId===asset.id).length;
-    const quantity=p.quantity??1;
-    if(!Number.isInteger(quantity)||quantity<1||quantity>30)throw new Error('제품 수량은 1~30개여야 합니다.');
-    if(p.placementMode!=='auto'&&p.x!=null&&p.z!=null){
-      if(quantity!==1)throw new Error('정확한 좌표를 지정할 때는 제품별 수량을 1개로 나눠 입력해 주세요.');
-      const old=scene.objects.find(o=>o.assetId===asset.id&&o.roomId===room.id);
-      if(old)scene.objects=scene.objects.filter(o=>o.id!==old.id);
-      const o={id:old?.id||`user-${scene.objects.length}`,roomId:room.id,assetId:asset.id,x:round(room.x+Number(p.x)),z:round(room.z+Number(p.z)),elevation:Number(p.elevation||0),rotation:Number(p.rotation||0),mount:'specified'};
-      if(!canPlace(o,room,scene.objects,assets))throw new Error(`${asset.name}: 가구·제품 또는 출입문과 겹칩니다.`);
+  const placements = [...config.placements || [], ...config.furniture || []];
+  if (dss) placements.sort((a, b) => {
+    const first = assets["product:" + a.productId], second = assets["product:" + b.productId];
+    return first && second ? dssProductOrder(first, second) : 0;
+  });
+  for (const p of placements) {
+    const asset = assets["product:" + p.productId] || assets[p.assetId], room = scene.rooms.find((r) => r.id === p.roomId);
+    if (!asset?.physical || !room) throw new Error("제품 또는 공간 참조가 올바르지 않습니다.");
+    const existing = scene.objects.filter((o) => o.roomId === room.id && o.assetId === asset.id).length;
+    const quantity = p.quantity ?? 1;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 30) throw new Error("제품 수량은 1~30개여야 합니다.");
+    if (p.placementMode !== "auto" && p.x != null && p.z != null) {
+      if (quantity !== 1) throw new Error("정확한 좌표를 지정할 때는 제품별 수량을 1개로 나눠 입력해 주세요.");
+      const old = scene.objects.find((o2) => o2.assetId === asset.id && o2.roomId === room.id);
+      if (old) scene.objects = scene.objects.filter((o2) => o2.id !== old.id);
+      const o = { id: old?.id || `user-${scene.objects.length}`, roomId: room.id, assetId: asset.id, x: round(room.x + Number(p.x)), z: round(room.z + Number(p.z)), elevation: Number(p.elevation || 0), rotation: Number(p.rotation || 0), mount: "specified" };
+      if (!canPlace(o, room, scene.objects, assets)) throw new Error(`${asset.name}: 가구·제품 또는 출입문과 겹칩니다.`);
       scene.objects.push(o);
-    }else for(let i=existing;i<quantity;i++)placeProduct(scene,room,{...asset,productId:asset.productId||asset.kind},assets,scene.objects.length);
+    } else if (dss && asset.productId) {
+      const local = scene.objects.filter((o) => o.roomId === room.id);
+      for (let i = existing; i < quantity; i++) {
+        if (mountTeachingDisplay(local, room, asset, assets)) continue;
+        const base = { id: `${room.id}-p${scene.objects.length}-${asset.productId}`, assetId: asset.id, roomId: room.id, rotation: 0, elevation: 0 };
+        const placed = placeDssProduct(room, asset, base, local, assets, { bounds: aabb, fits: fitsRoomDesign });
+        if (!placed.length) {
+          if (!config.onProductUnplaced) throw new Error(`${room.name}: ${asset.name}의 설치 위치와 사용 공간을 확보할 수 없어요.`);
+          config.onProductUnplaced(p, quantity - i);
+          break;
+        }
+        for (const object of placed) {
+          const saved = { ...object, x: round(object.x), z: round(object.z), elevation: round(object.elevation) };
+          scene.objects.push(saved);
+          local.push(saved);
+        }
+      }
+    } else for (let i = existing; i < quantity; i++) placeProduct(scene, room, { ...asset, productId: asset.productId || asset.kind }, assets, scene.objects.length, { teachingBoard: config.roomEssentials && room.kind === "classroom", fits: fitsRoomDesign });
   }
-  for(const room of scene.rooms)if(room.layoutCompositionVersion>=4&&!isStaged(room))dressSpace(scene,room,assets,canPlace);
-  for(const room of scene.rooms)if(room.character&&!isStaged(room))dressCharacter(scene,room,assets,canPlace);
-  naturalPlacement(scene,assets);
-  if(config.populatePeople!==false)populateScenePeople(scene,library,config);
-  scene.layoutPolicy={version:NATURAL_LAYOUT_VERSION,frontAxis:'+Z',workRowPitch:CLEARANCE.workRowPitch,chairBackClearance:CLEARANCE.chairBack};
-  scene.contentHash=sceneHash(scene);
-  const errors=validateScene(scene,library).errors;if(errors.length)throw new Error(errors[0]);
+  const fitsDressing = dss ? (o, r, objects, items) => fitsRoomDesign(o, r, objects, items) && preservesDssAccess(o, r, objects, items, aabb) : fitsRoomDesign;
+  for (const room of scene.rooms) if (room.layoutCompositionVersion >= 4 && !isStaged(room)) dressSpace(scene, room, assets, fitsDressing, { optionalProps: template.custom });
+  for (const room of scene.rooms) if (room.character && !isStaged(room)) dressCharacter(scene, room, assets, fitsDressing);
+  naturalPlacement(scene, assets);
+  if (config.populatePeople !== false) populateScenePeople(scene, library, config);
+  scene.layoutPolicy = { version: NATURAL_LAYOUT_VERSION, frontAxis: "+Z", workRowPitch: CLEARANCE.workRowPitch, chairBackClearance: CLEARANCE.chairBack };
+  scene.contentHash = sceneHash(scene);
+  const errors = validateScene(scene, library).errors;
+  if (errors.length) throw new Error(errors[0]);
   return scene;
 }
 
@@ -371,7 +504,8 @@ function spreadZones(scene,room,plan,staging,assets){
 const SURFACE_KINDS=new Set(['tablet','phone','laptop','monitor','sensor','induction','kiosk','watch','earbuds','headset','water','oven','desktop']);
 const surfaceKind=asset=>SURFACE_KINDS.has(asset.kind)||asset.kind==='accessory'&&Math.max(...asset.size)<=.4;
 const SIDE_SLOT_KINDS=new Set(['tablet','phone','watch','earbuds','headset','accessory','water','oven','kiosk']);
-function placeProduct(scene,room,asset,assets,index,{supportId,reason,autoSupport=true}={}) {
+function placeProduct(scene, room, asset, assets, index, { supportId, reason, autoSupport = true, near, fits = canPlace, teachingBoard = false } = {}) {
+  if (teachingBoard && !supportId && mountTeachingDisplay(scene.objects, room, asset, assets, reason)) return;
   // 구성 6 공간에 나중에 더하는 제품도 제품군의 자리 규칙과 묶음 거리를 따른다
   if(isStaged(room)&&asset.id.startsWith('product:')&&!supportId){
     const composer=createComposer({scene,room,assets,pool:productPool([{productId:asset.productId,quantity:1,reason}],assets),keep:true,fits:o=>canPlace(o,room,scene.objects,assets)});
@@ -384,7 +518,7 @@ function placeProduct(scene,room,asset,assets,index,{supportId,reason,autoSuppor
     composer.placeOnFloor({asset,family:asset.kind,left:1,placed:0,reason},{sides:middle?[]:undefined,own:seat?'add:seat':'add:'+scene.objects.length});return;
   }
   const [w,h,d]=asset.size;
-  const auto=!supportId&&autoSupport&&room.equipmentPolicyVersion===SPACE_EQUIPMENT_VERSION&&['monitor','tablet'].includes(asset.kind)&&w<.8;
+  const auto = !near && !supportId && autoSupport && room.equipmentPolicyVersion === SPACE_EQUIPMENT_VERSION && ["monitor", "tablet"].includes(asset.kind) && w < 0.8;
   if(auto){
     // Prefer an empty desk; otherwise the first desk without the same device.
     const desks=scene.objects.filter(o=>o.roomId===room.id&&assets[o.assetId]?.kind==='desk');
@@ -424,41 +558,50 @@ function placeProduct(scene,room,asset,assets,index,{supportId,reason,autoSuppor
       for(const sign of [-1,1])candidates.push({...centre,x:centre.x+direction.z*lateral*sign,z:centre.z-direction.x*lateral*sign});
     }
   }
-  if(supportId){
-    const chosen=candidates.find(o=>o.supportId===supportId&&canPlace(o,room,scene.objects,assets));
-    // An automatically chosen desk that is already occupied falls back to the general search.
-    if(!chosen&&auto)return placeProduct(scene,room,asset,assets,index,{reason,autoSupport:false});
-    if(!chosen)throw new Error(`${room.name}: ${withObject(asset.name)} 해당 작업석에 놓을 수 없습니다.`);
-    chosen.x=round(chosen.x);chosen.z=round(chosen.z);chosen.elevation=round(chosen.elevation);scene.objects.push(chosen);return;
+  if (near) candidates.sort((a, b) => Math.hypot(a.x - near.x, a.z - near.z) - Math.hypot(b.x - near.x, b.z - near.z));
+  if (supportId) {
+    const chosen2 = candidates.find((o) => o.supportId === supportId && fits(o, room, scene.objects, assets));
+    if (!chosen2 && auto) return placeProduct(scene, room, asset, assets, index, { reason, autoSupport: false, fits });
+    if (!chosen2) throw new Error(`${room.name}: ${withObject(asset.name)} 해당 작업석에 놓을 수 없습니다.`);
+    chosen2.x = round(chosen2.x);
+    chosen2.z = round(chosen2.z);
+    chosen2.elevation = round(chosen2.elevation);
+    scene.objects.push(chosen2);
+    return;
   }
   // Deterministic floor search keeps Samsung products clear of furniture and door swings.
   for(const fz of [.16,.4,.65,.82])for(const fx of [.85,.12,.63,.37,.5])candidates.push({...base,x:room.x+room.width*fx,z:room.z+room.depth*fz,mount:'floor'});
-  let chosen=candidates.find(o=>(!ceiling||o.mount==='ceiling')&&canPlace(o,room,scene.objects,assets));
-  if(!chosen&&!ceiling){
-    // A smaller room can still have a valid edge position between the coarse
-    // anchor points. Search with the product's real envelope and aisle checks.
-    const left=room.x+w/2+.125,right=room.x+room.width-w/2-.125,front=room.z+d/2+.125,back=room.z+room.depth-d/2-.125;
-    for(let z=back;z>=front&&!chosen;z-=.4)for(let x=left;x<=right&&!chosen;x+=.4){
-      const candidate={...base,x:round(x),z:round(z),mount:'floor'};
-      if(canPlace(candidate,room,scene.objects,assets)){chosen=candidate;candidates.push(candidate);}
+  let chosen = candidates.find((o) => (!ceiling || o.mount === "ceiling") && fits(o, room, scene.objects, assets));
+  if (!chosen && !ceiling) {
+    const left = room.x + w / 2 + 0.125, right = room.x + room.width - w / 2 - 0.125, front = room.z + d / 2 + 0.125, back = room.z + room.depth - d / 2 - 0.125;
+    for (let z = back; z >= front && !chosen; z -= 0.4) for (let x = left; x <= right && !chosen; x += 0.4) {
+      const candidate = { ...base, x: round(x), z: round(z), mount: "floor" };
+      if (fits(candidate, room, scene.objects, assets)) {
+        chosen = candidate;
+        candidates.push(candidate);
+      }
     }
   }
-  if(chosen?.mount==='floor'&&asset.placementSurface!=='floor'&&(asset.placementSurface==='surface'||surfaceKind(asset)&&asset.kind!=='sensor')){
-    const supportAsset=assets[w>.7&&asset.kind==='tablet'?'furniture:displaystand':'furniture:coffeetable'];
-    const pair=candidates.filter(o=>o.mount==='floor').map(c=>{
-      const support={id:base.id+'-stand',assetId:supportAsset.id,roomId:room.id,x:c.x,z:c.z,elevation:0,rotation:0};
-      const child={...c,elevation:supportAsset.size[1]+.025,supportId:support.id,mount:'surface'};
-      return {support,child};
-    }).find(({support,child})=>child.elevation+h<=room.height-.1&&canPlace(support,room,scene.objects,assets)&&canPlace(child,room,scene.objects,assets));
-    if(!pair)throw new Error(`${room.name}: ${asset.name}의 거치 가구를 놓을 공간이 부족해요. 면적을 늘려 주세요.`);
-    scene.objects.push(pair.support);chosen=pair.child;
+  if (chosen?.mount === "floor" && asset.placementSurface !== "floor" && (asset.placementSurface === "surface" || surfaceKind(asset) && asset.kind !== "sensor")) {
+    const supportAsset = assets[w > 0.7 && asset.kind === "tablet" ? "furniture:displaystand" : "furniture:coffeetable"];
+    const pair = candidates.filter((o) => o.mount === "floor").map((c) => {
+      const support = { id: base.id + "-stand", assetId: supportAsset.id, roomId: room.id, x: c.x, z: c.z, elevation: 0, rotation: 0 };
+      const child = { ...c, elevation: supportAsset.size[1] + 0.025, supportId: support.id, mount: "surface" };
+      return { support, child };
+    }).find(({ support, child }) => child.elevation + h <= room.height - 0.1 && fits(support, room, scene.objects, assets) && fits(child, room, scene.objects, assets));
+    if (!pair) throw new Error(`${room.name}: ${asset.name}의 거치 가구를 놓을 공간이 부족해요. 면적을 늘려 주세요.`);
+    scene.objects.push(pair.support);
+    chosen = pair.child;
   }
   if(!chosen)throw new Error(`${room.name}: ${withObject(asset.name)} 놓을 여유 공간이 부족해요. 면적을 늘려 주세요.`);
-  chosen.x=round(chosen.x);chosen.z=round(chosen.z);chosen.elevation=round(chosen.elevation);scene.objects.push(chosen);
+  chosen.x=round(chosen.x);
+chosen.z=round(chosen.z);
+chosen.elevation=round(chosen.elevation);
+scene.objects.push(chosen);
 }
 
 export function sceneHash(scene) { const {contentHash,revision,...data}=scene;return fingerprint(data); }
-export function validateScene(scene,library) {
+export function validateScene(scene, library) {
   const errors=[],warnings=[],assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),ids=new Set();
   if(scene?.version!==SCENE_VERSION)return {errors:['지원하지 않는 장면 버전입니다.'],warnings};
   if(!Array.isArray(scene.rooms)||!scene.rooms.length||scene.rooms.length>30||!Array.isArray(scene.objects)||scene.objects.length>2000)return {errors:['공간·오브젝트 수가 올바르지 않습니다.'],warnings};
@@ -474,51 +617,91 @@ export function validateScene(scene,library) {
     if(![room.x,room.z,room.width,room.depth,room.height].every(Number.isFinite)||room.width<2||room.depth<2||room.height<2||room.height>20||room.x<0||room.z<0||room.x+room.width>scene.width+.01||room.z+room.depth>scene.depth+.01)errors.push(`${room.name}: 공간이 전체 맵 경계를 벗어납니다.`);
   }
   let estimated=0;
-  for(const o of scene.objects){
-    if(!o||typeof o.id!=='string'||typeof o.assetId!=='string'){errors.push('오브젝트 ID가 올바르지 않습니다.');continue;}
-    if(ids.has(o.id))errors.push('오브젝트 ID가 중복되었습니다.');ids.add(o.id);
-    const a=assets[o.assetId],r=scene.rooms.find(r=>r.id===o.roomId);
-    if(!a||!r){errors.push('등록되지 않은 오브젝트·공간 참조입니다.');continue;}
-    if(!a.physical)errors.push('논리 서비스는 물리 오브젝트로 배치할 수 없습니다.');
-    if(![o.x,o.z,o.rotation,o.elevation].every(Number.isFinite)||o.elevation<0||o.elevation+a.size[1]>r.height+.01){errors.push(`${a.name}: 위치·높이가 올바르지 않습니다.`);continue;}
-    const b=aabb(o,assets);
-    if(b.x<r.x-.01||b.z<r.z-.01||b.x+b.w>r.x+r.width+.01||b.z+b.d>r.z+r.depth+.01)errors.push(`${a.name}: 공간 경계를 벗어납니다.`);
-    if(o.supportId&&!scene.objects.some(s=>s.id===o.supportId&&s.roomId===r.id))errors.push('받침 가구를 찾지 못했습니다.');
-    if(o.tilt!=null&&(!Number.isFinite(o.tilt)||o.mount!=='held')||o.roll!=null&&(!Number.isFinite(o.roll)||o.mount!=='held'))errors.push(`${a.name}: 기울기는 손에 든 기기에만 쓸 수 있습니다.`);
-    const supportError=detailSupportError(o,scene,assets);if(supportError)errors.push(supportError);
-    if(a.productId&&a.dimensionSource!=='catalog-spec')estimated++;
-    if(a.kind!=='rug'&&!canPlace(o,r,scene.objects,assets,false))errors.push(`${a.name}: 가구·제품 또는 출입문과 겹칩니다.`);
+  for (const o of scene.objects) {
+    if (!o || typeof o.id !== "string" || typeof o.assetId !== "string") {
+      errors.push("오브젝트 ID가 올바르지 않습니다.");
+      continue;
+    }
+    if (ids.has(o.id)) errors.push("오브젝트 ID가 중복되었습니다.");
+    ids.add(o.id);
+    const a = assets[o.assetId], r = scene.rooms.find((r2) => r2.id === o.roomId);
+    if (!a || !r) {
+      errors.push("등록되지 않은 오브젝트·공간 참조입니다.");
+      continue;
+    }
+    if (!a.physical) errors.push("논리 서비스는 물리 오브젝트로 배치할 수 없습니다.");
+    if (o.actor !== void 0 && (!detachedPersonAsset(o, a) || o.people !== void 0 || o.supportId)) {
+      errors.push("분리한 사람의 참조가 올바르지 않습니다.");
+      continue;
+    }
+    const servingError = spatialServingsError(o, assets);
+    if (servingError) errors.push(servingError);
+    if (![o.x, o.z, o.rotation, o.elevation].every(Number.isFinite) || o.elevation < 0) {
+      errors.push(`${a.name}: 위치·높이가 올바르지 않습니다.`);
+      continue;
+    }
+    const b = aabb(o, assets);
+    if (b.y + b.h > r.height + 0.01) {
+      errors.push(`${a.name}: 위치·높이가 올바르지 않습니다.`);
+      continue;
+    }
+    if (b.x < r.x - 0.01 || b.z < r.z - 0.01 || b.x + b.w > r.x + r.width + 0.01 || b.z + b.d > r.z + r.depth + 0.01) errors.push(`${a.name}: 공간 경계를 벗어납니다.`);
+    if (o.supportId && !scene.objects.some((s) => s.id === o.supportId && s.roomId === r.id)) errors.push("받침 가구를 찾지 못했습니다.");
+    if (o.tilt != null && (!Number.isFinite(o.tilt) || o.mount !== "held") || o.roll != null && (!Number.isFinite(o.roll) || o.mount !== "held")) errors.push(`${a.name}: 기울기는 손에 든 기기에만 쓸 수 있습니다.`);
+    const supportError = detailSupportError(o, scene, assets);
+    if (supportError) errors.push(supportError);
+    if (a.productId && a.dimensionSource !== "catalog-spec") estimated++;
+    if (a.kind !== "rug") {
+      if (o.manualPlacement === true) {
+        const peopleError = peopleObjectError(o, r, scene.objects, assets, { respectManualPlacement: true });
+        if (peopleError) errors.push(peopleError);
+      } else if (!canPlace(o, r, scene.objects, assets, { preserveAisle: false, respectManualPlacement: true })) {
+        errors.push(`${a.name}: 가구·제품 또는 출입문과 겹칩니다.`);
+      }
+    }
   }
   if(estimated)warnings.push(`추정 치수 제품 ${estimated}개 · 상세에서 근거를 확인하세요`);
   return {errors:[...new Set(errors)],warnings};
 }
+export function transformAttachedObject(child, from, to) {
+  const turn = to.rotation - from.rotation, angle = turn * Math.PI / 180, x = child.x - from.x, z = child.z - from.z;
+  child.x = round(to.x + x * Math.cos(angle) - z * Math.sin(angle));
+  child.z = round(to.z + x * Math.sin(angle) + z * Math.cos(angle));
+  child.rotation += turn;
+  child.elevation = round(child.elevation + to.elevation - from.elevation);
+}
 
-export function moveObject(scene,id,patch,library) {
+export function moveObject(scene, id, patch, library, { includeFacing = false, allowOverlap = false } = {}) {
   const grip=scene.objects.find(o=>o.id===id),holder=heldBy(scene,id);
-  if(holder&&holder!==grip){ // 손에 든 기기를 옮기면 든 사람이 함께 간다
-    const shift={};for(const key of ['x','z','rotation'])if(Number.isFinite(patch[key])&&patch[key]!==grip[key])shift[key]=key==='rotation'?holder[key]+patch[key]-grip[key]:round(holder[key]+patch[key]-grip[key]);
-    return moveObject(scene,holder.id,shift,library);
+  if (holder && holder !== grip) {
+    const shift = {};
+    for (const key of ["x", "z", "rotation"]) if (Number.isFinite(patch[key]) && patch[key] !== grip[key]) shift[key] = key === "rotation" ? holder[key] + patch[key] - grip[key] : round(holder[key] + patch[key] - grip[key]);
+    return moveObject(scene, holder.id, shift, library, { includeFacing, allowOverlap });
   }
-  const next=structuredClone(scene),object=next.objects.find(o=>o.id===id);if(!object)throw new Error('오브젝트를 찾지 못했습니다.');
-  const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));bindNaturalRelations(next,assets);
-  const old={...object};Object.assign(object,patch);
-  const carried=new Set([id]),queue=[id];
-  while(queue.length){const parent=queue.shift();for(const child of next.objects)if(!carried.has(child.id)&&(child.supportId===parent||child.facing?.moveWithTarget&&child.facing.targetId===parent)){
-    carried.add(child.id);queue.push(child.id);
-  }}
-  for(const child of next.objects.filter(o=>o.id!==id&&carried.has(o.id))){
-    const angle=(object.rotation-old.rotation)*Math.PI/180,x=child.x-old.x,z=child.z-old.z;
-    child.x=round(object.x+x*Math.cos(angle)-z*Math.sin(angle));child.z=round(object.z+x*Math.sin(angle)+z*Math.cos(angle));child.rotation+=object.rotation-old.rotation;child.elevation=round(child.elevation+object.elevation-old.elevation);
+  const next=structuredClone(scene),object=next.objects.find(o=>o.id===id);
+if(!object)throw new Error('오브젝트를 찾지 못했습니다.');
+  const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
+  if (includeFacing) bindNaturalRelations(next, assets);
+  const old={...object};
+Object.assign(object,patch);
+  const carried = spatialMoveGroup(next, id, { includeFacing });
+  for (const member of next.objects.filter((o) => carried.has(o.id))) {
+    if (allowOverlap) member.manualPlacement = true;
+    if (member !== object) transformAttachedObject(member, old, object);
   }
-  if(object.facing?.automatic&&(!Object.hasOwn(patch,'rotation')||patch.rotation===old.rotation)){
-    const target=facingTarget(object,next);if(target)object.rotation=faceRotation(object,target,assets[object.assetId]);
+  if (!object.manualPlacement && object.facing?.automatic && (!Object.hasOwn(patch, "rotation") || patch.rotation === old.rotation)) {
+    const target = facingTarget(object, next);
+    if (target) object.rotation = faceRotation(object, target, assets[object.assetId]);
   }
-  for(const screen of next.objects.filter(o=>o.facing?.activity==='screen'&&carried.has(o.facing.targetId)&&!carried.has(o.id))){
-    const target=facingTarget(screen,next),candidate={...screen,rotation:faceRotation(screen,target,assets[screen.assetId])};
-    if(canPlace(candidate,next.rooms.find(r=>r.id===screen.roomId),next.objects,assets,false))screen.rotation=candidate.rotation;
+  for (const screen of next.objects.filter((o) => includeFacing && o.facing?.activity === "screen" && carried.has(o.facing.targetId) && !carried.has(o.id))) {
+    const target = facingTarget(screen, next), candidate = { ...screen, rotation: faceRotation(screen, target, assets[screen.assetId]) };
+    if (canPlace(candidate, next.rooms.find((r) => r.id === screen.roomId), next.objects, assets, { preserveAisle: false })) screen.rotation = candidate.rotation;
   }
-  const check=validateScene(next,library);if(check.errors.length)throw new Error(check.errors[0]);
-  next.revision++;next.contentHash=sceneHash(next);return next;
+  const check=validateScene(next,library);
+if(check.errors.length)throw new Error(check.errors[0]);
+  next.revision++;
+next.contentHash=sceneHash(next);
+return next;
 }
 
 export function addProduct(scene,productId,roomId,library) {
@@ -530,48 +713,72 @@ export function addProduct(scene,productId,roomId,library) {
 // 방금 더한 오브젝트 — 제품 사용 연출은 여러 오브젝트로 풀리므로 자산 ID로는 찾을 수 없다
 const ADDED=new WeakMap();
 export const addedObject=scene=>scene.objects.find(o=>o.id===ADDED.get(scene))||null;
-export function addAsset(scene,assetId,roomId,library,options={}) {
+export function addAsset(scene, assetId, roomId, library, options = {}) {
   const next=structuredClone(scene),assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),room=next.rooms.find(r=>r.id===roomId),asset=assets[assetId];
   if(!room||!asset?.physical)throw new Error('배치할 물리 오브젝트와 공간을 선택해 주세요.');
-  const before=new Set(next.objects.map(o=>o.id));let added=null;
-  if(asset.usage)added=addUsage(next,room,asset,library,assets,o=>canPlace(o,room,next.objects,assets),()=>!validateScene({...next,rooms:[room],objects:next.objects.filter(o=>o.roomId===room.id)},library).errors.length);
-  else if(asset.placement)placeDetailAsset(next,room,asset,assets,next.objects.length,canPlace,options);
-  else placeProduct(next,room,{...asset,productId:asset.productId||asset.kind},assets,next.objects.length);
+  const first = next.objects.length, before = new Set(next.objects.map((o) => o.id));
+let added=null;
+  const fits = options.allowOverlap ? (o, r, objects, items) => canPlace({ ...o, manualPlacement: true }, r, objects, items, { preserveAisle: false, respectManualPlacement: true }) : canPlace;
+  if (asset.usage) added = addUsage(next, room, asset, library, assets, (o) => fits(o, room, next.objects, assets), () => !validateScene({ ...next, rooms: [room], objects: next.objects.filter((o) => o.roomId === room.id) }, library).errors.length);
+  else if (asset.placement) placeDetailAsset(next, room, asset, assets, first, fits, options);
+  else placeProduct(next, room, { ...asset, productId: asset.productId || asset.kind }, assets, first, { near: options.near, fits });
+  if (options.allowOverlap) for (const o of next.objects.slice(first)) o.manualPlacement = true;
   naturalPlacement(next,assets);
-  added||=next.objects.find(o=>!before.has(o.id)&&o.assetId===assetId);if(added)ADDED.set(next,added.id);
-  const errors=validateScene(next,library).errors;if(errors.length)throw new Error(errors[0]);next.revision++;next.contentHash=sceneHash(next);return next;
+  added||=next.objects.find(o=>!before.has(o.id)&&o.assetId===assetId);
+if(added)ADDED.set(next,added.id);
+  const errors=validateScene(next,library).errors;
+if(errors.length)throw new Error(errors[0]);
+next.revision++;
+next.contentHash=sceneHash(next);
+return next;
 }
-export function repairNaturalLayout(scene,library,{reflow=true}={}){
+export function repairNaturalLayout(scene, library, { reflow = true } = {}) {
   const next=structuredClone(scene),assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),before=inspectNaturalLayout(scene,library);
-  const fits=(o,aisle=false)=>canPlace(o,next.rooms.find(r=>r.id===o.roomId),next.objects,assets,aisle);
-  bindNaturalRelations(next,assets);orientNaturalRelations(next,assets,o=>fits(o));
-  if(reflow){
-    // Upgrade old tightly packed workstation rows as complete desk/chair/screen groups.
-    for(const room of next.rooms.filter(r=>['office','study'].includes(r.kind))){
-      if(!inspectNaturalLayout(next,library).issues.some(i=>i.roomId===room.id&&i.code==='chair-back-blocked'))continue;
-      const candidate=structuredClone(next),desks=candidate.objects.filter(o=>o.roomId===room.id&&assets[o.assetId]?.kind==='desk').sort((a,b)=>a.z-b.z||a.x-b.x);
-      const modern=room.layoutCompositionVersion>=3,cols=Math.max(1,Math.floor((room.width-(modern?1.8:1.5))/1.85)+(modern?1:0));if(Math.ceil(desks.length/cols)*CLEARANCE.workRowPitch>room.depth-1.1)continue;
-      const start=modern?(room.width-((Math.min(cols,desks.length)-1)*1.85+1.5))/2+.75:1.65;
-      for(const [index,desk] of desks.entries()){
-        const dx=round(room.x+start+(index%cols)*1.85-desk.x),dz=round(room.z+.925+Math.floor(index/cols)*CLEARANCE.workRowPitch-desk.z);
-        const group=new Set([desk.id]),queue=[desk.id];
-        while(queue.length){const id=queue.shift();for(const o of candidate.objects)if(!group.has(o.id)&&(o.supportId===id||o.facing?.moveWithTarget&&o.facing.targetId===id)){group.add(o.id);queue.push(o.id);}}
-        for(const o of candidate.objects.filter(o=>group.has(o.id))){o.x=round(o.x+dx);o.z=round(o.z+dz);}
+  const fits = (o, preserveAisle = false) => !o.manualPlacement && canPlace(o, next.rooms.find((r) => r.id === o.roomId), next.objects, assets, { preserveAisle });
+  bindNaturalRelations(next,assets);
+orientNaturalRelations(next,assets,o=>fits(o));
+  if (reflow) {
+    for (const room of next.rooms.filter((r) => ["office", "study"].includes(r.kind))) {
+      if (next.objects.some((o) => o.roomId === room.id && o.manualPlacement)) continue;
+      if (!inspectNaturalLayout(next, library).issues.some((i) => i.roomId === room.id && i.code === "chair-back-blocked")) continue;
+      const candidate = structuredClone(next), desks = candidate.objects.filter((o) => o.roomId === room.id && assets[o.assetId]?.kind === "desk").sort((a, b) => a.z - b.z || a.x - b.x);
+      const modern = room.layoutCompositionVersion >= 3, cols = Math.max(1, Math.floor((room.width - (modern ? 1.8 : 1.5)) / 1.85) + (modern ? 1 : 0));
+      if (Math.ceil(desks.length / cols) * CLEARANCE.workRowPitch > room.depth - 1.1) continue;
+      const start = modern ? (room.width - ((Math.min(cols, desks.length) - 1) * 1.85 + 1.5)) / 2 + 0.75 : 1.65;
+      for (const [index, desk] of desks.entries()) {
+        const dx = round(room.x + start + index % cols * 1.85 - desk.x), dz = round(room.z + 0.925 + Math.floor(index / cols) * CLEARANCE.workRowPitch - desk.z);
+        const group = /* @__PURE__ */ new Set([desk.id]), queue = [desk.id];
+        while (queue.length) {
+          const id = queue.shift();
+          for (const o of candidate.objects) if (!group.has(o.id) && (o.supportId === id || o.facing?.moveWithTarget && o.facing.targetId === id)) {
+            group.add(o.id);
+            queue.push(o.id);
+          }
+        }
+        for (const o of candidate.objects.filter((o2) => group.has(o2.id))) {
+          o.x = round(o.x + dx);
+          o.z = round(o.z + dz);
+        }
       }
-      if(!validateScene(candidate,library).errors.length)next.objects=candidate.objects;
+      if (!validateScene(candidate, library).errors.length) next.objects = candidate.objects;
     }
-    for(const table of next.objects){
-      if(assets[table.assetId]?.kind!=='roundtable'||!next.objects.some(o=>o.facing?.targetId===table.id&&assets[o.assetId]?.kind==='sofa'))continue;
-      const candidate={...table,assetId:'furniture:coffeetable'};if(!assets[candidate.assetId]||!fits(candidate))continue;
-      const delta=assets[candidate.assetId].size[1]-assets[table.assetId].size[1];table.assetId=candidate.assetId;
-      for(const child of next.objects.filter(o=>o.supportId===table.id))child.elevation=round(child.elevation+delta);
+    for (const table of next.objects) {
+      if (assets[table.assetId]?.kind !== "roundtable" || !next.objects.some((o) => o.facing?.targetId === table.id && assets[o.assetId]?.kind === "sofa")) continue;
+      const candidate = { ...table, assetId: "furniture:coffeetable" };
+      if (!assets[candidate.assetId] || !fits(candidate)) continue;
+      const delta = assets[candidate.assetId].size[1] - assets[table.assetId].size[1];
+      table.assetId = candidate.assetId;
+      for (const child of next.objects.filter((o) => o.supportId === table.id)) child.elevation = round(child.elevation + delta);
     }
-    reflowNaturalSeating(next,assets,o=>fits(o,true));orientNaturalRelations(next,assets,o=>fits(o));
+    reflowNaturalSeating(next, assets, (o) => fits(o, true));
+    orientNaturalRelations(next, assets, (o) => fits(o));
   }
   next.layoutPolicy={version:NATURAL_LAYOUT_VERSION,frontAxis:'+Z',workRowPitch:CLEARANCE.workRowPitch,chairBackClearance:CLEARANCE.chairBack};
-  const errors=validateScene(next,library).errors;if(errors.length)throw new Error(errors[0]);
+  const errors=validateScene(next,library).errors;
+if(errors.length)throw new Error(errors[0]);
   const changed=next.objects.filter(o=>{const old=scene.objects.find(x=>x.id===o.id);return old&&(o.assetId!==old.assetId||o.x!==old.x||o.z!==old.z||o.elevation!==old.elevation||o.rotation!==old.rotation);}).map(o=>o.id);
-  next.revision++;next.contentHash=sceneHash(next);
+  next.revision++;
+next.contentHash=sceneHash(next);
   return {scene:next,report:{changed,corrected:changed.length,before,after:inspectNaturalLayout(next,library)}};
 }
 export function focusScene(scene,roomId) {

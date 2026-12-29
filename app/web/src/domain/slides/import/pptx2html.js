@@ -449,7 +449,8 @@ const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'im
 const TITLE_PH = new Set(['title', 'ctrTitle']);
 const BODY_PH = new Set(['body', 'subTitle', 'obj', 'tbl', 'chart', 'dgm', 'media', 'clipArt', 'pic', '']);
 
-export async function convertPptx(input, { prefix = 'm' + Math.random().toString(36).slice(2, 8), onProgress, maxSlides = 200 } = {}) {
+export async function convertPptx(input, { prefix = 'm' + Math.random().toString(36).slice(2, 8), onProgress, maxSlides = 200, signal } = {}) {
+  if (signal?.aborted) throw Object.assign(new Error('취소했어요.'), { code: 'cancelled' });
   const zip = await JSZip.loadAsync(input);
   const pkg = new Pkg(zip);
   const ct = await pkg.part('[Content_Types].xml');

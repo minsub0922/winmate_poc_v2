@@ -11,8 +11,44 @@ import { stagedPhoto } from '../domain/templates/solution_photos.js';
 import sets from '../domain/templates/solution_sets.json' with { type: 'json' };
 import { registerRanges } from './packs.js';
 import { C } from './catalog.js';
+import { pictureId } from "./picture-identity.js";
+import { legacySrc } from "../domain/templates/legacy_img.js";
 
 const addrOf = (code) => MEDIA.P[Math.floor(code / 10000)] + '#' + (code % 10000);
+let photoSources;
+export function mediaSourcesForPicture(src) {
+  if (!photoSources) {
+    photoSources = /* @__PURE__ */ new Map();
+    const add = (image) => {
+      if (!image?.page) return;
+      const key = pictureId(legacySrc(image.src));
+      if (!photoSources.has(key)) photoSources.set(key, []);
+      photoSources.get(key).push(image);
+    };
+    for (const [type, items] of [["case", MEDIA.case], ["solution", MEDIA.sol]]) {
+      for (const [id, item] of Object.entries(items)) {
+        for (const entry of item.g) add(one(type, { ...item, id }, entry, ""));
+        if (item.g.length && Number.isInteger(item.th)) add({ ...one(type, { ...item, id }, item.g[0], ""), src: addrOf(item.th) });
+      }
+    }
+    for (const set of sets) {
+      for (const image of additionalPhotos(set.ids[0], mediaOf("solution", set.ids[0]))) add(image);
+      if (set.diagram) add({ src: set.diagram.src, page: set.diagram.source, desc: set.diagram.alt });
+    }
+  }
+  return photoSources.get(pictureId(legacySrc(src))) || [];
+}
+const caseByPicture = /* @__PURE__ */ new Map();
+for (const [id, entry] of Object.entries(MEDIA.case)) {
+  for (const code of [entry.th, ...entry.g.map((image) => image[0])]) {
+    if (!Number.isInteger(code)) continue;
+    const key = pictureId(addrOf(code));
+    if (!caseByPicture.has(key)) caseByPicture.set(key, []);
+    const cases = caseByPicture.get(key);
+    if (!cases.includes(id)) cases.push(id);
+  }
+}
+export const mediaCaseIds = (src) => caseByPicture.get(pictureId(src)) || [];
 const solutionSet = new Map(sets.flatMap(set => set.ids.map(id => [id, set])));
 const galleryAdditions = new Map();
 {

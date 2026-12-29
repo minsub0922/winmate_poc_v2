@@ -149,7 +149,7 @@ try {
   assert.equal(cv.type, 'products'); assert.equal(cv.name, '제품 제안 (CV)');
   const fs_ = cv.exemplar.map((x) => x.f);
   const info = await page.evaluate(async () => {
-    const L = await import('/src/domain/templates/toc_layouts.js'); const cat = await import('/src/services/catalog.js'); const toc = await import('/src/domain/templates/toc_templates.js');
+    const L = await import('/src/domain/templates/toc_layouts.js'); const cat = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const toc = await import('/src/domain/templates/toc_templates.js');
     const X = await import('/src/domain/templates/cross_vertical.js'); const meta = (await import('/src/domain/templates/vertical_cv.json')).default;
     const vids = ['rt_mall', 'ht_large', 'md_tertiary'];
     return { slots: Object.fromEntries(Object.entries(L.TOC_SLOTS).filter(([f]) => /^L_TOC_CV/.test(f))), products: Object.fromEntries(['qm55c', 'kiosk', 'ac360', 'oh55a'].map((id) => [id, cat.P[id].name])),
@@ -199,7 +199,7 @@ try {
   let state = null;
   for (let i = 0; i < 100; i++) {
     state = await page.evaluate(async (id) => {
-      const repo = await import('/src/repositories/proposals.js'); const sp = await import('/src/domain/proposals/space-plan.js'); const cat = await import('/src/services/catalog.js');
+      const repo = await import('/src/repositories/proposals.js'); const sp = await import('/src/domain/proposals/space-plan.js'); const cat = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const p = repo.getProposal(id); const part = p.parts.find((s) => s.agent && s.agent.toc === 'spacecv');
       return { status: p.layoutPlan.status, cross: p.layoutPlan.cross, vertical: p.layoutPlan.vertical, names: p.parts.filter((s) => !s.deck).map((s) => s.name), fs: part ? part.layouts.map((x) => x.f) : [],
         slots: sp.birdseyeSlots(p, null, cat.layoutHtml).filter((x) => /^L_TOC_CV/.test(x.f)).length, spacePlan: !!p.spacePlan };
@@ -213,7 +213,7 @@ try {
   assert.equal(state.slots, 0, '공간 조감도 채우기 대상이 아니다');
   // 실제 렌더러(Slide.jsx applyOverrides)로 그린 장 — 제품이 있는 칸만 흰 칸이 보이고, 남는 칸은 자리째 사라진다(빈 흰 칸이 남지 않는다)
   const tiles = await page.evaluate(async (id) => {
-    const repo = await import('/src/repositories/proposals.js'); const S = await import('/src/domain/slides/Slide.jsx'); const cat = await import('/src/services/catalog.js');
+    const repo = await import('/src/repositories/proposals.js'); const S = await import('/src/domain/slides/Slide.jsx'); const cat = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
     const { TOC_SLOTS } = await import('/src/domain/templates/toc_layouts.js');
     const p = repo.getProposal(id); const part = p.parts.find((x) => x.agent && x.agent.toc === 'spacecv'); const out = [];
     for (const x of part.layouts.filter((y) => /^L_TOC_CVPROP_/.test(y.f))) {

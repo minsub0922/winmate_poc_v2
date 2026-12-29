@@ -96,8 +96,8 @@ const memoCodes = X.findModelCodes(MEMO, index);
 const TEXT = '[자유형식 요구사항]\n본사 1층 로비에 더 월을 설치하고, 회의실마다 전자칠판을 두고 싶습니다. 로비 안내에는 QM55C 사이니지도 씁니다.\n콘텐츠는 매직인포로 원격 관리하고, 직원 휴게실에는 공기청정기가 필요합니다. @스마트 사이니지 QM65C 도 검토 중입니다.';
 {
   assert.equal(X.checkMentions({ vertical: 'nope', products: [], solutions: [], spaces: [] }, verticalIds), true, 'no space → the vertical is not needed');
-  assert.notEqual(X.checkMentions({ vertical: 'nope', products: [], solutions: [], spaces: ['로비'] }, verticalIds), true);
-  assert.notEqual(X.checkMentions({ vertical: '', products: [{ name: 'a', spaces: ['로비'] }], solutions: [], spaces: [] }, verticalIds), true);
+  // 업종은 따로 정한다(services/industry.js) — 언급을 뽑는 답에 업종이 없거나 모르는 id 여도 언급은 쓴다
+  assert.equal(X.checkMentions({ vertical: 'nope', products: [], solutions: [], spaces: ['로비'] }, verticalIds), true);
   assert.equal(X.checkMentions({ vertical: 'of_hq', products: [], solutions: [], spaces: ['로비'] }, verticalIds), true);
   assert.notEqual(X.checkMentions({ vertical: 'of_hq', products: 'x' }, verticalIds), true);
   const m = X.cleanMentions([
@@ -187,9 +187,9 @@ const key = (kind, name) => mentions[kind].find((x) => x.name === name).key;
   assert.deepEqual(done.products.get(key('products', 'QM55C 사이니지')), ['qm55c']);
   assert.deepEqual(done.products.get(key('products', '스마트 사이니지 QM65C')), ['qm65c'], 'a tagged item is that item');
   assert.equal(covered.size, 0, '전자칠판 · 더 월 are other things than the 사이니지 written by code — even when the model\'s alias says 「디지털 사이니지」');
-  assert.deepEqual(ask.products.map((q) => q.name), ['더 월', '전자칠판', '공기청정기']);
+  assert.deepEqual(ask.products.map((q) => q.name), ['더 월', '전자칠판', '공기청정기', '원격 관리'], '솔루션으로 적힌 표현도 비슷한 제품이 있으면 함께 묻는다');
   assert.ok(ask.products.every((q) => q.candidates.length > 0 && q.candidates.length <= X.CANDIDATES));
-  assert.deepEqual(ask.solutions.map((q) => q.name), ['매직인포', '원격 관리'], 'written as a product but no product is like it → asked as a solution');
+  assert.deepEqual(ask.solutions.map((q) => q.name), ['전자칠판', '매직인포', '원격 관리'], 'written as a product but no product is like it → asked as a solution');
   assert.equal(done.spaces.get(key('spaces', '1층 로비')), done.spaces.get(key('spaces', '로비')), 'two expressions, one space');
   assert.ok(done.spaces.has(key('spaces', '회의실'))); assert.deepEqual(ask.spaces.map((q) => q.name), ['직원 휴게실']);
   assert.equal(X.askCount(ask), 6);
@@ -313,7 +313,7 @@ const kindOf = (n) => (/로비/.test(n) ? 'reception' : /회의/.test(n) ? 'meet
 
   // 사람이 뺀 항목은 다시 넣지 않는다 · 같은 결과를 다시 적용해도 그대로
   d.ctx.products = d.ctx.products.filter((id) => id !== 'flip'); d.ctx.solutions = [];
-  const before = JSON.stringify([d.ctx, d.spacePlan.spaces]);
+  const before = JSON.stringify([d.ctx, d.spacePlan.spaces.map((s) => ({ ...s, products: s.products.filter((id) => id !== 'flip') }))]); // 뺀 제품은 공간에서도 빠진다
   const again = X.applyExtract(d, result, { vertical: V, now: 9 });
   assert.deepEqual([again.products, again.solutions, again.spaces, again.placed, again.removed], [[], [], [], 0, 0]);
   assert.equal(JSON.stringify([d.ctx, d.spacePlan.spaces]), before, 'unlinked by the person stays unlinked');

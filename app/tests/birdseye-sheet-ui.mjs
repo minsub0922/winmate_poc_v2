@@ -156,7 +156,7 @@ try{
 
   // ── 표준 건물 조감도(공간 7~10개): 3D는 없고 전환만 — 버블이 겹치지 않고 모두 화살표로 이어진다
   const tall=await page.evaluate(async building=>{
-    const {layoutHtml}=await import('/src/services/catalog.js'),{applyOverrides}=await import('/src/domain/slides/Slide.jsx'),{birdseyeSceneKey}=await import('/src/services/birdseye-sheet.js');
+    const {layoutHtml}=await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }),{applyOverrides}=await import('/src/domain/slides/Slide.jsx'),{birdseyeSceneKey}=await import('/src/services/birdseye-sheet.js');
     const host=document.createElement('div');host.id='birdseye-building';host.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;z-index:99999;background:#fff';host.innerHTML=layoutHtml(building.f);document.body.appendChild(host);
     applyOverrides(host.firstElementChild,{t:building.t,img:building.img,spatialMode:'center'},1);
     const boxes=[...host.querySelectorAll('[data-birdseye-overlay="card"]')].map(card=>card.getBoundingClientRect());

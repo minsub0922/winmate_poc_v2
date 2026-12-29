@@ -65,7 +65,7 @@ export async function importBackup(backup) {
   if (backup?.format!==FORMAT || backup.version!==1) throw new Error('Winmate 브라우저 백업 파일이 아닙니다.');
   const local=Object.entries(backup.local||{});
   for(const [key,value]of local)if(!STORAGE_KEYS.includes(key)||typeof value!=='string')throw new Error('알 수 없는 저장소 키: '+key);
-  const recordKeys={'winmate.v2.proposals':'id','winmate.v2.reviews':'id','winmate.v2.sims':'id','winmate.v2.favs':'id','winmate.v2.simPersonas':'key'};
+  const recordKeys={'winmate.v2.proposals':'id','winmate.v2.reviews':'id','winmate.v2.sims':'id','winmate.v2.simExamples':'id','winmate.v2.favs':'id','winmate.v2.simPersonas':'key'};
   const localPlans=local.map(([key,value])=>{
     let incoming;try{incoming=JSON.parse(value);}catch{throw new Error('손상된 저장소 JSON: '+key);}
     const field=recordKeys[key];

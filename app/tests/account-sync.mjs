@@ -9,7 +9,7 @@ import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { configureStorage } = await import('../web/src/repositories/browser.js');
+const { configureStorage, STORAGE_KEYS } = await import('../web/src/repositories/browser.js');
 const { setTransport } = await import('../web/src/api/client.js');
 const sync = await import('../web/src/repositories/account-sync.js');
 
@@ -194,6 +194,19 @@ test('replacing a blank just before reload preserves a concurrent edit even when
   assert.deepEqual((await record(blanks[0].id)).data, newer[0]);
   assert.equal((await record(blanks[1].id)).deleted, true);
   assert.deepEqual(sync.readMeta('proposals', a.local).pending, []);
+});
+
+test('a saved simulation example reaches the account and opens in another browser', async () => {
+  const first = browser();
+  first.local.setItem(sync.COLLECTIONS['simulation-examples'].key, JSON.stringify([{ id: 'sim-example-1', setup: { source: 'free', exampleId: 'sim-example-1', req: [{ t: '매장 요구사항' }], refs: {} }, profiles: {}, level: 2, createdAt: 1000, updatedAt: 1000 }]));
+  await load(first, 'simulation-examples');
+  assert.deepEqual((await manifest('simulation-examples')).map(i => [i.id, i.revision]), [['sim-example-1', 1]]);
+  const repo = await load(browser(), 'simulation-examples');
+  assert.equal(repo.list[0].setup.req[0].t, '매장 요구사항');
+});
+
+test('every collection the account keeps is also in the browser backup', () => {
+  assert.deepEqual(Object.values(sync.COLLECTIONS).map(c => c.key).filter(key => !STORAGE_KEYS.includes(key)), []);
 });
 
 test('documents and blobs round-trip; guests and anonymous sessions never sync', async () => {

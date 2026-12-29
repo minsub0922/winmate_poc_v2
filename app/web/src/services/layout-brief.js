@@ -54,12 +54,12 @@ export function tidySegs(segs) {
 
 const compact = (s) => String(s || '').toUpperCase().replace(/[\s\-·()]/g, '');
 const sheetText = (x) => {
-  const host = document.createElement('div'); host.innerHTML = layoutHtml(x.f) || '';
+  const host = document.createElement('div'); host.innerHTML = layoutHtml(x.f, x.ov) || '';
   if (!host.firstElementChild) return '';
   applyOverrides(host.firstElementChild, x.ov);
   return host.textContent.replace(/\s+/g, ' ').trim();
 };
-const hasContent = (x) => !!(Object.keys(x?.ov?.t || {}).length || Object.keys(x?.ov?.img || {}).length || x?.status === 'done');
+const hasContent = (x) => !!(x?.ov?.editedLayout?.html || Object.keys(x?.ov?.t || {}).length || Object.keys(x?.ov?.img || {}).length || x?.status === 'done');
 /** 이 제안서에 연결한 항목 — 매칭한 제품 · 솔루션 · 사례와 요구사항 본문의 @태그 */
 function linkedRefs(p) {
   const out = [];

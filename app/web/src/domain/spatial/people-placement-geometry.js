@@ -23,18 +23,41 @@ function actorParts(source,actor){
  }
  return entries.get(actor.id);
 }
-function mealParts(source){
- if(!mealCache.has(source)){
-  const parts=source.parts.filter(p=>p.component==='tool'&&mealTypes.has(p.objectType));
-  if(!parts.length){mealCache.set(source,[]);return [];}
-  const b=partsBounds(parts),center=[(b.min[0]+b.max[0])/2,b.min[1],(b.min[2]+b.max[2])/2];
-  mealCache.set(source,parts.map(p=>({...p,position:p.position.map((n,i)=>n-center[i])})));
- }
+function mealParts(source) {
+  if (!source) return [];
+  if (!mealCache.has(source)) {
+    const parts = (source.parts || []).filter((p) => p.component === "tool" && mealTypes.has(p.objectType));
+    if (!parts.length) {
+      mealCache.set(source, []);
+      return [];
+    }
+    const b = partsBounds(parts), center = [(b.min[0] + b.max[0]) / 2, b.min[1], (b.min[2] + b.max[2]) / 2];
+    mealCache.set(source, parts.map((p) => ({ ...p, position: p.position.map((n, i) => n - center[i]) })));
+  }
  return mealCache.get(source);
 }
 // 집 안에서는 신발을 벗는다 — 쇼룸 · 모델하우스는 집을 본뜬 매장이라 신발을 신는다
 const SHOE='#303937',SOCK='#e2dccf',HOME=/^(home-(?!unit)|studio-apt|dress-bedroom|dining-kitchen|kids-bedroom|sub-kitchen|fireplace-living|game-room|senior-hall|temple-stay|buddha-hall|nap-room|kinder-class)/;
 const unshod=room=>(room?.layoutCompositionVersion||0)>=6&&HOME.test(room.character||'')&&!/쇼룸|모델하우스/.test(room.name||'');
+export function servingRenderParts(owner, assets) {
+  return (owner.servings || []).flatMap(({ sourceAssetId, offset, scale }) => transformPeopleParts(mealParts(assets[sourceAssetId]), { x: offset[0], y: offset[1], z: offset[2], scale }));
+}
+function servingError(serving, table, assets) {
+  const offset = serving?.offset, scale = serving?.scale, source = assets[serving?.sourceAssetId];
+  if (!Array.isArray(offset) || offset.length !== 3 || ![...offset, scale].every(Number.isFinite) || scale < 0.6 || scale > 1 || !source || !mealParts(source).length) return "식사 연출의 식기 참조가 올바르지 않습니다.";
+  const { min, max } = partsBounds(mealParts(source)), half = max.map((n, i) => (n - min[i]) * scale / 2);
+  if (Math.abs(offset[0]) + half[0] > table.size[0] / 2 - 0.025 || Math.abs(offset[2]) + half[2] > table.size[2] / 2 - 0.025 || Math.abs(offset[1] - (table.supportSurfaceHeight || table.size[1])) > 0.025) return "식기가 테이블 상판을 벗어납니다.";
+  return null;
+}
+export function spatialServingsError(owner, assets) {
+  if (owner.servings === void 0) return null;
+  if (!Array.isArray(owner.servings) || owner.servings.length > 2e3) return "식사 연출의 식기 참조가 올바르지 않습니다.";
+  for (const serving of owner.servings) {
+    const error = servingError(serving, assets[owner.assetId], assets);
+    if (error) return error;
+  }
+  return null;
+}
 export function peopleRenderGroups(owner,scene,assets){
  const socks=owner.people?.length&&unshod(scene.rooms?.find(r=>r.id===owner.roomId));
  return (Array.isArray(owner.people)?owner.people:[]).flatMap((person,index)=>{
@@ -74,7 +97,66 @@ export function partsBounds(parts,owner){
  }
  return {min,max};
 }
-export function furnitureBounds(object,asset){
+export const attachedPersonId = (ownerId, index) => "person:" + encodeURIComponent(ownerId) + ":" + index;
+export function findAttachedPerson(scene, id) {
+  if (typeof id !== "string" || !id.startsWith("person:")) return null;
+  for (const owner of scene.objects) {
+    const index = owner.people?.findIndex((_, i) => attachedPersonId(owner.id, i) === id);
+    if (index >= 0) return { owner, index, person: owner.people[index] };
+  }
+  return null;
+}
+const detachedAssets = /* @__PURE__ */ new WeakMap();
+export function detachedPersonAsset(object, source) {
+  const spec = object.actor;
+  if (!spec || source?.assetGroup !== "people" || !Number.isFinite(spec.scale) || spec.scale < 0.7 || spec.scale > 1.12) return null;
+  const actor = source.actors?.find((a) => a.id === spec.id);
+  if (!actor) return null;
+  let cache = detachedAssets.get(source);
+  if (!cache) {
+    cache = /* @__PURE__ */ new Map();
+    detachedAssets.set(source, cache);
+  }
+  const key = actor.id + ":" + spec.scale;
+  if (!cache.has(key)) {
+    const body = transformPeopleParts(actorParts(source, actor), { scale: spec.scale });
+    const { min, max } = partsBounds(body);
+    const origin = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+    const size = max.map((value, i) => value - min[i]);
+    const parts = body.map((p) => ({ ...p, position: p.position.map((value, i) => value - origin[i]) }));
+    cache.set(key, { ...source, name: actor.role, kind: "person", recipe: null, parts, size, origin, geometryTransform: { scale: size.map((n) => 1 / n), offset: [0, 0, 0] }, actors: [actor], roles: [actor.role], composition: { ...source.composition, peopleCount: 1 } });
+  }
+  return cache.get(key);
+}
+export const spatialObjectAsset = (object, source) => detachedPersonAsset(object, source) || source;
+export function detachedPersonPose(owner, person, asset) {
+  const rotation = (owner.rotation + person.rotation) % 360;
+  const offset = yaw(person.offset, -rad(owner.rotation)), origin = yaw(asset.origin, -rad(rotation));
+  return { x: owner.x + offset[0] + origin[0], elevation: Math.max(0, owner.elevation + offset[1] + origin[1]), z: owner.z + offset[2] + origin[2], rotation: (rotation + 360) % 360 };
+}
+export function attachedPersonPoints(scene, assets, project) {
+  return Object.fromEntries(scene.objects.flatMap((owner) => peopleRenderGroups(owner, scene, assets).map(({ index, body }) => {
+    const { min, max } = partsBounds(body, owner);
+    return [attachedPersonId(owner.id, index), project(min.map((n, i) => (n + max[i]) / 2))];
+  })));
+}
+export function peopleBodyBounds(recipe, asset) {
+  const byActor = /* @__PURE__ */ new Map();
+  for (const part of asset.assetGroup === "people" ? recipe : []) {
+    if (!part.actorId) continue;
+    if (!byActor.has(part.actorId)) byActor.set(part.actorId, []);
+    byActor.get(part.actorId).push(part);
+  }
+  const transform = asset.geometryTransform;
+  return Array.from(byActor.values(), (parts) => {
+    const { min, max } = partsBounds(parts);
+    const toMetres = (point) => point.map((value, i) => (value + (transform?.offset[i] ?? 0)) * (transform?.scale[i] ?? 1) * asset.size[i]);
+    return { min: toMetres(min), max: toMetres(max) };
+  });
+}
+export function furnitureBounds(object, asset) {
+  const person = detachedPersonAsset(object, asset);
+  if (person) return partsBounds(person.parts, object);
  const t=rad(object.rotation),[w,h,d]=asset.size,ew=Math.abs(w*Math.cos(t))+Math.abs(d*Math.sin(t)),ed=Math.abs(d*Math.cos(t))+Math.abs(w*Math.sin(t));
  return {min:[object.x-ew/2,object.elevation,object.z-ed/2],max:[object.x+ew/2,object.elevation+h,object.z+ed/2]};
 }
@@ -111,9 +193,11 @@ const targetKinds=new Set(['desk','table','roundtable','coffeetable','conference
 function allowedTarget(owner,person,other,assets){
  return person.mode==='seat'&&owner.facing?.targetId===other.id&&person.targetId===other.id&&targetKinds.has(assets[other.assetId]?.kind);
 }
-export function peopleObjectError(owner,room,objects,assets,{checkOthers=true}={}){
+export function peopleObjectError(owner, room, objects, assets, { checkOthers = true, respectManualPlacement = false } = {}) {
+  const host = assets[owner.assetId];
  if(owner.people===undefined)return null;
- const scene={objects},host=assets[owner.assetId];
+  const scene = { objects };
+  const manual = respectManualPlacement && owner.manualPlacement === true;
  const limit=owner.people?.some?.(p=>p.version===2)?6:4;
  if(!Array.isArray(owner.people)||owner.people.length>limit)return `가구별 사람 연출은 최대 ${limit}명입니다.`;
  for(const person of owner.people){
@@ -133,46 +217,57 @@ export function peopleObjectError(owner,room,objects,assets,{checkOthers=true}={
   if(person.meal&&(!person.targetId||!Array.isArray(person.meal.offset)||person.meal.offset.length!==3||![...person.meal.offset,person.meal.scale].every(Number.isFinite)||person.meal.scale<.6||person.meal.scale>1||!mealParts(assets[person.meal.sourceAssetId]||{parts:[]}).length))return '식사 연출의 식기 참조가 올바르지 않습니다.';
  }
  const groups=peopleRenderGroups(owner,scene,assets);
- for(const group of groups){
-  const b=partsBounds(group.body,owner);
-  if(b.min[0]<room.x+.06||b.max[0]>room.x+room.width-.06||b.min[2]<room.z+.06||b.max[2]>room.z+room.depth-.06||b.min[1]<-.005||b.max[1]>room.height-.04)return '사람 연출이 공간 경계를 벗어납니다.';
-  if(b.max[2]>room.z+room.depth-1.15&&b.min[0]<room.x+room.width/2+.66&&b.max[0]>room.x+room.width/2-.66)return '사람 연출이 출입 동선을 막습니다.';
-  if(group.tableware.length){
-   const target=objects.find(o=>o.id===group.person.targetId),ta=assets[target.assetId],local=partsBounds(mealParts(assets[group.person.meal.sourceAssetId]));
-   const {offset,scale}=group.person.meal,half=local.max.map((n,i)=>(n-local.min[i])*scale/2);
-   if(Math.abs(offset[0])+half[0]>ta.size[0]/2-.025||Math.abs(offset[2])+half[2]>ta.size[2]/2-.025||Math.abs(offset[1]-(ta.supportSurfaceHeight||ta.size[1]))>.025)return '식기가 테이블 상판을 벗어납니다.';
+  for (const group of groups) {
+    const b = partsBounds(group.body, owner);
+    if (b.min[0] < room.x + 0.06 || b.max[0] > room.x + room.width - 0.06 || b.min[2] < room.z + 0.06 || b.max[2] > room.z + room.depth - 0.06 || b.min[1] < -5e-3 || b.max[1] > room.height - 0.04) return "사람 연출이 공간 경계를 벗어납니다.";
+    if (!manual && b.max[2] > room.z + room.depth - 1.15 && b.min[0] < room.x + room.width / 2 + 0.66 && b.max[0] > room.x + room.width / 2 - 0.66) return "사람 연출이 출입 동선을 막습니다.";
+    let manualMeal = false;
+    if (group.tableware.length) {
+      const target = objects.find((o) => o.id === group.person.targetId);
+      manualMeal = respectManualPlacement && target.manualPlacement === true;
+      const error = servingError(group.person.meal, assets[target.assetId], assets);
+      if (error) return error;
+    }
+    if (!checkOthers || manual) continue;
+    const staged = group.person.version === 2, core = staged ? partsBounds(bodyCore(group.body), owner) : b, bands = staged ? { core: bodyBands(bodyCore(group.body), owner), all: bodyBands(group.body, owner) } : null;
+    const hits = (other, own, pad) => {
+      const f = furnitureBounds(other, assets[other.assetId]), part = bands[own](f.min[1], f.max[1]);
+      return !!part && overlap(part, f, pad);
+    };
+    for (const other of objects) {
+      if (other.id === owner.id && staged && group.person.mode === "stand" && host.kind !== "rug" && hits(other, "core", -0.02)) return "사람 연출이 제품과 겹칩니다.";
+      if (other.id === owner.id || other.roomId !== owner.roomId || assets[other.assetId]?.kind === "rug") continue;
+      if (respectManualPlacement && other.manualPlacement === true) continue;
+      if (staged) {
+        const relation = relationOf(owner, group.person, other, objects);
+        if (relation === "own") continue;
+        const target = allowedTarget(owner, group.person, other, assets);
+        if (!target && hits(other, relation === "use" ? "core" : "all", relation === "use" ? -0.02 : 0.025)) return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
+        for (const og of peopleRenderGroups(other, scene, assets)) {
+          const near = group.person.zone && group.person.zone === og.person.zone;
+          if (near ? overlap(core, partsBounds(bodyCore(og.body), other), 0.01) : overlap(b, partsBounds(og.body, other), 0.02)) return "사람 연출끼리 겹칩니다.";
+        }
+        continue;
+      }
+      if (!allowedTarget(owner, group.person, other, assets) && overlap(b, furnitureBounds(other, assets[other.assetId]))) return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
+      for (const og of peopleRenderGroups(other, scene, assets)) if (overlap(b, partsBounds(og.body, other), 0.04)) return "사람 연출끼리 겹칩니다.";
+      if (!manualMeal && group.tableware.length && other.id !== group.person.targetId && overlap(partsBounds(group.tableware, owner), furnitureBounds(other, assets[other.assetId]), 0.01)) return "식기가 다른 오브젝트와 겹칩니다.";
+    }
+    for (const other of groups) if (other.index !== group.index && (staged ? overlap(core, partsBounds(bodyCore(other.body), owner), 0.01) : overlap(b, partsBounds(other.body, owner), 0.04))) return "가구에 앉은 사람 사이가 너무 좁습니다.";
   }
-  if(!checkOthers)continue;
-  const staged=group.person.version===2,core=staged?partsBounds(bodyCore(group.body),owner):b,bands=staged?{core:bodyBands(bodyCore(group.body),owner),all:bodyBands(group.body,owner)}:null;
-  const hits=(other,own,pad)=>{const f=furnitureBounds(other,assets[other.assetId]),part=bands[own](f.min[1],f.max[1]);return !!part&&overlap(part,f,pad);};
-  for(const other of objects){
-   if(other.id===owner.id&&staged&&group.person.mode==='stand'&&host.kind!=='rug'&&hits(other,'core',-.02))return '사람 연출이 제품과 겹칩니다.';
-   if(other.id===owner.id||other.roomId!==owner.roomId||assets[other.assetId]?.kind==='rug')continue;
-   if(staged){
-    const relation=relationOf(owner,group.person,other,objects);if(relation==='own')continue;
-    const target=allowedTarget(owner,group.person,other,assets);
-    if(!target&&hits(other,relation==='use'?'core':'all',relation==='use'?-.02:.025))return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
-    // 나란히 앉거나 한 제품을 함께 쓰는 사람은 팔이 스칠 만큼 가까울 수 있다 — 몸통끼리만 본다
-    for(const og of peopleRenderGroups(other,scene,assets)){const near=group.person.zone&&group.person.zone===og.person.zone;if(near?overlap(core,partsBounds(bodyCore(og.body),other),.01):overlap(b,partsBounds(og.body,other),.02))return '사람 연출끼리 겹칩니다.';}
-    continue;
-   }
-   if(!allowedTarget(owner,group.person,other,assets)&&overlap(b,furnitureBounds(other,assets[other.assetId])))return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
-   for(const og of peopleRenderGroups(other,scene,assets))if(overlap(b,partsBounds(og.body,other),.04))return '사람 연출끼리 겹칩니다.';
-   if(group.tableware.length&&other.id!==group.person.targetId&&overlap(partsBounds(group.tableware,owner),furnitureBounds(other,assets[other.assetId]),.01))return '식기가 다른 오브젝트와 겹칩니다.';
-  }
-  for(const other of groups)if(other.index!==group.index&&(staged?overlap(core,partsBounds(bodyCore(other.body),owner),.01):overlap(b,partsBounds(other.body,owner),.04)))return '가구에 앉은 사람 사이가 너무 좁습니다.';
- }
  return null;
 }
 // New products/furniture must also leave already seated or working people clear.
-export function objectBlocksPeople(object,objects,assets){
+export function objectBlocksPeople(object, objects, assets, { respectManualPlacement = false } = {}) {
  const b=furnitureBounds(object,assets[object.assetId]);
- return objects.some(owner=>owner.id!==object.id&&owner.roomId===object.roomId&&owner.people?.length&&peopleRenderGroups(owner,{objects},assets).some(g=>{
-  if(allowedTarget(owner,g.person,object,assets))return false;
-  if(g.person.version!==2)return overlap(b,partsBounds(g.body,owner));
-  const relation=relationOf(owner,g.person,object,objects);if(relation==='own')return false;
-  const part=bodyBands(relation==='use'?bodyCore(g.body):g.body,owner)(b.min[1],b.max[1]);return !!part&&overlap(b,part,relation==='use'?-.02:.025);
- }));
+  return objects.some((owner) => owner.id !== object.id && owner.roomId === object.roomId && owner.people?.length && !(respectManualPlacement && owner.manualPlacement === true) && peopleRenderGroups(owner, { objects }, assets).some((g) => {
+    if (allowedTarget(owner, g.person, object, assets)) return false;
+    if (g.person.version !== 2) return overlap(b, partsBounds(g.body, owner));
+    const relation = relationOf(owner, g.person, object, objects);
+    if (relation === "own") return false;
+    const part = bodyBands(relation === "use" ? bodyCore(g.body) : g.body, owner)(b.min[1], b.max[1]);
+    return !!part && overlap(b, part, relation === "use" ? -0.02 : 0.025);
+  }));
 }
 export function clearMissingPeopleTargets(scene){
  const rooms=new Map(scene.objects.map(o=>[o.id,o.roomId]));

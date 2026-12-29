@@ -34,7 +34,7 @@ try{
  const page=await context.newPage();page.setDefaultTimeout(60000);page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.httpServer.address().port);await page.locator('.home').waitFor();await page.evaluate(()=>document.fonts.ready);
  const contracts=await page.evaluate(async(mayBlankSource)=>{
   const mayBlank=new RegExp(mayBlankSource);
-  const cat=await import('/src/services/catalog.js'),{SCENARIOS,SC,STAGES}=await import('/src/domain/templates/scenarios.js'),{FILLS}=await import('/src/domain/templates/scenario_fills.js'),{STORY}=await import('/src/domain/templates/scenario_story.js'),{storyboardOf}=await import('/src/domain/templates/scenario_storyboard.js'),{setupFromScenario,buildProfile}=await import('/src/domain/simulation/profile.js');
+  const cat=await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }),{SCENARIOS,SC,STAGES}=await import('/src/domain/templates/scenarios.js'),{FILLS}=await import('/src/domain/templates/scenario_fills.js'),{STORY}=await import('/src/domain/templates/scenario_story.js'),{storyboardOf}=await import('/src/domain/templates/scenario_storyboard.js'),{setupFromScenario,buildProfile}=await import('/src/domain/simulation/profile.js');
   const owned=f=>/^L_DSTD_|^L_PH_VX_/.test(f),bad=[];if(Object.keys(cat.L).some(owned))bad.push('removed layouts in registry');
   const authored=SCENARIOS.filter(s=>!/^bs_sub_/.test(s.id)),subscription=SCENARIOS.filter(s=>/^bs_sub_/.test(s.id));
   for(const s of [...authored,...subscription]){const flat=s.flow.flatMap(g=>g.slides),fills=FILLS[s.id];if(flat.length!==fills.length)bad.push(s.id+':length');
@@ -68,7 +68,7 @@ try{
  for(const s of selected){const thumbs=[];if(!rendered)for(let k=0;k<datasets[s.id].length;k++){
   if(refresh&&refresh.report.renderCodeSha256===renderCodeSha256&&JSON.stringify(refresh.fills[s.id]?.[k])===JSON.stringify(datasets[s.id][k])){rows.push(refresh.report.rows.find(x=>x.id===s.id&&x.page===k+1));thumbs.push(await sharp(path.join(out,'slides',s.id+'-'+String(k+1).padStart(3,'0')+'.png')).resize(320,180).toBuffer());refresh.reused++;continue;}if(refresh)refresh.updated++;
   const result=await page.evaluate(async({id,k})=>{
-   const {SC,slidesOfScenario}=await import('/src/domain/templates/scenarios.js'),{ovOf}=await import('/src/domain/templates/scenario_storyboard.js'),{layoutHtml,L}=await import('/src/services/catalog.js'),{applyOverrides}=await import('/src/domain/slides/Slide.jsx'),{fillReady}=await import('/src/services/fill.js');
+   const {SC,slidesOfScenario}=await import('/src/domain/templates/scenarios.js'),{ovOf}=await import('/src/domain/templates/scenario_storyboard.js'),{layoutHtml,L}=await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }),{applyOverrides}=await import('/src/domain/slides/Slide.jsx'),{fillReady}=await import('/src/services/fill.js');
    const f=slidesOfScenario(SC[id])[k].f,ov=ovOf(id,k,f);if(ov.bg?.src){const {loadBg}=await import('/src/services/packs.js');await loadBg(ov.bg.src);}
    const r=await window.__mountProposalSlide(f,ov,k+1);await fillReady(r);await Promise.all([...r.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));await document.fonts.ready;
    if(f==='L_C08'&&!window.__geometryRegression){const title=r.querySelector('[data-tb="2"]'),saved=title.style.cssText;title.style.whiteSpace='nowrap';title.style.fontSize='46px';title.style.height='auto';const broken=window.__measureSlide(r);window.__geometryRegression={overflowDetected:broken.overflow.length>0,hiddenTitleDetected:broken.occluded.length>0};title.style.cssText=saved;if(!window.__geometryRegression.overflowDetected||!window.__geometryRegression.hiddenTitleDetected)throw new Error('The checker must catch the original title/photo overlap');}
@@ -96,7 +96,7 @@ try{
   },collage);
   // 지운 샘플(고객 제안 bs_v_* — 2026-12-01)의 저장본은 그대로 둔다: 견줄 지금 덱이 없으니 다시 채우지 않고, 사용자의 이름 · 장도 건드리지 않는다
   report.revisionRefresh=await page.evaluate(async old=>{
-   const {migrateRemovedLayouts,isPriorDefaultProposal}=await import('/src/domain/templates/migrate_removed_layouts.js'),{normalizeCovers}=await import('/src/services/catalog.js'),{SC}=await import('/src/domain/templates/scenarios.js');let n=0;const mk={pid:()=> 'vp'+n++,kid:()=> 'vk'+n++,lid:()=> 'vl'+n++};
+   const {migrateRemovedLayouts,isPriorDefaultProposal}=await import('/src/domain/templates/migrate_removed_layouts.js'),{normalizeCovers}=await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }),{SC}=await import('/src/domain/templates/scenarios.js');let n=0;const mk={pid:()=> 'vp'+n++,kid:()=> 'vk'+n++,lid:()=> 'vl'+n++};
    if(SC[old.scenario])throw new Error('The fixture must be a saved copy of a deleted sample');
    normalizeCovers(old,true);const kept=structuredClone(old),pages=JSON.stringify(kept.parts.flatMap(p=>p.layouts).map(x=>[x.f,x.ov]));
    if(isPriorDefaultProposal(kept))throw new Error('A copy of a deleted sample has no current deck to refresh to');

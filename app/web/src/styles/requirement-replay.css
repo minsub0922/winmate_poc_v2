@@ -1,0 +1,16 @@
+.rq-replay-skeleton { --sh: var(--line); --sh-hi: var(--surface); display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 4px 0; }
+.rq-replay-skeleton > i { display: block; height: 12px; min-width: 0; border-radius: 6px; }
+.rq-replay-skeleton.line { width: 100%; margin: 8px 0; }
+.rq-replay-skeleton.product { aspect-ratio: 1/1.28; padding: 0; }
+.rq-replay-skeleton.product > i:first-child { flex: 1; border-radius: 10px; }
+.rq-replay-skeleton.product > i:last-child { width: 75%; height: 10px; }
+.rq-replay-skeleton.chip { width: 110px; max-width: 100%; height: 28px; padding: 0; }
+.rq-replay-skeleton.chip > i:first-child { height: 100%; border-radius: 999px; }
+.rq-replay-skeleton.chip > i:last-child { display: none; }
+.rq-replay-skeleton.card { width: 100%; min-height: 110px; padding: 12px; box-sizing: border-box; }
+.rq-replay-skeleton.card > i:first-child { flex: 1; min-height: 64px; }
+.rq-replay-skeleton.card > i:last-child { width: 65%; }
+.rq-replay-layout { padding-top: 80px; }
+@media (prefers-reduced-motion:reduce) {
+  .rq-replay-skeleton .shimmer { animation: none; }
+}

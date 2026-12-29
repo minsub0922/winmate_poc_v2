@@ -59,7 +59,8 @@ export async function askJson(prompt, { tier = 'default', signal, onText, images
   return { ok: false, err: 'invalid_output', detail: problem };
 }
 
-export function ctxSummary(pr, purpose = 'strategy') {
+/** query: 이 장 · 이 파트의 말 — 있으면 요구사항에서 그 말과 관련된 부분을 앞에 둔다 */
+export function ctxSummary(pr, purpose = 'strategy', query = '') {
   const prods = (pr.ctx.products || []).map((id) => P[id]).filter(Boolean).map((p) => `${p.name} (${p.model}, ${p.cat}, ${p.spec})`);
   const sols = (pr.ctx.solutions || []).map((id) => S[id]).filter(Boolean).map((s) => `${s.name} — ${s.desc}`);
   const cases = (pr.ctx.cases || []).map((id) => C[id]).filter(Boolean).map((c) => `${c.cust}: ${c.sub || c.title}${c.proof && c.proof.length ? ' · 성과: ' + c.proof.join('; ') : ''}`);
@@ -67,7 +68,7 @@ export function ctxSummary(pr, purpose = 'strategy') {
   const subs = (pr.ctx.subscriptions || []).map((id) => SUB[id]).filter(Boolean).map((x) => `${x.name} (${(SUBSCRIPTION_DB.types || {})[x.type] || '구독'})`);
   return [
     `제안서: ${pr.title}`, `고객사: ${pr.customer || '(미정)'}`, `업종: ${pr.ind && IND[pr.ind] ? IND[pr.ind].name : '(미정)'}`,
-    taskRequirementContextText(pr, purpose),
+    taskRequirementContextText(pr, purpose, query),
     '--- 고객 요구사항 원문 ---', reqText(pr).slice(0, 5000),
     '--- 연결된 제품 ---', prods.join('\n') || '(없음)', '--- 연결된 솔루션 ---', sols.join('\n') || '(없음)', '--- 유관 사례 ---', cases.join('\n') || '(없음)',
     ...(subs.length ? ['--- 연결된 구독 ---', subs.join('\n')] : []),
@@ -78,9 +79,9 @@ const fence = (s) => `<<<DATA\n${s}\nDATA>>>`;
 // ---------- storyboard ----------
 /** How many parts to add after the `n` parts already on the board (whole storyboard ≈ 6–10 parts). */
 const moreRange = (n) => (n ? [Math.max(2, 6 - n), Math.max(3, 10 - n)] : [6, 10]);
-/** Complete objects of the "parts" array in a JSON answer that is still streaming in (null for one that doesn't parse). */
-export function streamedObjects(text) {
-  const k = text.indexOf('"parts"');
+/** Complete objects of one array (default "parts") in a JSON answer that is still streaming in (null for one that doesn't parse). */
+export function streamedObjects(text, key = 'parts') {
+  const k = text.indexOf('"' + key + '"');
   const a = text.indexOf('[', k >= 0 ? k : 0);
   const out = [];
   if (a < 0) return out;

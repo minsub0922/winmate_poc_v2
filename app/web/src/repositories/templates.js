@@ -1,7 +1,8 @@
 import { fetchResource, requestJson, postJson } from '../api/client.js';
+import { withDeadline } from "../api/deadline.js";
 import { getBootstrap } from '../api/bootstrap.js';
 import { openDatabase } from './browser.js';
-import { synchronizeTemplate } from '../services/telemetry.js';
+import { recordFailure, synchronizeTemplate } from "../services/telemetry.js";
 import { notify } from '../services/notifications.js';
 import { loadBg } from '../services/packs.js';
 import { legacySrc } from '../domain/templates/legacy_img.js';
@@ -9,8 +10,10 @@ import { legacySrc } from '../domain/templates/legacy_img.js';
 //   tpl: { f, meta, html, imgs[] } — html keeps pictures as "wmimg:<id>"     img: <id> → Blob
 // At start every template is registered into data.js (L + layout HTML) with its pictures as blob URLs,
 // so a proposal, the detail popup, PPTX export … draw it like any other layout.
-import { useSyncExternalStore } from 'react';
-import { registerLayout, unregisterLayout } from '../services/catalog.js';
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { L, registerLayout, unregisterLayout } from "../services/catalog.js";
+import { isSpatialStoryboardLayout } from "../domain/spatial/storyboard-layout.js";
+export { myMeta } from "../domain/templates/my-template-meta.js";
 import { withInspect } from '../api/inspect.js';
 
 const DBN = 'winmate-my';
@@ -50,8 +53,21 @@ const queued = fn => { const result = writeQueue.then(fn); writeQueue = result.c
 const subs = new Set();
 let ok = true; // false: no IndexedDB here — kept for this visit only
 const emit = () => { LIST = [...LIST].sort((a, b) => (b.my.up || 0) - (a.my.up || 0)); for (const f of subs) f(); };
-export const useMy = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => LIST);
+export const onMyTemplatesChange = (f) => {
+  subs.add(f);
+  return () => subs.delete(f);
+};
 export const myList = () => LIST;
+export function useStoredTemplates({ load = false } = {}) {
+  useEffect(() => {
+    if (load) void prepareMyTemplates().catch(recordLoadFailure);
+  }, [load]);
+  return useSyncExternalStore(onMyTemplatesChange, myList);
+}
+export function useMy(options) {
+  const stored = useStoredTemplates(options);
+  return useMemo(() => stored.filter((meta) => meta.my.kind !== "spatial" && !isSpatialStoryboardLayout(meta, RAW.get(meta.f)) && !isSpatialStoryboardLayout(L[meta.my.from])), [stored]);
+}
 export const myPersistent = () => ok || myAccountStorage();
 export const isMy = (f) => /^L_MY_/.test(String(f || ''));
 export const newF = () => 'L_MY_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -66,30 +82,38 @@ const tokensOf = (html) => [...new Set(Array.from(String(html || '').matchAll(/w
 
 function register(rec) { RAW.set(rec.f, rec.html); registerLayout(rec.meta, resolve(rec.html)); }
 /** draw a page before it is saved (the import review) — not stored, not listed */
-export function previewRegister(meta, html) { registerLayout(meta, resolve(html)); }
+export function previewRegister(meta, html, imageUrl) {
+  registerLayout(meta, imageUrl ? html.replace(/wmimg:([\w-]+)/g, (_, id) => imageUrl(id)) : resolve(html));
+}
 
-const asDataUrl = blob => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('템플릿 이미지를 읽지 못했어요.')); reader.readAsDataURL(blob); });
+const asDataUrl = (blob) => new Promise((resolve2, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve2(reader.result);
+  reader.onerror = () => reject(new Error("템플릿 이미지를 읽지 못했어요."));
+  reader.readAsDataURL(blob);
+});
 /** Keep library pictures too: a template can move to a server without the original image packs. */
-async function packPictures(row, sources = new Map()) {
-  const host = document.createElement('template'); host.innerHTML = row.html;
+async function packPictures(row, sources = /* @__PURE__ */ new Map(), signal) {
+  const host = document.createElement('template');
+ host.innerHTML = row.html;
   let changed = false;
-  const packed = async source => {
+  const packed = async (source) => {
     if (!source || source === BLANK || source.startsWith('wmimg:') || source.startsWith('#')) return source;
     if (!sources.has(source)) sources.set(source, (async () => {
-      const candidate = legacySrc(source.replace(/^\/(?=img\/)/, ''));
-      const address = await loadBg(/^(img|lib|assets)\//.test(candidate) ? '/' + candidate : candidate);
-      if (!address) throw new Error('템플릿 사진을 읽지 못했어요: ' + source);
-      const response = await fetchResource(address);
-      if (!response.ok) throw new Error('템플릿 사진을 읽지 못했어요: ' + source);
+      const candidate = legacySrc(source.replace(/^\/(?=img\/)/, ""));
+      const address = await loadBg(/^(img|lib|assets)\//.test(candidate) ? "/" + candidate : candidate);
+      if (!address) throw new Error("템플릿 사진을 읽지 못했어요: " + source);
+      const response = await fetchResource(address, { signal });
+      if (!response.ok) throw new Error("템플릿 사진을 읽지 못했어요: " + source);
       const blob = await response.blob();
-      const hash = globalThis.crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(n => n.toString(16).padStart(2, '0')).join('') : newImgId();
-      const id = 'asset_' + hash;
+      const hash = globalThis.crypto?.subtle ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()))].map((n) => n.toString(16).padStart(2, "0")).join("") : newImgId();
+      const id = "asset_" + hash;
       BLOBS.set(id, blob);
       if (!URLS.has(id)) URLS.set(id, URL.createObjectURL(blob));
-      return 'wmimg:' + id;
+      return "wmimg:" + id;
     })());
     return sources.get(source);
-  };
+};
   for (const image of host.content.querySelectorAll('img')) {
     const source = image.getAttribute('data-fill') || image.getAttribute('src');
     const next = await packed(source);
@@ -113,86 +137,159 @@ async function packPictures(row, sources = new Map()) {
   }
   return changed ? { ...row, html: host.innerHTML, imgs: tokensOf(host.innerHTML) } : row;
 }
-async function remoteImages(rows) {
+async function remoteImages(rows, signal) {
   const images = {};
-  for (const id of new Set(rows.flatMap(row => tokensOf(row.html)))) {
+  for (const id of new Set(rows.flatMap((row) => tokensOf(row.html)))) {
     if (REMOTE_IMAGES.has(id)) continue;
     let blob = BLOBS.get(id);
     const url = URLS.get(id);
-    if (!blob && url?.startsWith('blob:')) { const response = await fetchResource(url); if (!response.ok) throw new Error('템플릿 이미지를 읽지 못했어요.'); blob = await response.blob(); }
+    if (!blob && url?.startsWith("blob:")) {
+      const response = await fetchResource(url, { signal });
+      if (!response.ok) throw new Error("템플릿 이미지를 읽지 못했어요.");
+      blob = await response.blob();
+    }
     if (blob) images[id] = await asDataUrl(blob);
   }
   return images;
 }
-async function remoteList() {
-  const items = []; let after = '';
+export async function packImportEdits(rows) {
+  const sources = /* @__PURE__ */ new Map();
+  const packed = await Promise.all(rows.map((row) => row.html ? packPictures(row, sources) : row));
+  return { pages: packed, images: await remoteImages(packed) };
+}
+async function remoteList(signal, renew) {
+  const items = [];
+ let after = '';
   do {
-    const page = await requestJson('/api/my-templates' + (after ? '?after=' + encodeURIComponent(after) : ''));
-    if (page.owner !== account()) throw new Error('로그인 계정이 바뀌었습니다. 새로고침해 주세요.');
+    const page = await requestJson("/api/my-templates" + (after ? "?after=" + encodeURIComponent(after) : ""), { signal });
+    if (page.owner !== account()) throw new Error("로그인 계정이 바뀌었습니다. 새로고침해 주세요.");
     if (storeId && storeId !== page.store_id) REMOTE_IMAGES.clear();
-    storeId = page.store_id; items.push(...page.items); after = page.next;
+    storeId = page.store_id;
+    items.push(...page.items);
+    after = page.next;
+    renew();
   } while (after);
   return items;
 }
-async function loadAccount(local) {
-  let manifest = await remoteList();
+async function loadAccount(local, signal, renew) {
+    let manifest = await remoteList(signal, renew);
   const known = new Set(manifest.map(row => row.f));
   const sources = new Map();
   // Never upload cached server records over a newer edit or a deletion from another browser.
   const legacy = local.filter(row => !known.has(row.f) && (!row.account || row.account.owner === account() && row.account.store !== storeId));
-  for (const original of legacy) { const row = await packPictures(original, sources); await postJson('/api/my-templates', { mode: 'migrate', items: [row], images: await remoteImages([row]) }); }
-  if (legacy.length) manifest = await remoteList();
+  for (const original of legacy) {
+    const row = await packPictures(original, sources, signal);
+    if (signal.aborted) throw signal.reason;
+    await postJson("/api/my-templates", { mode: "migrate", items: [row], images: await remoteImages([row], signal) }, signal);
+    renew();
+  }
+  if (legacy.length) manifest = await remoteList(signal, renew);
   const cached = new Map(local.map(row => [row.f, row]));
   const records = [], revisions = new Map();
   for (const entry of manifest) {
     revisions.set(entry.f, entry.revision);
     if (entry.deleted) continue;
     const old = cached.get(entry.f);
-    let row = old?.account?.store === storeId && old.account.owner === account() && old.account.revision === entry.revision
-      ? old : await requestJson('/api/my-templates/' + encodeURIComponent(entry.f));
-    const portable = await packPictures(row, sources);
+    let row = old?.account?.store === storeId && old.account.owner === account() && old.account.revision === entry.revision ? old : await requestJson("/api/my-templates/" + encodeURIComponent(entry.f), { signal });
+    const portable = await packPictures(row, sources, signal);
+    if (signal.aborted) throw signal.reason;
     let revision = row.revision || row.account?.revision || entry.revision;
     if (portable !== row) {
-      const response = await postJson('/api/my-templates', { items: [{ ...portable, base_revision: revision }], images: await remoteImages([portable]) });
-      row = portable; revision = response.items[0].revision;
+      const response = await postJson("/api/my-templates", { items: [{ ...portable, base_revision: revision }], images: await remoteImages([portable], signal) }, signal);
+      row = portable;
+      revision = response.items[0].revision;
     }
     revisions.set(row.f, revision);
     row.revision = revision;
     row.account = { owner: account(), store: storeId, revision };
-    for (const id of tokensOf(row.html)) { URLS.set(id, imagePath(id)); BLOBS.delete(id); REMOTE_IMAGES.add(id); }
     records.push(row);
+    renew();
   }
+  if (signal.aborted) throw signal.reason;
   if (ok) {
     try {
-      await run('tpl', 'readwrite', st => { for (const row of local) st.delete(row.f); for (const row of records) st.put(row); });
-    } catch { notify('계정에는 저장됐지만 브라우저 캐시를 갱신하지 못했어요.', 'warn'); }
+      await run("tpl", "readwrite", (st) => {
+        if (signal.aborted) return;
+        for (const row of local) st.delete(row.f);
+        for (const row of records) st.put(row);
+      });
+    } catch (error) {
+      recordLoadFailure(error);
+    }
   }
-  REVISIONS.clear(); for (const [f, revision] of revisions) REVISIONS.set(f, revision);
+  if (signal.aborted) throw signal.reason;
+  for (const row of records) for (const id of tokensOf(row.html)) {
+    URLS.set(id, imagePath(id));
+    BLOBS.delete(id);
+    REMOTE_IMAGES.add(id);
+  }
+  REVISIONS.clear();
+ for (const [f, revision] of revisions) REVISIONS.set(f, revision);
   return records;
 }
-
-/** Import legacy browser templates once, then load the account's authoritative records and images. */
-export async function loadMy() {
+async function readLocalTemplates(signal) {
   const d = await db();
-  if (!d) ok = false;
-  let recs = [];
-  try {
-    if (d) {
-      const imgs = await new Promise((res, rej) => { const out = []; const tx = d.transaction('img', 'readonly'); const rq = tx.objectStore('img').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); }; rq.onerror = () => rej(rq.error); });
-      for (const [id, b] of imgs) if (b instanceof Blob && !URLS.has(id)) URLS.set(id, URL.createObjectURL(b));
-      recs = (await run('tpl', 'readonly', st => st.getAll())) || [];
-    }
-  } catch (e) { console.warn('My 템플릿을 읽지 못했어요', e); }
-  if (account()) {
-    REVISIONS.clear(); for (const row of recs) if (row.account?.owner === account()) REVISIONS.set(row.f, row.account.revision);
-    try { recs = await loadAccount(recs); }
-    catch (error) { notify('계정 My 템플릿을 불러오지 못했어요. ' + error.message, 'error', { id: 'my-account-load' }); }
+  if (signal.aborted) throw signal.reason;
+  if (!d) {
+    ok = false;
+    return [];
   }
-  const remaining = new Set(recs.map(row => row.f));
-  for (const meta of LIST) if (!remaining.has(meta.f)) { RAW.delete(meta.f); unregisterLayout(meta.f); }
+  const imgs = await new Promise((resolve2, reject) => {
+    const images = [];
+    const tx = d.transaction("img", "readonly");
+    const request = tx.objectStore("img").openCursor();
+    tx.onabort = () => reject(tx.error);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor || signal.aborted) {
+        resolve2(images);
+        return;
+      }
+      images.push([cursor.key, cursor.value]);
+      cursor.continue();
+    };
+  });
+  if (signal.aborted) throw signal.reason;
+  for (const [id, blob] of imgs) if (blob instanceof Blob && !URLS.has(id)) URLS.set(id, URL.createObjectURL(blob));
+  return await run("tpl", "readonly", (st) => st.getAll()) || [];
+}
+const recordLoadFailure = (error) => recordFailure(error, { source: "account-sync", feature: "my-templates" });
+let initialLoad;
+export const prepareMyTemplates = () => initialLoad ||= loadMy();
+export const loadMy = () => queued(readMy);
+async function readMy() {
+  let recs = [];
+  let failure = null;
+  try {
+    recs = await withDeadline(readLocalTemplates, 2500, { message: "브라우저 템플릿을 읽는 시간이 초과됐어요." });
+  } catch (error) {
+    console.warn("My 템플릿을 읽지 못했어요", error);
+  }
+  if (account()) {
+    REVISIONS.clear();
+    for (const row of recs) if (row.account?.owner === account()) REVISIONS.set(row.f, row.account.revision);
+    try {
+      recs = await withDeadline((signal, renew) => loadAccount(recs, signal, renew), 5e3);
+    } catch (error) {
+      failure = error;
+      recordLoadFailure(error);
+    }
+  }
+  const remaining = new Set(recs.map((row) => row.f));
+  for (const meta of LIST) if (!remaining.has(meta.f)) {
+    RAW.delete(meta.f);
+    unregisterLayout(meta.f);
+  }
   LIST = [];
-  for (const r of recs) { if (!r?.meta) continue; register(r); LIST.push(r.meta); synchronizeTemplate(r.f, r); }
+  for (const r of recs) {
+    if (!r?.meta) continue;
+    register(r);
+    LIST.push(r.meta);
+    synchronizeTemplate(r.f, r);
+  }
   emit();
+  return failure;
 }
 
 /** store pictures (id → Blob) — their blob urls are ready right away */
@@ -268,20 +365,17 @@ async function deleteRows(fs) {
 }
 /** pictures a converted deck brought that none of the saved pages uses (pages left out) — drop them */
 export async function dropImages(ids) {
-  const used = new Set(); for (const h of RAW.values()) for (const t of tokensOf(h)) used.add(t);
+  const used = new Set();
+ for (const h of RAW.values()) for (const t of tokensOf(h)) used.add(t);
   const drop = ids.filter((id) => !used.has(id));
   if (!drop.length) return;
   if (ok) await run('img', 'readwrite', (st) => { for (const id of drop) st.delete(id); });
-  for (const id of drop) { const u = URLS.get(id); if (u) URL.revokeObjectURL(u); URLS.delete(id); }
-}
-
-/** a template's metadata in the shape every layout has (data.js L) + its own record (my) */
-export function myMeta({ f, name, p = '', when = '', kind = 'pptx', file = '', page = 0, from = '', batch = '', text = '', title = '', nT = 0, nI = 0, pf = 0, at = 0 }) {
-  return {
-    f, c: 'MY', code: 'MY', name: name || title || '내 템플릿', when, g: kind === 'pptx' ? '내가 올린 PPTX' : '내가 고친 레이아웃', p: p || '', p2: null, ind: null, sol: null,
-    req: [], ik: [], ih: [], ph: 0, phs: [], pc: 0, prods: [], sols: [], nT, nI, pf, txt: [name, text].filter(Boolean).join(' ').slice(0, 4000), hl: title,
-    my: { kind, file, page, from, batch, at: at || Date.now(), up: Date.now() },
-  };
+  for (const id of drop) {
+    const u = URLS.get(id);
+    if (u?.startsWith("blob:")) URL.revokeObjectURL(u);
+    URLS.delete(id);
+    BLOBS.delete(id);
+  }
 }
 
 /** what a drawn layout holds — text blocks, image slots, title, picture share (for metadata after an edit) */

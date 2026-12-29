@@ -1,6 +1,8 @@
 """Account data store: revisions, per-record conflicts, one-time migration, tombstones, owner isolation, blobs."""
 import base64
 import json
+from pathlib import Path
+import re
 import sqlite3
 from types import SimpleNamespace
 
@@ -84,6 +86,15 @@ def test_owners_and_collections_are_isolated(tmp_path):
     with pytest.raises(HTTPException):
         store.manifest('admin', 'secrets')
     assert set(COLLECTIONS) >= {'proposals', 'reviews', 'simulations', 'personas', 'favorites', 'buildings', 'review-docs', 'attachment-sources'}
+
+
+def test_every_collection_the_browser_syncs_is_accepted():
+    """화면이 계정에 맞추는 목록(account-sync.js)에 서버가 모르는 이름이 있으면 그 기록은 저장되지 않고 요청만 되풀이된다."""
+    source = (Path(__file__).resolve().parents[1] / 'web/src/repositories/account-sync.js').read_text(encoding='utf-8')
+    block = source.split('export const COLLECTIONS', 1)[1].split('const META', 1)[0]
+    synced = set(re.findall(r'["\']?([\w-]+)["\']?\s*:\s*\{\s*key\s*:', block))
+    assert {'proposals', 'simulations', 'favorites'} <= synced
+    assert synced - set(COLLECTIONS) == set()
 
 
 def test_validation_limits_and_batches(tmp_path):

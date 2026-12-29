@@ -11,31 +11,55 @@ import '../styles/status-slot.css';
  * detail: 자리 한 줄에 제목 옆으로 붙는 짧은 상태(서버 작업의 지금 단계). slotAction: 자리에서 누를 단추 { label, run } — 없으면
  * actionLabel/onAction. panel: true 면 누를 때 자리의 펼침 목록을 연다. attention: 답을 기다리는 일(진행보다 앞에 보인다).
  */
-export function FeedbackPopup({message,kind='error',title,actionLabel,onAction,onDismiss,content,source,group,unit,groupLabel,detail,slotAction,attention}){
-  const localId=useId(),id=source||'feedback-'+localId,action=useRef(onAction),dismiss=useRef(onDismiss),hidden=useRef(null);action.current=onAction;dismiss.current=onDismiss;
-  const slotRun=useRef(slotAction&&slotAction.run);slotRun.current=slotAction&&slotAction.run;
+export function FeedbackPopup({ message, kind = "error", title, actionLabel, onAction, onDismiss, content, source, group, unit, groupLabel, detail, detailPhase, slotAction, attention }) {
+  const localId=useId(),id=source||'feedback-'+localId,action=useRef(onAction),dismiss=useRef(onDismiss),hidden=useRef(null);
+action.current=onAction;
+dismiss.current=onDismiss;
+  const slotRun=useRef(slotAction&&slotAction.run);
+slotRun.current=slotAction&&slotAction.run;
   const slotLabel=slotAction&&slotAction.label,slotPanel=!!(slotAction&&slotAction.panel);
   // New JSX/callback identities during typing do not make a dismissed error new.
   // A changed message/status does; a hidden progress notice stays hidden until done.
-  const feedbackKey=[id,message,kind,title,actionLabel,group,unit,groupLabel,detail,attention,slotLabel,slotPanel];
-  useEffect(()=>{
-    if(!message&&!content||hidden.current&&(hidden.current.kind!==kind||hidden.current.key[0]!==id||kind!=='progress'&&hidden.current.key.some((value,i)=>value!==feedbackKey[i])))hidden.current=null;
-    if((message||content)&&!hidden.current)notify(message,kind,{id,title,actionLabel,onAction:()=>action.current?.(),onDismiss:()=>{hidden.current={kind,key:feedbackKey};dismiss.current?.();},content,group,unit,groupLabel,detail,attention:!!attention,
-      slotAction:slotLabel?{label:slotLabel,panel:slotPanel,run:()=>slotRun.current?.()}:null,duration:kind==='progress'||content?0:kind==='error'?0:4500});
+  const feedbackKey = [id, message, kind, title, actionLabel, group, unit, groupLabel, detail, detailPhase, attention, slotLabel, slotPanel];
+  useEffect(() => {
+    if (!message && !content || hidden.current && (hidden.current.kind !== kind || hidden.current.key[0] !== id || kind !== "progress" && hidden.current.key.some((value, i) => value !== feedbackKey[i]))) hidden.current = null;
+    if ((message || content) && !hidden.current) notify(message, kind, { id, title, actionLabel, onAction: () => action.current?.(), onDismiss: () => {
+      hidden.current = { kind, key: feedbackKey };
+      dismiss.current?.();
+    }, content, group, unit, groupLabel, detail, detailPhase, attention: !!attention, slotAction: slotLabel ? { label: slotLabel, panel: slotPanel, run: () => slotRun.current?.() } : null, duration: kind === "progress" || content ? 0 : kind === "error" ? 0 : 4500 });
     else dismissNotification(id);
-    return()=>dismissNotification(id);
-  },[id,message,kind,title,actionLabel,content,group,unit,groupLabel,detail,attention,slotLabel,slotPanel]);
+    return () => dismissNotification(id);
+  }, [id, message, kind, title, actionLabel, content, group, unit, groupLabel, detail, detailPhase, attention, slotLabel, slotPanel]);
   return null;
 }
-export function NotificationHost(){
+export function FeedbackCard({ notice, onClose, onAction }) {
+  return <section className={"feedback-popup " + notice.kind + (notice.content ? " custom" : "")} role={notice.kind === "error" || notice.kind === "warn" ? "alert" : "status"} aria-label={notice.title || "작업 알림"}>
+    <button type="button" className="feedback-close" aria-label="알림 닫기" onClick={onClose}>×</button>
+    {notice.content ? <div className="feedback-content">{notice.content}</div> : <>
+      <div className="feedback-heading">
+        {notice.kind === "progress" ? <span className="feedback-spinner" /> : <span aria-hidden="true">{notice.kind === "error" || notice.kind === "warn" ? "!" : "✓"}</span>}
+        <strong>{notice.title || (notice.kind === "error" ? "요청을 처리하지 못했어요" : notice.kind === "progress" ? "처리 중" : "알림")}</strong>
+      </div>
+      <div className="feedback-message">{notice.message}</div>
+    </>}
+    {onAction && notice.actionLabel && <div className="feedback-actions">
+      <button type="button" className="btn btn-sm" onClick={onAction}>{notice.actionLabel}</button>
+    </div>}
+  </section>;
+}
+export function NotificationHost() {
   const notices=useSyncExternalStore(subscribeNotifications,notificationSnapshot,notificationSnapshot);
   const slot=useSyncExternalStore(subscribeNotifications,activeSlot,activeSlot);
   if(slot)return null; // 이 화면은 알림을 제 자리(상단 바 가운데)에 보여 준다
-  return createPortal(<aside className="feedback-popups" aria-label="작업 알림">{notices.map(notice=><section className={'feedback-popup '+notice.kind+(notice.content?' custom':'')} key={notice.id} role={notice.kind==='error'||notice.kind==='warn'?'alert':'status'} aria-label={notice.title||'작업 알림'}>
-    <button type="button" className="feedback-close" aria-label="알림 닫기" onClick={()=>{dismissNotification(notice.id);notice.onDismiss?.();}}>×</button>
-    {notice.content?<div className="feedback-content">{notice.content}</div>:<><div className="feedback-heading">{notice.kind==='progress'?<span className="feedback-spinner"/>:<span aria-hidden="true">{notice.kind==='error'||notice.kind==='warn'?'!':'✓'}</span>}<strong>{notice.title||(notice.kind==='error'?'요청을 처리하지 못했어요':notice.kind==='progress'?'처리 중':'알림')}</strong></div><div className="feedback-message">{notice.message}</div></>}
-    {notice.onAction&&notice.actionLabel&&<div className="feedback-actions"><button type="button" className="btn btn-sm" onClick={()=>{dismissNotification(notice.id);notice.onAction();}}>{notice.actionLabel}</button></div>}
-  </section>)}</aside>,document.body);
+  return createPortal(<aside className="feedback-popups" aria-label="작업 알림">
+    {notices.map((notice) => <FeedbackCard key={notice.id} notice={notice} onClose={() => {
+    dismissNotification(notice.id);
+    notice.onDismiss?.();
+  }} onAction={notice.onAction && (() => {
+    dismissNotification(notice.id);
+    notice.onAction();
+  })} />)}
+  </aside>, document.body);
 }
 
 // ---------- 상단 바 가운데 작업 상태 자리 ----------
@@ -74,7 +98,7 @@ function Mark({e}){
 const Close=({onClick,label='알림 닫기'})=><button type="button" className="ts-x" aria-label={label} onClick={onClick}><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/></svg></button>;
 
 /** Opens the status slot. root: the screen's own slot (상단 바 가운데). Without root: a modal header taking over while it covers it. */
-export function StatusSlot({root=false,className=''}){
+export function StatusSlot({ root = false, className = "" }) {
   const ref=useRef(null),bar=useRef(null),token=useRef(null);
   useLayoutEffect(()=>{const t={root,el:ref.current};token.current=t;return registerSlot(t);},[root]);
   const notices=useSyncExternalStore(subscribeNotifications,notificationSnapshot,notificationSnapshot);
@@ -84,19 +108,26 @@ export function StatusSlot({root=false,className=''}){
   const [open,setOpen]=useState(false);
   useEffect(()=>{if(!list.length||!mine)setOpen(false);},[list.length,mine]);
   const top=list[0];
-  return <div ref={ref} className={'top-status'+(root?' root':'')+(className?' '+className:'')}>
-    {top&&<div ref={bar} className={'ts-bar k-'+top.kind+(top.attention?' ask':'')} role={top.rank===0?'alert':'status'} aria-live="polite">
-      <Mark e={top}/>
-      <button type="button" className="ts-text" aria-expanded={open} aria-haspopup="dialog" title={[top.head,top.sub].filter(Boolean).join(' · ')} onClick={()=>setOpen(v=>!v)}>
-        <span className="ts-full"><b className="ts-head">{top.head}</b>{top.sub&&<span className="ts-sub">{top.sub}</span>}</span>
-        <span className="ts-short">{top.attention?'답 필요':SHORT[top.kind]||'알림'}</span>
-        {list.length>1&&<span className="ts-more num">+{list.length-1}</span>}
-        <svg className="ts-chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  const phase = top?.n.detailPhase ? top.sub : "";
+  const shimmer = phase && top.kind === "progress" ? " text-shimmer" : "";
+  return <div ref={ref} className={"top-status" + (root ? " root" : "") + (className ? " " + className : "")}>
+    {top && <div ref={bar} className={"ts-bar k-" + top.kind + (top.attention ? " ask" : "") + (phase ? " has-phase" : "")} role={top.rank === 0 ? "alert" : "status"} aria-live="polite">
+      <Mark e={top} />
+      <button type="button" className="ts-text" aria-expanded={open} aria-haspopup="dialog" title={[top.head, top.sub].filter(Boolean).join(" · ")} onClick={() => setOpen((v) => !v)}>
+        <span className="ts-full">
+          <b className="ts-head">{top.head}</b>
+          {top.sub && <span className={"ts-sub" + shimmer}>{top.sub}</span>}
+        </span>
+        <span className={"ts-short" + shimmer}>{phase || (top.attention ? "답 필요" : SHORT[top.kind] || "알림")}</span>
+        {list.length > 1 && <span className="ts-more num">+{list.length - 1}</span>}
+        <svg className="ts-chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
-      {top.act&&<button type="button" className="ts-act" onClick={()=>top.act.panel?setOpen(true):top.act.run()}>{top.act.label}</button>}
-      {top.close&&<Close onClick={top.close}/>}
+      {top.act && <button type="button" className="ts-act" onClick={() => top.act.panel ? setOpen(true) : top.act.run()}>{top.act.label}</button>}
+      {top.close && <Close onClick={top.close} />}
     </div>}
-    {open&&top&&<StatusPanel list={list} anchor={bar} onClose={()=>setOpen(false)}/>}
+    {open && top && <StatusPanel list={list} anchor={bar} onClose={() => setOpen(false)} />}
   </div>;
 }
 function StatusPanel({list,anchor,onClose}){

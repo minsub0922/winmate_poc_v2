@@ -1,20 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { loadUi, saveUi } from '../repositories/proposals.js';
 import { Icon } from '../components/common.jsx';
-import { PARTS } from '../domain/proposals/parts.js';
 import { LAYOUTS, INDUSTRIES, SOLUTIONS, P } from '../services/catalog.js';
 import { SCENARIOS } from '../domain/templates/scenarios.js';
 import { useCatalogSearch } from '../hooks/useCatalogSearch.js';
 import { layoutLibrary } from '../domain/templates/layout_library.js';
 import { filterCountLayouts } from '../domain/templates/layout_count_groups.js';
+import { sheetIndustryCodes } from "../domain/templates/sheet_layout_groups.js";
 import { CatalogSearchBar, CatalogSearchStatus } from '../components/catalog-search.jsx';
 import { searchCatalogKeywords } from '../services/catalog-search.js';
 import { FitSlide } from '../domain/slides/Slide.jsx';
 import { Thumb } from '../components/Thumbs.jsx';
 import { useDetailPeek } from '../components/reference-detail.jsx';
 import { FilterBar, FilterPopup, FStep, FChip, FAll, FProducts, idList } from '../components/filterpop.jsx';
-import { PART_GROUPS, GROUP_OF, NO_FILTER, pass, activeFilters, LayoutFilterPopup } from '../components/layout-library.jsx';
-import { TemplateLibrary, TemplateIcon, fromSaved } from './LibraryPage.jsx';
+import { PART_GROUPS, LIBRARY_PART_LABEL, GROUP_OF, NO_FILTER, passSheet, activeFilters, LayoutFilterPopup } from "../components/layout-library.jsx";
+import { TemplateLibrary, TemplateIcon, loadLib } from "./LibraryPage.jsx";
 import { ScenarioList, ScenarioFilter, loadBs, passS, activeBs, BS_NO_FILTER, BS_QUICK, USED_PROD as SC_PROD } from './ScenariosPage.jsx';
 import '../styles/hub.css';
 
@@ -29,6 +29,7 @@ const SHARED = ['ind', 'sol', 'prod'];
 const HUB_UNIT = { noun: '시나리오 · 시트', n: '개' };
 const SC_LIMIT = 4, SH_LIMIT = 6;
 const HUB_QUICK = ['메뉴보드', '호텔 객실', '경쟁사 비교', '도입 효과', '에너지 절감', '설치 일정'];
+let catalogQuery = "";
 const PLACEHOLDER = {
   all: '고객 상황이나 필요한 장면을 적어 보세요 · 예) 호텔 객실 TV 교체, 경쟁사 비교',
   sc: '고객 상황 · 제품 · 솔루션으로 찾아 보세요 · 예) 메뉴보드 파일럿, 호텔 객실 TV',
@@ -45,6 +46,7 @@ const sharedChange = (prev, next) => {
 let usedProd = null;
 const hubProducts = () => usedProd || (usedProd = [...new Set([...SC_PROD, ...LAYOUTS.flatMap((l) => l.prods || [])])].filter((id) => P[id]));
 const tally = (list, keys) => { const m = {}; for (const x of list) for (const k of new Set([].concat(keys(x)).filter((v) => v != null && v !== ''))) m[k] = (m[k] || 0) + 1; return m; };
+const sheetMembers = (l) => l.countVariants || [l];
 
 /** 전체 filter popup — 업종 → 솔루션 → 제품, counted over scenarios and sheets together */
 function HubFilter({ lf, bf, scBase, shBase, onApply, onClose }) {
@@ -53,18 +55,23 @@ function HubFilter({ lf, bf, scBase, shBase, onApply, onClose }) {
   const [d, setD] = useState(start);
   const put = (patch) => setD((x) => ({ ...x, ...patch }));
   const scPool = (skip) => scBase.filter((s) => passS(s, { ...bf, ...d }, skip));
-  const shPool = (skip) => filterCountLayouts(shBase, l => pass(l, { ...lf, ...d }, skip));
+  const shPool = (skip) => filterCountLayouts(shBase, (l) => passSheet(l, { ...lf, ...d }, skip), { sheetLibrary: true });
   const n = scPool().length + shPool().length;
   const indSc = scPool('ind'), indSh = shPool('ind');
-  const indN = tally([...indSc, ...indSh], (x) => x.ind || '_gen');
-  const indAll = indSc.filter((s) => s.ind).length + indSh.filter((l) => l.ind).length;
+  const sheetCodes = (l) => sheetMembers(l).flatMap((member) => {
+    const codes = sheetIndustryCodes(member);
+    return codes.length ? codes : ["_gen"];
+  });
+  const indN = tally(indSc, (s) => s.ind || "_gen");
+  for (const [k, v] of Object.entries(tally(indSh, sheetCodes))) indN[k] = (indN[k] || 0) + v;
+  const indAll = indSc.filter((s) => s.ind).length + indSh.filter((l) => sheetCodes(l).some((code) => code !== "_gen")).length;
   const solSc = scPool('sol'), solSh = shPool('sol');
   const solN = {};
   for (const [k, v] of Object.entries(tally(solSc, (s) => s.solutions))) solN[k] = (solN[k] || 0) + v;
-  for (const [k, v] of Object.entries(tally(solSh, (l) => [l.sol, ...(l.sols || [])]))) solN[k] = (solN[k] || 0) + v;
+  for (const [k, v] of Object.entries(tally(solSh, (l) => sheetMembers(l).flatMap((m) => [m.sol, ...m.sols || []])))) solN[k] = (solN[k] || 0) + v;
   const prodN = {};
   for (const [k, v] of Object.entries(tally(scPool('prod'), (s) => s.products))) prodN[k] = (prodN[k] || 0) + v;
-  for (const [k, v] of Object.entries(tally(shPool('prod'), (l) => l.prods || []))) prodN[k] = (prodN[k] || 0) + v;
+  for (const [k, v] of Object.entries(tally(shPool("prod"), (l) => sheetMembers(l).flatMap((m) => m.prods || [])))) prodN[k] = (prodN[k] || 0) + v;
   const chip = (key, val, label, cnt, pre) => {
     const on = d[key] === val;
     return <FChip key={key + ':' + val} on={on} n={cnt} pre={pre} peek={key === 'sol' ? peek : null} r={key === 'sol' ? 'solution:' + val : null} onClick={() => put({ [key]: on ? '' : val })}>{label}</FChip>;
@@ -100,47 +107,57 @@ function HubFilter({ lf, bf, scBase, shBase, onApply, onClose }) {
 function GroupCard({ g, items, onOpen }) {
   const byPart = {};
   for (const l of items) (byPart[l.p] = byPart[l.p] || []).push(l);
-  const parts = g.parts.filter((p) => byPart[p] && PARTS[p]);
+  const parts = g.parts.filter((p) => byPart[p] && LIBRARY_PART_LABEL[p]);
   const shown = parts.slice(0, 3).map((p) => byPart[p][0]);
   for (const l of items) { if (shown.length >= 3) break; if (!shown.includes(l)) shown.push(l); }
-  return (
-    <button type="button" className={'hub-gc h-' + g.hue} onClick={onOpen} aria-label={g.label + ' 시트 ' + items.length + '종 보기'} data-grp={g.k}>
-      <span className="hub-gc-th" aria-hidden="true">{shown.map((l) => <span key={l.f} className="hub-gc-s"><FitSlide f={l.f} lazy /></span>)}</span>
-      <span className="hub-gc-h"><b className="hub-gc-t">{g.label}</b><span className="hub-gc-n"><b className="num">{items.length}</b>종</span></span>
-      <span className="hub-gc-ps" aria-hidden="true">
-        {parts.slice(0, 4).map((p) => <span key={p} className="hub-gc-p">{PARTS[p].label}<span className="num">{byPart[p].length}</span></span>)}
-        {parts.length > 4 ? <span className="hub-gc-p more">+{parts.length - 4}</span> : null}
-      </span>
-    </button>
-  );
+  return <button type="button" className={"hub-gc h-" + g.hue} onClick={onOpen} aria-label={g.label + " 시트 " + items.length + "종 보기"} data-grp={g.k}>
+    <span className="hub-gc-th" aria-hidden="true">
+      {shown.map((l) => <span key={l.f} className="hub-gc-s"><FitSlide f={l.f} lazy /></span>)}
+    </span>
+    <span className="hub-gc-h">
+      <b className="hub-gc-t">{g.label}</b>
+      <span className="hub-gc-n"><b className="num">{items.length}</b>종</span>
+    </span>
+    <span className="hub-gc-ps" aria-hidden="true">
+      {parts.slice(0, 4).map((p) => <span key={p} className="hub-gc-p">{LIBRARY_PART_LABEL[p]}<span className="num">{byPart[p].length}</span></span>)}
+      {parts.length > 4 ? <span className="hub-gc-p more">+{parts.length - 4}</span> : null}
+    </span>
+  </button>;
 }
 
 export function LibraryHub({ go, route }) {
   const libraryRevision = layoutLibrary().rev;
   const scope = hubScope(route);
   const [lf, setLf] = useState(() => {
-    const ui = loadUi(), x = { ...fromSaved(ui.lib || {}), my: false, myTab: 'tpl' }, bq = (ui.bs || {}).q;
-    if (typeof bq === 'string' && bq && (!x.q || scope === 'sc')) x.q = bq;
-    return x;
+    const { q: _savedQuery, ...filters } = loadLib();
+    return filters;
   });
-  const [bf, setBf] = useState(loadBs);
+  const [bf, setBf] = useState(() => {
+    const { q: _savedQuery, ...filters } = loadBs();
+    return filters;
+  });
+  const [q, setQuery] = useState(() => catalogQuery);
+  const setQ = (value) => {
+    catalogQuery = value;
+    setQuery(value);
+  };
   const [fpop, setFpop] = useState(false);
   const root = useRef(null);
-  const q = lf.q;
-  const setQ = (value) => setLf((x) => ({ ...x, q: value }));
-  useEffect(() => { saveUi({ ...loadUi(), lib: lf, bs: { ...bf, q: lf.q } }); }, [lf, bf]);
+  useEffect(() => {
+    saveUi({ ...loadUi(), lib: lf, bs: bf });
+  }, [lf, bf]);
   useEffect(() => { root.current?.scrollTo?.({ top: 0 }); }, [scope]);
   const toScope = (s) => { if (s !== scope) { setFpop(false); go({ name: 'library', ...(s === 'all' ? {} : { scope: s }) }); } };
 
   // one search box over both halves — AI search (opt-in) runs for the halves on screen
   const scAsk = useCatalogSearch('scenarios', q, { filters: activeBs(bf).map((x) => x.label), allowedIds: SCENARIOS.filter((s) => passS(s, bf)).map((s) => s.id) });
-  const shAsk = useCatalogSearch('layouts', q, { filters: activeFilters(lf).map((x) => x.label), allowedIds: LAYOUTS.filter((l) => pass(l, lf)).map((l) => l.f), scope: 'library' });
+  const shAsk = useCatalogSearch("layouts", q, { filters: activeFilters(lf).map((x) => x.label), allowedIds: LAYOUTS.filter((l) => passSheet(l, lf)).map((l) => l.f), scope: "library" });
   // AI 검색 on and a question typed but not asked yet: the keyword hits as lists meanwhile — a search never shows the 묶음 cards.
   // Enter swaps them for the AI ranking.
   const draft = q.trim();
   const typed = scAsk.aiEnabled && !!draft && !scAsk.query;
   const scKw = useMemo(() => (typed ? searchCatalogKeywords('scenarios', draft) : null), [typed, draft]);
-  const shKw = useMemo(() => (typed ? searchCatalogKeywords('layouts', draft) : null), [typed, draft, libraryRevision]);
+  const shKw = useMemo(() => typed ? searchCatalogKeywords("layouts", draft, void 0, { sheetLibrary: true }) : null, [typed, draft, libraryRevision]);
   const scSearch = typed ? { ...scAsk, aiEnabled: false, query: draft, hits: scKw } : scAsk;
   const shSearch = typed ? { ...shAsk, aiEnabled: false, query: draft, hits: shKw } : shAsk;
   const live = scope === 'sc' ? [scSearch] : scope === 'sh' ? [shSearch] : [scSearch, shSearch];
@@ -164,7 +181,7 @@ export function LibraryHub({ go, route }) {
   const scList = scBase.filter((s) => passS(s, bf));
   const scHitOf = useMemo(() => Object.fromEntries((scHits || []).map((r) => [r.id, r])), [scHits]);
   const shBase = shSearch.query ? (shSearch.hits || []).map((r) => r.item) : LAYOUTS;
-  const shList = filterCountLayouts(shBase, l => pass(l, lf));
+  const shList = filterCountLayouts(shBase, (l) => passSheet(l, lf), { sheetLibrary: true });
 
   // filters: each half its own, the shared three kept in step
   const applySc = (x) => { const shared = sharedChange(bf, x); setBf((v) => ({ ...v, ...x })); setLf((v) => ({ ...v, ...shared })); };
@@ -203,88 +220,89 @@ export function LibraryHub({ go, route }) {
   const unfiltered = (label) => (
     <div className="tl-empty"><b>조건에 맞는 {label}가 없어요</b><span>필터를 하나씩 풀어 보세요.</span><button className="btn btn-sm" onClick={clearAll}>필터 모두 지우기</button></div>
   );
-
-  return (
-    <div className="tl hub" id="tl-scroll" ref={root} data-hub-scope={scope} data-library-scope="catalog">
-      <div className="tl-in">
-        <header className="tl-head">
-          <div className="tl-title">
-            <span className="eyebrow">WINMATE · 템플릿 라이브러리</span>
-            <h1>템플릿 라이브러리</h1>
-          </div>
-        </header>
-
-        <div className="tl-tools tl-tools-f">
-          <div className="tl-row">
-            <CatalogSearchBar id="tl-q" label="템플릿 검색" value={q} onChange={setQ} search={search} placeholder={PLACEHOLDER[scope]} />
-          </div>
-          <div className="hub-bar">
-            <div className="hub-scope" role="group" aria-label="보기 범위">
-              <button type="button" aria-pressed={scope === 'all'} onClick={() => toScope('all')}>전체{searching && ready ? <span className="num">{scList.length + shList.length}</span> : null}</button>
-              <button type="button" aria-pressed={scope === 'sc'} onClick={() => toScope('sc')}><Icon name="route" size={15} />시나리오<span className="num">{scList.length}</span></button>
-              <button type="button" aria-pressed={scope === 'sh'} onClick={() => toScope('sh')}><TemplateIcon size={15} />시트<span className="num">{shList.length}</span></button>
-            </div>
-            <FilterBar active={active} onOpen={() => setFpop(true)} onRemove={removeChip} onClearAll={clearAll} />
-          </div>
+  return <div className="tl hub" id="tl-scroll" ref={root} data-hub-scope={scope} data-library-scope="catalog">
+    <div className="tl-in">
+      <header className="tl-head">
+        <div className="tl-title"><span className="eyebrow">WinMate · 템플릿 라이브러리</span><h1>템플릿 라이브러리</h1></div>
+      </header>
+      <div className="tl-tools tl-tools-f">
+        <div className="tl-row">
+          <CatalogSearchBar id="tl-q" label="템플릿 검색" value={q} onChange={setQ} search={search} placeholder={PLACEHOLDER[scope]} />
         </div>
-
-        <CatalogSearchStatus search={search} />
-
-        {ready && scope === 'all' && !searching && (
-          <div className="hub-body">
-            {scList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sc">
-                <div className="hub-sec-h"><h2 id="hub-sc">시나리오로 시작</h2><span className="hub-sec-n"><b className="num">{scList.length}</b>개</span></div>
-                {scenarios({ query: '' })}
-              </section>
-            )}
-            {shList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sh">
-                <div className="hub-sec-h">
-                  <h2 id="hub-sh">필요한 한 장 찾기</h2><span className="hub-sec-n"><b className="num">{shList.length}</b>종</span>
-                  <button type="button" className="hub-more" onClick={() => toScope('sh')}>{shList.length}종 모두 보기<Icon name="chev" size={15} stroke={2.4} /></button>
-                </div>
-                <div className="hub-gc-grid" role="group" aria-label="목차 구분별 시트">
-                  {PART_GROUPS.filter((g) => byGroup[g.k]).map((g) => <GroupCard key={g.k} g={g} items={byGroup[g.k]} onOpen={() => openGroup(g.k)} />)}
-                </div>
-              </section>
-            )}
-            {!scList.length && !shList.length && unfiltered('시나리오 · 시트')}
+        <div className="hub-bar">
+          <div className="hub-scope" role="group" aria-label="보기 범위">
+            <button type="button" aria-pressed={scope === "all"} onClick={() => toScope("all")}>전체{searching && ready ? <span className="num">{scList.length + shList.length}</span> : null}
+            </button>
+            <button type="button" aria-pressed={scope === "sc"} onClick={() => toScope("sc")}>
+              <Icon name="route" size={15} />시나리오<span className="num">{scList.length}</span>
+            </button>
+            <button type="button" aria-pressed={scope === "sh"} onClick={() => toScope("sh")}>
+              <TemplateIcon size={15} />시트<span className="num">{shList.length}</span>
+            </button>
           </div>
-        )}
-
-        {ready && scope === 'all' && searching && (
-          <div className="hub-body">
-            {scList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sc">
-                <div className="hub-sec-h"><h2 id="hub-sc">시나리오</h2><span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>{more(scList.length, '개', 'sc')}</div>
-                {scenarios({ limit: SC_LIMIT })}
-              </section>
-            )}
-            {shList.length > 0 && (
-              <section className="hub-sec" aria-labelledby="hub-sh">
-                <div className="hub-sec-h"><h2 id="hub-sh">시트</h2><span className="hub-sec-n"><b className="num">{shList.length}</b>종</span>{more(shList.length, '종', 'sh')}</div>
-                {sheets(SH_LIMIT)}
-              </section>
-            )}
-            {!scList.length && !shList.length && nothing('시나리오 · 시트', HUB_QUICK, active.length)}
-          </div>
-        )}
-
-        {ready && scope === 'sc' && (
-          <div className="hub-body">
-            {scList.length > 0 && scenarios({})}
-            {searching && !scList.length && nothing('시나리오', BS_QUICK, scChips.length)}
-            {!searching && !scList.length && unfiltered('시나리오')}
-          </div>
-        )}
-
-        {scope === 'sh' && sheets()}
+          <FilterBar active={active} onOpen={() => setFpop(true)} onRemove={removeChip} onClearAll={clearAll} />
+        </div>
       </div>
-
-      {fpop && scope === 'sc' && <ScenarioFilter f={bf} base={search.busy || search.error ? SCENARIOS : scBase} onApply={(x) => { applySc(x); setFpop(false); }} onClose={() => setFpop(false)} />}
-      {fpop && scope === 'sh' && <LayoutFilterPopup f={lf} base={search.busy || search.error ? LAYOUTS : shBase} onApply={(x) => { applySh(x); setFpop(false); }} onClose={() => setFpop(false)} />}
-      {fpop && scope === 'all' && <HubFilter lf={lf} bf={bf} scBase={search.busy || search.error ? SCENARIOS : scBase} shBase={search.busy || search.error ? LAYOUTS : shBase} onApply={(x) => { applyAll(x); setFpop(false); }} onClose={() => setFpop(false)} />}
+      <CatalogSearchStatus search={search} />
+      {ready && scope === "all" && !searching && <div className="hub-body">
+        {scList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sc">
+          <div className="hub-sec-h">
+            <h2 id="hub-sc">시나리오로 시작</h2>
+            <span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>
+          </div>
+          {scenarios({ query: "" })}
+        </section>}
+        {shList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sh">
+          <div className="hub-sec-h">
+            <h2 id="hub-sh">필요한 한 장 찾기</h2>
+            <span className="hub-sec-n"><b className="num">{shList.length}</b>종</span>
+            <button type="button" className="hub-more" onClick={() => toScope("sh")}>
+              {shList.length}종 모두 보기<Icon name="chev" size={15} stroke={2.4} />
+            </button>
+          </div>
+          <div className="hub-gc-grid" role="group" aria-label="목차 구분별 시트">
+            {PART_GROUPS.filter((g) => byGroup[g.k]).map((g) => <GroupCard key={g.k} g={g} items={byGroup[g.k]} onOpen={() => openGroup(g.k)} />)}
+          </div>
+        </section>}
+        {!scList.length && !shList.length && unfiltered("시나리오 · 시트")}
+      </div>}
+      {ready && scope === "all" && searching && <div className="hub-body">
+        {scList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sc">
+          <div className="hub-sec-h">
+            <h2 id="hub-sc">시나리오</h2>
+            <span className="hub-sec-n"><b className="num">{scList.length}</b>개</span>
+            {more(scList.length, "개", "sc")}
+          </div>
+          {scenarios({ limit: SC_LIMIT })}
+        </section>}
+        {shList.length > 0 && <section className="hub-sec" aria-labelledby="hub-sh">
+          <div className="hub-sec-h">
+            <h2 id="hub-sh">시트</h2>
+            <span className="hub-sec-n"><b className="num">{shList.length}</b>종</span>
+            {more(shList.length, "종", "sh")}
+          </div>
+          {sheets(SH_LIMIT)}
+        </section>}
+        {!scList.length && !shList.length && nothing("시나리오 · 시트", HUB_QUICK, active.length)}
+      </div>}
+      {ready && scope === "sc" && <div className="hub-body">
+        {scList.length > 0 && scenarios({})}
+        {searching && !scList.length && nothing("시나리오", BS_QUICK, scChips.length)}
+        {!searching && !scList.length && unfiltered("시나리오")}
+      </div>}
+      {scope === "sh" && sheets()}
     </div>
-  );
+    {fpop && scope === "sc" && <ScenarioFilter f={bf} base={search.busy || search.error ? SCENARIOS : scBase} onApply={(x) => {
+    applySc(x);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+    {fpop && scope === "sh" && <LayoutFilterPopup f={lf} base={search.busy || search.error ? LAYOUTS : shBase} sheetLibrary onApply={(x) => {
+    applySh(x);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+    {fpop && scope === "all" && <HubFilter lf={lf} bf={bf} scBase={search.busy || search.error ? SCENARIOS : scBase} shBase={search.busy || search.error ? LAYOUTS : shBase} onApply={(x) => {
+    applyAll(x);
+    setFpop(false);
+  }} onClose={() => setFpop(false)} />}
+  </div>;
 }

@@ -1,4 +1,20 @@
 import { P } from './catalog.js';
+import { pictureId } from "./picture-identity.js";
+const ICON_TYPES = /* @__PURE__ */ new Set(["ICONS", "SOLUTION_ICON", "SERVICE_ICON", "LOGO"]);
+const ICON_PATH = /(?:^|\/)(?:toc\/icons|icons?)\/|\/blank\.png(?:[?#]|$)/i;
+const CATALOG_ICON = "라인업 아이콘(제품 사진 없는 솔루션)";
+const catalogIcons = new Set(Object.values(P).flatMap((p) => {
+  const gallery = (p.gal || []).filter((_, i) => p.galAlt?.[i]?.includes(CATALOG_ICON));
+  return [...gallery, ...gallery.length && gallery.length === p.gal?.length ? [p.th, p.representativeImage] : []].filter(Boolean).map(pictureId);
+}));
+export const isIconSlot = (kind) => kind === "icon" || kind === "logo";
+export function isIconAsset(image) {
+  return image?.kind === "icon" || image?.kind === "logo" || image?.shot === "icon" || image?.mk === "icon" || ICON_TYPES.has(image?.imageType) || ICON_TYPES.has(image?.image_type) || ICON_PATH.test(image?.src || "") || ICON_PATH.test(image?.orig || "") || catalogIcons.has(pictureId(image?.src)) || [image?.name, image?.desc].some((label) => label?.includes(CATALOG_ICON));
+}
+export function imageFitsSlot(image, kind) {
+  const value = image?.value || image?.generatedValue;
+  return !/\/blank\.png(?:[?#]|$)/i.test(image?.src || "") && (isIconAsset(image) || (value ? isIconAsset(value) : false)) === isIconSlot(kind);
+}
 
 // Captions use marketing names while the product DB often stores SM-* SKUs.
 // Keep '+' meaningful: S26, S26+ and S26 Ultra are different products.

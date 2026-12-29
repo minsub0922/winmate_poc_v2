@@ -3,6 +3,7 @@ import { createSceneFromForm, studioDocumentFromTemplate } from './studio-form.j
 import { applySpatialCommand } from './command-apply.js';
 import { repairNaturalLayout } from './scene.js';
 import { addRoom, removeRoom, swapRooms, moveRoom, setRoomStyle } from './room-ops.js';
+import { replaceRoomTemplate } from './room-template.js';
 import { addStudioSelection } from './studio-selection.js';
 import { bakeSceneFloor } from '../building/floor-bake.js';
 import { currentTemplateId } from './template-composition.js';
@@ -42,6 +43,8 @@ export function computeSpatial(input, library) {
     if (action === 'swap') return swapRooms(state,roomId,input.targetId,library,options);
     if (action === 'move') return moveRoom(state,roomId,input.cell,library,options);
     if (action === 'style') return setRoomStyle(state,roomId,input.style);
+    // 공간 하나를 다른 템플릿의 배치로 바꾼다 — 그 공간에 놓아 둔 제품은 그대로 남는다(room-template.js)
+    if (action === 'template') return replaceRoomTemplate(state,roomId,input.templateScene,library);
   }
   throw new Error('지원하지 않는 공간 작업입니다.');
 }

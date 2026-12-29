@@ -32,7 +32,16 @@ CUSTOM_KEY = re.compile(r'c_[a-z0-9]{4,12}\Z')
 TAG = re.compile(r'@\{((?:product|solution|subscription):[A-Za-z0-9_.-]{1,80})\}')
 BRANCHES = ('route', 'recommend', 'knowledge', 'deck_plan', 'sample_plan')
 EXAMPLE_KINDS = ('brief', 'rfp', 'deck')   # rfp · deck: 파일이 있어야 하는 질문
-BUILT_IN = ('brief', 'revise', 'recommend', 'confirm_file', 'file_yes', 'file_fix', 'ask_deck_use', 'use_deck', 'use_content', 'others')
+WIDER = {   # /v2/turn 이 더 고를 수 있는 일(chat_actions.py) — 이름은 관리자 화면의 항목 이름
+    'composing': '제안서 제작 시작', 'sample_search': '샘플 사례 찾기', 'dss_edit': 'DSS 추가 · 삭제 · 교체', 'improve': '만든 제안서 고치기', 'layout_choice': '다른 레이아웃 구성 보기',
+    'recompose': '제안서 다시 구성', 'market_research': '시장 자료 찾기', 'history_search': '이전 제안서 찾기',
+}
+# 못 알아들었을 때 「가능한 작업」으로 보여 주는 말 — 켜 둔 일만
+CAN_DO = (('brief', '요구사항이나 요구서로 제안서 만들기'), ('recommend', '제품 · 솔루션 · 서비스 추천'), ('sample_search', '비슷한 샘플 사례 찾기'),
+          ('dss_edit', '연결한 제품 · 솔루션 바꾸기'), ('improve', '만든 제안서 고치기'), ('layout_choice', '레이아웃 구성 고르기'),
+          ('market_research', '시장 자료 찾기'), ('history_search', '이전 제안서 찾기'))
+SPOKEN = ('improve', 'layout_choice', 'recompose')   # 그 가운데 모델이 답을 쓰는 것 — 나머지는 카드가 답이다(추천 질문도 그렇다)
+BUILT_IN = (*WIDER, 'brief', 'revise', 'recommend', 'confirm_file', 'file_yes', 'file_fix', 'ask_deck_use', 'use_deck', 'use_content', 'others')
 
 
 class Conflict(Exception):
@@ -68,7 +77,8 @@ def defaults() -> dict:
             'intents': {
                 'brief': {'on': True, 'when': pc.ACTIONS['brief'], 'reply': hint['brief']},
                 'revise': {'on': True, 'when': pc.ACTIONS['revise'], 'reply': hint['revise']},
-                'recommend': {'on': True, 'when': pc.ACTIONS['recommend'], 'reply': hint['recommend']},
+                'recommend': {'on': True, 'when': pc.ACTIONS['recommend']},
+                **{key: {'on': True, 'when': pc.ACTIONS[key], **({'reply': hint[key]} if key in SPOKEN else {})} for key in WIDER},
                 'file_yes': {'when': pc.ACTIONS['file_yes']},
                 'file_fix': {'when': pc.ACTIONS['file_fix']},
                 'ask_deck_use': {'on': True, 'when': pc.ACTIONS['ask_deck_use'], 'text': pc.DECK_USE_REPLY},
@@ -127,9 +137,11 @@ def _fields() -> List[dict]:
     for kind, name in (('requirements', '요구서'), ('proposal', '제안서')):
         out += [_f(f'files.{kind}.on', f'{name} 받기', 'bool'), _f(f'files.{kind}.name', f'{name}를 부르는 이름', 'line', max=12),
                 _f(f'files.{kind}.when', f'{name}로 보는 기준', max=600), _f(f'files.{kind}.reply', f'{name}일 때 답에 담을 내용', max=600)]
-    for key in ('brief', 'revise', 'recommend', 'use_deck', 'use_content'):
-        out += [_f(f'intents.{key}.when', '판단 기준', max=900), _f(f'intents.{key}.reply', '답에 담을 내용', max=600)]
-    for key in ('brief', 'revise', 'recommend', 'ask_deck_use', 'use_deck', 'use_content', 'others'):
+    for key in ('brief', 'revise', 'recommend', *WIDER, 'use_deck', 'use_content'):
+        out.append(_f(f'intents.{key}.when', '판단 기준', max=900))
+    for key in ('brief', 'revise', *SPOKEN, 'use_deck', 'use_content'):
+        out.append(_f(f'intents.{key}.reply', '답에 담을 내용', max=600))
+    for key in ('brief', 'revise', 'recommend', *WIDER, 'ask_deck_use', 'use_deck', 'use_content', 'others'):
         out.append(_f(f'intents.{key}.on', '사용', 'bool'))
     out.append(_f('files.on', '사용', 'bool'))
     out += [_f(f'branch.{key}', 'Decision 사용', 'bool') for key in BRANCHES]
@@ -427,7 +439,7 @@ def save(doc: Any, by: str = '', rev: Optional[int] = None) -> Logic:
     return current()
 
 
-SWITCHES = ('intents.brief.on', 'intents.revise.on', 'intents.recommend.on', 'files.on', 'intents.ask_deck_use.on', 'intents.use_deck.on',
+SWITCHES = ('intents.brief.on', 'intents.revise.on', 'intents.recommend.on', *(f'intents.{key}.on' for key in WIDER), 'files.on', 'intents.ask_deck_use.on', 'intents.use_deck.on',
             'intents.use_content.on', 'intents.others.on')   # the routing kinds' on/off, in the order of the admin's list
 _CUSTOM_SWITCH = re.compile(r'custom\.(c_[a-z0-9]{4,12})\.(on|button)\Z')
 
@@ -478,6 +490,7 @@ def client_view(logic: Optional[Logic] = None) -> dict:
     others, files, intents = logic['intents']['others'], logic['files'], logic['intents']
     return {
         'stamp': logic.stamp,
+        'routing_version': 2,   # the turn endpoint the screen uses: /v2/turn (chat_actions.py)
         'greetings': logic['start']['greetings'],
         'examples': [{'kind': e['kind'], 'file': e['kind'] != 'brief', 'text': e['text'], 'segs': tags(e['text'])} for e in logic['start']['examples']
                      if (e['kind'] == 'brief' and logic.on('brief')) or (e['kind'] == 'rfp' and 'requirements' in logic.file_names())
@@ -489,6 +502,7 @@ def client_view(logic: Optional[Logic] = None) -> dict:
         'attach': bool(logic.file_names()),   # no file kind is on → the web takes no attachment
         'recommend': {'on': logic.on('recommend'), 'count': logic['tasks']['recommend']['count']},
         'custom': [{'key': c['key'], 'button': c['button']} for c in logic['custom'] if c['on']],
+        'available_tasks': [text for key, text in CAN_DO if logic.on(key)],
     }
 
 
@@ -516,6 +530,20 @@ def _saved_steps() -> List[dict]:
     return [_step('요구사항 저장', 'app'), _step('요약', 'llm'), _step('DSS 매칭', 'app'), _step('샘플 사례', 'search')]
 
 
+def _wider_steps(key: str) -> List[dict]:
+    """What the app does after a turn chose one of :data:`WIDER`."""
+    return {
+        'composing': [_step('구성', 'app')],
+        'sample_search': [_step('업종 · 낱말로 후보', 'search'), _step('순위', 'search')],
+        'dss_edit': [_step('뺄 것 · 넣을 것 읽기', 'llm'), _step('DSS 고치기', 'app')],
+        'improve': [_step('고칠 장 정하기', 'llm'), _step('그 장만 다시 쓰기', 'llm')],
+        'layout_choice': [_step('고를 수 있는 구성', 'app')],
+        'recompose': [_step('다시 만들지 확인', 'fixed'), _step('구성', 'app')],
+        'market_research': [_step('웹 검색', 'search'), _step('원문 대조', 'llm')],
+        'history_search': [_step('내 제안서에서 찾기', 'search')],
+    }[key]
+
+
 def custom_flow() -> List[dict]:
     """The flow of a kind the admin added: judged like every turn, then answered (a fixed sentence, or the LLM writes it)."""
     return [_route(), _step('답', 'fixed', preview='reply')]
@@ -537,11 +565,13 @@ def outline() -> List[dict]:
         {'key': 'revise', 'label': '요구사항 추가 · 수정', 'group': '라우팅', 'intent': 'revise', 'toggle': 'intents.revise.on', 'fields': [],
          'flow': [_route('intents.revise.when'), answer('revise'), *_saved_steps()]},
         {'key': 'recommend', 'label': 'DSS 추천 질문', 'group': '라우팅', 'intent': 'recommend', 'toggle': 'intents.recommend.on', 'fields': [],
-         'flow': [_route('intents.recommend.when'), answer('recommend'), _step('샘플 사례', 'search'),
+         'flow': [_route('intents.recommend.when'), _step('샘플 사례', 'search'),
                   _step('고르기', 'decision', 'tasks.recommend.count', preview='recommend_pick', branch='recommend',
                         decision=['tasks.recommend.score', 'tasks.recommend.levels', 'tasks.recommend.fit', 'tasks.recommend.near', 'tasks.recommend.spread', 'tasks.recommend.unsure'],
                         llm=['system', 'tasks.recommend.rule']),
                   _step('이유 쓰기', 'llm', 'system', 'tasks.recommend.write', 'tasks.recommend.none', preview='recommend_why'), _step('@태그 답', 'app')]},
+        *[{'key': key, 'label': label, 'group': '라우팅', 'intent': key, 'toggle': f'intents.{key}.on', 'fields': [],
+           'flow': [_route(f'intents.{key}.when'), *([answer(key)] if key in SPOKEN else []), *_wider_steps(key)]} for key, label in WIDER.items()],
         {'key': 'file', 'label': '첨부 파일 확인', 'group': '라우팅', 'intent': 'confirm_file', 'toggle': 'files.on', 'fields': [],
          'flow': [_route('files.requirements.on', 'files.proposal.on', 'files.rule', 'files.requirements.when', 'files.proposal.when', 'files.other.when', preview='file_kind', floor='floors.file')
                   | {'name': '파일 종류'},

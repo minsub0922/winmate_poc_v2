@@ -20,10 +20,9 @@ import { createPortal } from 'react-dom';
 import { Icon, Modal, toast, partHue } from './common.jsx';
 import { L, storyParts } from '../services/catalog.js';
 import { useJobsState } from '../repositories/jobs.js';
-import { useAdopt } from './AgentJobControl.jsx';
 import { loadTocContent, tocContent, tocVerticals, ensureTocScenario } from '../domain/templates/toc_templates.js';
-import { tplOf, SPEC_KEY } from '../domain/templates/part_catalog.js';
 import { parseCross, leadVertical } from '../domain/templates/cross_vertical.js';
+import { tplOf, SPEC_KEY } from '../domain/templates/part_catalog.js';
 import { slidesOfScenario } from '../domain/templates/scenarios.js';
 import { ovOf } from '../domain/templates/scenario_storyboard.js';
 import { representFlow } from '../domain/templates/represent_flow.js';
@@ -32,10 +31,7 @@ import { FitSlide } from '../domain/slides/Slide.jsx';
 import { PartBubble } from './part-bubble.jsx';
 import { partIcon } from './parteditor.jsx';
 import { TocDetail } from '../pages/TocTemplatesPage.jsx';
-import {
-  summaryDone, generatedTemplates, flowOf, allTemplates, chosenVertical, deckVertical, savedGeneration, ensureGeneration, generating, pendingGeneration,
-  generationErrorText, applyTemplate, layoutBusy, PURPOSE,
-} from '../services/layout-compose.js';
+import { summaryDone, generatedTemplates, flowOf, allTemplates, deckVertical, savedGeneration, ensureGeneration, generating, pendingGeneration, generationErrorText, applyTemplate, layoutBusy, followLayoutJob } from "../services/layout-compose.js";
 import { dssOf } from '../services/dss.js';
 import { useExtractBusy } from '../services/match-extract.js';
 import { LockTip } from './lock-tip.jsx';
@@ -254,18 +250,19 @@ function RecArea({ p, ready, tocReady, tocErr, gen, onSample, onMatch }) {
   const short = tocReady ? vShort(vertical) : null;
   const list = tocReady ? generatedTemplates(p) : [];
   const slots = Math.max(1, tocReady ? list.length : allTemplates().length);
-  const n = widest(p, short, [list.length ? list : allTemplates()]); // 보이는 구성 중 가장 긴 구성의 버블 수 — 결과 상자 폭(매칭으로 파트가 들고 나면 따라 바뀐다)
+  const n = widest(p, short, [list.length ? list : allTemplates(p)]);
   const loading = started && (gen.busy || !tocReady);
   const stale = started && gen.stale && !gen.busy && !gen.err;
   const start = () => { setAsk(false); gen.request(); };
   // 버튼이 꺼진 이유(마우스를 대면 말풍선) — 없으면 켜져 있다
-  const lock = !ready ? '고객 요구사항 요약이 끝나면 구성을 생성할 수 있어요'
-    : matching ? '원문에서 제품 · 솔루션 · 공간을 찾는 중이에요 · 매칭 추론이 끝나면 구성을 생성할 수 있어요'
-    : tocErr || (!tocReady ? '구성 자료를 불러오는 중이에요' : '');
+  const lock = !ready ? "고객 요구사항 요약이 끝나면 구성을 생성할 수 있어요" : matching ? "원문에서 제품 · 솔루션 · 공간을 찾는 중이에요 · 매칭 추론이 끝나면 구성을 생성할 수 있어요" : tocErr || (!tocReady ? "구성 자료를 불러오는 중이에요" : !allTemplates().length ? "사용 중인 레이아웃 구성이 없어요." : "");
   // 결과 상자 폭(버블 수)을 레이아웃 구성 칸에도 알린다 — 칸 밖으로 넓어진 만큼 오른쪽 자리를 잡는다(layout-compose.css)
   const areaRef = useRef(null);
   useEffect(() => { const node = areaRef.current && areaRef.current.closest('.layout-node'); if (node) node.style.setProperty('--lyt-n-node', String(n)); });
-  const confirm = ask && <GenerateConfirm p={p} again={!!gen.gen} onCancel={() => setAsk(false)} onMatch={() => { setAsk(false); if (onMatch) onMatch(); }} onStart={start} />;
+  const confirm = ask && allTemplates().length > 0 && <GenerateConfirm p={p} again={!!gen.gen} onCancel={() => setAsk(false)} onMatch={() => {
+    setAsk(false);
+    if (onMatch) onMatch();
+  }} onStart={start} />;
   if (!ready || !started) {
     // 만들기 전에는 버블 바로 아래 버튼 하나뿐 — 요약 · 매칭 추론이 도는 동안에도 이 칸은 로딩을 보이지 않는다(버튼만 꺼져 있다)
     return (
@@ -278,8 +275,7 @@ function RecArea({ p, ready, tocReady, tocErr, gen, onSample, onMatch }) {
     );
   }
   const chosen = sel ? list.find((t) => (t.id.split('~')[0]) === sel) || null : null;
-  const startLock = loading ? '구성을 생성하는 중이에요' : gen.err || tocErr ? '구성을 다시 생성해 주세요'
-    : !chosen ? (list.map((t) => t.name).join(' · ') || '구성') + ' 중 하나를 선택하세요' : applying ? '목차를 놓는 중이에요' : '';
+  const startLock = !allTemplates().length ? "사용 중인 레이아웃 구성이 없어요." : loading ? "구성을 생성하는 중이에요" : gen.err || tocErr ? "구성을 다시 생성해 주세요" : !chosen ? (list.map((t) => t.name).join(" · ") || "구성") + " 중 하나를 선택하세요" : applying ? "목차를 놓는 중이에요" : "";
   const write = async () => {
     setAskStart(false);
     if (!chosen || applying) return;
@@ -287,10 +283,8 @@ function RecArea({ p, ready, tocReady, tocErr, gen, onSample, onMatch }) {
     const r = await applyTemplate(p.id, chosen.id, vertical);
     setApplying(false);
     if (!r.ok) { toast(r.message, 'warn'); return; }
-    // 목차가 놓이면 이 버블(레이아웃 구성)은 Storyboard에서 빠진다 — 진행은 목차 열 · 작업 카드가 보여 준다
-    if (r.started) toast(`‘${chosen.name}’ 목차를 놓았어요 · 목차마다 레이아웃을 구성하고 있어요`);
-    else toast(`목차를 놓았지만 자동 구성을 시작하지 못했어요 · ${r.message}`, 'warn');
-  };
+    if (!r.started) toast(`목차를 놓았지만 자동 구성을 시작하지 못했어요 · ${r.message}`, "warn");
+};
   return (
     <>
       <section id="lyt-recs" ref={areaRef} className="lyt-area wide" aria-label="추천 구성" aria-busy={loading || undefined} style={{ '--lyt-n': n }}>
@@ -332,8 +326,9 @@ function RecArea({ p, ready, tocReady, tocErr, gen, onSample, onMatch }) {
 /** 진행 중인 레이아웃 자동 구성을 이 브라우저가 따라가고 있지 않으면(다른 탭 · 저장소 비움) 이어서 따라간다 — 레이아웃 구성 버블이 빠진 뒤에도(storyboard.jsx) */
 export function LayoutFollow({ p }) {
   useJobsState();
-  const lp = p.layoutPlan;
-  useAdopt(lp && lp.status === 'running' && lp.jobId ? lp.jobId : null, { purpose: PURPOSE, owner: { type: 'proposal', id: p.id }, title: '레이아웃 자동 구성', meta: { partIds: Object.keys((lp && lp.parts) || {}) } });
+  useEffect(() => {
+    followLayoutJob(p);
+  }, [p]);
   return null;
 }
 /** 구성을 골라 목차가 놓였다 — 레이아웃 구성 버블을 Storyboard에서 뺀다(목차를 다 지우면 다시 나온다) */
@@ -369,7 +364,7 @@ export function LayoutNode({ p, isOpen, onOpen, onMatch, readOnly = false }) {
 
 /** 전체 구성 — 관리자가 켜 둔 구성 전부(2열) */
 function AllTemplates({ p, short, vertical, onPick, onClose }) {
-  const list = allTemplates();
+    const list = allTemplates(p);
   return (
     <Modal size="wide" bodyClass="mbody lyt-all-body" title="전체 구성 보기" sub={`제안서 구성 ${list.length}종`} onClose={onClose}
       footer={<><span className="sp" /><button className="btn" onClick={onClose}>닫기</button></>}>

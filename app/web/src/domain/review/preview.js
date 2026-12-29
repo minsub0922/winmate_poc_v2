@@ -25,3 +25,11 @@ export function sameReviewDocument(review, candidate, previous) {
   });
   return matches.length >= Math.ceil(expected.length * .7);
 }
+export function reviewPageImage(unit, assets = {}) {
+  const original = unit?.pageImage?.src;
+  if (typeof original === "string" && /^data:image\/(?:png|jpeg|webp);base64,/.test(original)) return original;
+  const loaded = assets.pages?.[unit?.n];
+  if (loaded) return loaded;
+  const thumbnail = unit?.thumb;
+  return typeof thumbnail === "string" && !thumbnail.startsWith("blob:") ? thumbnail : null;
+}

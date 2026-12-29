@@ -13,7 +13,7 @@ import unittest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api import proposal_chat as chat
+from app.api import chat_logic, proposal_chat as chat
 from app.api.llm import decision as dm
 from app.api.poc.jobs import BadRequest, ModelFailure
 from app.api.poc.provider import ProviderError
@@ -309,7 +309,7 @@ class DecisionBranch(unittest.TestCase):
                     dm.set_decision_override(clear=True)
                 self.assertEqual((events[0]['type'], events[0]['action'], events[0]['branch']), ('action', want[0], 'decision'))
                 self.assertEqual(events[-1]['branch']['route'], 'decision')
-        self.assertEqual(seen, set(chat.ACTIONS) | {'confirm_file'})   # every intent there is
+        self.assertEqual(seen, set(chat.ACTIONS) - set(chat_logic.WIDER) | {'confirm_file'})   # every intent of this endpoint (the wider ones: test_chat_actions.py)
 
     def test_low_confidence_or_failed_decision_falls_to_the_llm_branch(self):
         full = {'action': 'others', 'customer': '', 'title': '', 'reply': ''}

@@ -93,12 +93,21 @@ export const REQ_LABEL = {
   kpis: '핵심 수치 · KPI', competitors: '경쟁사', timeline: '일정 · 단계', users: '사용자 유형', challenges: '고객 과제', values: '핵심 가치',
   costs: '비용 항목', contacts: '연락처', sources: '출처', images: '이미지', quantities: '수량', keymen: '키맨',
 };
+export const CONTEXT_KINDS = [["products", "product", "제품", 2], ["solutions", "solution", "솔루션", 1], ["cases", "case", "유관사례", 1]];
 
 /** Full content of a part — free-form text or list items joined. */
 export function partText(part) {
   if (!part) return '';
   if (part.form === 'free' && part.text && part.text.trim()) return part.text.trim();
   return (part.items || []).join('\n');
+}
+export function iconType(type, name, text) {
+  if (type && type !== "free" && PARTS[type]) return type;
+  return classifyPart(name) || (text ? classifyPart(text) : null) || null;
+}
+export function partIcon(part) {
+  const t = iconType(part.type, part.name, partText(part));
+  return t ? PARTS[t].icon : PARTS.free.icon;
 }
 /** Free-form text → content items (lines, bullets, or sentences). */
 export function splitFree(text) {

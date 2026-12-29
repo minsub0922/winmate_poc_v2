@@ -52,7 +52,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C01', 'collection sizes: 24 catalog solutions · 218 cases · 74 scenarios · 835 active layouts · products = products_db.json counts.total', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const s = await import('/src/domain/templates/scenarios.js');
       const b = (await import('/src/api/bootstrap.js')).getBootstrap();
       return { solutions: c.SOLUTIONS.length, rowSolutions: c.ROW_SOLUTIONS.length, cases: c.CASES.length, scenarios: s.SCENARIOS.length, active: c.LAYOUTS.length, all: c.ALL_LAYOUTS.length,
         products: c.PRODUCTS.length, industries: c.INDUSTRIES.length,
@@ -67,7 +67,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C02', 'identifiers are unique per collection and refInfo round-trips the first 10 of each', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const s = await import('/src/domain/templates/scenarios.js');
       const dup = (xs) => { const seen = new Set(), out = []; for (const x of xs) { if (seen.has(x)) out.push(x); seen.add(x); } return out; };
       const round = (type, ids) => ids.slice(0, 10).filter((id) => { const i = c.refInfo(type + ':' + id); return !i || i.id !== String(id) || i.type !== type; });
       return {
@@ -85,7 +85,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C03', 'solutions: first 10 by id carry name/cat/keywords and resolvable industry, product and image refs', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const imgs = new Set(c.IMAGE_DB.map((x) => x.pid));
       const check = (s) => {
         const p = [];
@@ -107,7 +107,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C04', 'cases: newest 10 have customer, title, ISO date, https url and a known industry; all industries known', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const check = (x) => {
         const p = [];
         if (!x.cust) p.push('cust'); if (!x.title) p.push('title');
@@ -130,7 +130,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C05', 'industries: unique codes and names; every industry referenced by data exists', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const s = await import('/src/domain/templates/scenarios.js');
       const refs = new Map();
       const add = (code, from) => { if (code && !c.IND[code]) refs.set(code, (refs.get(code) || []).concat(from).slice(0, 3)); };
       for (const x of c.SOLUTIONS) for (const i of x.ind || []) add(i, 'solution:' + x.id);
@@ -148,7 +148,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C06', '샘플 버티컬 시나리오: requirement type, strategy, ending, industry and stage keys are known values', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const s = await import('/src/domain/templates/scenarios.js');
       return s.SCENARIOS.map((x) => {
         const p = [];
         if (!s.REQ_TYPES[x.req]) p.push('req:' + x.req); if (!s.STRATEGIES[x.strategy]) p.push('strategy:' + x.strategy);
@@ -166,7 +166,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C07', '샘플 버티컬 시나리오: every slide layout, product, solution and case reference resolves', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const s = await import('/src/domain/templates/scenarios.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const s = await import('/src/domain/templates/scenarios.js');
       const out = []; let slides = 0;
       for (const x of s.SCENARIOS) {
         const p = [];
@@ -185,7 +185,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C08', 'layouts: unique f, known canvas and part, retired layouts point at active replacements (or their merged library layout)', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js'); const parts = (await import('/src/domain/proposals/parts.js')).PARTS;
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const parts = (await import('/src/domain/proposals/parts.js')).PARTS;
       const bad = [];
       for (const l of c.LAYOUTS) {
         if (!c.CANVAS[l.c]) bad.push(l.f + ' canvas ' + l.c);
@@ -220,7 +220,7 @@ if (wanted.includes('catalog')) {
 
   cat.case('C10', 'layout references: products, solutions, industries and photo/text twins resolve for all active layouts', async (d) => {
     const r = await inPage(async () => {
-      const c = await import('/src/services/catalog.js');
+      const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const bad = [];
       for (const l of c.LAYOUTS) {
         for (const id of Array.isArray(l.prods) ? l.prods : []) if (!c.P[id]) bad.push(l.f + ' product ' + id);
@@ -296,7 +296,7 @@ if (wanted.includes('pptx') || wanted.includes('pptx-negative')) {
       // encoding, so the source PNG is intentionally not embedded byte-for-byte.
       const expectedBg = await page.evaluate(async ([f, ov]) => {
         const { renderBackgroundCanvas, readBackgroundEffects } = await import('/src/services/background-effects.js');
-        const { layoutHtml } = await import('/src/services/catalog.js');
+        const { layoutHtml } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
         const { applyOverrides } = await import('/src/domain/slides/Slide.jsx');
         const host = document.createElement('div'); host.innerHTML = layoutHtml(f); document.body.appendChild(host);
         try {
@@ -520,7 +520,7 @@ if (wanted.includes('repository')) {
   repo.case('R02', 'link metadata: product URL maps to its product, others infer title/site, cache persists', async (d) => {
     const { page, context } = await fresh();
     const r = await page.evaluate(async () => {
-      const { linkTags } = await import('/src/services/links.js'); const c = await import('/src/services/catalog.js');
+      const { linkTags } = await import('/src/services/links.js'); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const prod = c.P.qm55c;
       const m1 = await linkTags.resolve(prod.url);
       const m2 = await linkTags.resolve('https://www.youtube.com/watch?v=WMSTRICT01a');
@@ -541,7 +541,7 @@ if (wanted.includes('repository')) {
   repo.case('R03', 'My template: Blob picture + template in IndexedDB, registered as a layout, survives reload', async (d) => {
     const { page } = await fresh();
     const t = await saveTemplate(page, 'L_MY_strict_r03', 'WMSTRICT R03', '#1428A0', 'WMSTRICT-R03 제목');
-    const live = await page.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); const c = await import('/src/services/catalog.js'); return { listed: m.myList().some((x) => x.f === f), registered: !!c.L[f], resolved: c.layoutHtml(f).includes('blob:'), raw: m.rawHtml(f) }; }, t.f);
+    const live = await page.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); return { listed: m.myList().some((x) => x.f === f), registered: !!c.L[f], resolved: c.layoutHtml(f).includes('blob:'), raw: m.rawHtml(f) }; }, t.f);
     ok(live.listed && live.registered && live.resolved, 'template listed, registered and drawn with a blob URL');
     ok(live.raw.includes('wmimg:' + t.id) && !live.raw.includes('blob:'), 'stored HTML keeps the picture token, not a blob URL');
     const tpl = (await readIdb(page, 'winmate-my', 'tpl')).find((r) => r.key === t.f);
@@ -549,7 +549,7 @@ if (wanted.includes('repository')) {
     ok(tpl, 'tpl record in winmate-my'); eq(tpl.value.imgs, [t.id], 'tpl.imgs lists its picture');
     ok(img && img.blob, 'picture stored as a Blob'); eq([img.blob.type, img.blob.sha], ['image/png', t.sha], 'Blob type and bytes');
     await page.reload(); await waitApp(page); await injectHelpers(page);
-    const after = await page.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); const c = await import('/src/services/catalog.js'); return { listed: m.myList().some((x) => x.f === f), name: (c.L[f] || {}).name, resolved: c.layoutHtml(f).includes('blob:') }; }, t.f);
+    const after = await page.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); await m.prepareMyTemplates(); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); return { listed: m.myList().some((x) => x.f === f), name: (c.L[f] || {}).name, resolved: c.layoutHtml(f).includes('blob:') }; }, t.f);
     eq(after, { listed: true, name: 'WMSTRICT R03', resolved: true }, 'after reload');
     d.template = t;
   });
@@ -574,7 +574,7 @@ if (wanted.includes('repository')) {
     await page.evaluate(async () => (await import('/src/repositories/templates.js')).deleteTemplates(['L_MY_strict_r04b']));
     img = await keys('img');
     ok(!img.includes(ids.shared), 'shared picture deleted with the last user');
-    eq(await page.evaluate(async () => { const c = await import('/src/services/catalog.js'); return [!!c.L.L_MY_strict_r04a, !!c.L.L_MY_strict_r04b]; }), [false, false], 'unregistered from the layout map');
+    eq(await page.evaluate(async () => { const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); return [!!c.L.L_MY_strict_r04a, !!c.L.L_MY_strict_r04b]; }), [false, false], 'unregistered from the layout map');
     d.ids = ids;
   });
 
@@ -639,7 +639,7 @@ if (wanted.includes('repository')) {
   repo.case('R07', 'favourites: empty and filled variants of one layout are distinct, toggle removes only the target', async (d) => {
     const { page } = await fresh();
     const r = await page.evaluate(async () => {
-      const fv = await import('/src/repositories/favorites.js'); const c = await import('/src/services/catalog.js');
+      const fv = await import('/src/repositories/favorites.js'); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });
       const f = c.LAYOUTS[0].f;
       const filled = { t: { 0: 'WMSTRICT-R07' }, img: {} };
       const a = fv.toggleFav(f, null, 'strict'); const b = fv.toggleFav(f, filled, 'strict');
@@ -666,7 +666,7 @@ if (wanted.includes('repository')) {
     await saveTemplate(page, 'L_MY_strict_r08', 'WMSTRICT R08', '#E4007F', 'WMSTRICT-R08');
     await page.evaluate(async () => {
       localStorage.setItem('other.app.key', 'must-not-export');
-      const fv = await import('/src/repositories/favorites.js'); const c = await import('/src/services/catalog.js'); fv.toggleFav(c.LAYOUTS[1].f, null, 'strict');
+      const fv = await import('/src/repositories/favorites.js'); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); fv.toggleFav(c.LAYOUTS[1].f, null, 'strict');
       await new Promise((res, rej) => { const rq = indexedDB.open('winmate-v2', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('img'); rq.onerror = () => rej(rq.error);
         rq.onsuccess = () => { const tx = rq.result.transaction('img', 'readwrite'); tx.objectStore('img').put(new Uint8Array([1, 2, 3, 250]), 'u_strict_bytes'); tx.oncomplete = () => { rq.result.close(); res(); }; tx.onerror = () => rej(tx.error); }; });
     });
@@ -750,11 +750,12 @@ if (wanted.includes('repository')) {
     const imp = await importBackupJson(b, json);
     ok(imp.ok, 'import failed: ' + imp.message);
     await b.reload(); await waitApp(b);
-    const sidebar = await b.locator('.sb-list .sb-item').allInnerTexts();
+    await b.locator('.sidebar').hover({ position: { x: 20, y: 20 } }); await b.locator('.sidebar').getByRole('button', { name: /제안서 히스토리/ }).first().click();
+    await b.locator('.sb-history-row').first().waitFor(); const sidebar = await b.locator('.sb-history-row').allInnerTexts();
     ok(sidebar.some((x) => x.includes('WMSTRICT R12 제안서')), 'restored proposal listed in the sidebar');
     const img = (await readIdb(b, 'winmate-my', 'img')).find((r) => r.key === t.id);
     ok(img && img.blob.sha === t.sha, 'picture restored byte-for-byte');
-    const my = await b.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); const c = await import('/src/services/catalog.js'); const fv = await import('/src/repositories/favorites.js');
+    const my = await b.evaluate(async (f) => { const m = await import('/src/repositories/templates.js'); await m.prepareMyTemplates(); const c = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; }); const fv = await import('/src/repositories/favorites.js');
       return { listed: m.myList().some((x) => x.f === f), resolved: c.layoutHtml(f).includes('blob:'), text: c.layoutHtml(f).includes('WMSTRICT-R12 제목'), favs: fv.favList().map((x) => x.f) }; }, t.f);
     eq(my, { listed: true, resolved: true, text: true, favs: ['L_MY_strict_r12'] }, 'restored template and favourite');
     d.origins = [vite.url, base];

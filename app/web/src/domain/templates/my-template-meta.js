@@ -1,0 +1,3 @@
+export function myMeta({ f, name, p = "", when = "", kind = "pptx", file = "", page = 0, from = "", batch = "", text = "", title = "", nT = 0, nI = 0, pf = 0, at = 0 }) {
+  return { f, c: "MY", code: "MY", name: name || title || "내 템플릿", when, g: kind === "pptx" ? "내가 올린 PPTX" : kind === "pdf" ? "내가 올린 PDF" : "내가 고친 레이아웃", p: p || "", p2: null, ind: null, sol: null, req: [], ik: [], ih: [], ph: 0, phs: [], pc: 0, prods: [], sols: [], nT, nI, pf, txt: [name, text].filter(Boolean).join(" ").slice(0, 4e3), hl: title, my: { kind, file, page, from, batch, at: at || Date.now(), up: Date.now() } };
+}
