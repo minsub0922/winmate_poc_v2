@@ -3,19 +3,21 @@ import { browserStorage } from './browser.js';
 // B2B 전략 시뮬레이션 기록 (localStorage). 최근 15개까지.
 import { useSyncExternalStore } from 'react';
 import { uid } from './proposals.js';
-import { LV, buildProfile, personaForLevel } from '../domain/simulation/profile.js';
+import { LV, buildProfile, completeSetup, personaForLevel } from '../domain/simulation/profile.js';
 import { registerCollection, noteChange } from './account-sync.js';
 import { changeRecord } from './record-update.js';
 import { recordsJson } from './record-json.js';
 
 const KEY = 'winmate.v2.sims';
 const MAX = 15;
+/** 설정 칸이 빠진 기록 하나가 화면 전체를 멈추지 않게, 저장소에 들어올 때 채운다 */
+const complete = s => { const setup = completeSetup(s.setup); return setup === s.setup ? s : { ...s, setup }; };
 
 function load() {
   if (!browserStorage.accountHistory) return [];
   let list = [];
   try { const v = JSON.parse(browserStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) list = v.filter((x) => x && x.id && x.profile).map(s => ({ ...s, ...(s.skillRuns ? { skillRuns:(Array.isArray(s.skillRuns) ? s.skillRuns : []).filter(run=>run&&typeof run==='object').map(run => run.status === 'running' ? { ...run,status:'interrupted',error:'페이지를 다시 열어 스킬 실행이 중단됐어요. 현재 맥락으로 다시 실행할 수 있어요.' } : run) } : {}) })); } catch (e) {}
-  return list;
+  return list.map(complete);
 }
 let state = { sims: load() };
 const subs = new Set();
@@ -34,9 +36,9 @@ function emit() { for (const f of subs) f(); }
 registerCollection('simulations', {
   list: () => state.sims,
   apply(records, removed) {
-    const gone = new Set(removed), incoming = new Map(records.map(s => [s.id, s])), known = new Set(state.sims.map(s => s.id));
+    const gone = new Set(removed), incoming = new Map(records.map(s => [s.id, complete(s)])), known = new Set(state.sims.map(s => s.id));
     const sims = state.sims.filter(s => !gone.has(s.id)).map(s => incoming.get(s.id) || s);
-    for (const s of records) if (!known.has(s.id)) sims.push(s);
+    for (const s of incoming.values()) if (!known.has(s.id)) sims.push(s);
     sims.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     state = { sims }; persist(); emit();
   },
@@ -56,7 +58,8 @@ export function patchSim(id, fn) {
 export function deleteSim(id) { if (!requireLogin()) return false; state = { sims: state.sims.filter((s) => s.id !== id) }; persist(); emit(); }
 
 /** persona: 기본 인물(PERSONAS) 또는 직접 만든 프로필. 없으면 setup.gender로 기본 인물 */
-export function newSim(setup, level, persona) {
+export function newSim(given, level, persona) {
+  const setup = completeSetup(given);
   const L = LV[level];
   const id = uid('sim');
   const profile = buildProfile(setup, level, setup.gender, persona ? personaForLevel(persona, level) : undefined);

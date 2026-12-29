@@ -7,7 +7,7 @@ import { configureSession, showLogin } from './api/session.js';
 import { setUnauthorizedHandler } from './api/client.js';
 import { startImageStates } from './services/image-state.js';
 import { startTelemetry, recordFailure } from './services/telemetry.js';
-import { configureUserStorage, useInspectStorage } from './repositories/browser.js';
+import { browserStorage, configureUserStorage, useInspectStorage } from './repositories/browser.js';
 import { hydrateAccountData } from './repositories/account-sync.js';
 import { loadSampleReviews } from './repositories/sample-reviews.js';
 import './styles/tokens.css';
@@ -32,7 +32,11 @@ startImageStates();
 class AppBoundary extends React.Component {
   state = { error: null };
   static getDerivedStateFromError(error) { return { error }; }
-  componentDidCatch(error) { recordFailure(error,{source:'react',feature:'render'}); }
+  componentDidCatch(error) {
+    recordFailure(error,{source:'react',feature:'render'});
+    // 「/」는 마지막에 보던 화면을 다시 연다. 방금 죽은 화면을 남겨 두면 새로고침해도 홈에 갈 수 없다.
+    try { const { route, ...ui } = JSON.parse(browserStorage.getItem('winmate.v2.ui') || '{}'); browserStorage.setItem('winmate.v2.ui', JSON.stringify(ui)); } catch { /* 저장소를 못 쓰면 그대로 둔다 */ }
+  }
   render() {
     if (this.state.error) return <><NotificationHost/><FeedbackPopup title="화면을 표시하지 못했어요" message="저장된 기록은 유지됩니다. 새로고침 후 다시 시도해 주세요." actionLabel="다시 시도" onAction={()=>window.location.reload()}/></>;
     return this.props.children;

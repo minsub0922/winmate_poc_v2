@@ -116,6 +116,13 @@ export function setupFromProposal(p) {
 export function emptySetup() {
   return { source: 'free', sid: null, pid: null, customer: '', ind: '', role: '', req: [], interests: [], refs: { products: [], solutions: [], cases: [] }, title: '' };
 }
+/** 빠진 칸을 빈 값으로 채운 설정. 다 있으면 받은 객체 그대로(계정 동기화가 객체로 바뀐 기록을 가린다) */
+export function completeSetup(setup) {
+  const st = setup || {}, refs = st.refs || {}, lists = ['products', 'solutions', 'cases'];
+  if (Array.isArray(st.req) && Array.isArray(st.interests) && lists.every((k) => Array.isArray(refs[k]))) return setup;
+  return { ...emptySetup(), ...st, req: Array.isArray(st.req) ? st.req : [], interests: Array.isArray(st.interests) ? st.interests : [],
+    refs: Object.fromEntries(lists.map((k) => [k, Array.isArray(refs[k]) ? refs[k] : []])) };
+}
 export function interestsFromText(text) {
   const parts = String(text || '').split(/[\n.!?。]|(?:고 싶|원한다|원해요|필요)/).map((x) => x.replace(/^[\s\-•·*\d.)]+/, '').trim()).filter((x) => x.length >= 6 && x.length <= 60);
   return [...new Set(parts)].slice(0, 4);
