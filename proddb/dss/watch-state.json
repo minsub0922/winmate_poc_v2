@@ -66,7 +66,8 @@
    "final": "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EA%B5%90%EC%82%AC-500%EB%AA%85-%EB%85%B8%ED%95%98%EC%9A%B0-%EB%B0%98%EC%98%81%ED%95%9C-%EA%B5%90%EC%9C%A1-%EC%86%94%EB%A3%A8%EC%85%98",
    "title": "삼성전자, 교사 500명 노하우 반영한 교육 솔루션 ‘갤럭시 클래스룸’ 출시 – 삼성전자 뉴스룸",
    "hash": "5775705993a1d52cad473360fe213a8349cc5b4683195d77c71b8b04060d914f",
-   "seen": "f1cca12b07a6bd2066add52dfe7439e5e45363c6b7c86227570052df40580c74"
+   "seen": "f1cca12b07a6bd2066add52dfe7439e5e45363c6b7c86227570052df40580c74",
+   "volatile": true
   },
   "https://news.samsung.com/us/samsung-new-vxt-release-introduces-enhanced-content-screen-management-tools": {
    "status": 200,
