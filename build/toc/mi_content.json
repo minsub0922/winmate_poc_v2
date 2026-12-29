@@ -7724,7 +7724,7 @@
     "오전 2시간에 민원이 몰린다",
     "고령층은 무인기 앞에서 멈춘다"
    ],
-   "cut": "/assets/mi/people/full/pb_citizen_seat.webp",
+   "cut": "/assets/mi/people/full/pb_elder_cane.webp",
    "src": "현장 관찰 · 공무원 인터뷰, S 시 OO구청"
   },
   "s32": {
@@ -8389,7 +8389,7 @@
      "업무 편의 · 응대"
     ],
     [
-     "/assets/mi/people/upper/pb_fac_team.webp",
+     "/assets/mi/people/upper/md_safety_teal.webp",
      "운영 조직",
      "청사 관리 · 전산",
      "유지보수 · 보안"
@@ -8643,7 +8643,7 @@
     "의료 모니터 · 병실 TV는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/s_remote_f.webp",
+    "/assets/mi/people/upper/s_call_gray.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관제는 없음"
    ],
@@ -8673,7 +8673,7 @@
      "58",
      "67",
      "%",
-     "/assets/mi/people/upper/md_guard_f.webp"
+     "/assets/mi/people/upper/md_doctor_smile.webp"
     ],
     [
      "clock",
@@ -8682,7 +8682,7 @@
      "19",
      "4",
      "분",
-     "/assets/mi/people/upper/md_front_f.webp"
+     "/assets/mi/people/upper/md_nurse.webp"
     ],
     [
      "leaf",
@@ -8764,7 +8764,7 @@
     "오전 2시간에 외래가 몰린다",
     "호출은 목소리와 번호표로"
    ],
-   "cut": "/assets/mi/people/full/md_bench_teal.webp",
+   "cut": "/assets/mi/people/full/md_wheel_clinic.webp",
    "src": "현장 관찰 · 직원 인터뷰, M 의료원 본원"
   },
   "s32": {
@@ -9417,7 +9417,7 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/k_chair_m.webp",
+     "/assets/mi/people/upper/md_doctor_chief.webp",
      "시행 · 의료원",
      "사업성 · 일정"
     ],
@@ -10220,7 +10220,7 @@
      "27"
     ],
     [
-     "/assets/mi/people/full/of_staff_green.webp",
+     "/assets/mi/people/full/mf_rnd_f.webp",
      "엔지니어",
      "15"
     ]

@@ -6,7 +6,7 @@
 //   차림 칸이 「가 & 나」 = 여럿이 함께 있는 장면 — 옆 사람을 보거나 같은 일을 하는 사람끼리만 세우고, 눈가림 시험(진짜 단체 사진과 섞어 새 검토자가 점수)에서 붙인 느낌이 없던 것만 둔다(작업 폴더 scenes16.txt · scene16.mjs).
 //   각자 카메라를 보고 나란히 · 줄로 · 무리로 서 있던 예전 구성( + > < * )은 이 스크립트가 거절한다.
 //
-//   build/toc/mi_people.txt                           연출 목록(손으로 고치는 원본) — id | 이름 | 차림 | 칸 | 업종 | 찾는 말 | (noupper: 상반신 칸에는 쓰지 않는다 · nofull: 전신 칸에는 쓰지 않는다 · old: 새로 권하지 않는다)
+//   build/toc/mi_people.txt                           연출 목록(손으로 고치는 원본) — id | 이름 | 차림 | 칸 | 업종 | 찾는 말 | (noupper: 상반신 칸에는 쓰지 않는다 · nofull: 전신 칸에는 쓰지 않는다 · ask=낱말,…: 곁의 글이 그 낱말을 말할 때만(빈칸은 _ — 재활_환자) · old: 새로 권하지 않는다)
 //   app/web/public/assets/mi/people/full/<id>.webp    전신 — 머리부터 발까지(소품 포함). 전신 칸(data-body="full")에만.
 //   app/web/public/assets/mi/people/upper/<id>.webp   상반신 — 머리부터 허리께까지, 아래는 반듯하게 잘린다(칸 아래 끝에 붙여 쓴다). 상반신 칸(data-body="upper")에만.
 //   app/web/public/assets/mi/objects/<id>.webp        사물 누끼(키오스크 · 외벽 화면 …) — 인물이 아니다. 인물 칸에 쓰지 않는다.
@@ -16,9 +16,11 @@
 //   node build/toc/mi_people.mjs --import [작업 폴더]  작업 폴더에서 목록과 그림을 들여온 뒤 표를 쓴다(기본: 저장소 옆 winmatev2-vp-lab/mi16)
 //   node build/toc/mi_people.mjs --check              파일 · 표가 맞는지만 본다(바꾸지 않는다)
 //
-// 그림은 모두 스튜디오 원본 인물 그대로다(사용자 지시 2026-12-24: "원래 있던 자연스러운 연출 샷들 기반으로 다각화만 해 … 억지스럽게 제품이나 판낼 등을 억지로 넣지마").
-//   바꾸는 것은 옷 색(전투복 무늬도 옷 색이다) · 머리 희끗함 · 좌우 · 손에 든 짐 지우기 · 함께 있는 사람 · 자르는 자리(짐이 보이지 않는 상반신)뿐이고, 자세 · 손 · 든 것은 원본에 있던 것만이다. 그리는 코드는 작업 폴더에 있다(README).
-// 새 연출을 더할 때: 작업 폴더의 new16.txt(한 사람) · scenes16.txt(함께 있는 장면)에 한 줄 → mkcat.py → renderall.sh → 이 스크립트 --import → (견본에 쓰려면) build/toc/mi_content.json.
+// 사람은 모두 스튜디오 원본이다 — 얼굴 · 손 · 자세는 사진 그대로(사용자 지시 2026-12-24: "원래 있던 자연스러운 연출 샷들 기반으로 다각화만 해 … 억지스럽게 제품이나 판낼 등을 억지로 넣지마").
+//   대부분은 옷 색(전투복 무늬도 옷 색이다) · 머리 희끗함 · 좌우 · 손에 든 짐 지우기 · 함께 있는 사람 · 자르는 자리(짐이 보이지 않는 상반신)만 바꾼 것이다.
+//   원본에 없던 상황(흰 가운 · 조리복 · 환자복 · 휠체어 · 지팡이 · 헤드셋)은 옷과 몸에 지니는 것을 우리 코드로 그려 입혔다(사용자 지시 2026-12-29: "이미지는 claude 너가 직접 생성하는거야"
+//   — 이미지 생성기 · 외부 API 없음, 팔 · 손은 다시 만들지 않는다). 그리는 코드는 작업 폴더에 있다(winmatev2-vp-lab/mi16 · winmatev2-mi-people-lab/new17 의 README).
+// 새 연출을 더할 때: 작업 폴더의 new16.txt(한 사람) · scenes16.txt(함께 있는 장면) · new17/list.txt(새로 그린 상황)에 한 줄 → mkcat.py → renderall.sh → 이 스크립트 --import → (견본에 쓰려면) build/toc/mi_content.json.
 // 이미 내보낸 연출의 id 는 지우지 않는다 — 저장된 제안서가 그림 주소로 가리킨다. 그만 권할 연출은 old, 상반신만 그만 쓸 연출은 noupper(파일은 남는다).
 //   붙인 느낌이 나서 지운 연출은 작업 폴더의 gone.txt(지운 id → 그 컷에 있던 한 사람의 연출)에 남긴다 — 표의 gone. 그 주소를 가진 제안서를 열면 지운 그림 대신 그 사람이 나온다.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
@@ -54,8 +56,9 @@ const SAME = { gm: 'lm', gw: 'lw', cv: 'tr', ct: 'sh', cd: 'hm' };
 const COUNT = { cinema: 3, family: 4, baby: 3, couple: 2, selfie: 2, visitors: 2, bench: 2, movers: 2 };
 
 const problems = [];
-/** 목록 한 줄 → { id, role, n, kinds, only?, main, also, not?, old?, words, pose }
+/** 목록 한 줄 → { id, role, n, kinds, only?, main, also, not?, old?, ask?, words, pose }
  *    only: 그 칸 글자는 이 업종에서만(목록의 u@MF: 공사 조끼를 입은 사람이 은행의 「사용 조직」에 서지 않게) · not: 모든 업종(*)에서 빼는 업종(목록의 * -MF)
+ *    ask: 곁의 글이 이 낱말 가운데 하나를 말할 때만 권한다(목록의 ask=휠체어,장애 — 휠체어 · 지팡이 · 급식 조리사 · 상담원처럼 뜻이 뚜렷한 사람이 아무 장에나 서지 않게)
  *    old: 새로 권하지 않는다 — 저장된 제안서가 가리키는 그림이라 표와 파일은 남긴다 */
 export function readList(file = LIST) {
   const vids = new Set(Object.values(GROUPS).flatMap(([, v]) => v.split(' ')));
@@ -77,12 +80,13 @@ export function readList(file = LIST) {
     const names = industries.split(/[\s;]+/), not = names.filter((x) => x.startsWith('-')).map((x) => x.slice(1));
     const [main, also] = [...industries.split(';'), ''].slice(0, 2).map((s) => s.trim().split(/\s+/).filter((x) => x && !x.startsWith('-')).flatMap((x) => ALIAS[x] || [x]));
     for (const v of [...main, ...also, ...not, ...Object.values(only).flat()]) if (v !== '*' && !Object.hasOwn(GROUPS, v) && !vids.has(v)) problems.push(`${id}: 없는 업종 ${v}`);
+    const ask = (/(?:^|\s)ask=(\S+)/.exec(opt)?.[1] || '').split(',').filter(Boolean).map((w) => w.replaceAll('_', ' '));
     if (/[+<>*]/.test(def)) problems.push(`${id}: 나란히 세우기만 한 연출은 쓰지 않는다 — ${def}`);
     // 한 사람(또는 함께 찍힌 사진) = 차림 하나 · 함께 있는 장면 = 차림 & 차림(괄호는 서는 자리 — 작업 폴더의 scene16.mjs 가 읽는다)
     const who = def.split('&').map((t) => /^\s*([a-z]+)(?:-[a-z-]+)?~?(?:\([^()]*\))?\s*$/.exec(t)?.[1]), bases = who.filter(Boolean).map((b) => SAME[b] || b);
     if (who.some((b) => !b)) problems.push(`${id}: 차림을 읽지 못함 — ${def}`);
     if (new Set(bases).size < bases.length) problems.push(`${id}: 한 장면에 같은 사람이 두 번 — ${def}`);
-    rows.push({ id, role, n: bases.reduce((n, b) => n + (COUNT[b] || 1), 0), kinds: ks, ...(Object.keys(only).length ? { only } : {}), main, also, ...(not.length ? { not } : {}), ...(/\bold\b/.test(opt) ? { old: true } : {}), words: words.split(/\s+/), pose: [...new Set(bases.flatMap((b) => [b, ...(INSIDE[b] || [])]))], noupper: /\bnoupper\b/.test(opt), nofull: /\bnofull\b/.test(opt) });
+    rows.push({ id, role, n: bases.reduce((n, b) => n + (COUNT[b] || 1), 0), kinds: ks, ...(Object.keys(only).length ? { only } : {}), main, also, ...(not.length ? { not } : {}), ...(/\bold\b/.test(opt) ? { old: true } : {}), ...(ask.length ? { ask } : {}), words: words.split(/\s+/), pose: [...new Set(bases.flatMap((b) => [b, ...(INSIDE[b] || [])]))], noupper: /\bnoupper\b/.test(opt), nofull: /\bnofull\b/.test(opt) });
     if (rows.at(-1).noupper && rows.at(-1).nofull) problems.push(`${id}: 전신도 상반신도 쓰지 않는다`);
   }
   return rows;

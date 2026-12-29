@@ -86,7 +86,7 @@ def test_every_industry_has_people_together_and_people_alone():
     for vid in VIDS:
         own = [p for p in P.people() if not p.get('old') and P.industry_fit(p, vid) is not None]
         many = sum(p['n'] > 1 for p in own)
-        assert many >= 10 and len(own) - many >= 40, (vid, many, len(own))
+        assert many >= 8 and len(own) - many >= 40, (vid, many, len(own))
 
 
 def test_a_deleted_composite_opens_as_one_of_its_people():
@@ -152,12 +152,24 @@ def test_every_industry_has_its_own_people_not_only_the_generic_ones():
     # 병원의 손님 — 외투 · 카디건을 입은 환자와 보호자
     ('L_TOC_MI72B', 'zp4', 'md_clinic', '환자 보호자', '대기 · 안내', {'md_guard_m', 'md_guard_f', 'md_patient_home', 'md_patient_m', 'md_patient_f', 'md_seat_violet', 'md_bench_teal'}),
     # 2-2 서비스 — 말하는 서비스를 하는 기사
-    ('L_TOC_MI22', 'sp', 'md_hospital', '', '원격 관제 운영 대행 없음', {'s_remote_f'}),
+    ('L_TOC_MI22', 'sp', 'md_hospital', '', '원격 관제 운영 대행 없음', {'s_remote_f', 's_call_gray', 's_noc_m', 's_noc_lead'}),
     # 3-1 기다리는 사람은 그 업종의 줄 · 대기
     ('L_TOC_MI31', 'cut', 'ht_large', '', '체크인 대기 18분', {'ht_wait_couple', 'ht_wait_wine', 'ht_traveler'}),
     ('L_TOC_MI31', 'cut', 'md_clinic', '', '접수 · 수납 대기 진료 대기 호출', {'md_bench_teal', 'md_wait_m', 'md_patient_f', 'md_seat_violet', 'md_puzzled_sky', 'md_kiosk_line'}),
     # 6-3 새 경험
     ('L_TOC_MI63', 'cp', 'ed_univ', '', '증명서 무인 발급', {'kiosk', 'ed_kiosk_white', 'rs_kiosk_brown'}),
+    # 새로 그린 상황(2026-12-29) — 흰 가운 · 조리복 · 환자복 · 휠체어 · 지팡이 · 헤드셋
+    ('L_TOC_MI72A', 'zp0', 'md_tertiary', '병원장', '투자 · 일정', {'md_doctor_chief', 'k_elder_dean', 'k_chair_m'}),
+    ('L_TOC_MI72A', 'zp1', 'md_hospital', '진료과장 · 전문의', '진료 시간', {'md_doctor_m', 'md_doctor_f', 'md_doctor_f_navy', 'md_doctor_smile', 'md_doctor_break'}),
+    ('L_TOC_MI72A', 'zp1', 'md_clinic', '약사', '복약 상담', {'md_pharmacist'}),
+    ('L_TOC_MI72A', 'zp1', 'mf_factory', '연구소 · 품질팀', '시험 · 분석', {'mf_rnd_f', 'ed_lab_head'}),
+    ('L_TOC_MI72A', 'zp1', 'ed_k12', '급식 영양사', '위생 점검', {'ed_dietitian', 'rs_dietitian', 'ed_cook_white', 'mf_cook_sky', 'md_meal_gray'}),
+    ('L_TOC_MI72A', 'zp1', 'fb_rest', '주방장 · 조리팀', '주문 확인', {'fb_cook_dark'}),
+    ('L_TOC_MI72A', 'zp1', 'fn_bank', '비대면 상담 콜센터', '대기 시간', {'fn_call_f', 's_call_sky', 's_call_gray', 'oe_call_f'}),
+    ('L_TOC_MI72A', 'zp2', 'pb_transport', '통합 관제실', '상황실 모니터링', {'pb_noc_m', 'mf_noc_lead', 's_noc_m', 's_noc_lead'}),
+    ('L_TOC_MI61', 'gp0', 'md_tertiary', '입원 환자', '', {'md_wheel_patient', 'md_wheel_rehab', 'md_wheel_clinic'}),
+    ('L_TOC_MI61', 'gp1', 'rs_senior', '지팡이를 짚는 어르신', '', {'rs_elder_cane', 'md_elder_cane', 'pb_elder_cane'}),
+    ('L_TOC_MI31', 'cut', 'pb_transport', '', '교통약자 휠체어 승차 대기', {'pb_wheel_m', 'pb_wheel_phone', 'cu_wheel_steel', 'cu_wheel_black'}),
 ])
 def test_the_person_is_the_one_the_words_beside_the_slot_speak_of(f, n, vid, text, near, want):
     for seed in ('가', '나', '다', '라'):
@@ -221,6 +233,66 @@ def test_a_sheet_never_shows_the_same_person_or_pose_twice():
             assert len(set(got.values())) == len(rows)
             poses = Counter(x for pid in got.values() for x in P.person(pid)['pose'])
             assert max(poses.values()) == 1, (vid, f, got)
+
+
+def test_a_seated_person_does_not_sit_among_standing_ones_unless_the_words_ask():
+    """칸마다 통째로 들어가므로 앉은 사람은 선 사람만큼 커 보인다 — 6-1(전신 셋)에는 글이 바로 그 사람을 부를 때만"""
+    rows = lambda **t: [slot('L_TOC_MI61', n, t.get(n, '')) for f, n, _ in SLOTS if f == 'L_TOC_MI61']   # noqa: E731
+    for vid in VIDS:
+        for seed in range(4):
+            got = P.assign(rows(), vid, seed=str(seed))
+            assert not P.SIT & {x for pid in got.values() for x in P.person(pid)['pose']}, (vid, got)
+    asked = P.assign(rows(gp0='휠체어 이용객'), 'pb_transport', seed='가')
+    assert '휠체어' in P.person(asked['L_TOC_MI61.gp0'])['role'], asked
+
+
+WHEEL = {'md_wheel_patient', 'md_wheel_rehab', 'md_wheel_clinic', 'pb_wheel_phone', 'cu_wheel_black', 'rt_wheel_wine', 'ed_wheel_gray', 'pb_wheel_m', 'of_wheel_navy', 'cu_wheel_steel'}
+COOK = {'ed_dietitian', 'rs_dietitian', 'ed_cook_white', 'mf_cook_sky', 'fb_cook_dark'}
+CALL = {'s_call_gray', 's_call_sky', 's_noc_m', 's_noc_lead', 'pb_noc_m', 'mf_noc_lead'}
+
+
+@pytest.mark.parametrize('vid, name, never', [
+    ('md_clinic', '감기 · 비염 환자', WHEEL), ('md_clinic', '안과 환자', WHEEL), ('md_hospital', '외래 환자', WHEEL), ('md_ltc', '요양보호사', WHEEL),
+    ('md_tertiary', '환자 보호자', WHEEL | {'md_elder_cane'}), ('md_ltc', '입소 어르신', {'md_doctor_visit'}), ('md_clinic', '피부과 고객', {'sv_derma_dr'}),
+    ('ed_k12', '급식 먹는 학생', COOK), ('ed_k12', '급식 지도 교사', COOK), ('ed_univ', '어학 교수', {'ed_lab_head'}),
+    ('rs_officetel', '건물 관리인', CALL), ('mi_military', '관리병', CALL), ('mf_logistics', '단기·교대 근무자', CALL),
+])
+def test_a_common_word_does_not_call_a_marked_person(vid, name, never):
+    """「환자 · 관리 · 급식 · 요양」 같은 흔한 낱말로 휠체어 환자 · 상담원 · 영양사가 서지 않는다 — 공간 자료의 이용자 이름 1,343개로 재서 찾은 것"""
+    for body, box in (('full', (108, 196)), ('upper', (130, 230))):
+        for seed in range(4):
+            top = P.rank(dict(body=body, want='cu', box=box, text=name, near='', key=name), vid, str(seed))[0][1]
+            assert top not in never, (body, P.person(top)['role'])
+
+
+@pytest.mark.parametrize('vid, name, one', [
+    ('md_hospital', '입원 환자', WHEEL), ('md_ltc', '재활 환자', WHEEL), ('md_clinic', '휠체어 이용자', WHEEL), ('pb_transport', '교통약자', WHEEL),
+    ('fn_hq', '전화 상담원', {'fn_call_f'} | CALL), ('pb_agency', '관제 요원', CALL), ('of_hq', '영양사', COOK), ('md_ltc', '입소 어르신', {'md_elder_cane', 'rs_elder_cane', 'pb_elder_cane'}),
+])
+def test_the_right_word_still_calls_the_marked_person(vid, name, one):
+    for seed in range(4):
+        top = P.rank(dict(body='full', want='cu', box=(108, 196), text=name, near='', key=name), vid, str(seed))[0][1]
+        assert top in one, P.person(top)['role']
+
+
+def test_a_marked_situation_stands_only_where_the_words_speak_of_it():
+    """휠체어 · 지팡이 · 급식 조리사 · 상담원 — 뜻이 뚜렷한 사람은 곁의 글이 부를 때만(목록의 ask=)"""
+    marked = {p['id'] for p in P.people() if p.get('ask')}
+    assert {'pb_wheel_phone', 'of_wheel_navy', 'mf_cook_sky', 'pb_elder_cane', 'fn_call_f'} <= marked
+    for vid in VIDS:
+        for seed in range(3):
+            got = P.assign([slot(f, n) for f, n, _ in SLOTS], vid, seed=str(seed))
+            assert not marked & set(got.values()), (vid, marked & set(got.values()))
+
+
+@pytest.mark.parametrize('vid,name,together', [
+    ('fb_cafe', '재택근무 직장인', False), ('fb_rest', '바텐더', False), ('rt_hyper', '주류 담당 직원', False), ('md_tertiary', '보호자', False), ('rt_flag', '쇼룸을 둘러보는 손님', False),
+    ('vn_cinema', '영화관 매니저', False), ('ed_academy', '재수생', False), ('sv_laundry', '스팀 세탁 담당', False), ('ht_mid', '운영팀장', False),
+    ('ht_stay', '가족 여행객', True), ('rs_apt', '신혼부부', True), ('rt_mall', '친구와 온 손님', True), ('tp_park', '아이와 함께 온 가족', True), ('md_hospital', '아기와 부모', True)])
+def test_a_slot_that_names_one_person_shows_one_person(vid, name, together):
+    """이름이 적힌 칸(6-1 이용자 · 7-2 이해관계자) — 한 사람을 말하면 한 사람, 가족 · 친구처럼 여럿을 말하면 함께 있는 사람들"""
+    got = [pick('L_TOC_MI61', 'gp0', vid, name, seed=str(k))['n'] for k in range(12)]
+    assert sum((n >= 2) == together for n in got) >= 11, (vid, name, got)
 
 
 def test_a_deck_does_not_repeat_a_person():

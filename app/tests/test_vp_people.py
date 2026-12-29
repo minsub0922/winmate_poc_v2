@@ -25,7 +25,7 @@ def roots(pid):
 
 
 # 둘이 함께 있는 컷 — 마주 보며 이야기하거나 · 휴대폰을 함께 보거나 · 아이와 나란히 걷거나 · 같은 작업복으로 붙어 선 짝. 눈가림 시험에서 붙인 느낌이 없던 유형만(작업 폴더 winmatev2-vp-lab/r15/pairs15.mjs)
-WITH = {'lunchm+lunchw', 'lunchm+lunchw-gmgw', 'couplew+lunchw', 'couplew+lunchw-phlw', 'drinks+boy', 'popcorn+boy', 'popcorn+drinks', 'tech+worker', 'gift+hq', 'tourist+couplew', 'tourist+lunchw'}
+WITH = {'lunchm+lunchw', 'lunchm+lunchw-gmgw', 'couplew+lunchw', 'couplew+lunchw-phlw', 'drinks+boy', 'popcorn+boy', 'popcorn+drinks', 'gift+hq', 'tourist+couplew', 'tourist+lunchw'}
 
 
 def test_a_cut_is_one_photo_or_two_people_who_belong_together():

@@ -538,18 +538,17 @@ of_kiosk_pair | 키오스크로 자리를 고르는 직원 둘 — 카멜 재킷
 pb_kiosk_pair | 무인 발급기를 함께 쓰는 시민 둘 — 황갈색 재킷 · 초록 코트 · 키오스크 | gm-tan(d.5) & ks-green(g-.10) | n c e | pb_agency ; pb_transport MD FN | 키오스크 무인 민원 발급 시민 부부 셀프 | noupper
 sv_unmanned_pair | 무인 매장을 함께 쓰는 손님 둘 — 초록 재킷 · 하늘색 코트 · 키오스크 | gm-forest(d.5) & ks-sky(g-.10) | n c e | SV ; rt_small fb_qsr fb_cafe | 무인 키오스크 셀프 결제 손님 친구 매장 | noupper
 fb_kiosk_friends | 키오스크로 함께 주문하는 손님 둘 — 고동색 재킷 · 흰 코트 | gm-mocha(d.5) & ks-white(g-.10) | n c e | FB RT ; CU SV | 키오스크 셀프 주문 무인 손님 커플 메뉴 결제 | noupper
-ht_kiosk_line | 키오스크 앞에 선 두 사람 — 휴대폰 · 베이지 코트 | cm-navy(d.5) & ks-beige(g-.02) | p c | HT pb_transport CU ; ED FB RT | 키오스크 순서 대기 줄 셀프 무인 발권 | noupper
-ed_kiosk | 증명서 키오스크 이용자 둘 — 흰 패딩 · 와인색 코트 | cm-white(d.5) & ks-wine(g-.02) | p c | ed_univ CIV ; sv_unmanned ed_academy MD | 키오스크 증명서 발급 학생 시민 순서 무인 | noupper
-md_kiosk_line | 무인 수납 차례를 기다리는 사람 — 파란 패딩 · 분홍 코트 · 키오스크 | cm-blue(d.5) & ks-pink(g-.02) | p c | MD FN CIV ; TL | 키오스크 무인 수납 대기 순서 환자 고객 민원인 | noupper
+ht_kiosk_line | 키오스크 앞에 선 두 사람 — 휴대폰 · 베이지 코트 | cm-navy(d.5) & ks-beige(g.07) | p c | HT pb_transport CU ; ED FB RT | 키오스크 순서 대기 줄 셀프 무인 발권 | noupper
+ed_kiosk | 증명서 키오스크 이용자 둘 — 검은 패딩 · 와인색 코트 | cm-black(d.5) & ks-wine(g.07) | p c | ed_univ CIV ; sv_unmanned ed_academy MD | 키오스크 증명서 발급 학생 시민 순서 무인 | noupper
+md_kiosk_line | 무인 수납 차례를 기다리는 사람 — 파란 패딩 · 분홍 코트 · 키오스크 | cm-blue(d.5) & ks-pink(g.07) | p c | MD FN CIV ; TL | 키오스크 무인 수납 대기 순서 환자 고객 민원인 | noupper
 md_kiosk_pair | 무인 수납기를 함께 쓰는 보호자와 환자 — 밝은 회색 재킷 · 카멜색 코트 · 키오스크 | gm-lightgray(d.5) & ks-camel(g-.10) | n c e | MD ; FN CIV TL | 키오스크 무인 수납 보호자 환자 접수 셀프 부부 | noupper
-rt_kiosk_line | 셀프 계산 차례를 기다리는 손님 — 초록 패딩 · 갈색 코트 | cm-green(d.5) & ks-brown(g-.02) | p c | RT SV ; FB CU | 키오스크 셀프 계산 무인 대기 줄 순서 손님 | noupper
+rt_kiosk_line | 셀프 계산 차례를 기다리는 손님 — 초록 패딩 · 갈색 코트 | cm-green(d.5) & ks-brown(g.07) | p c | RT SV ; FB CU | 키오스크 셀프 계산 무인 대기 줄 순서 손님 | noupper
 mf_crew_pair | 같은 조 작업자 둘 — 파란 작업복 · 안전모 · 태블릿 | wr-blue(d.3) & tc-blue(g-.25) | u c e z | MF | 작업자 생산직 교대 조 현장 설비 근로자 안전모 | cut=.6
 mf_shift_line | 교대 시간의 작업자 셋 — 안전모 · 조끼 | wr-char(d.4) & tc-char(g-.25) & ld-yellow~(g-.06,d.3) | p c u | MF | 작업자 교대 근무 현장 반장 안전 생산직 근로자 안전모 | cut=.6
 mil_check | 설비를 점검하는 장병과 간부 — 공구 가방 · 점검표 | tc-mil & ld-mil~(g-.06,d.1) | o u e n | mi_military | 장병 간부 시설 점검 부대 정비 설비 | cut=.6
 ma_field_team | 송출 · 시설 담당 — 안전모 · 조끼 | tc-char & ld-blue~(g-.06,d.1) | o s@MA s@FAC e | MA ; vn_stadium pb_transport CU | 송출 시설 담당 설비 야간 교체 현장 안전모 | cut=.6
 d_site_pair | 현장소장과 시공 기사 — 주황 조끼 · 남색 작업복 · 안전모 | tc-navy & ld-orange~(g-.06,d.1) | d | * | 시공사 현장소장 시공 기사 공사 건설 감리 안전모 | cut=.6
 cu_team_op | 시설 점검 담당 둘 — 남색 조끼 · 회색 작업복 · 안전모 | tc-gray & ld-navy~(g-.06,d.1) | o@FAC e@FAC u@MF | CU MD PB RS ED OF HT rt_mall rt_hyper MF | 시설 점검 설비 담당 관리 운영 전기 청사 안전모 | cut=.6
-pb_fac_team | 청사 · 역사 시설 담당 둘 — 청록 조끼 · 청회색 작업복 · 안전모 | tc-slate & ld-teal~(g-.06,d.1) | o@FAC e@FAC | PB CU ; OF ED MD RS | 청사 역사 시설 관리 전산 설비 점검 담당 안전모 | cut=.6
 z_facility_pair | 시설 효율을 살피는 담당 둘 — 초록 조끼 · 베이지 작업복 · 안전모 | tc-beige & ld-green~(g-.06,d.1) | z@FAC o@FAC | * | ESG 에너지 시설 효율 절감 점검 담당 탄소 안전모 | cut=.6
 rt_goods_in | 상품을 들이는 납품 기사와 담당자 — 초록 작업복 · 상자 · 남색 재킷 | cr-green~ & lm-navy~(g.00,d.1) | u s e | RT ; FB MA CU ED | 납품 입고 검수 담당 본사 직원 상자 물류 재고 | cut=.46
 of_it_in | 새 기기를 받는 총무 담당과 배송 기사 — 상자 둘 · 사원증 | cr-gray~ & lw-navy(g.00,d.1) | u s n | OF ; ED FN pb_agency | 총무 입고 배송 설치 기기 교체 담당 직원 이전 | cut=.46
@@ -559,3 +558,44 @@ mf_goods_in | 납품 온 기사와 구매 담당 — 차콜 작업복 · 상자 
 fn_branch_team | 영업점 직원 둘 — 회색 정장 · 남색 정장 · 태블릿 | hq-gray(d.1) & bk-navy(g-.09) | u e | FN ; CIV TL | 영업점 지점장 행원 은행 직원 창구 | cut=.5
 pb_office_team | 민원실 공무원 둘 — 파란 재킷 · 회색 정장 · 태블릿 | hq-blue(d.1) & bk-gray(g-.09) | u e | CIV ; FN ED MD | 공무원 민원실 창구 담당 과장 주무관 | cut=.5
 ht_front_pair | 총지배인과 프런트 매니저 — 남색 정장 · 버건디 정장 · 태블릿 | hq-navy(d.1) & bk-wine(g-.09) | u k | HT ; vn_cinema rt_flag | 총지배인 프런트 매니저 객실 운영 점장 응대 | cut=.5
+
+## ───── 새 사진
+md_doctor_m | 전문의 — 흰 가운 · 청진기 · 노트북 | hq-gown | u k g | md_tertiary md_hospital md_clinic ; md_ltc | 의사 전문의 진료과장 의료진 교수 진료 가운 회진 원장 |
+md_doctor_chief | 병원장 — 희끗한 머리 · 흰 가운 · 노트북 | hq-gown-senior | k u g | md_tertiary md_hospital md_ltc md_clinic | 병원장 원장 의사 교수 의료원 경영 의사결정 가운 발주 이사장 |
+md_doctor_f | 의사 — 흰 가운 · 청록 수술복 · 사원증 · 태블릿 | sv-gown-teal | u e o | md_tertiary md_hospital ; md_clinic md_ltc | 의사 의료진 전문의 회진 가운 진료 태블릿 스마트 |
+md_doctor_f_navy | 병동 의사 — 흰 가운 · 남색 수술복 · 사원증 · 태블릿 | sv-gown-navy~ | u e g | md_hospital md_tertiary ; md_ltc md_clinic | 의사 의료진 당직 회진 가운 태블릿 진료 |
+md_doctor_smile | 주치의 — 흰 가운 · 청진기 · 태블릿 | bk-gown-steth | u g | md_clinic md_hospital md_tertiary ; md_ltc rs_senior | 의사 주치의 원장 진료 상담 외래 가운 청진기 친절 만족 | nofull
+md_doctor_visit | 방문 진료 의사 — 흰 가운 · 초록 블라우스 · 청진기 | bk-gown-mint~ | u g e | md_ltc rs_senior ; md_clinic md_hospital | 의사 방문 진료 촉탁의 가운 청진기 | nofull
+md_doctor_break | 회진 사이에 쉬는 의사 — 흰 가운 · 커피 · 사원증 | lm-gown | u g | md_tertiary md_hospital ; md_clinic | 의사 의료진 휴게 동료 워라밸 만족 직원 가운 커피 | nofull cut=.379
+md_pharmacist | 약사 — 흰 가운 · 태블릿 | bk-gown-pharm | u k@md_clinic e | md_clinic md_hospital ; md_tertiary rt_small | 약사 약국 조제 복약 처방 가운 | nofull
+sv_derma_dr | 피부과 원장 — 흰 가운 · 와인색 블라우스 · 태블릿 | sv-gown-wine | k u | sv_beauty md_clinic | 원장 의사 시술 가운 | ask=의사,시술,피부과_원장,에스테틱_원장
+mf_rnd_f | 연구원 — 흰 가운 · 사원증 · 태블릿 | sv-gown-lab | u e z d@MF | mf_factory ed_univ ; of_hq of_sme | 연구원 연구소 R&D 품질 실험실 개발 분석 가운 시험 클린룸 |
+ed_lab_head | 연구실을 이끄는 교수 — 흰 가운 · 서류철 | hq-gown-lab | k u e | ed_univ mf_factory ; of_hq | 교수 연구소장 실험실 연구실 연구 책임자 박사 가운 이공계 | ask=연구,실험,이공,박사,R&D,공학,의과,임상
+ed_dietitian | 급식 영양사 — 흰 위생 가운 · 사원증 · 태블릿 | sv-gown-ivory~ | u e | ed_k12 mi_military ; ED MD MF of_hq rs_senior | 영양사 급식 조리 주방 위생 식단 식당 배식 구내식당 HACCP 점검 | ask=영양,식단,조리사,조리원
+rs_dietitian | 식단을 챙기는 영양사 — 흰 위생 가운 · 태블릿 | bk-gown-sage | u e g | rs_senior md_ltc ; md_hospital md_tertiary HT ed_k12 | 영양사 식단 식사 급식 어르신 조리 주방 저염 식당 돌봄 | nofull ask=영양,식단,조리사,조리원
+fb_cook_dark | 주방장 — 흰 조리복 | wk-chef-dark | u k@FB e | FB ; HT RT | 주방장 셰프 조리 주방 위생 메뉴 | nofull cut=.367 ask=주방,조리,셰프,위생
+ed_cook_white | 급식 조리사 — 흰 조리복 | wk-chef-dark~ | u e | ed_k12 md_hospital md_tertiary mi_military ; ED MD of_hq rs_senior | 급식 조리사 조리 주방 위생 식당 배식 구내식당 HACCP | nofull cut=.367 ask=조리,주방,셰프,구내식당
+mf_cook_sky | 구내식당 조리 담당 — 하늘색 조리복 | wk-chef-navy | u e | MF OF mi_military ; ED pb_agency HT | 구내식당 조리 급식 식당 직원 주방 배식 복지 | nofull cut=.367 ask=조리,주방,셰프,구내식당
+md_wheel_patient | 휠체어를 탄 입원 환자 — 환자복 · 무릎담요 | sm-wheel-patient | c p | md_tertiary md_hospital ; md_ltc md_clinic | 환자 휠체어 입원 환자복 이동 검사 대기 보호 거동 병동 | cut=.57 ask=휠체어,입원,수술,거동,병상,중증
+md_wheel_rehab | 휠체어를 탄 재활 환자 — 연두 환자복 · 체크 담요 | sm-wheel-patient-mint~ | c p | md_ltc md_hospital ; md_tertiary | 환자 휠체어 재활 환자복 요양 이동 거동 대기 물리 치료 | cut=.57 ask=휠체어,거동,재활_환자,재활환자,재활_치료_환자
+md_wheel_clinic | 휠체어를 타고 접수를 확인하는 환자 — 청재킷 · 체크 담요 · 휴대폰 | sf-wheel-plaid~ | c n p | MD ; pb_agency FN rs_senior | 휠체어 환자 외래 접수 순서 알림 앱 휴대폰 보호자 대기 배리어프리 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동,보행
+pb_wheel_phone | 휠체어를 타고 길을 찾는 시민 — 청재킷 · 휴대폰 | sf-wheel-denim | n c p | pb_transport pb_agency ; MD CU RT ed_univ HT | 휠체어 교통약자 장애인 배리어프리 무장애 승객 시민 길 안내 앱 휴대폰 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+cu_wheel_black | 휠체어를 탄 관람객 — 검은 청재킷 · 휴대폰 | sf-wheel-black~ | n c g | CU ; RT HT pb_transport | 휠체어 관람객 관객 배리어프리 무장애 장애인 예매 앱 전시 휴대폰 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+rt_wheel_wine | 휠체어를 탄 쇼핑객 — 청재킷 · 와인색 담요 · 휴대폰 | sf-wheel-wine | c n g | RT ; FB CU oe_telco FN | 휠체어 손님 쇼핑 매장 접근성 배리어프리 장애인 고객 앱 휴대폰 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+ed_wheel_gray | 휠체어를 탄 재학생 — 회색 청재킷 · 휴대폰 | sf-wheel-gray~ | n c | ed_univ ed_academy ; tp_museum pb_agency of_cowork | 휠체어 학생 재학생 접근성 배리어프리 장애 학생 지원 앱 휴대폰 캠퍼스 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+pb_wheel_m | 휠체어를 탄 이용객 — 회색 티 · 무릎담요 | sm-wheel-gray | c p | CIV MD ; CU RT FB ed_univ HT | 휠체어 교통약자 장애인 배리어프리 무장애 승객 시민 불편 대기 이동 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+of_wheel_navy | 휠체어를 탄 방문객 — 남색 티 · 무릎담요 | sm-wheel-navy~ | c p | OF FN oe_telco HOME ; HT RT SV rg_church | 휠체어 방문객 고객 접근성 배리어프리 장애인 직원 무장애 이동 엘리베이터 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+cu_wheel_steel | 휠체어를 탄 관객 — 청회색 티 · 체크 담요 | sm-wheel-steel | c p | CU HT ; RT FB pb_transport | 휠체어 관객 투숙객 관람 배리어프리 무장애 장애인 좌석 이동 대기 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
+rs_elder_cane | 지팡이를 짚은 어르신 — 희끗한 머리 · 갈색 외투 | tr-cane-brown | c p g | rs_senior md_ltc ; MD rg_church CIV rs_apt | 어르신 고령 지팡이 보행 입주자 할아버지 거동 산책 노인 | noupper
+md_elder_cane | 진료를 온 어르신 — 희끗한 머리 · 회색 외투 · 지팡이 | tr-cane-gray~ | c p | MD ; CIV FN rs_senior | 어르신 환자 고령 지팡이 보행 외래 접수 대기 노인 | noupper ask=어르신,고령,노인,지팡이,거동,보행,시니어,할아버지
+pb_elder_cane | 창구를 찾은 어르신 — 희끗한 머리 · 남색 외투 · 지팡이 | tr-cane-navy | c p n | CIV FN oe_telco ; MD rg_church tp_museum rs_senior | 어르신 고령 지팡이 디지털 약자 민원인 승객 연금 노인 창구 | noupper ask=지팡이,어르신,고령,노인,거동,약자
+s_call_gray | 원격 관제 상담원 — 헤드셋 · 회색 재킷 · 사원증 · 태블릿 | sv-head-gray | s u e | * | 원격 관제 상담원 헤드셋 모니터링 콜센터 고객센터 | ask=원격,관제,콜센터,고객센터,비대면,전화,모니터링,헤드셋
+s_call_sky | 고객 상담원 — 헤드셋 · 하늘색 재킷 · 태블릿 | bk-head-sky~ | s u g | * | 고객 상담 상담원 콜센터 헤드셋 문의 접수 AS 고객센터 친절 응대 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+s_noc_m | 관제 센터 요원 — 헤드셋 · 남색 정장 | wk-head-navy | s o e | * | 관제 요원 원격 모니터링 24시간 장애 대응 헤드셋 상황실 | nofull cut=.42 ask=관제,상황실,원격,모니터링,콜센터,전화,헤드셋,방재
+s_noc_lead | 관제 센터장 — 헤드셋 · 회색 재킷 · 노트북 | hq-head-gray~ | s o e | * | 관제 센터장 책임자 원격 운영 대행 모니터링 헤드셋 서비스 총괄 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+fn_call_f | 비대면 금융 상담원 — 헤드셋 · 남색 정장 · 태블릿 | bk-head-navy | u e s | FN ; oe_telco of_hq | 금융 은행 비대면 상담 콜센터 상담원 헤드셋 화상 창구 고객 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+oe_call_f | 고객센터 상담원 — 헤드셋 · 베이지 재킷 · 사원증 · 태블릿 | sv-head-beige~ | u e s | oe_telco SV ; RT FN HT id_partner | 통신 고객센터 상담원 콜센터 헤드셋 예약 문의 개통 무인 원격 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+ht_call_f | 예약실 상담원 — 헤드셋 · 남색 재킷 · 사원증 · 태블릿 | sv-head-navy | u e o | HT ; CU md_clinic sv_beauty | 예약 예약실 전화 문의 상담원 콜센터 헤드셋 객실 컨시어지 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+md_call_f | 진료 예약 상담원 — 헤드셋 · 회색 정장 · 태블릿 | bk-head-gray~ | u e | MD ; PB ED | 진료 예약 상담원 콜센터 전화 헤드셋 원무 접수 문의 민원 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
+pb_noc_m | 통합 관제실 근무자 — 헤드셋 · 회색 정장 | wk-head-char | u o e | PB MF vn_stadium tp_park ; FAC FN RT | 통합 관제 상황실 관제실 CCTV 교통 안전 당직 모니터링 헤드셋 | nofull cut=.42 ask=관제,상황실,원격,콜센터,전화,헤드셋
+mf_noc_lead | 통합 관제 책임자 — 헤드셋 · 남색 재킷 · 노트북 | hq-head-navy | o u k | MF PB OF ; FAC FN | 통합 관제 책임자 운영 모니터링 상황실 설비 에너지 헤드셋 센터장 | ask=관제,상황실,원격,콜센터,전화,헤드셋

@@ -3801,9 +3801,9 @@
      },
      "A": {
       "text": "현장에서 태블릿에 바로 입력합니다",
-      "id": "crew-blue",
+      "id": "tc-red",
       "fit": "ok",
-      "key": "tablet"
+      "key": "fix"
      }
     },
     {

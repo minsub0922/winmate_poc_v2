@@ -70,7 +70,7 @@ try {
   const army = await shown(); assert.deepEqual([...army].sort(), PEOPLE.people.filter(p => fits(p, 'mi_military')).map(p => p[0]).sort(), '업종으로 거른다'); assert.ok(army.some(id => id.includes('-mil')) && !army.some(id => id.startsWith('ns-')));
   await picker.getByLabel('업종으로 거르기').selectOption('');
   await picker.getByLabel('연출 검색').fill('안전모');
-  const found = await shown(); assert.ok(found.length >= 5 && found.every(id => /^(tc|crew)-/.test(id)) && found.some(id => id.startsWith('crew-')), '역할 · 차림 · 소품으로 찾는다 — ' + found);
+  const found = await shown(); assert.ok(found.length >= 5 && found.every(id => id.startsWith('tc-')), '역할 · 차림 · 소품으로 찾는다 — ' + found);
   await picker.getByLabel('연출 검색').fill('');
   await picker.locator('.imgopt[data-person-id="pz-camel"]').click();
   assert.deepEqual(await page.evaluate(() => window.__picked), { src: cut('pz-camel').src, fit: 'contain', name: cut('pz-camel').name, keep: true });
