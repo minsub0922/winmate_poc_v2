@@ -19,7 +19,7 @@ export function kitchenRun(r,{from=.05,to=r.w-.05,steel=false,upper=!steel,zone=
  const small=['oven','microwave','water'].filter(f=>r.has(f)),hood=r.has('induction')&&r.has('hood'),sinkName=steel?'sink-steel':'worktop-sink';
  const cold=[...Array.from({length:Math.min(3,r.count('fridge'))},()=>({p:'fridge'})),...(r.has('minifridge')?[{p:'minifridge'}]:[])];
  const range=steel&&!hood; // 인덕션 · 후드가 없는 업소 주방은 화구대와 배기 후드를 둔다
- const run=[{f:sinkName,as:'sink'},...(r.has('dishwasher')?[{p:'dishwasher'}]:[]),...(range?[{f:'range-steel',as:'range'}]:[]),...(hood?[{f:steel?'prep-steel':'worktop-120',as:'cook'}]:[]),...(small.length?[{f:small.length>1?'worktop-120':'worktop-90',as:'small'}]:[])];
+ const run=[{f:sinkName,as:'sink'},...(r.has('dishwasher')?[{p:'dishwasher'}]:[]),...(range?[{f:'range-steel',as:'range'}]:[]),...(hood?[{f:steel?'prep-steel':'worktop-120',as:'cook'}]:[]),...(small.length?[{f:(steel?'steel-bench-':'worktop-')+(small.length>1?'120':'90'),as:'small'}]:[])];
  const width=item=>item.p?r.entryOf(item.p).asset.size[0]:r.size(item.f)[0],sum=list=>list.reduce((n,i)=>n+width(i)+.012,0);
  const side=sum([...cold,...run])>to-from,free=to-from-sum(side?run:[...cold,...run]);
  // 가정 주방은 남는 벽을 작업대로 이어 붙박이 주방답게 채운다
@@ -27,7 +27,7 @@ export function kitchenRun(r,{from=.05,to=r.w-.05,steel=false,upper=!steel,zone=
  // 냉장고를 왼쪽 벽에 세우면 모퉁이의 싱크를 가리지 않게 줄을 오른쪽으로 민다
  const start=side&&sum(run)<=to-.82?Math.max(from,.82):from,left=side?r.line('left',.74,cold):null,line=r.line('back',start,side?run:[...cold,...run]),names={...line.names,...(left?.names||{})},fridges=[...(left?.items||[]),...line.items].filter(o=>/fridge/.test(r.assets[o.assetId].kind));
  const out={...names,fridges,line,left,cooktop:null};
- if(names.cook){out.cooktop=r.on(names.cook,['induction'],0,.02);r.wall(['hood'],'back',r.local(names.cook).x,{e:1.5,zone});}
+ if(names.cook){const twin=steel&&r.count('induction')>1;out.cooktop=r.on(names.cook,['induction'],twin?-.45:0,.02);if(twin)r.on(names.cook,['induction'],.45,.02,{quiet:true});r.wall(['hood'],'back',r.local(names.cook).x,{e:1.5,zone});}
  if(names.small){const n=small.length,at=n>2?[-.29,.2,.47]:n>1?[-.28,.3]:[0];small.forEach((f,i)=>{out[f]=r.on(names.small,[f],at[i],.02);});}
  if(names.range){const c=r.local(names.range);r.f('hood-steel',c.x,.45,0,{mount:'wall',e:1.78,quiet:true,zone});}
  if(names.extra){r.prop('teapot-manual',names.extra,.1,.05);r.prop('dish-dinner',names.extra,-.15,.05);}

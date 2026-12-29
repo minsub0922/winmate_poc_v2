@@ -240,7 +240,7 @@ export const MODELS={
     ring(x,.9,0,.118,.007,'x','silver',{n:16}),bar(x,1.115,0,.05,.215,.05,'#596266',{finish:'paint'}),ring(x,1.3,0,.087,.006,'x','silver',{n:16})]),
   tube([[-.975,.9,0],[.975,.9,0]],.11,'#7f9aa5',{finish:'paint',radial:20}),...[-.985,.985].map(x=>cyl(x,.9,0,.135,.03,'#6c777c',{rotate:[0,0,PI/2],finish:'paint'})),
   tube([[-.975,1.3,0],[.975,1.3,0]],.08,'#b5714f',{finish:'paint',radial:16}),...[-.985,.985].map(x=>cyl(x,1.3,0,.1,.03,'#6c777c',{rotate:[0,0,PI/2],finish:'paint'})),
-  ...[[-.55,'#7f9aa5'],[0,'#b5714f'],[.55,'#7f9aa5']].flatMap(([x,color])=>[tube([[x,1.36,0],[x,1.832,0]],.045,color,{finish:'paint',radial:14}),cyl(x,1.84,0,.07,.02,'#6c777c',{finish:'paint'}),...valve(x,1.52,'#c9573f')]),
+  ...[[-.55,'#7f9aa5'],[0,'#b5714f'],[.55,'#7f9aa5']].flatMap(([x,color])=>[tube([[x,1.36,0],[x,1.8,0],[x,1.8,-.148]],.045,color,{finish:'paint',radial:14,bend:.09}),cyl(x,1.8,-.14,.07,.02,'#6c777c',{rotate:[PI/2,0,0],finish:'paint'}),...valve(x,1.52,'#c9573f')]),
   ...[-.35,.2,.62].flatMap(x=>gauge(x,1.075,.085))],
  // 다리가 달린 급탕 · 축열 탱크 1.112 × 2.03 × 1.126
  'water-tank':[...[.7,1.4].map(y=>lathe(0,y,-.007,[[.54,-.02],[.556,-.02],[.556,.02],[.54,.02]],'#8b979c',{finish:'paint'})),

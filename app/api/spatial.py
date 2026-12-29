@@ -1,6 +1,7 @@
 """Reproducible spatial library, real LLM planning and account-scoped scene history."""
 from __future__ import annotations
 import copy
+import gzip
 import hashlib
 import json
 import math
@@ -56,6 +57,27 @@ class SpatialLibrary:
                 standard.setdefault(((t.get('source') or {}).get('layoutId'), t.get('scope')), t['id'])
         self.case_templates = {c['id']: standard.get((c.get('layoutId'), c.get('scope'))) for c in self.library.get('cases', [])}
         self.revisions = {self.library['sourceHash']:self.library}
+        self._packed, self._packing = {}, threading.Lock()
+        # 공간 설명 색인(build_space_index.mjs) — 공간의 이름과 별칭. 얼려 둔 예전 라이브러리 폴더에는 없다
+        index = self.directory / 'space-index.json'
+        described = json.loads(index.read_text())['spaces'] if index.is_file() else []
+        self.space_names = {s['id']: tuple(k for k in map(self.name_key, [s['name'], *s['aliases']]) if len(k) > 1) for s in described}
+
+    @staticmethod
+    def name_key(name):
+        """비교용 이름 — 띄어쓰기 · 구분 기호 · 대소문자를 무시한다(space-lookup.js lexiconKey 와 같다)."""
+        return re.sub(r"[\s·・/,.()\[\]\-_&'’|]+", '', str(name or '').lower())
+
+    def spaces_named_in(self, text):
+        """문장에 이름이나 별칭이 나오는 공간의 id."""
+        text = self.name_key(text)
+        return {identifier for identifier, names in self.space_names.items() if any(name in text for name in names)}
+
+    @classmethod
+    def told_objects(cls, text):
+        """프롬프트에 넣을 물건을 고르는 조건 — 한 공간에만 어울리는 물건(recipe thing-*: 로봇 팔 · 응급 침대 …)은 이름이나 그 공간이 요청에 나올 때만 넣는다."""
+        text = cls.name_key(text)
+        return lambda asset: not str(asset.get('recipe', '')).startswith('thing-') or any(len(k) > 1 and k in text for k in map(cls.name_key, [asset['name'], *asset.get('spaces', [])]))
 
     def template_id(self, identifier):
         """예전 크기별 템플릿 id(-standard · -spacious)는 지금 하나뿐인 크기의 id로 읽는다 — 저장된 입력 · 주소가 그대로 열린다."""
@@ -74,6 +96,14 @@ class SpatialLibrary:
             if data.get('sourceHash')!=identifier:raise ValueError('오브젝트 버전이 일치하지 않습니다.')
             self.revisions[identifier]=data
         return self.revisions[identifier]
+
+    def packed(self, identifier=None):
+        """브라우저로 보내는 라이브러리(gzip 한 JSON) — 판마다 한 번만 묶는다. 수십 MB 를 요청마다 글자로 바꾸면 그동안 다른 요청이 멈춘다."""
+        library = self.revision(identifier); revision = library['sourceHash']
+        with self._packing:
+            if revision not in self._packed:
+                self._packed[revision] = gzip.compress(json.dumps(library, ensure_ascii=False, separators=(',', ':')).encode(), 6)
+        return self._packed[revision]
 
     def validate(self, scene):
         if not isinstance(scene, dict) or scene.get('version') != 1:
@@ -398,17 +428,20 @@ def owner_for(request):
 
 def build_router():
     router=APIRouter(prefix='/api/spatial',tags=['spatial'])
+    def packed_library(request,revision,cache):
+        body=request.app.state.spatial_library.packed(revision);headers={'Cache-Control':cache,'Vary':'Accept-Encoding'}
+        if 'gzip' in request.headers.get('accept-encoding',''):headers['Content-Encoding']='gzip'
+        else:body=gzip.decompress(body)
+        return Response(body,media_type='application/json',headers=headers)
+
     @router.get('/library')
-    def library(request:Request,response:Response):
-        response.headers['Cache-Control']='private, max-age=60'
-        return request.app.state.spatial_library.library
+    def library(request:Request):
+        return packed_library(request,None,'private, max-age=60')
 
     @router.get('/library/{revision}')
-    def library_revision(revision:str,request:Request,response:Response):
-        try:result=request.app.state.spatial_library.revision(revision)
+    def library_revision(revision:str,request:Request):
+        try:return packed_library(request,revision,'private, max-age=31536000, immutable')
         except ValueError as exc:raise HTTPException(404,str(exc)) from exc
-        response.headers['Cache-Control']='private, max-age=31536000, immutable'
-        return result
 
     @router.get('/templates/{identifier}')
     def template(identifier:str,request:Request,response:Response,rev:str='',managed:bool=False):
@@ -503,7 +536,8 @@ def build_router():
             text=' '.join([a['name'],a.get('model',''),a.get('description',''),a.get('category',''),*a.get('spaces',[]),*a.get('keywords',[]),*a.get('variants',[])]).lower()
             return (10000 if a['id'] in mentioned else 0)+(100 if a.get('model') and a['model'].lower() in prompt.lower() else 0)+sum(5 for t in terms if len(t)>1 and t in text)+(2 if scene['industry'] in a.get('industries',[]) else 0)
         people_words=re.search(r'사람|인물|고객|직원|사용|연출|눕|누워|앉',prompt)
-        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId') and (not a.get('usage') or people_words or a['id'] in mentioned)]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId')),key=relevance,reverse=True)[:180]
+        told=lib.told_objects(prompt)
+        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId') and (not a.get('usage') or people_words or a['id'] in mentioned) and (told(a) or a['id'] in mentioned)]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId')),key=relevance,reverse=True)[:180]
         patch={'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in ('x','z','elevation','rotation')}}
         schema={'type':'OBJECT','properties':{'explanation':{'type':'STRING'},'operations':{'type':'ARRAY','items':{'type':'OBJECT','properties':{
             # Large identifier enums make Gemini reject the schema with HTTP 400.
@@ -540,7 +574,10 @@ def build_router():
         lib=request.app.state.spatial_library
         if industry not in {i['code'] for i in lib.library['industries']}:raise HTTPException(422,'등록된 업종을 선택해 주세요.')
         # Vertical-taxonomy maps join as full zone maps only (their single spaces are the zone rooms).
-        choices=[t for t in lib.library['templates'] if t['industry']==industry and t['variant']==lib.variant and not t['id'].startswith('case-') and (not t.get('vertical') or t['scope']=='full')]
+        # 더한 공간의 지도(vertical-addition)는 요청에 그 공간이 나올 때만 보낸다 — 업종마다 지도가 두 배로 늘어 모두 보내면 프롬프트가 길어진다.
+        asked=lib.spaces_named_in(prompt)
+        choices=[t for t in lib.library['templates'] if t['industry']==industry and t['variant']==lib.variant and not t['id'].startswith('case-') and (not t.get('vertical') or t['scope']=='full')
+                 and ((t.get('source') or {}).get('type')!='vertical-addition' or any((r.get('spaceId') or r['key']) in asked for r in t['rooms']))]
         candidates=[a for a in lib.library['assets'] if a.get('productId') and a['physical']]
         terms=prompt.lower().split()
         def relevance(a):
@@ -548,7 +585,8 @@ def build_router():
             return (100 if a['model'].lower() in prompt.lower() else 0)+sum(3 for t in terms if len(t)>1 and t in text)+(2 if industry in a.get('industries',[]) else 0)+(8 if not a['productId'].startswith(('sg_','ec_')) else 0)
         products=[{'id':a['productId'],'name':a['name'],'model':a['model'],'size':a['size']} for a in sorted(candidates,key=relevance,reverse=True)[:160]]
         people_words=re.search(r'사람|인물|고객|직원|사용|연출|눕|누워|앉',prompt)
-        furniture=[{'assetId':a['id'],'name':a['name']} if a.get('usage') else {'assetId':a['id'],'name':a['name'],'size':a['size'],'category':a.get('category'),'spaces':a.get('spaces',[]),'description':a.get('description',''),**({'composition':a['composition'],'roles':a.get('roles',[])} if a.get('assetGroup')=='people' else {})} for a in lib.library['assets'] if not a.get('productId') and a.get('physical') and a.get('catalogVisible') is not False and (not a.get('usage') or people_words)]
+        told=lib.told_objects(prompt)
+        furniture=[{'assetId':a['id'],'name':a['name']} if a.get('usage') else {'assetId':a['id'],'name':a['name'],'size':a['size'],'category':a.get('category'),'spaces':a.get('spaces',[]),'description':a.get('description',''),**({'composition':a['composition'],'roles':a.get('roles',[])} if a.get('assetGroup')=='people' else {})} for a in lib.library['assets'] if not a.get('productId') and a.get('physical') and a.get('catalogVisible') is not False and (not a.get('usage') or people_words) and told(a)]
         schema={'type':'OBJECT','properties':{
             'title':{'type':'STRING'},'templateId':{'type':'STRING','enum':[t['id'] for t in choices]},
             'style':{'type':'STRING','enum':list(STYLES)},'width':{'type':'NUMBER'},'depth':{'type':'NUMBER'},'explanation':{'type':'STRING'},

@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {embedSpatial,addNativePlan} from '../web/src/domain/spatial/slide-binding.js';
 import {createScene,validateScene,inspectNaturalLayout,focusScene} from '../web/src/domain/spatial/scene.js';
 import {studioDocumentFromTemplate,createSceneFromForm} from '../web/src/domain/spatial/studio-form.js';
-import {peopleInScene,peopleObjectError,peopleRenderGroups,partsBounds} from '../web/src/domain/spatial/people-placement-geometry.js';
+import {peopleInScene,peopleSource,peopleObjectError,peopleRenderGroups,partsBounds} from '../web/src/domain/spatial/people-placement-geometry.js';
 import {TEMPLATE_ROOM} from '../web/src/domain/spatial/template-composition.js';
 import {planSvg} from '../web/src/domain/spatial/plan-svg.js';
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),scenes=JSON.parse(fs.readFileSync(new URL('../data/spatial/scenes.json',import.meta.url))),assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
@@ -25,7 +25,8 @@ for(const template of library.templates){
    assert.equal(peopleObjectError(object,room,scene.objects,assets),null);
    for(const group of peopleRenderGroups(object,scene,assets)){
     const b=partsBounds(group.body,object),height=b.max[1]-b.min[1];
-    if(group.person.mode==='stand'&&!/^squat|load/.test(group.person.act||''))assert(height>1.2&&height<2.15,template.id+' standing people keep a person’s height: '+group.person.act+' '+height.toFixed(2));
+    const small=['child','pupil'].includes(peopleSource(group.person,assets).actor.roleId);
+    if(group.person.mode==='stand'&&!/^squat|load|slide|bowl|cue|climb|kick/.test(group.person.act||''))assert(small?height>.95&&height<1.65:height>1.2&&height<2.15,template.id+' standing people keep a person’s height: '+group.person.act+' '+height.toFixed(2));
    }
   }
  }

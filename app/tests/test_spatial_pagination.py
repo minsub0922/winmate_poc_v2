@@ -56,4 +56,12 @@ class SpatialPaginationTests(unittest.TestCase):
         for page,size in [(True,8),(1,False),(0,8),(1,49)]:
             with self.assertRaises(ValueError):self.store.list_page('local-dev',page,size)
 
+    def test_library_is_packed_once_and_reads_the_same_with_or_without_gzip(self):
+        app=FastAPI();app.state.spatial_library=self.library;app.include_router(build_router());client=TestClient(app);revision=self.library.library['sourceHash']
+        plain=client.get('/api/spatial/library',headers={'Accept-Encoding':'identity'});packed=client.get('/api/spatial/library/'+revision)
+        self.assertNotIn('content-encoding',plain.headers);self.assertEqual(packed.headers['content-encoding'],'gzip');self.assertIn('immutable',packed.headers['cache-control'])
+        self.assertEqual(plain.json(),packed.json());self.assertEqual(packed.json()['sourceHash'],revision)
+        self.assertIs(self.library.packed(revision),self.library.packed()) # 요청마다 다시 묶지 않는다
+        for wrong in ('00000000','zzz'):self.assertEqual(client.get('/api/spatial/library/'+wrong).status_code,404)
+
 if __name__=='__main__':unittest.main()

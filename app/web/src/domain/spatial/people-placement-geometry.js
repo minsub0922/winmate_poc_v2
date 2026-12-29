@@ -33,7 +33,7 @@ function mealParts(source){
  return mealCache.get(source);
 }
 // 집 안에서는 신발을 벗는다 — 쇼룸 · 모델하우스는 집을 본뜬 매장이라 신발을 신는다
-const SHOE='#303937',SOCK='#e2dccf',HOME=/^(home-(?!unit)|studio-apt|dress-bedroom|dining-kitchen)/;
+const SHOE='#303937',SOCK='#e2dccf',HOME=/^(home-(?!unit)|studio-apt|dress-bedroom|dining-kitchen|kids-bedroom|sub-kitchen|fireplace-living|game-room|senior-hall|temple-stay|buddha-hall|nap-room|kinder-class)/;
 const unshod=room=>(room?.layoutCompositionVersion||0)>=6&&HOME.test(room.character||'')&&!/쇼룸|모델하우스/.test(room.name||'');
 export function peopleRenderGroups(owner,scene,assets){
  const socks=owner.people?.length&&unshod(scene.rooms?.find(r=>r.id===owner.roomId));

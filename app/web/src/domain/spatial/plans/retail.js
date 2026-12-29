@@ -7,11 +7,12 @@ const goods=(r,from,to,o={})=>r.row(['videowall','signage','tv','epaper','winsig
 export const RETAIL_PLANS={
  'telco-store':r=>{
   const {w,d}=r;r.zone('screens');const s=goods(r,1.4,w-.4,{max:4})[0];
-  r.zone('table-a');const a=r.f('demo-table',1.75,2.3);const ph=r.on(a,['phone'],-.75,.12),tab=r.on(a,['tablet'],-.1,.1),wa=r.on(a,['watch'],.4,.12),ea=r.on(a,['earbuds'],.75,.12);void tab;void wa;
+  // 왼쪽 벽은 케이스와 충전기, 가운데는 켜진 체험 기기가 줄지어 선 테이블
+  r.zone('cases');r.f('phone-case-wall',.11,2.45,270);r.zone('table-a');const a=r.f('demo-table',2.0,2.3);const ph=r.on(a,['phone'],-.75,.12),tab=r.on(a,['tablet'],-.1,.1),wa=r.on(a,['watch'],.4,.12),ea=r.on(a,['earbuds'],.75,.12);void tab;void wa;
   if(a){r.front(a,'stand-photo','customer',{tx:-.75,dist:.48,turn:0});r.front(a,'stand-tablet','student',{tx:.05,dist:.48,turn:0});if(ea)r.front(a,'stand-earbuds','shopper',{tx:.8,dist:.48,turn:0});}
   r.zone('table-b');const b=r.f('demo-table',5.4,3.3,90);const x=r.on(b,['xr'],-.6,.05),ac=r.on(b,['mobileacc'],.2,.1);void ac;
   if(b){r.stand(b,4.55,2.85,270,'stand-phone','customer');if(x)r.stand(b,6.25,2.9,90,'stand-xr','student');r.stand(b,6.25,3.9,75,'stand-tablet-show','retailer',{device:'own'});}
-  if(s&&!ph)r.front(s,'stand-look','shopper',{dist:1.1,tx:.2});r.zone('goods');r.f('promo-table',1.35,4.7,0,{quiet:true});r.zone('shelf');r.f('retail-shelf-filled',w-.75,.21,0,{quiet:true});void d;
+  if(s&&!ph)r.front(s,'stand-look','shopper',{dist:1.1,tx:.2});r.zone('till');const c=r.f('desk-reception-small',1.35,4.6);if(c)r.stand(c,1.3,3.9,0,'stand-tablet','retailer',{device:'own'});void w;void d;
  },
  'appliance-zone':r=>{
   const {w,d}=r;r.zone('appliances');const l=r.line('back',.2,[{p:'fridge'},.25,{p:'washer'},.25,{p:'airdresser'}]);if(l.names.fridge)r.front(l.names.fridge,'stand-door','customer');if(l.names.washer)r.front(l.names.washer,'squat-load','shopper');
@@ -57,7 +58,7 @@ export const RETAIL_PLANS={
   r.zone('screens');r.row(['signage','tv','epaper'],'back',l.end+.35,w-.2,{y:1.7,max:2,space:.3});r.zone('air');r.p('floorac',w-.35,.35,0);
   r.zone('aisle-a');const a=r.f('gondola-shelf',1.0,3.15,90);if(a)r.stand(a,1.9,3.0,90,'stand-phone','shopper');
   r.zone('aisle-b');const b=r.f('gondola-shelf',3.35,3.0,90);if(b){r.stand(b,2.45,3.65,270,'stand-look','student');r.stand(b,2.45,2.45,270,'stand-scan','retailer');}
-  r.zone('till');const c=r.f('checkout-counter',5.5,2.55);if(c){r.stand(c,5.3,1.68,0,'stand-touch-low','retailer');r.front(c,'stand-pay','customer',{tx:.25});}r.zone('snack');r.f('snack-shelf',.21,5.0,270,{quiet:true});void w;void d;void food;
+  r.zone('till');const c=r.f('counter',5.45,2.55);r.prop('basket-small',c,-.75,.05);r.prop('cup-paper',c,.85,.1);r.prop('cup-paper',c,.98,.02);if(c){r.stand(c,5.3,1.75,0,'stand-touch-low','retailer');r.front(c,'stand-pay','customer',{tx:.25});}r.zone('snack');r.f('snack-shelf',.21,5.0,270,{quiet:true});void w;void d;void food;
  },
  'cold-display':r=>{
   // 작은 매장의 냉장 쇼케이스 — 유리문 진열장이 벽을 채운다
@@ -76,35 +77,35 @@ export const RETAIL_PLANS={
  },
  'food-hall':r=>{
   // 식품관 — 조리 시연 주방과 유리 진열장
-  const {w,d}=r,k=kitchenRun(r,{to:4.4,upper:false});r.zone('kitchen');const is=r.f('island-stone',2.3,2.75);const cook=k.cooktop||r.on(is,['induction'],-.5,-.05,{rot:180});if(cook)r.front(cook,'stand-cook','chef');r.prop('food-produce-basket',is,.6,.05);r.prop('food-plated-meal',is,.1,.28);
+  const {w,d}=r,k=kitchenRun(r,{to:4.4,steel:true});r.zone('kitchen');const is=r.f('island-stone',2.3,2.75);const cook=k.cooktop||r.on(is,['induction'],-.5,-.05,{rot:180});if(cook)r.front(cook,'stand-cook','chef');r.prop('food-produce-basket',is,.6,.05);r.prop('food-plated-meal',is,.1,.28);
   if(is){r.stand(is,2.0,3.7,180,'stand-photo','customer');r.stand(is,2.85,3.65,180,'stand-talk','shopper');}
   r.zone('case');const c=r.f('fresh-case',5.55,.46);if(c)r.front(c,'stand-both-mid','shopper',{dist:.35,turn:0});r.zone('cake');const p=r.f('cake-case',5.6,3.1);if(p){r.stand(p,5.45,2.4,0,'stand-both-mid','retailer');r.front(p,'stand-phone','customer',{dist:.5,tx:.15});}
   r.zone('cart');const cart=r.f('shopping-cart',.6,4.1,180);if(cart)r.stand(cart,.6,4.95,180,'stand-push','shopper');void w;void d;
  },
  'bakery-display':r=>{
   const {w,d}=r;r.zone('screens');r.row(['winsign','outsign'],'left',1.5,4.4,{y:1.5,space:.2,max:2});r.row(['signage','epaper','tv'],'back',3.4,w-.2,{y:1.75,space:.3,max:3});
-  r.zone('bread');const l=r.line('back',.35,['bread-display',{p:'fridge'}]);if(l.items[0])r.front(l.items[0],'stand-tray','customer',{dist:.62,turn:0});if(l.names.fridge)r.front(l.names.fridge,'stand-door','shopper');
-  r.zone('case');const c=r.f('cake-case',3.95,2.3),c2=r.f('cake-case',5.39,2.3);if(c){r.stand(c,3.9,1.55,0,'stand-both-mid','barista');r.front(c,'stand-look','customer',{dist:.72,tx:-.2});}if(c2)r.front(c2,'stand-photo','shopper',{dist:.75,tx:.1});
+  r.zone('bread');const l=r.line('back',.35,['bread-display',{p:'fridge'},.3,{f:'worktop-120',as:'bar'}]);r.prop('coffee-machine',l.names.bar,-.2,-.02);r.prop('cup-paper',l.names.bar,.35,.05);r.prop('cup-paper',l.names.bar,.48,-.06);if(l.items[0])r.front(l.items[0],'stand-tray','customer',{dist:.62,turn:0});if(l.names.fridge)r.front(l.names.fridge,'stand-door','shopper');
+  r.zone('case');const till=r.f('desk-reception-small',2.52,2.32),c=r.f('cake-case',3.95,2.3),c2=r.f('cake-case',5.39,2.3);r.on(till,['monitor','tablet'],-.3,-.1,{rot:180,quiet:true});r.prop('tray-round',till,.3,.05);if(c){r.stand(c,3.9,1.55,0,'stand-both-mid','barista');r.front(c,'stand-look','customer',{dist:.72,tx:-.2});}if(c2)r.front(c2,'stand-photo','shopper',{dist:.75,tx:.1});
   kiosk(r,1.2,3.4,0,{role:'student'});r.zone('table');const tb=r.table('table-cafe-round',5.3,4.75,'cafe-bentwood',{e:1,west:1});r.prop('cup-mug',tb.table);r.sit(tb.w[0],'sit-phone','customer');void d;
  },
  'shop-window':r=>{
   // 쇼윈도 — 거리에서 본 매장 앞면. 유리 안쪽은 진열, 바깥은 지나가는 사람
-  const {w,d}=r,food=r.industry==='FB',small=/홍보면/.test(r.room.name||'');r.zone('front');const f=r.f('shop-front',w/2,2.15);
+  const {w,d}=r,food=r.industry==='FB',small=/홍보면/.test(r.room.name||'');r.zone('front');const f=r.f(food?'shop-front-burger':small?'shop-front-pharmacy':'shop-front',w/2,2.15);
   const win=r.mountOn(f,['winsign'],{e:1.05,dz:.03,dx:1.75}),out=r.has('outled')?r.mountOn(f,['outled'],{cols:2,rows:1,e:1.0,dz:.03,dx:-1.78}):null,shown=win||out;
   // 안쪽 진열은 유리 바로 뒤에 낮게 — 멀리 두면 위에서 내려다본 그림에서 매장 앞면의 지붕 위로 올라가 보인다
   //   유리에 붙여 놓는 진열은 매장 앞면과 한 묶음(front)이다
   if(food){r.f('cake-case',1.75,1.68);r.zone('inside-b');const t=r.table('table-cafe-two',4.55,1.2,'cafe-bentwood',{e:1,west:1});r.sit(t.w[0],'sit-drink','customer');}
-  else if(small){r.f('retail-shelf-filled',1.3,1.8);r.f('retail-shelf-filled',2.55,1.8,0,{quiet:true});const shelf=r.f('retail-shelf-filled',5.15,1.8,0,{quiet:true});r.zone('till');if(shelf)r.stand(shelf,3.9,1.15,120,'stand-tablet','retailer');} // 키 큰 냉장 쇼케이스는 앞면 위로 솟는다 — 선반만 둔다
-  else{const m=r.f('mannequin-dressed',1.6,1.75),s=r.p('spatial',4.95,1.6);void s;const a=r.f('rail-clothes-loaded',3.4,1.72,0,{quiet:true});r.zone('inside-c');if(a||m)r.stand(a||m,3.4,1.15,0,'stand-hang','retailer');}
-  r.zone('street');if(f){r.stand(f,5.7,3.3,175,'stand-look','shopper',{uses:shown?[shown.id]:[]});r.stand(f,out?2.0:4.45,3.5,out?175:170,'stand-photo','customer',{uses:out||win?[(out||win).id]:[]});r.stand(f,3.35,4.45,95,'stand-walk-phone','student');r.stand(f,2.3,4.75,275,'stand-walk','office');}
+  else if(small){r.f('pharm-otc-gondola',1.75,1.52);const shelf=r.f('retail-shelf-filled',5.15,1.8,0,{quiet:true});r.zone('till');if(shelf)r.stand(shelf,3.9,1.15,120,'stand-tablet','retailer');} // 키 큰 냉장 쇼케이스는 앞면 위로 솟는다 — 선반만 둔다
+  else{const s=r.p('spatial',out?2.0:4.95,1.6);void s;const m=r.f('mannequin-dressed',out?4.7:1.6,1.75),a=r.f('rail-clothes-loaded',3.35,1.72,0,{quiet:true});r.zone('inside-c');if(a||m)r.stand(a||m,3.4,1.15,0,'stand-hang','retailer');}
+  r.zone('street');if(f){r.stand(f,5.7,3.3,175,'stand-look','shopper',{uses:shown?[shown.id]:[]});r.stand(f,out?2.0:4.45,3.5,small?95:out?175:170,small?'stand-walk-phone':'stand-photo','customer',{uses:!small&&(out||win)?[(out||win).id]:[]});r.stand(f,3.35,4.45,95,'stand-walk-phone','student');r.stand(f,2.3,4.75,275,'stand-walk','office');}
   if(r.has('outsign')){const p=r.post(['outsign'],5.4,5.1,0,{zone:'sign'});void p;}
-  if(r.has('kiosk'))kiosk(r,.75,3.2,0,{role:'student'});else{r.zone('tree');r.f('tree-flush',.85,5.0,0,{quiet:true});}void d;
+  if(r.has('kiosk'))kiosk(r,.75,2.62,0,{role:'student',zone:'front'});else{r.zone('tree');r.f('tree-flush',.85,5.0,0,{quiet:true});}void d;
  },
  'souvenir-shop':r=>{
-  // 먹을거리와 기념품이 반씩 — 오른쪽은 음료 카운터와 작은 테이블
+  // 기념품점 — 곰 인형 진열장과 큰 마스코트가 맞이하고, 오른쪽은 음료 카운터와 작은 테이블
   const {w,d}=r;r.zone('screens');r.row(['signage','tv'],'back',2.5,5.25,{y:1.9,max:2,space:.15});
-  r.zone('gifts');r.line('back',.15,['snack-shelf','retail-shelf-filled']);r.zone('gondola');const g=r.f('gondola-shelf',1.05,3.0,90);if(g){r.stand(g,1.95,2.85,90,'stand-phone','shopper');r.stand(g,1.98,3.8,100,'stand-look','student');}
-  r.zone('stand-a');const a=r.f('souvenir-stand',.6,4.75);if(a)r.stand(a,1.25,4.95,60,'stand-photo','customer');
+  r.zone('gifts');const g=r.line('back',.15,['plush-shelf']).items[0];if(g)r.stand(g,1.0,1.2,180,'stand-look','student');r.zone('shirts');const c0=r.f('clothes-table',1.15,2.75);if(c0)r.stand(c0,1.0,3.4,180,'stand-phone','shopper');
+  r.zone('mascot');const a=r.f('mascot-bear',.8,4.75,20);if(a)r.stand(a,2.05,4.75,275,'stand-photo','customer');r.zone('cards');r.f('souvenir-stand',2.45,2.35,0,{quiet:true});
   r.zone('bar');const c=r.f('counter',4.9,1.95);r.on(c,['tablet','monitor'],-.75,-.05,{rot:180,quiet:true});r.prop('cup-paper',c,-.1,.15);r.prop('tray-rect',c,.4,.1);const back=r.line('back',3.75,[{f:'worktop-120',as:'low'},.35,{p:'fridge'},...(r.has('fridge')?[]:['glass-case-drinks'])]);r.prop('teapot-manual',back.names.low,.2,0);r.f('popcorn-case',r.local(back.names.low||{x:0,z:0}).x-.25,.36,0,{e:.905,mount:'surface',quiet:true});
   if(c){r.stand(c,4.4,1.2,0,'stand-touch-low','barista');r.front(c,'stand-pay','customer',{tx:.25});}
   r.zone('table');const t=r.table('table-cafe-round',5.2,4.35,'cafe-metal',{e:1,west:1});r.prop('cup-paper',t.table);r.sit(t.w[0],'sit-snack','student');r.sit(t.e[0],'sit-phone','customer');kiosk(r,3.0,2.2,0,{role:'student'});void d;

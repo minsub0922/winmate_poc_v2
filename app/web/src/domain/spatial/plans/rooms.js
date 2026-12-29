@@ -12,6 +12,7 @@ function bedside(r,name,z,{tables=['back','front'],table='table-bedside',rug}={}
 }
 function closet(r,from=.06){
  r.zone('closet');const line=r.line('back',from,['wardrobe-clothes',{p:'airdresser'}]);
+ if(line.names.airdresser)r.pin('shirt-hook','back',line.end+.36,.75,{quiet:true}); // 곁에 걸린 재킷이 의류 관리기임을 알려 준다
  return {wardrobe:line.items[0],airdresser:line.names.airdresser,end:line.end};
 }
 export const BEDROOM_PLANS={
@@ -37,8 +38,8 @@ export const BEDROOM_PLANS={
   if(!screen)r.on(set?.desk,['laptop'],0,.05,{state:'open'});
   r.sit(set?.chair,screen?'sit-type':'sit-phone','student',{uses:screen?[screen.id]:[]});
   r.bed(bed,pick(r,['lie-phone','prone-phone']),'customer',{dx:-.3});
-  // 침대와 마주 보는 창가 쪽의 쉬는 의자
-  r.zone('rest');r.f('sofa-single',5.5,3.75,125,{quiet:true});r.f('table-side',5.75,4.65,0,{quiet:true});r.f('floorlamp',6.4,4.1,0,{quiet:true});
+  // 침대와 마주 보는 창가 쪽의 쉬는 의자 — 스탠드는 의자 뒤에 두어 가리지 않게
+  r.zone('rest');r.f('rug-round',5.3,3.7,0,{quiet:true});r.f('sofa-single',5.45,3.7,105,{quiet:true});r.f('floorlamp',6.35,3.0,0,{quiet:true});r.f('table-side',5.4,4.55,0,{quiet:true});
   if(c.airdresser)r.front(c.airdresser,'stand-hang','customer');void w;
  },
  'dress-bedroom':r=>{
@@ -50,9 +51,9 @@ export const BEDROOM_PLANS={
  },
  'studio-apt':r=>{
   const {w}=r;kitchenRun(r,{to:3.4});
-  const {bed}=bedside(r,'bed-single',3.35,{tables:['front'],rug:'rug-bedside'});
+  const {bed}=bedside(r,'bed-single',3.35,{tables:['back'],rug:'rug-bedside'});
   const {screen}=(r.zone('tv'),tvWall(r,5.4));const g=sofaGroup(r,5.4,3.3,{sofa:'sofa-modular',table:'table-nesting',rug:'rug-accent'});r.watch(g.sofa,screen);
-  r.prop('cup-mug',g.table,.2,0);
+  r.prop('cup-mug',g.table,.2,0);r.zone('closet');r.f('rail-clothes-loaded',.3,4.85,270);
   r.bed(bed,'prone-phone','customer');
  },
  'senior-room':r=>{
@@ -60,7 +61,7 @@ export const BEDROOM_PLANS={
   r.zone('tv');const {screen}=tvWall(r,4.35),chair=r.watch(r.f('care-highback',4.3,2.85,180),screen);r.f('table-side',5.0,2.8);r.f('walker-frame',3.5,2.75,180);
   r.sit(chair,r.has('watch')?'sit-watch':'sit-remote','senior',{uses:screen?[screen.id]:[]});
   r.zone('bar');r.p('minifridge',w-.3,.26,0);
-  r.zone('sofa');const sofa=r.f('sofa-care',w-.45,d-1.75,90);r.sit(sofa,'lounge-phone','customer');r.bed(bed,screen?'recline-remote':'recline-phone','senior',{uses:screen?[screen.id]:[]});void c;
+  r.pin('hand-rail','left',4.75,.8,{quiet:true});r.zone('sofa');const sofa=r.f('sofa-care',w-.45,d-1.75,90);r.sit(sofa,'lounge-phone','customer');r.bed(bed,screen?'recline-remote':'recline-phone','senior',{uses:screen?[screen.id]:[]});void c;
  },
  dorm:r=>{
   // 두 사람이 쓰는 방 — 침대와 책상이 둘씩
@@ -71,7 +72,7 @@ export const BEDROOM_PLANS={
   const tablet=r.on(one?.desk,['tablet'],0,.12);if(!tablet)r.on(one?.desk,['laptop','monitor'],0,0,{state:'open'});r.prop('book-stack',one?.desk,-.42,-.1);r.prop('book-stack',sets[1]?.desk,.42,-.1);
   r.sit(one?.chair,'sit-tablet','student',{uses:tablet?[tablet.id]:[]});r.bed(b,'prone-phone','student');void a;
   if(care){ // 공용 세탁 코너는 칸막이 너머
-   r.zone('laundry');r.f('panel-fabric',4.45,.86,90,{quiet:true});const l=r.line('back',4.86,[{p:'washer'},{p:'airdresser'}]);if(l.names.washer)r.front(l.names.washer,'squat-load','student');r.zone('cold');r.p('minifridge',.3,5.3,270,{alt:[[2.0,.27,0]]});r.zone('dry');r.f('drying-rack',5.2,3.9,0,{quiet:true});
+   r.zone('laundry');r.f('slat-screen',4.45,.9,90,{quiet:true});const l=r.line('back',4.86,[{p:'washer'},{p:'airdresser'}]);if(l.names.washer)r.front(l.names.washer,'squat-load','student');r.zone('cold');r.p('minifridge',.3,5.3,270,{alt:[[2.0,.27,0]]});r.zone('dry');r.f('drying-rack',5.2,3.9,0,{quiet:true});
   }else{r.line('back',5.12,['wardrobe-clothes']);r.zone('dry');r.f('drying-rack',4.9,3.8,0,{quiet:true});r.zone('cold');r.p('minifridge',w-.3,2.6,90);}void w;void d;
  },
  barracks:r=>{
@@ -81,7 +82,7 @@ export const BEDROOM_PLANS={
   r.zone('tv');const screen=r.wall(['tv','signage'],'back',2.85,{y:1.6}),bench=r.watch(r.f('bench-upholstered',3.15,2.05,180),screen);
   r.sit(bench,'sit-view','soldier',{dx:-.42,uses:screen?[screen.id]:[]});r.sit(bench,'sit-phone','soldier',{dx:.42});
   // 세탁기는 칸막이 너머의 세탁 코너
-  r.zone('wash');r.f('panel-fabric',4.69,.86,90,{quiet:true});const line=r.line('back',5.06,[{p:'washer'},{p:'washer'}]);if(line.names.washer)r.front(line.names.washer,'squat-load','soldier');r.zone('cold');r.p('minifridge',w-.26,2.55,90,{alt:[[5.0,4.6,180]]});
+  r.zone('wash');r.f('partition-acoustic',4.72,.66,90,{quiet:true});const line=r.line('back',5.06,[{p:'washer'},{p:'washer'}]);if(line.names.washer)r.front(line.names.washer,'squat-load','soldier');r.zone('cold');r.p('minifridge',w-.26,2.55,90,{alt:[[5.0,4.6,180]]});
   r.bed(beds[1],'lie-phone','soldier',{y:.53});r.bed(beds[0],'recline-phone','soldier',{y:1.53});void w;void d;
  },
  // ── 거실 ──
@@ -97,14 +98,16 @@ export const BEDROOM_PLANS={
   r.zone('plant');r.f('plant',.42,.42);r.zone('air');r.p('purifier',w-.25,.25);void d;
  },
  'suite-lounge':r=>{
-  const {w,d}=r,club=/라운지/.test(r.room.name||'');r.zone('tv');const {screen}=tvWall(r,3.9),g=sofaGroup(r,3.9,3.8,{table:'table-sofa-round'});r.watch(g.sofa,screen);r.prop('vase-small',g.table);
+  // 스위트 — 거실의 소파와 화면, 라운지면 나무 루버 너머로 침대가 보인다
+  const {w,d}=r,club=/라운지/.test(r.room.name||'');r.zone('tv');const {screen}=tvWall(r,club?4.6:3.9),g=sofaGroup(r,club?4.6:3.9,3.8,{table:'table-sofa-round'});r.watch(g.sofa,screen);r.prop('vase-small',g.table);
   r.sit(g.sofa,'lounge-remote','customer',{dx:.55,uses:screen?[screen.id]:[]});r.sit(g.sofa,'lounge-phone','customer',{dx:-.55});
-  r.zone('closet');const c=r.line('back',.06,[{p:'airdresser'}]);if(c.names.airdresser)r.front(c.names.airdresser,'stand-hang','customer');
-  // 두 번째 화면은 그 앞의 의자가 본다
-  r.zone('tv2');const second=r.wall(['tv'],'left',club?4.1:3.6,{y:1.5});if(second){const a=r.watch(r.f('vip-lounge-chair',1.75,club?4.1:3.6,90),second);r.f('table-side',1.75,club?4.85:4.35,0,{quiet:true});r.sit(a,'lounge-tablet','shopper');}
+  r.zone('closet');const c=r.line('back',.06,[{p:'airdresser'}]);if(c.names.airdresser){r.front(c.names.airdresser,'stand-hang','customer');r.pin('shirt-hook','back',c.end+.36,.75,{quiet:true});}
+  if(club){r.zone('bed');const b=r.f('bed-king',1.1,3.55,270);r.f('table-bedside',.24,2.3,270,{quiet:true});r.f('slat-screen',2.68,3.45,90,{quiet:true});r.zone('tv2');r.wall(['tv'],'back',2.35,{y:1.5});void b;}
+  else{ // 두 번째 화면은 그 앞의 의자가 본다
+   r.zone('tv2');const second=r.wall(['tv'],'left',3.6,{y:1.5});if(second){const a=r.watch(r.f('vip-lounge-chair',1.75,3.6,90),second);r.f('table-side',1.75,4.35,0,{quiet:true});r.sit(a,'lounge-tablet','shopper');}}
   r.zone('bar');if(r.has('water','minifridge')){const bar=r.line('right',.7,[{f:'worktop-90',as:'top'},{p:'minifridge'}]);const wt=r.on(bar.names.top,['water'],0,0);if(wt&&club)r.front(wt,'stand-fill','customer');}
   else r.f('cabinet-showcase',.75,.27,0,{quiet:true});
-  if(club){r.zone('serve');const t=r.f('service-trolley',5.75,4.5,0,{quiet:true});if(t)r.stand(t,5.1,4.75,265,'stand-tray','waiter');}void w;void d;
+  if(club){r.zone('serve');const t=r.f('service-trolley',6.05,4.75,0,{quiet:true});if(t)r.stand(t,5.4,5.0,265,'stand-tray','waiter');}void w;void d;
  },
  // ── 주방 ──
  'home-kitchen':r=>{
@@ -118,6 +121,8 @@ export const BEDROOM_PLANS={
   }
   if(cook)r.front(cook,'stand-cook','customer');
   const stools=[-.6,.6].map(x=>r.face(r.f('stool',w/2+.2+x,4.25,180),island,'dine'));r.sit(stools[1],'sit-tablet-lap','customer');
+  // 식탁이 있어야 집 주방이다
+  r.zone('dining');const t=r.table('table-cafe-round',1.18,4.6,'dining-arm',{e:1,west:1});r.prop('vase-small',t.table);
   if(k.water)r.front(k.water,'stand-fill','customer');else if(k.fridges[0])r.front(k.fridges[0],'stand-door','customer');
  },
  'dining-kitchen':r=>{
@@ -139,7 +144,9 @@ export const BEDROOM_PLANS={
   r.zone('screen');r.wall(['videowall','signage','board'],'left',4.4,{y:1.5});r.zone('stock');r.f('food-stock-shelf',.21,d-1.0,270,{quiet:true});
  },
  'bakery-kitchen':r=>{
-  const k=kitchenRun(r,{steel:true}),{w,d}=r;
+  const k=kitchenRun(r,{steel:true,to:r.w-1.8}),{w,d}=r;
+  // 삼단 오븐과 반죽기가 베이커리 주방의 주인공이다
+  r.zone('kitchen');r.f('deck-oven',w-.88,.52);r.zone('mixer');r.f('spiral-mixer',w-.5,2.0,0,{quiet:true});r.zone('kitchen');
   const prep=r.f('prep-steel',w/2-1.0,3.0),other=r.f('prep-steel',w/2+1.25,3.0),cook=k.cooktop;
   r.prop('dough-board',prep,-.35,-.05);r.prop('bread-tray',prep,.45,.05);r.prop('bread-tray',other,-.45,.05);r.prop('bread-tray',other,.35,.05);
   r.stand(prep,w/2-1.35,2.37,0,'stand-both-mid','baker');if(other)r.stand(other,w/2+1.5,3.7,180,'stand-tray','baker');
@@ -159,7 +166,8 @@ export const BEDROOM_PLANS={
  },
  'snack-zone':r=>{
   const {w,d}=r,k=kitchenRun(r,{from:2.55});
-  r.zone('snacks');const s1=r.f('snack-shelf',.21,.75,270),s2=r.f('snack-shelf',.21,1.85,270);void s2;r.front(s1,'stand-look','student',{dist:.62});
+  // 과자와 컵라면 선반은 뒷벽에 — 앞면이 보여야 스낵 코너로 읽힌다
+  r.zone('snacks');const l=r.line('back',.12,['snack-shelf','snack-shelf']);r.front(l.items[1],'stand-look','student',{dist:.62});r.zone('drinks');r.f('glass-case-drinks',.36,2.0,270,{quiet:true});
   r.zone('table-a');const a=r.table('table-cafe-two',2.0,3.55,'cafe-metal',{e:1,west:1});r.prop('cup-paper',a.table,.12,.05);
   r.sit(a.w[0],'sit-eat','student');r.sit(a.e[0],'sit-phone','student');
   r.zone('table-b');const b=r.table('table-cafe-two',4.95,3.55,'cafe-metal',{e:1,west:1});r.sit(b.w[0],'sit-laptop','student');
@@ -173,7 +181,8 @@ function trainingKitchen(r){
  const k=kitchenRun(r,{steel:true}),{w}=r;r.zone('demo');const demo=r.f('prep-steel',w/2+1.35,2.95),hot=r.on(demo,['induction'],-.35,-.02,{rot:180,quiet:true})||k.cooktop||k.range;r.prop('food-prep-board',demo,.45,-.05);
  if(demo)r.stand(demo,w/2+1.0,2.3,0,hot?'stand-cook':'stand-both-mid','chef',{uses:hot?[hot.id]:[]});if(k.oven)r.front(k.oven,'stand-touch-mid','chef');
  r.zone('screen');const board=r.wall(['board'],'left',2.55,{y:1.5});r.wall(['videowall','signage'],'left',4.35,{y:1.5});
- r.zone('class');const t=r.f('table-training-fold',1.95,3.35,90);r.on(t,['laptop'],0,0,{state:'open',rot:0,quiet:true});r.on(t,['monitor'],.55,0,{quiet:true});
- r.zone('demo');if(demo){r.stand(demo,w/2+.55,3.85,190,'stand-tablet','barista');r.stand(demo,w/2+1.35,3.9,180,'stand-look','barista');r.stand(demo,w/2+2.15,3.85,170,'stand-photo','baker');}
+ r.zone('class');const t=r.f('table-training-fold',1.95,3.35,90);r.on(t,['laptop'],0,0,{state:'open',rot:180,quiet:true});r.on(t,['monitor'],-.55,0,{rot:180,quiet:true});r.prop('food-plated-meal',t,.42,0);r.prop('food-plated-meal',t,.72,0); // 화면은 방 쪽으로 — 시식한 것을 적는 자리
+ 
+ r.zone('demo');if(demo){r.stand(demo,w/2+.55,3.85,190,'stand-tablet','chef');r.stand(demo,w/2+1.35,3.9,180,'stand-look','chef');r.stand(demo,w/2+2.15,3.85,170,'stand-photo','baker');}
  if(board)r.stand(board,.75,1.45,40,'stand-tablet-show','lecturer',{uses:[board.id]});void pointAt;
 }

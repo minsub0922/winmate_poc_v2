@@ -10,7 +10,8 @@ import {STAGE_PLANS} from './plans/stage.js';
 import {CARE_PLANS} from './plans/care.js';
 import {RETAIL_PLANS} from './plans/retail.js';
 import {FIELD_PLANS} from './plans/field.js';
-const PLANS={...BEDROOM_PLANS,...WORK_PLANS,...PUBLIC_PLANS,...DINING_PLANS,...STAGE_PLANS,...CARE_PLANS,...RETAIL_PLANS,...FIELD_PLANS};
+import {PACK_PLANS} from './plans/packs.js';
+const PLANS={...BEDROOM_PLANS,...WORK_PLANS,...PUBLIC_PLANS,...DINING_PLANS,...STAGE_PLANS,...CARE_PLANS,...RETAIL_PLANS,...FIELD_PLANS,...PACK_PLANS};
 export const STAGED_CHARACTERS=Object.keys(PLANS);
 /** 좌석 수를 정한 방이 성격 설계로는 모자랄 때 쓰는 기본 설계 */
 export const SEATING_PLAN={office:'open-office',study:'study-room',classroom:'classroom',meeting:'meeting-room'};

@@ -76,7 +76,9 @@ for(const entry of compositions){
   floors.push(baked);
 }
 const verticalFloors=[];
-if(!flag('--scenario-only'))for(const vertical of library.verticals||[]){
+// 2026-12-28 에 더한 버티컬 · 공간(space-additions.json)은 건물 층 구성이 없다 — 공간 템플릿과 구역 지도로만 쓴다
+const built=(library.verticals||[]).filter(vertical=>layoutOf(vertical.id)?.building);
+if(!flag('--scenario-only'))for(const vertical of built){
   const layout=layoutOf(vertical.id);
   for(const floor of layout.building.floors){
     verticalFloors.push(baker.scene(verticalScene(vertical,floor),{id:`vt-${vertical.id}-${floor.key}`,ind:vertical.group,name:floor.name,lay:'vt',v:SIZE,vt:vertical.id,vl:layout.label,...(layout.sign?{sign:layout.sign}:{})}));
@@ -91,7 +93,7 @@ const {assets,recipes,poses}=baker;
 const data={v:4,src:`winmate-spatial-1 · library ${library.sourceHash} · geometry v${library.geometryVersion}`,styles,ind,recipes,poses,assets,tpl:[...floors,...verticalFloors]};
 const json=JSON.stringify(data),packed=zlib.gzipSync(Buffer.from(json),{level:9}).toString('base64');
 // Building templates per vertical: its floors stacked from the ground up with the vertical's facade.
-const presets=(library.verticals||[]).map(vertical=>{
+const presets=built.map(vertical=>{
   const layout=layoutOf(vertical.id),fv=layout.building.fv;
   return {id:'vt-'+vertical.id,ind:vertical.group,fv,title:verticalTitle({label:layout.label,sizeSegment:vertical.sizeSegment}),vertical:vertical.id,floors:layout.building.stack.map(key=>({tpl:`vt-${vertical.id}-${key}`,fv}))};
 });

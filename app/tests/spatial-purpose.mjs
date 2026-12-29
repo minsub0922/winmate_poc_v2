@@ -5,21 +5,22 @@ import {createScene,validateScene,inspectNaturalLayout} from '../web/src/domain/
 import {createSceneFromForm,studioDocumentFromTemplate} from '../web/src/domain/spatial/studio-form.js';
 import {TEMPLATE_ROOM} from '../web/src/domain/spatial/template-composition.js';
 import {WORK_MONITOR,STUDENT_TABLET} from '../web/src/domain/spatial/space-equipment.js';
+import {PACK_PLANS} from '../web/src/domain/spatial/plans/packs.js';
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),scenes=JSON.parse(fs.readFileSync(new URL('../data/spatial/scenes.json',import.meta.url)));
-const assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),coverage=[];
+const assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),coverage=[],own=new Set(Object.keys(PACK_PLANS)); // 2026-12-28 에 더한 공간은 제 설계를 따른다 — 작업대에는 모니터가 없고, 발전소 제어대에는 셋이 있고, 로봇 수업은 모둠마다 태블릿 하나다
 for(const template of library.templates){
  const scene=createScene({templateId:template.id},library);
  assert.deepEqual(scene,scenes[template.id],template.id+' deterministic generation');
  assert.deepEqual(validateScene(scene,library).errors,[],template.id);
  assert.deepEqual(inspectNaturalLayout(scene,library).issues,[],template.id+' approach and facing');
  for(const room of scene.rooms){
-  const objects=scene.objects.filter(o=>o.roomId===room.id),desks=objects.filter(o=>assets[o.assetId].kind==='desk'&&o.assetId!=='furniture:av-console'),products=objects.filter(o=>assets[o.assetId].productId);
-  if(['office','operations','administration','bank','nursing','computerlab','laboratory'].includes(room.spaceProfile)){
+  const objects=scene.objects.filter(o=>o.roomId===room.id),desks=objects.filter(o=>assets[o.assetId].kind==='desk'&&!['furniture:av-console','furniture:desk-reading','furniture:table-workbench','furniture:table-packing'].includes(o.assetId)),products=objects.filter(o=>assets[o.assetId].productId);
+  if(!own.has(room.character)&&['office','operations','administration','bank','nursing','computerlab','laboratory'].includes(room.spaceProfile)){
    const monitors=products.filter(o=>o.assetId==='product:'+WORK_MONITOR);
    for(const desk of desks){const n=monitors.filter(o=>o.supportId===desk.id).length;assert(room.character==='dealing-room'?n>=1&&n<=2:n===1,template.id+' one monitor per workstation (two on a dealing desk): '+n);}
    assert.equal(new Set(monitors.map(o=>o.supportId)).size,room.character==='dealing-room'?desks.length:monitors.length,template.id+' distinct supports');
   }
-  if(['classroom','digitalclass','homestudy'].includes(room.spaceProfile)){
+  if(!own.has(room.character)&&['classroom','digitalclass','homestudy'].includes(room.spaceProfile)){
    const tablets=products.filter(o=>o.assetId==='product:'+STUDENT_TABLET),seats=objects.filter(o=>['chair','taskchair'].includes(assets[o.assetId].kind)&&!o.people?.some(p=>p.roleId==='teacher'));
    assert.equal(tablets.length,seats.length,template.id+' one learning tablet per pupil');
    assert(products.some(o=>o.assetId==='product:purifier'));

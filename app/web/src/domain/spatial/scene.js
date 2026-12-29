@@ -9,6 +9,7 @@ import {spaceFurniturePlan,characterFurniture,essentialCharacterFurniture,dressS
 import {peopleObjectError,objectBlocksPeople} from './people-placement-geometry.js';
 import {createComposer,isStaged,productPool,STAGED_COMPOSITION} from './space-compose.js';
 import {composeSpace,SEATING_PLAN} from './space-plans.js';
+import {PACK_OUTDOORS} from './plans/packs.js';
 import {keyCast} from './space-cast.js';
 import {WALL} from './room-shell.js';
 import {productFamily} from './product-families.js';
@@ -203,7 +204,7 @@ export function createScene(config, library) {
       floor:spec.floor||'1F',outdoor:spec.kind==='outdoor',sourceNumber:spec.sourceNumber||String(index+1)};
     // The space's own character (café counter · hotel front desk · operating room …) — domain/spatial/space-characters.js
     const character=spaceCharacter(room,scene.industry);if(character)room.character=character;
-    if(isStaged(room)&&(OPEN_AIR.has(character)||character==='rooftop-plant'&&/옥상/.test(room.name)&&!/기계실/.test(room.name)))room.outdoor=true; // 야외 무대 · 입장 게이트 · 정류장에는 벽이 없다 — 용도를 실외로 고르지 않았어도
+    if(isStaged(room)&&(OPEN_AIR.has(character)||PACK_OUTDOORS.has(character)||character==='rooftop-plant'&&/옥상/.test(room.name)&&!/기계실/.test(room.name)))room.outdoor=true; // 야외 무대 · 입장 게이트 · 정류장에는 벽이 없다 — 용도를 실외로 고르지 않았어도
     if(isStaged(room)){composeStagedRoom(scene,room,spec,{capacity:setting?.capacity??null,placements:config.placements||[],misses:config.misses,storey:config.storey},assets);continue;}
     const explicit=setting?.capacity??spec.capacity??characterCapacity(room);
     const capacity=explicit??(['office','study'].includes(room.kind)?Math.min(12,Math.max(4,Math.floor((room.layoutReference?room.layoutReference.width*room.layoutReference.depth:rw*rd)/11))):room.kind==='meeting'?8:0);
@@ -287,7 +288,7 @@ const exactPlacement=p=>p.placementMode!=='auto'&&p.x!=null&&p.z!=null;
 // 구성 6 한 공간 — 넣을 제품을 모두 모은 뒤(템플릿의 필수 제품 + 요청한 수량) 의미 묶음 단위로 한 번에 배치한다.
 const OPEN_AIR=new Set(['outdoor-stage','gate-plaza','bus-stop','plaza','park','sports-field','school-route','logistics-yard','work-yard','cafe-terrace','stadium-board','stadium-stand','river-site','remote-owner','park-ops','media-pole','shop-window']);
 // 두 층 높이의 외벽 · 전광판이 서는 바깥 — 뒷줄에 있을 때만 높인다(앞줄이면 뒤 공간을 가린다). 건물의 한 층(storey)이면 위층 바닥판에 닿으므로 한 층 높이로 둔다
-const TALL_OUTDOORS=new Set(['plaza','stadium-board']);
+const TALL_OUTDOORS=new Set(['plaza','stadium-board','cell-site']);
 function composeStagedRoom(scene,room,spec,{capacity,placements,misses,storey},assets){
   if(capacity!=null&&(!Number.isInteger(capacity)||capacity<0||capacity>60))throw new Error('좌석 수는 공간별 1~60석으로 입력해 주세요.');
   room.capacity=capacity||0;scene.rooms.push(room);
@@ -313,6 +314,9 @@ function composeStagedRoom(scene,room,spec,{capacity,placements,misses,storey},a
   room.staging=keyCast(composer.staging,character,hostOf);
   clearAfterCast(scene,room,composer,assets);
   if(wide)spreadZones(scene,room,plan,room.staging,assets);
+  // 손에 들릴 물건(라켓 · 연습 치마 …)은 그 사람을 세울 때 함께 놓는다(people-staging.js) — 사람 없이 지은 장면에 물건만 떠 있지 않게
+  const tools=scene.objects.filter(o=>o.roomId===room.id&&o.mount==='held'&&o.carried);
+  if(tools.length){for(const s of room.staging){const own=tools.filter(o=>s.uses?.includes(o.id));if(own.length)s.tools=own;}scene.objects=scene.objects.filter(o=>!tools.includes(o));}
 }
 
 /**
@@ -340,14 +344,25 @@ function clearAfterCast(scene,room,composer,assets){
 function spreadZones(scene,room,plan,staging,assets){
   const extraX=room.width-plan.width,extraZ=room.depth-plan.depth,mine=scene.objects.filter(o=>o.roomId===room.id),zones=new Map();
   for(const o of mine){const key=o.zone||o.id;if(!zones.has(key))zones.set(key,[]);zones.get(key).push(o);}
-  const shifts=new Map();
-  for(const [key,list]of zones){
-    const b=list.map(o=>aabb(o,assets)),x0=Math.min(...b.map(b=>b.x))-room.x,x1=Math.max(...b.map(b=>b.x+b.w))-room.x,z0=Math.min(...b.map(b=>b.z))-room.z,z1=Math.max(...b.map(b=>b.z+b.d))-room.z;
-    shifts.set(key,{x:round(x0<.25?0:x1>plan.width-.25?extraX:(x0+x1)/2/plan.width*extraX),z:round(z0<.25?0:z1>plan.depth-.25?extraZ:(z0+z1)/2/plan.depth*extraZ)});
+  const extent=new Map([...zones].map(([key,list])=>{const b=list.map(o=>aabb(o,assets));return [key,{x0:Math.min(...b.map(b=>b.x))-room.x,x1:Math.max(...b.map(b=>b.x+b.w))-room.x,z0:Math.min(...b.map(b=>b.z))-room.z,z1:Math.max(...b.map(b=>b.z+b.d))-room.z}];}));
+  const slide=(lo,hi,size,extra,middle)=>round(lo<.25?0:hi>size-.25?extra:middle(lo,hi,size)*extra);
+  const share=(lo,hi,size)=>(lo+hi)/2/size,half=()=>.5,none=()=>0;
+  // 비율대로 벌리면 부딪히는 방이 있다(문은 앞쪽 가운데로 옮겨 간다) — 그러면 가운데 묶음을 문과 함께 절반만 옮기고, 그것도 안 되면 앞뒤로만 벌린다.
+  // 통로 양쪽의 객석처럼 방을 가로지르는 묶음은 왼쪽 벽에 닿아 있어도 문을 따라 절반을 옮겨야 통로가 문 앞에 남는다
+  const across=e=>e.x0<.25&&e.x1>plan.width*.55;
+  const before=mine.map(o=>[o,o.x,o.z]);let shifts=new Map(),fits=false;
+  for(const [mx,mz,centre]of [[share,share],[half,share],[half,none],[half,share,true],[half,none,true],[none,share],[none,none]]){
+    shifts=new Map([...extent].map(([key,e])=>[key,{x:centre&&across(e)?round(extraX/2):slide(e.x0,e.x1,plan.width,extraX,mx),z:slide(e.z0,e.z1,plan.depth,extraZ,mz)}]));
+    for(const [o,x,z]of before){const s=shifts.get(o.zone||o.id);o.x=round(x+s.x);o.z=round(z+s.z);}
+    fits=!mine.some(o=>o.mount!=='surface'&&!canPlace(o,room,scene.objects,assets,false));if(fits)break;
   }
-  const before=mine.map(o=>[o,o.x,o.z]);
-  for(const o of mine){const s=shifts.get(o.zone||o.id);o.x=round(o.x+s.x);o.z=round(o.z+s.z);}
-  if(mine.some(o=>o.mount!=='surface'&&!canPlace(o,room,scene.objects,assets,false))){for(const [o,x,z]of before){o.x=x;o.z=z;}return;}
+  if(!fits){ // 어느 쪽으로도 벌어지지 않으면 설계 그대로 두고, 옮겨 간 문을 막게 된 것(의자 · 화분 한둘)만 치운다
+    for(const [o,x,z]of before){o.x=x;o.z=z;}
+    const gone=new Set(mine.filter(o=>o.mount!=='surface'&&!canPlace(o,room,scene.objects,assets,false)).map(o=>o.id));
+    for(let more=gone.size>0;more;){more=false;for(const o of mine)if(o.supportId&&gone.has(o.supportId)&&!gone.has(o.id)){gone.add(o.id);more=true;}}
+    if(gone.size){scene.objects=scene.objects.filter(o=>!gone.has(o.id));room.staging=staging.filter(s=>!gone.has(s.host)&&!gone.has(s.seat));}
+    return;
+  }
   for(const s of staging)if(s.t==='at'||s.t==='floor'){const shift=shifts.get(s.zone);if(shift){s.x=round(s.x+shift.x);s.z=round(s.z+shift.z);}}
 }
 

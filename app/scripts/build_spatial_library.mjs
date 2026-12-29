@@ -26,7 +26,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),di
 const out=process.env.WINMATE_SPATIAL_OUT?path.resolve(process.env.WINMATE_SPATIAL_OUT):dir;if(out!==dir)fs.mkdirSync(out,{recursive:true});
 const read=name=>JSON.parse(fs.readFileSync(path.join(dir,name),'utf8'));
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'app/data/catalog.json'),'utf8'));
-const products=read('product-objects.json'),sources=read('industry-sources.json'),verticalLayouts=read('vertical-layouts.json');
+const products=read('product-objects.json'),sources=read('industry-sources.json'),verticalLayouts=read('vertical-layouts.json'),additions=read('space-additions.json'),metadata=read('space-metadata.json');
 const taxonomy=JSON.parse(fs.readFileSync(path.join(root,'app/data/vertical_space_product.json'),'utf8')),verticalSolutions=JSON.parse(fs.readFileSync(path.join(root,'app/data/vertical_space_solution.json'),'utf8'));
 const appearance=await prepareSpatialAppearance(products.assets,root);
 const actors=actorAssets();
@@ -118,9 +118,12 @@ const library={version:1,templateDefaults:{scope:'full',roomCount:6,variant:TEMP
 // Taxonomy verticals (업종 → 버티컬 → 공간 → 제품군) follow the best-scenario and case templates,
 // so the existing template IDs, case choices and default overview order stay unchanged.
 assets.push(...actors);
-const vertical=buildVerticalTemplates({taxonomy,solutions:verticalSolutions,layouts:verticalLayouts,library,styleFor});
+const vertical=buildVerticalTemplates({taxonomy,solutions:verticalSolutions,layouts:verticalLayouts,additions,metadata,library,styleFor});
 industries.push(...vertical.industries);templates.push(...vertical.templates);
 library.verticals=vertical.verticals;library.productCategories=vertical.productCategories;
+// 다른 이름과 설명 — 공간 설명 자료(space-metadata.json). 시작 팝업의 자동완성은 별칭을 읽고, 설명은 공간 검색이 읽을 수 있게 함께 싣는다
+//   (응급의료센터 · ICU 로 쳐도, 「투석 받는 동안 볼 화면」이라고 써도 인공신장실을 찾는다). 화면에는 보이지 않는다
+for(const template of templates){const room=template.rooms[0],meta=template.scope==='single'&&!template.id.startsWith('case-')&&metadata.spaces[room.spaceId||room.key];if(meta?.aliases)template.alsoKnownAs=meta.aliases;if(meta)template.described=[meta.purpose,...['activities','needs','features','keywords','users'].flatMap(k=>meta[k]||[]),meta.en].filter(Boolean).join(' · ');}
 const scenes={},errors=[];
 for(const template of templates){
   try{scenes[template.id]=createScene({templateId:template.id},library);}

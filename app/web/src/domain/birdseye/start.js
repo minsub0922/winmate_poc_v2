@@ -26,7 +26,7 @@ export function recommendedSpaces(library,industry){
     const room=template.rooms[0],name=String(room.name||'').trim(),key=spaceKey(name);
     if(!key||seen.has(key))continue;seen.add(key);
     const vertical=template.vertical&&verticals.get(template.vertical);
-    out.push({name,kind:room.kind||roomKind(name),group:vertical?verticalTitle(vertical):BASE_GROUP,templateId:template.id,width:template.width,depth:template.depth,room,
+    out.push({name,...(template.alsoKnownAs?{otherNames:template.alsoKnownAs}:{}),kind:room.kind||roomKind(name),group:vertical?verticalTitle(vertical):BASE_GROUP,templateId:template.id,width:template.width,depth:template.depth,room,
       compositionVersion:template.compositionVersion||0,productIds:[...new Set([...(room.equipment||[]).map(item=>item.productId),...(room.productIds||[])])]});
   }
   return out;
@@ -58,13 +58,16 @@ const initials=text=>{let out='';for(const ch of spaceKey(text)){const code=syll
 /**
  * 입력창 위에 띄울 자동완성 목록 — 이미 넣은 공간은 빼고, 앞에서부터 맞는 이름이 먼저다.
  * 아직 아무것도 치지 않았으면 추천 순서대로 앞의 것들을 보여 준다. 자음만 치면 초성으로 찾는다.
+ * 정식 이름에서 하나도 못 찾은 말은 공간의 다른 이름(별칭)에서 찾는다 — ICU 를 치면 중환자실이 나온다.
  */
 export function searchSpaces(spaces,query,taken=[],limit=8){
   const used=new Set(taken.map(spaceKey)),free=spaces.filter(space=>!used.has(spaceKey(space.name)));
   const text=spaceKey(query);if(!text)return free.slice(0,limit);
   const keys=typedKeys(text),consonants=/^[ㄱ-ㅎ]+$/.test(text);
   const rankOf=name=>{const target=consonants?initials(name):typedKeys(name),wanted=consonants?text:keys;return target.startsWith(wanted)?0:target.includes(wanted)?1:-1;};
-  return free.map((space,index)=>({space,index,rank:rankOf(space.name)})).filter(entry=>entry.rank>=0).sort((a,b)=>a.rank-b.rank||a.index-b.index).slice(0,limit).map(entry=>entry.space);
+  const pick=rank=>free.map((space,index)=>({space,index,rank:rank(space)})).filter(entry=>entry.rank>=0).sort((a,b)=>a.rank-b.rank||a.index-b.index).slice(0,limit).map(entry=>entry.space);
+  const named=pick(space=>rankOf(space.name));if(named.length||consonants||text.length<2)return named;
+  return pick(space=>{const ranks=(space.otherNames||[]).map(rankOf).filter(rank=>rank>=0);return ranks.length?Math.min(...ranks):-1;});
 }
 
 /** 그 업종에서 시작할 수 있는 조감도 템플릿 — 전체 맵(대표 맵 · 버티컬 구역 맵 · 사례 맵, 같은 배치는 하나로) */

@@ -10,7 +10,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {peopleRenderGroups} from './people-placement-geometry.js';
 import {productFamily} from './product-families.js';
 import {stateParts,pickedId,inUse} from './object-state.js';
-import {screenContent,screenCanvas,outdoorContent} from './screen-content.js';
+import {screenContent,screenCanvas,outdoorContent,pictureVariant,deviceCanvas} from './screen-content.js';
 
 /** 화면에 띄우는 그림 — 제품 사진이 없는 화면(screen)과 쓰는 중인 화면(screenOn). 가구 · 벽 · 바닥의 무늬는 render-materials.js 가 만든다 */
 function texture(kind) {
@@ -178,7 +178,7 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
         const shown=face.face!=='back'&&!live&&!objectOnly&&screenContent(roomCharacter[object.roomId],family,{order,width:(joined?.cols||1)*face.size[0]});
         // 실외 LED 를 이어 붙인 화면은 제품 사진이 꺼진 패널이라 늘 그려 띄운다 — 경기장은 점수판, 그 밖은 광고
         const kind=shown||(live?outdoorContent(roomCharacter[object.roomId]):null);
-        const drawing=()=>{const wall=!!joined||asset.size[0]>2.4,aspect=joined?joined.cols*face.size[0]/(joined.rows*face.size[1]):face.size[0]/face.size[1],variant=order+roomVariant(object.roomId),id=[object.roomId,kind,order,wall,aspect.toFixed(2)].join('|');if(!drawn.has(id))drawn.set(id,new THREE.CanvasTexture(screenCanvas(kind,{aspect,variant,wall})));return drawn.get(id);};
+        const drawing=()=>{const wall=!!joined||asset.size[0]>2.4,aspect=joined?joined.cols*face.size[0]/(joined.rows*face.size[1]):face.size[0]/face.size[1],variant=order+roomVariant(object.roomId)+pictureVariant(roomCharacter[object.roomId],kind),id=[object.roomId,kind,order,wall,aspect.toFixed(2)].join('|');if(!drawn.has(id))drawn.set(id,new THREE.CanvasTexture(screenCanvas(kind,{aspect,variant,wall})));return drawn.get(id);};
         const task=(kind?Promise.resolve(drawing()):new THREE.TextureLoader().loadAsync(face.image)).then(map=>{
           if(disposed||generation!==sceneGeneration){map.dispose();return;}
           map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
@@ -198,7 +198,9 @@ export function createSpatialRenderer(host,{onSelect,onMove,onDrag,onChange,onCa
         }).catch(error=>{if(generation===sceneGeneration)textureErrors.push(error);});pendingTextures.push(task);
       }
       if(asset.appearance?.facade){
-        const task=new THREE.TextureLoader().loadAsync(asset.appearance.facade).then(map=>{
+        // 태블릿은 앞면 전체가 제품 사진 한 장이다 — 일하는 공간에서는 배경 그림 대신 그 일의 화면을 띄운다(screen-content.js 의 tabletContent)
+        const working=!objectOnly&&asset.appearance.surface!=='top'&&productFamily(asset)==='tablet'?screenContent(roomCharacter[object.roomId],'tablet'):null;
+        const task=(working?Promise.resolve(new THREE.CanvasTexture(deviceCanvas(working,{aspect:asset.size[0]/asset.size[1],variant:roomVariant(object.roomId)}))):new THREE.TextureLoader().loadAsync(asset.appearance.facade)).then(map=>{
           if(disposed||generation!==sceneGeneration){map.dispose();return;}
           map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
           const top=asset.appearance.surface==='top',offset=asset.appearance.facadeOffset,geometry=new THREE.PlaneGeometry(asset.size[0],asset.size[top?2:1]),material=new THREE.MeshBasicMaterial({map,transparent:true,alphaTest:.08,side:THREE.FrontSide,toneMapped:false,...(offset!==undefined?{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}:{})});

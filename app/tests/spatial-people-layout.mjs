@@ -33,7 +33,7 @@ for(const template of library.templates){
 assert(occupied>empty,'populate most suitable rooms');assert.equal(empty,0,'latest templates populate every room');
 for(const i of library.industries)assert(coverage.some(t=>t.industry===i.code&&t.people>0),i.name+' coverage');
 const education=scenes['ed-full-compact'],medical=scenes['md-full-compact'];
-for(const room of education.rooms.filter(r=>r.kind==='classroom')){const p=peopleInScene(education,assets).filter(p=>p.roomId===room.id);assert(p.some(p=>['teacher','lecturer'].includes(p.roleId)));assert(p.filter(p=>p.roleId==='student').length>=2);}
+for(const room of education.rooms.filter(r=>r.kind==='classroom')){const p=peopleInScene(education,assets).filter(p=>p.roomId===room.id);assert(p.some(p=>['teacher','lecturer'].includes(p.roleId)));assert(p.filter(p=>['student','child','pupil'].includes(p.roleId)).length>=2);} // 강의실은 학생, 초중고 교실은 아이들
 for(const room of medical.rooms.filter(r=>/병실|진료실/.test(r.name))){const p=peopleInScene(medical,assets).filter(p=>p.roomId===room.id);assert(p.some(p=>/진료실/.test(room.name)?p.roleId==='doctor':['doctor','nurse'].includes(p.roleId)));assert(p.some(p=>p.roleId==='patient'));}
 {const fb=scenes['fb-full-compact'];assert(fb.objects.some(o=>o.people?.some(p=>/eat/.test(p.act)&&fb.objects.some(f=>f.supportId===p.targetId&&f.assetId.startsWith('furniture:food-')))),'people who eat have actual dishes in front of them');}
 // 저장된 옛 조감도의 식사 연출(버전 1 사람)도 그대로 그린다

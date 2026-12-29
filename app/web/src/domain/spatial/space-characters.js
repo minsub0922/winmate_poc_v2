@@ -3,6 +3,7 @@
 // share one profile, so a café counter, a hotel front desk and a hospital admissions desk used to look
 // alike. A character reads the space name and industry and gives each of them its own furniture plan,
 // extra furnishings, props and people. Rooms older than composition 5 keep their layout.
+import {lexiconCharacter,lexiconElsewhere} from './space-lookup.js';
 import {namedCharacter} from './space-names.js';
 import {detailSurfaceHeight,detailSupportError} from './detail-placement.js';
 export const SPACE_CHARACTER_VERSION=5;
@@ -182,7 +183,7 @@ const BY_INDUSTRY={HT:{bedroom:'hotel-room',dining:'restaurant',lounge:'vip-loun
 const PLAIN={private:/프라이빗 ?오피스|1인 ?오피스/};
 // 구성 6 에서 이름보다 업종이 더 정확한 곳 — 집의 세탁실은 업소용 리넨실이 아니다
 // 구성 6 에서 이름이 뜻하는 것까지 갖추게 하는 규칙 — 같은 용도라도 이름이 다르면 다른 방이다(업종 '*' 는 어디서나)
-const STAGED_RULES=[['home-laundry','RS',/^세탁실|다용도실|^세탁 공간/],['restaurant','FB',/^홀 테이블|식당|고깃집|구이/],
+const STAGED_RULES=[['ops-office','*',/^(?!.*관제).*(본사 ?(운영|· ?유지)|운영 ?· ?본사|운영 ?데스크|관리자 ?공간|본관 ?· ?운영|파크 ?운영|구장 ?운영)/],['home-laundry','RS',/^세탁실|다용도실|^세탁 공간/],['restaurant','FB',/^홀 테이블|식당|고깃집|구이/],
  ['lecture-hall','ED',/대형 강의실/],['station-office','PB',/역무실/],
  ['shop-window','FB RT SV',/쇼윈도|홍보면/],['mart-entrance','RT',/입구.*프로모션/],['convenience-hall','RT PB',/^매장 홀|상업시설/],['cold-display','RT',/냉장 쇼케이스/],
  ['bank-branch','FN',/영업점 입구|지점 로비/],['flagship-lobby','RT',/정문.*로비/],['docent-desk','TP',/도슨트/],
@@ -197,9 +198,10 @@ function stagedCharacter(room,industry){
 export function spaceCharacter(room,industry){
  if(!(room?.layoutCompositionVersion>=SPACE_CHARACTER_VERSION))return null;
  if(room.layoutCompositionVersion>=6){
+  const listed=lexiconCharacter(room.name,industry,!room.spaceProfile);if(listed)return listed;
   const staged=STAGED_RULES.find(([,ind,name])=>(ind==='*'||ind.split(' ').includes(industry))&&name.test(room.name||''))?.[0];if(staged)return staged;
   // 템플릿의 공간은 용도(프로필)까지 정해져 있다. 이름만 있는 공간은 이름을 먼저 읽는다(space-names.js)
-  return (room.spaceProfile?ruleCharacter(room,industry):namedCharacter(room.name,industry)||ruleCharacter(room,industry))||stagedCharacter(room,industry);
+  return (room.spaceProfile?ruleCharacter(room,industry):namedCharacter(room.name,industry)||lexiconElsewhere(room.name)||ruleCharacter(room,industry))||stagedCharacter(room,industry);
  }
  return ruleCharacter(room,industry);
 }

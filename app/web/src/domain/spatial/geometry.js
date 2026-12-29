@@ -9,6 +9,8 @@ import {SPACE_ASSETS,SPACE_RECIPES} from './space-objects.js';
 import {CHARACTER_ASSETS,CHARACTER_RECIPES} from './space-character-objects.js';
 import {STAGING_ASSETS,STAGING_RECIPES} from './space-staging-objects.js';
 import {FURNITURE_MODELS} from './models/index.js';
+import {PACK_ASSETS,PACK_RECIPES} from './models/packs.js';
+import {PACK_PAVED} from './plans/packs.js';
 export const GEOMETRY_VERSION = 6;
 /**
  * 실물처럼 다시 지은 모형(models/*.js)이 있으면 그 부품을 쓴다. 모형은 미터로 짓는다.
@@ -37,7 +39,8 @@ export const RECIPES = {
   cassette360: [cyl(0,.65,0,.43,.7,'metal'),cyl(0,.17,0,.5,.25,'body'),cyl(0,.025,0,.37,.04,'grille')],
   wallac: [box(0,.5,0,1,1,1,'body'),box(0,.13,.48,.9,.12,.06,'grille'),box(.34,.41,.512,.12,.08,.016,'screen')],
   outdoor: [box(0,.5,0,1,1,1,'metal'),...[-.24,.24].map(x=>cyl(x,.52,.515,.21,.04,'grille',{rotate:[Math.PI/2,0,0]})),box(.37,.5,.52,.15,.85,.03,'silver')],
-  purifier: [box(0,.5,0,1,1,1,'body'),box(0,.45,.51,.88,.75,.025,'grille'),box(0,.94,.51,.5,.025,.025,'screen'),box(0,.98,0,.85,.025,.83,'black')],
+  // 윗면의 검은 바람 구멍과 살, 옆면의 흡입 그릴 — 뒤에서 보아도 나무 기둥이 아니라 공기청정기다
+  purifier: [box(0,.486,0,1,.972,1,'body'),box(0,.45,.51,.88,.75,.025,'grille'),box(0,.94,.51,.5,.025,.025,'screen'),box(0,.98,0,.92,.02,.92,'black'),...[-3,-2,-1,0,1,2,3].map(i=>box(i*.125,.994,0,.04,.012,.84,'grille')),...[-1,1].map(s=>box(s*.506,.4,0,.016,.56,.74,'grille')),box(0,.4,-.506,.74,.56,.016,'grille')],
   fridge: [box(0,.5,0,1,1,1,'silver'),...[-.248,.248].flatMap(x=>[box(x,.69,.51,.485,.58,.025,'body'),box(x,.19,.51,.485,.36,.025,'wood')]),box(0,.5,.534,.012,.91,.01,'metal')],
   washer: [box(0,.5,0,1,1,1,'body'),cyl(0,.43,.52,.34,.06,'black',{rotate:[Math.PI/2,0,0]}),cyl(0,.43,.56,.26,.025,'glass',{rotate:[Math.PI/2,0,0]}),box(0,.9,.51,.88,.1,.025,'black'),box(.2,.9,.53,.25,.06,.01,'screen')],
   airdresser: [box(0,.5,0,1,1,1,'body'),box(0,.52,.51,.93,.94,.025,'glass'),box(.34,.54,.55,.035,.27,.03,'metal'),box(0,.95,.54,.4,.025,.01,'screen')],
@@ -89,6 +92,7 @@ export const RECIPES = {
   ...SPACE_RECIPES,
   ...CHARACTER_RECIPES,
   ...STAGING_RECIPES,
+  ...PACK_RECIPES,
 };
 export const FURNITURE = [
   ['desk','업무 데스크',1.5,.74,.75],['table','회의 테이블',2.8,.75,1.1],['roundtable','카페 원형 테이블',.85,.73,.85],
@@ -102,10 +106,10 @@ export const FURNITURE = [
   ['coffeetable','소파 테이블',1.2,.42,.65],['locker','개인 락커',1.2,1.8,.5],['whiteboard','이동식 보드',1.6,1.8,.4],
   ['conference','대형 회의 테이블',4.4,.75,1.2],['wastebin','분리수거함',.3,.55,.3],['pendant','펜던트 조명',.5,.65,.5],
   ['displaystand','디스플레이 이동식 스탠드',.85,.9,.58],
-].map(([kind,name,w,h,d])=>describeLegacyFurniture({id:`furniture:${kind}`,kind,name,size:[w,h,d],frontAxis:[0,0,1],parts:RECIPES[kind],physical:true,license:'CC0-1.0',dimensionSource:'designed'})).concat(FURNITURE_VARIANTS,DETAIL_ASSETS,SPACE_ASSETS,CHARACTER_ASSETS,STAGING_ASSETS).map(modelled);
+].map(([kind,name,w,h,d])=>describeLegacyFurniture({id:`furniture:${kind}`,kind,name,size:[w,h,d],frontAxis:[0,0,1],parts:RECIPES[kind],physical:true,license:'CC0-1.0',dimensionSource:'designed'})).concat(FURNITURE_VARIANTS,DETAIL_ASSETS,SPACE_ASSETS,CHARACTER_ASSETS,STAGING_ASSETS,PACK_ASSETS).map(modelled);
 
 /** 바깥 바닥 — 길 · 광장 · 야드는 포장, 공원 · 운동장은 잔디 */
-const PAVED=new Set(['plaza','bus-stop','gate-plaza','cafe-terrace','logistics-yard','work-yard','outdoor-stage','rooftop-plant','shop-window','river-site','remote-owner','park-ops','media-pole','stadium-stand','stadium-board','school-route']);
+const PAVED=new Set(['plaza','bus-stop','gate-plaza','cafe-terrace','logistics-yard','work-yard','outdoor-stage','rooftop-plant','shop-window','river-site','remote-owner','park-ops','media-pole','stadium-stand','stadium-board','school-route',...PACK_PAVED]);
 export const pavedGround=room=>PAVED.has(room.character)&&room.layoutCompositionVersion>=6;
 export const STYLES = {
   warm: {name:'내추럴 우드',floor:'#e6dccb',wood:'#bb9069',fabric:'#b8c2b2',cushion:'#d8c8a8',wall:'#f5f1e8',accent:'#256d67'},

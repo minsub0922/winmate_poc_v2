@@ -61,6 +61,8 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   if(['chair','taskchair','sofa','stool'].includes(asset.kind))object.facing={manual:true};
   return push(object);
  }
+ /** 벽에 거는 가구 · 소품 — side 뒤(back) · 왼쪽(left), at 은 벽을 따라 잰 가운데, e 는 바닥에서 그 아랫면까지. 깊이만큼 띄워 벽에 딱 붙인다 */
+ const pin=(name,side,at,e=1.2,o={})=>{const s=furniture(name)?.size;if(!s)return miss('asset',name,at,0);const off=s[2]/2+(o.gap??.012);return side==='left'?f(name,off,at,270,{mount:'wall',e,...o}):f(name,at,off,0,{mount:'wall',e,...o});};
  function spaced(object,asset){const b=box(object,asset),side=wallSide(object,asset,room);return occupied().every(o=>o.zone===object.zone||planGap(b,o.b)>=(side&&side===o.side?SPACING.wall:SPACING.object)-.002);}
  const face=(seat,target,activity,more={})=>{if(seat&&target)seat.facing={activity,targetId:target.id,moveWithTarget:true,...more};return seat;};
  /** 의자가 화면을 본다 — 화면을 옮겨도 의자가 따라 움직이지는 않는다 */
@@ -90,8 +92,8 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   }
   return o.quiet?null:miss('top',e.asset.name,h.x,h.z);
  }
- const onTop=(object,host)=>{const a=assetOf(object),s=assetOf(host),t=rad(object.rotation-host.rotation),dx=object.x-host.x,dz=object.z-host.z,r=rad(host.rotation||0),lx=dx*Math.cos(r)+dz*Math.sin(r),lz=-dx*Math.sin(r)+dz*Math.cos(r),ew=Math.abs(a.size[0]*Math.cos(t))+Math.abs(a.size[2]*Math.sin(t)),ed=Math.abs(a.size[2]*Math.cos(t))+Math.abs(a.size[0]*Math.sin(t));
-  return Math.abs(lx)+ew/2<=s.size[0]/2+.01&&Math.abs(lz)+ed/2<=s.size[2]/2+.01;};
+ const onTop=(object,host,over=.01)=>{const a=assetOf(object),s=assetOf(host),t=rad(object.rotation-host.rotation),dx=object.x-host.x,dz=object.z-host.z,r=rad(host.rotation||0),lx=dx*Math.cos(r)+dz*Math.sin(r),lz=-dx*Math.sin(r)+dz*Math.cos(r),ew=Math.abs(a.size[0]*Math.cos(t))+Math.abs(a.size[2]*Math.sin(t)),ed=Math.abs(a.size[2]*Math.cos(t))+Math.abs(a.size[0]*Math.sin(t));
+  return Math.abs(lx)+ew/2<=s.size[0]/2+over&&Math.abs(lz)+ed/2<=s.size[2]/2+over;};
  /** 벽걸이 제품 — side 뒤(back) · 왼쪽(left), at 은 벽을 따라 잰 가운데, y 는 화면 가운데 높이 */
  const wall=(families,side,at,o={})=>{const e=entryOf(families);return e?hang(e,side,at,o):null;};
  /** 벽에 화면을 한 줄로 — from~to 사이에 고르게 나눈다(제품군 순서대로) */
@@ -178,7 +180,7 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
    const spots=[];for(let c=aw/2+.05;c<=w-aw/2-.05+1e-6;c+=.1)spots.push({...ceilingSpot(e,'back',c),far:Math.abs(c-want)*.12});
    if(left)for(let c=aw/2+.7;c<=d-aw/2-.9;c+=.1)spots.push({...ceilingSpot(e,'left',c),far:.45+c*.05}); // 왼쪽 벽은 뒷벽에 깨끗한 자리가 없을 때만
    // 조금이라도 겹쳐 보이는 자리보다 멀더라도 깨끗한 자리가 먼저다
-   const spot=spots.map(s=>{const over=hides(s.b);return {...s,cost:(over>.004?.9:0)+over*6+s.far};}).sort((a,b)=>a.cost-b.cost).find(s=>fits(s.object));
+   const spot=spots.map(s=>{const over=hides(s.b);return {...s,cost:(over>.004?.9:0)+over*6+s.far};}).sort((a,b)=>a.cost-b.cost).find(s=>s.b.y1<=room.height+.005&&fits(s.object)); // 키 큰 가구 위로 밀려 올라가 방보다 높아지는 자리는 쓰지 않는다
    const placed=spot?commit(e,spot.object):miss('ceiling',e.asset.name,want,.06);if(placed)out.push(placed);
   }
   return out;
@@ -208,7 +210,8 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   if(a.placement?.mode==='surface'&&!a.placement.supports.includes(surface))return miss('prop',name+' on '+surface,h.x,h.z);
   const fraction=a.placement?.surfaceHeights?.[surface]??1,height=(host.elevation||0)+(s.supportSurfaceHeight??s.size[1]*fraction)+(a.placement?.surfaceGap??.004);
   const object={id:'',assetId:a.id,roomId:room.id,x:host.x+dx*Math.cos(t)-dz*Math.sin(t),z:host.z+dx*Math.sin(t)+dz*Math.cos(t),rotation:norm((host.rotation||0)+rotation),elevation:round(height),supportId:host.id,mount:'surface',autoDressing:true,zone:host.zone};
-  if(!onTop(object,host)||!fits(object))return null;
+  if(!onTop(object,host,a.placement?.mode==='surface'?-.0125:.01))return miss('prop',name+' over the edge of '+surface,h.x,h.z); // 소품은 상판 안쪽 1.2cm 까지 — 장면 검사(detail-placement.js)와 같은 기준
+  if(!fits(object))return null; // 같은 상판의 제품 · 다른 소품에 밀리면 조용히 뺀다
   object.id=fresh(`${room.id}-c`,()=>nc++);return push(object);
  }
  // ── 좌석 묶음 ──
@@ -234,6 +237,8 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   if(!set?.desk)return null;const s=assetOf(set.desk),e=entryOf(families);if(!e)return null;
   const placed=on(set.desk,families,dx,-(s.size[2]/2-e.asset.size[2]/2-(o.edge??.05)),o);
   if(placed&&set.chair)placed.facing={activity:'screen',targetId:set.chair.id,automatic:true};
+  // 자판 없는 책상에 두 손을 얹은 사람은 쉬는 것처럼 보인다 — 화면마다 키보드와 마우스를 앞에 놓는다
+  if(placed&&!o.bare&&e.asset.kind!=='tablet')prop('keyboard-mouse',set.desk,dx,s.size[2]/2-.16);
   return placed;
  }
  // ── 사람 예약 ──
@@ -357,6 +362,7 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   const zones=new Map();for(const o of inRoom()){const key=o.zone||o.id;if(!zones.has(key))zones.set(key,[]);zones.get(key).push(o);}
   const list=[...zones].filter(([,objects])=>objects.some(o=>standsOnFloor(o,assetOf(o)))&&!objects.some(o=>assetOf(o).productId)).map(([key,objects])=>({key,objects,people:staging.filter(s=>s.zone===key).length})).filter(z=>!decorOnly||!z.people).sort((a,b)=>a.people-b.people||a.objects.length-b.objects.length);
   const chosen=list[0];if(!chosen)return false;
+  miss('group given up',chosen.key+' ('+chosen.objects.map(o=>assetOf(o).name).join(', ')+')',0,0); // 설계를 살피는 도구가 읽는다 — 조용히 사라지면 모른다
   const gone=new Set(chosen.objects.map(o=>o.id));scene.objects=scene.objects.filter(o=>!gone.has(o.id));
   for(let i=staging.length-1;i>=0;i--)if(staging[i].zone===chosen.key||gone.has(staging[i].host))staging.splice(i,1);
   return true;
@@ -373,7 +379,7 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   ceiling();
   for(const e of pool)while(e.left>0&&(!e.each||!e.placed)&&familyMount(e.asset)==='ceiling')placeOnCeiling(e);
  }
- const api={w,d,room,capacity,hint,atLeast,industry:scene.industry,scene,assets,staging,served:[],zone:setZone,f,p,on,wall,row,tile,line,ceiling,mountOn,post,seats,prop,table,desk,screen,face,watch,sit,bed,front,stand,ride,floor,act,has,count,rest,placeOnFloor,placeOnWall,placeOnTop,entryOf,local,top,inRoom,box:o=>box(o,assetOf(o)),size:name=>furniture(name)?.size,
+ const api={w,d,room,capacity,hint,atLeast,industry:scene.industry,scene,assets,staging,served:[],zone:setZone,f,pin,p,on,wall,row,tile,line,ceiling,mountOn,post,seats,prop,table,desk,screen,face,watch,sit,bed,front,stand,ride,floor,act,has,count,rest,placeOnFloor,placeOnWall,placeOnTop,entryOf,local,top,inRoom,box:o=>box(o,assetOf(o)),size:name=>furniture(name)?.size,
   door:{x0:w/2-DOOR.half,x1:w/2+DOOR.half,z:d-DOOR.depth}};
  return api;
 }

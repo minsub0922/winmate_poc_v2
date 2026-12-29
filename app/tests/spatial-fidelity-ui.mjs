@@ -17,7 +17,7 @@ try{
     const page=await context.newPage();await page.setViewportSize({width,height:960});page.on('pageerror',e=>{report.errors.push(e.message);console.log('PAGE ERROR '+e.message);});
     page.on('console',msg=>{if(msg.type()==='error')console.log('CONSOLE '+msg.text());});
     let release;const gate=new Promise(resolve=>release=resolve);
-    await page.route('**/api/spatial/library',async route=>{await gate;await route.fulfill({json:library});});
+    await page.route(url=>/^\/api\/spatial\/library(\/[a-f0-9]{8})?$/.test(url.pathname),async route=>{await gate;await route.fulfill({json:library});}); // 판 번호가 붙은 주소도 붙잡아 둔다 — 서버가 미리 압축해 보내 금방 온다
     await page.route(url=>url.pathname==='/api/spatial/history',route=>route.fulfill({json:{items:[]}}));
     await page.addInitScript(()=>{window.__wmBldMod_={app:{list:async()=>[],onChange:()=>()=>{},thumb:async()=>null,remove:async()=>{}}};});
     await page.addInitScript(()=>{window.headerSamples=[];function sample(){const header=document.querySelector('.sp-header');if(header){const r=header.getBoundingClientRect();window.headerSamples.push([r.x,r.y,r.width,r.height]);}requestAnimationFrame(sample);}requestAnimationFrame(sample);});

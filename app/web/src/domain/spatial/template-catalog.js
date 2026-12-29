@@ -61,7 +61,7 @@ export function spatialTemplateCatalog(library,{industry='all',scope=library?.te
     // configurations that another vertical shares in the de-duplicated browse index.
     return library.templates.filter(template=>template.vertical===vertical&&(variant==='all'?template.variant===main:template.variant===variant)&&(industry==='all'||template.industry===industry)&&(scope==='all'||template.scope===scope)).flatMap(template=>{
       const industryName=library.industries.find(item=>item.code===template.industry)?.name||'';
-      if(search&&![industryName,template.name,template.id,...verticalText(template),...template.rooms.map(r=>r.name)].join(' ').toLowerCase().includes(search))return [];
+      if(search&&![industryName,template.name,template.id,...verticalText(template),...template.rooms.map(r=>r.name),...(template.alsoKnownAs||[])].join(' ').toLowerCase().includes(search))return [];
       const base=variantBase(template.id),variants=Object.fromEntries(['compact','standard','spacious'].filter(v=>byId.has(base+'-'+v)).map(v=>[v,base+'-'+v]));
       return [{...template,catalog:{id:template.id,variants,aliases:[template.id]}}];
     });
@@ -77,7 +77,7 @@ export function spatialTemplateCatalog(library,{industry='all',scope=library?.te
     if(!template||industry!=='all'&&template.industry!==industry||scope!=='all'&&template.scope!==scope||vertical==='best'&&template.vertical)return [];
     const aliases=entry.aliases.map(id=>byId.get(id)).filter(Boolean);
     const industryName=library.industries.find(item=>item.code===template.industry)?.name||'';
-    if(search&&![industryName,...aliases.flatMap(item=>[item.name,item.id,item.source?.layoutId||'',...verticalText(item),...item.rooms.flatMap(r=>[r.name,...(r.includedSpaces||[]).map(s=>s.name)])])].join(' ').toLowerCase().includes(search))return [];
+    if(search&&![industryName,...aliases.flatMap(item=>[item.name,item.id,item.source?.layoutId||'',...(item.alsoKnownAs||[]),...verticalText(item),...item.rooms.flatMap(r=>[r.name,...(r.includedSpaces||[]).map(s=>s.name)])])].join(' ').toLowerCase().includes(search))return [];
     return [{...template,catalog:entry}];
   });
 }

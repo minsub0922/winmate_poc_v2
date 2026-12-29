@@ -13,14 +13,15 @@ const hash=s=>[...s].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,216
 // 화면에서 보는 쪽(기본 시점 방위 40°) — 제품을 가리지 않게 사람을 그 반대쪽으로 비켜 세운다
 const VIEW=[Math.sin(rad(40)),Math.cos(rad(40))];
 const NEAR={barista:'waiter',baker:'chef',pharmacist:'doctor',dentist:'doctor',caregiver:'nurse',clerk:'office',banker:'office',lecturer:'teacher',presenter:'office',receptionist:'retailer',concierge:'receptionist',
- housekeeper:'laundry',coatkeeper:'retailer',security:'guide',inspector:'worker',electrician:'technician',mechanic:'technician',courier:'worker',coldstore:'worker',designer:'office',performer:'customer',athlete:'customer',trainer:'customer',artist:'teacher',librarian:'teacher',gardener:'worker',cleaner:'housekeeper',researcher:'doctor',patient:'customer',shopper:'customer',student:'customer',office:'customer',worker:'office',guide:'office',retailer:'office',nurse:'office',doctor:'office',teacher:'office',waiter:'retailer',chef:'waiter',laundry:'retailer',technician:'worker',operator:'office',crew:'worker',surgeon:'doctor',cleanroom:'researcher',parkcrew:'guide',soldier:'office',senior:'customer'};
+ housekeeper:'laundry',coatkeeper:'retailer',security:'guide',inspector:'worker',electrician:'technician',mechanic:'technician',courier:'worker',coldstore:'worker',designer:'office',performer:'customer',athlete:'customer',trainer:'customer',artist:'teacher',librarian:'teacher',gardener:'worker',cleaner:'housekeeper',researcher:'doctor',patient:'customer',shopper:'customer',student:'customer',office:'customer',worker:'office',guide:'office',retailer:'office',nurse:'office',doctor:'office',teacher:'office',waiter:'retailer',chef:'waiter',laundry:'retailer',technician:'worker',operator:'office',crew:'worker',surgeon:'doctor',cleanroom:'researcher',parkcrew:'guide',soldier:'office',senior:'customer',
+ child:'student',parader:'performer',paramedic:'nurse',vet:'doctor',therapist:'trainer',mother:'customer',police:'security',firefighter:'technician',judge:'office',pilot:'office',cabincrew:'receptionist',postman:'courier',itamae:'chef',bride:'customer',groom:'office',mourner:'office',monk:'customer',priest:'lecturer',gamer:'student',swimmer:'customer',lifeguard:'trainer',bather:'customer',martial:'student',caddie:'guide',farmer:'gardener',skier:'customer',croupier:'waiter',driver:'courier',runner:'customer',pupil:'child',ballplayer:'athlete'};
 const indexes=new WeakMap();
-function actorFor(library,pose,role,seed,used){
+function actorFor(library,pose,role,seed,used,wanted){
  if(!indexes.has(library.assets))indexes.set(library.assets,new Map(library.assets.filter(a=>a.actorLibrary).map(a=>[a.id,a])));
  const source=indexes.get(library.assets).get('people:act-'+pose);if(!source)return null;
  for(let r=role,i=0;r&&i<6;r=NEAR[r],i++){
   const list=source.actors.filter(a=>a.roleId===r);if(!list.length)continue;
-  const look=a=>a.appearance.shirt+a.appearance.hair+a.appearance.skin;
+  const look=a=>a.appearance.shirt+a.appearance.hair+a.appearance.skin;if(wanted!=null&&list[wanted])return {source,actor:list[wanted],look}; // 설계가 모습을 고른 사람 — 같은 팀 옷 · 긴 머리의 산모
   const worn=a=>used.get(a.appearance.shirt)||0; // 한 공간에 같은 색 옷이 나란히 서지 않게
   return {source,actor:[...list].sort((a,b)=>(used.get(look(a))||0)-(used.get(look(b))||0)||worn(a)-worn(b)||hash(seed+a.id)-hash(seed+b.id))[0],look};
  }
@@ -55,8 +56,9 @@ export function stageRoom(scene,room,library,assets,{misses}={}){
   return true;
  };
  for(const [index,s]of staging.entries()){
+  if(s.tools)scene.objects.push(...s.tools);
   const def=POSES[s.pose],owner=byId(s.host);if(!def||!owner){misses?.push({room:room.name,character:room.character,what:'staging',name:s.pose});continue;}
-  const pick=actorFor(library,s.pose,s.role,scene.industry+room.id+index,used);if(!pick)continue;
+  const pick=actorFor(library,s.pose,s.role,scene.industry+room.id+index,used,s.look);if(!pick)continue;
   const {source,actor}=pick,host=assets[owner.assetId],scale=s.scale||1,uses=[...new Set(s.uses||[])].filter(byId);
   const person=(mode,offset,rotation,more={})=>({version:2,sourceAssetId:source.id,actorId:actor.id,mode,act:s.pose,zone:s.zone,offset:offset.map(round),rotation:round(norm(rotation)),scale:round(scale),...(uses.length||more.uses?{uses:[...new Set([...(more.uses||[]),...uses])]}:{}),...(more.targetId?{targetId:more.targetId}:{})});
   let placed=null;reason='';const tryAll=(list,options)=>{for(const p of list)if(attach(owner,p,options)){placed=p;return true;}return false;};
@@ -71,7 +73,7 @@ export function stageRoom(scene,room,library,assets,{misses}={}){
    const run=host.kind==='treadmill',press=/press/.test(owner.assetId);
    tryAll([person('ride',run?[0,.12,.1]:press?[0,0,0]:s.pose==='ride-bars'?[0,.03,0]:[0,0,0],run?180:0)],{space:false});
   }else if(s.t==='floor'||s.t==='at'){
-   const [dx,dz]=turn([room.x+s.x-owner.x,room.z+s.z-owner.z],-(owner.rotation||0)),y=s.t==='floor'?(host.kind==='rug'?host.size[1]:0)+.024:host.kind==='rug'?.01:-(owner.elevation||0);
+   const [dx,dz]=turn([room.x+s.x-owner.x,room.z+s.z-owner.z],-(owner.rotation||0)),y=s.t==='floor'?(host.kind==='rug'?host.size[1]:0)+.024:(host.kind==='rug'?.01:-(owner.elevation||0))+(s.lift||0); // lift: 벽을 오르는 사람처럼 바닥에서 떠 있는 자리
    const spots=[[0,0],[.1,0],[-.1,0],[0,.1],[0,-.1],[.2,0],[-.2,0],[0,.2],[0,-.2],[.2,.2],[-.2,.2],[.2,-.2],[-.2,-.2]];
    tryAll(spots.map(([ax,az])=>person(s.t==='floor'?'floor':'stand',[dx+ax,y,dz+az],s.rotation-(owner.rotation||0))));
   }else if(s.t==='front'){
@@ -84,7 +86,7 @@ export function stageRoom(scene,room,library,assets,{misses}={}){
    for(const extra of [0,.05,.1,.16])for(const shift of [0,.1,-.1,.22,-.22])for(const angle of angles){
     const build=phi=>{const theta=180+phi;
      let px,pz;
-     if(reach){const [ox,oz]=turn([hx,hz],theta);px=(s.tx||0)-ox;pz=front+.015-oz+extra;}
+     if(reach){const [ox,oz]=turn([hx,hz],theta);px=(s.tx||0)-ox;pz=front+.015+(def.clear||0)-oz+extra;}
      else{const dist=(s.dist??(/remote/.test(s.pose)?1.55:/photo|clicker|point|talk|greet/.test(s.pose)?1.15:1.25))+extra*2,[ox,oz]=turn([0,1],theta);px=(s.tx||0)-ox*dist;pz=front-oz*dist;}
      return {phi,px:px+shift,pz:Math.max(pz,edge+.19+extra)};};
     const a=build(angle),b=build(-angle),view=v=>{const [wx,wz]=turn([v.px,v.pz],rot);return wx*VIEW[0]+wz*VIEW[1];};
@@ -99,6 +101,9 @@ export function stageRoom(scene,room,library,assets,{misses}={}){
   crew.push([owner,placed]);
  }
  for(const [owner,person]of crew)connect(owner,person);
+ // 세우지 못한 사람의 손에 들리려던 물건은 허공에 남지 않게 함께 치운다
+ const inHand=new Set(inRoom().flatMap(o=>(o.people||[]).flatMap(p=>p.uses||[])));
+ for(let i=scene.objects.length-1;i>=0;i--){const o=scene.objects[i];if(o.roomId===room.id&&o.mount==='held'&&o.carried&&!inHand.has(o.id))scene.objects.splice(i,1);}
  // ── 제품과 잇기 — 자세가 말하는 제품을 실제로 쓰게 한다 ──
  // 화면을 보는 자세는 앞에 있는 화면을, 자판 · 필기 자세는 눈앞 상판의 기기를 쓴다. 상판이 비었으면 개인 기기를 꺼내 놓는다.
  function connect(owner,person){
@@ -119,8 +124,8 @@ export function stageRoom(scene,room,library,assets,{misses}={}){
    if(screen)return add(screen);
   }
   const top=table&&near(ALL,1.3);if(top)return add(top);
-  // 앉아서 먹고 마시고 이야기하는 사람 — 셋 중 둘은 휴대폰을 앞에 내려놓는다
-  if(table&&person.mode==='seat'&&hash(room.id+owner.id+person.act)%3)putDown('phone-flat',person,table,px,pz,facing,hash(owner.id)%2?[.24,.46]:[-.24,.46]);
+  // 앉아서 먹고 마시고 이야기하는 사람 — 셋 중 둘은 휴대폰을 앞에 내려놓는다(그림을 그리거나 아기를 안은 사람, 어린이는 아니다)
+  if(table&&person.mode==='seat'&&!/draw|keys|drum|baby|wheel/.test(person.act)&&!/^(child|judge|mourner)/.test(person.actorId)&&hash(room.id+owner.id+person.act)%3)putDown('phone-flat',person,table,px,pz,facing,hash(owner.id)%2?[.24,.46]:[-.24,.46]);
  }
  function putDown(name,person,table,px,pz,facing,[lx,lz]){
   const asset=assets['furniture:held-'+name],a=assets[table.assetId];if(!asset||!a)return;

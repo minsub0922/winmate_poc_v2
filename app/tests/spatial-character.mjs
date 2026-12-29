@@ -9,6 +9,7 @@ import {spatialAssetMatches,spatialObjectThumbnail} from '../web/src/domain/spat
 import {planSvg} from '../web/src/domain/spatial/plan-svg.js';
 import {SPACE_ASSETS} from '../web/src/domain/spatial/space-objects.js';
 import {TEMPLATE_ROOM} from '../web/src/domain/spatial/template-composition.js';
+import {PACK_PLANS} from '../web/src/domain/spatial/plans/packs.js';
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),scenes=JSON.parse(fs.readFileSync(new URL('../data/spatial/scenes.json',import.meta.url))),assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
 const before=JSON.parse(fs.readFileSync(new URL('../data/spatial/versions/3d1fa809.json',import.meta.url)));
 let rooms=0;const coverage=[];
@@ -17,6 +18,8 @@ function checkCharacter(scene){
   const ids=scene.objects.filter(o=>o.roomId===room.id).map(o=>o.assetId),has=id=>ids.includes('furniture:'+id);
   // 공간마다 그 공간의 물건이 있다 — 옷을 다루는 곳에는 옷 · 라커, 주방에는 음식, 냉장 보관에는 식재료, 운동하는 곳에는 기구
   const any=(...list)=>list.some(has);
+  // 2026-12-28 에 더한 공간은 제 설계를 따른다(음식도 운동 기구도 제 것이다) — 그 공간임을 말해 주는 물건은 spatial-space-characters.mjs 가 본다
+  if(PACK_PLANS[room.character]){assert(scene.objects.some(o=>o.roomId===room.id&&o.people?.length),room.name+' retains occupants');continue;}
   if(room.spaceProfile==='garment')assert(any('coat-rack-loaded','rail-coats','rail-clothes-loaded','wardrobe-clothes','locker-changing','stand-coat'),room.name+' clothes or lockers');
   if(room.spaceProfile==='laundry')assert(any('laundry-basket-filled','towels-folded','towel-shelf'),room.name+' laundry');
   if(room.spaceProfile==='kitchen')assert(any('food-prep-board','food-produce-basket','bread-display','dough-board'),room.name+' actual food and preparation');

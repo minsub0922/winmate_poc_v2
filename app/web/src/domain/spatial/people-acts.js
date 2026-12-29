@@ -3,6 +3,7 @@
 import {figure} from './people-figures.js';
 import {POSES} from './people-poses.js';
 import {peopleRoleName,peopleRoleCues} from './people-scenes.js';
+import {PACK_ACTORS} from './plans/packs.js';
 
 const PUBLIC='customer*3 shopper*2 student*2 office*2',GUESTS='customer*3 student*2 office shopper';
 // 자세 → 직종. 뒤의 *n 은 모습(머리 · 피부 · 옷 색)이 다른 사람 수
@@ -40,6 +41,31 @@ const ROLES={
  'lie-phone':'soldier*2 customer*3 student*2 patient doctor','lie-tablet':'customer student patient','lie-rest':'patient*2 customer*2 athlete','prone-phone':'customer*2 student*3',
  'ride-run':'soldier*2 customer*2 trainer student','ride-cycle':'customer*3 student','ride-press':'soldier*2 customer*2 student','floor-tablet':'student*2 customer','floor-play':'student*3','floor-stretch':'customer*2 trainer patient',
 };
+// 2026-12-28 새 공간의 직종 · 자세. 위의 표에 이어 붙인다 — 앞에 적힌 사람의 모습(옷 색)은 그대로 있어야 하므로 위 표의 순서를 바꾸지 않는다
+const MORE={
+ 'stand-draw':'student*2 artist customer senior','stand-guitar':'performer*2 student customer','stand-baby':'nurse*2 mother customer','stand-salute':'soldier*2','stand-clap':'customer*2 teacher trainer student child senior martial presenter office',
+ 'stand-scope':'customer*2 child student senior guide','stand-spray':'customer*2 worker crew firefighter shopper','stand-aim':'soldier*3','kick-high':'martial*3 child','bowl-roll':'customer*2 student shopper','cue-shot':'customer*2 student office',
+ 'stand-catch':'ballplayer*2','climb-wall':'customer*2 student trainer','slide-curling':'athlete*3','sit-wheel':'customer*2 student driver pilot caddie worker office shopper','sit-keys':'performer student*2 customer teacher child','sit-drum':'performer*2 student',
+ 'sit-draw':'child*3 senior*3 student*2 customer*2 designer','sit-baby':'mother*2 customer nurse','lounge-rest':'customer*3 office*2 senior swimmer patient mother bather','floor-sit':'customer*3 student*2 child*2 senior*2 soldier monk bather*2 teacher mother trainer caregiver shopper mourner',
+ 'floor-eat':'customer*2 senior bather child student mourner office','floor-read':'child*3 customer*2 student teacher','floor-pray':'customer*2 senior monk mourner','floor-bow':'mourner customer*2 senior monk','floor-swim':'swimmer*3',
+ 'stand-look':'child*2 firefighter pilot skier farmer mother bride groom swimmer','stand-view':'child*2 swimmer lifeguard police','stand-photo':'child bride','stand-touch-mid':'child pilot driver','stand-touch-high':'child skier bather','stand-touch-low':'pilot','stand-walk':'child swimmer','stand-cheer':'child gamer',
+ 'stand-xr':'child','stand-point':'child police firefighter pilot vet therapist caddie croupier lifeguard','stand-stretch':'child martial swimmer mother','stand-drink':'child bather','stand-tablet':'paramedic vet therapist police firefighter pilot cabincrew lifeguard caddie farmer driver postman','stand-tablet-show':'therapist vet',
+ 'stand-push':'paramedic cabincrew postman caddie customer*2 mother','stand-examine':'paramedic vet*2 therapist*2','stand-call':'paramedic police firefighter pilot','stand-carry':'paramedic firefighter postman farmer skier','stand-talk':'paramedic vet therapist police firefighter cabincrew groom mourner monk caddie driver','stand-both-mid':'vet postman itamae farmer croupier therapist',
+ 'stand-greet':'therapist police cabincrew itamae groom mourner monk priest caddie croupier','stand-watch':'therapist firefighter lifeguard caddie','stand-rest':'police firefighter bride groom mourner*2 monk priest swimmer lifeguard skier croupier child','stand-paper':'police','stand-hang':'firefighter skier','stand-tray':'cabincrew itamae','stand-stock':'postman farmer',
+ 'stand-scan':'postman farmer','stand-phone':'postman farmer driver','stand-cook':'itamae','stand-taste':'itamae','stand-mic':'priest','stand-pay':'skier bather','squat-check':'paramedic firefighter farmer',
+ 'sit-type':'vet police*2 judge pilot gamer farmer driver child*2','sit-mouse':'gamer*3 child*2','sit-call':'police driver','sit-tablet':'child*3 judge pilot','sit-raise':'child*2','sit-listen':'child*2 mother judge monk priest cabincrew mourner bride','sit-view':'child*2 judge pilot lifeguard bride','sit-eat':'child*3','sit-drink':'child bather skier','sit-watch':'child','sit-headphone':'child*2',
+ 'sit-talk':'judge gamer','sit-point':'gamer','sit-cheer':'gamer child','sit-earbuds':'gamer','sit-treat':'bride','sit-phone':'bride bather skier','sit-tablet-lap':'mother',
+ 'lounge-phone':'mother swimmer','lounge-tablet':'child mother','lounge-view':'bather','lounge-talk':'bride','recline-phone':'mother bather','recline-remote':'mother','recline-tablet':'child','lie-phone':'mother bather*2','lie-rest':'child*3 mother bather*2','prone-phone':'child',
+ 'floor-tablet':'child*2 bather','floor-play':'child*4','floor-stretch':'mother child',
+};
+for(const [pose,looks]of Object.entries({'stand-walk':4,'stand-watch':2,'stand-talk':2,'stand-phone':2,'stand-rest':2,'stand-view':2,'stand-look':2,'stand-greet':1,'stand-cheer':2}))MORE[pose]=(MORE[pose]?MORE[pose]+' ':'')+'pupil*'+looks; // 책가방을 멘 등하굣길 학생
+// 운동하는 회원 — 반바지에 운동화 차림. 헬스장 · 러닝머신 · 매트의 사람은 평상복이 아니라 이 차림이다
+for(const [pose,looks]of Object.entries({'ride-run':5,'ride-cycle':5,'ride-press':3,'stand-lift':4,'stand-stretch':3,'floor-stretch':4,'stand-fill':2,'stand-drink':2,'stand-phone':2,'stand-view':2,'stand-hang':2,'stand-touch-high':2,'stand-pay':2,'stand-watch':2,'stand-clap':2,'stand-talk':2,'stand-walk':2,'sit-phone':2,'sit-drink':2,'sit-watch':2,'sit-view':2,'lounge-phone':2}))MORE[pose]=(MORE[pose]?MORE[pose]+' ':'')+'runner*'+looks;
+/** 자세 하나를 쓰는 직종들 — 위 표 · 새 표 · 공간 묶음(plans/*.js 의 ACTORS) 순서로 잇고, 같은 직종은 한 번만(가장 많은 모습 수) */
+function rolesOf(id){
+ const looks=new Map();for(const text of [ROLES[id],MORE[id],PACK_ACTORS[id]])for(const token of (text||'').split(' ').filter(Boolean)){const [role,n='1']=token.split('*');looks.set(role,Math.max(looks.get(role)||0,+n));}
+ return looks.size?[...looks].map(([role,n])=>n>1?role+'*'+n:role).join(' '):'customer';
+}
 const MODE={stand:'stand',sit:'sit',lounge:'sit',edge:'sit',recline:'lie',lie:'lie',ride:'ride',floor:'floor'};
 /** 손에 드는 기기의 제품군 — 자세 이름으로 정한다 */
 export function poseDevice(id){
@@ -53,10 +79,10 @@ const compact=part=>{const out={...part,position:part.position.map(tidy),size:pa
 let assets;
 export function actorAssets(){
  return assets||=Object.entries(POSES).map(([id,def],index)=>{
-  const wanted=(ROLES[id]||'customer').split(' ').flatMap(token=>{const [role,n='1']=token.split('*');return Array.from({length:+n},(_,i)=>[role,i]);}),actors=[],parts=[];
+  const wanted=rolesOf(id).split(' ').flatMap(token=>{const [role,n='1']=token.split('*');return Array.from({length:+n},(_,i)=>[role,i]);}),actors=[],parts=[];
   if(new Set(wanted.map(([role,look])=>role+look)).size!==wanted.length)throw new Error(id+': 같은 직종이 두 번 적혀 있습니다.');
   for(const [n,[role,look]]of wanted.entries()){
-   const actorId=role+(look?'-'+(look+1):''),variant=index*5+n*7+look*11+1,{parts:body,look:style,hands}=figure(role,def.pose,{variant}),x=n*3;
+   const actorId=role+(look?'-'+(look+1):''),variant=index*5+n*7+look*11+1,{parts:body,look:style,hands}=figure(role,def.pose,{variant,look}),x=n*3;
    actors.push({id:actorId,role:peopleRoleName(role),roleId:role,pose:MODE[def.kind],kind:def.kind,action:id,cues:peopleRoleCues(role),wardrobe:style.wardrobe,accessories:style.accessoryLabels,appearance:{skin:style.skin,hair:style.hair,shirt:style.shirt,pants:style.pants},
     scale:1,anchor:[x,0,0],rotation:0,hand:hands[1].map(tidy),...(def.grip?{grip:def.grip}:{}),...(def.reach?{reach:def.reach}:{})});
    // 팔과 손에 든 도구는 limb 로 표시한다 — 제품 · 상판 위로 뻗은 손은 겹침으로 보지 않는다

@@ -34,7 +34,8 @@ assert(searchSpaces(office,'실',[],3).length<=3);
 assert.deepEqual(searchSpaces(office,'없는공간'),[]);
 // 한글은 누르는 자모 순서로 비교한다 — '회의실'을 치는 도중의 모든 상태(호 · 회 · 횡 · 회으 · 회의 · 회읫 · 회의시)가 같은 결과다
 assert.equal(typedKeys('횡'),'ㅎㅗㅣㅇ');assert.equal(typedKeys('회의실'),'ㅎㅗㅣㅇㅡㅣㅅㅣㄹ');assert.equal(typedKeys('값 A'),'ㄱㅏㅂㅅa');
-for(const partial of ['회','횡','회으','회의','회읫','회의시','회의실'])assert.deepEqual(searchSpaces(office,partial).map(s=>s.name),found,partial);
+for(const partial of ['횡','회으','회의','회읫','회의시','회의실'])assert.deepEqual(searchSpaces(office,partial).map(s=>s.name),found,partial);
+const first=searchSpaces(office,'회').map(s=>s.name);assert(found.every(name=>first.includes(name))&&first.every(name=>/회/.test(name)),'회 — 회계 상담실도 함께 나온다');
 assert(searchSpaces(office,'호').some(s=>s.name==='회의실 · 협업'),'the first vowel stroke of a compound vowel already matches');
 // 자음만 치면 초성으로 찾는다
 assert.deepEqual(searchSpaces(office,'ㅎㅇㅅ').map(s=>s.name),found);assert(searchSpaces(office,'ㄹㅂ').every(s=>s.name.includes('로비')));

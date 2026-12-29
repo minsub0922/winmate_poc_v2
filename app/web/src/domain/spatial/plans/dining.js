@@ -3,11 +3,11 @@ import {kitchenRun,serve,wallSpeaker} from './blocks.js';
 
 /** 식탁의 주문 태블릿 — 테이블마다 한 대 */
 const order=(r,t,dx=0,dz=0)=>t&&r.on(t,['tablet'],dx,dz,{quiet:true});
-/** 급식 · 구내식당을 쓰는 사람 */
-const diners=r=>({ED:['student'],MD:['doctor','clerk','caregiver'],MF:['crew'],PB:['clerk','customer','office'],MI:['soldier']}[r.industry]||['office']);
+/** 급식 · 구내식당을 쓰는 사람 — 초 · 중 · 고는 어린이 몸으로 */
+const diners=r=>({ED:/급식/.test(r.room.name||'')?['child']:['student'],MD:['doctor','clerk','caregiver'],MF:['crew'],PB:['clerk','customer','office'],MI:['soldier']}[r.industry]||['office']);
 /** 자리에 앉아 먹는 사람들 — list: [의자, 자세, 직종] */
 function eaters(r,t,list,{food=true}={}){
- for(const [chair,pose,role='customer',o={}]of list){if(!chair)continue;if(food)serve(r,t.table,chair,pose==='sit-drink'?'cup-water':'food-plated-meal');r.sit(chair,pose,role,o);}
+ for(const [chair,pose,role='customer',o={}]of list){if(!chair)continue;if(food)serve(r,t.table,chair,pose==='sit-drink'?'cup-water':'food-plated-meal');r.sit(chair,pose,role,role==='child'?{scale:.8,...o}:o);}
 }
 /** 화면이 걸린 벽 — 있는 것만 */
 const menu=(r,from,to,o={})=>r.row(['signage','tv','epaper','videowall'],'back',from,to,{y:1.62,space:.3,max:3,...o});
@@ -48,7 +48,7 @@ export const DINING_PLANS={
   r.zone('booth');const b=r.f('sofa-booth',1.35,d-.36,180,{quiet:true});if(b){r.face(b,r.f('table-cafe-two',1.35,d-1.16,0,{quiet:true}),'dine');r.sit(b,'sit-phone','customer',{dx:.4});}
  },
  'food-court':r=>{
-  const {w,d}=r;r.zone('stall');const l=r.line('back',.1,[{p:'fridge'},{f:'sink-steel',as:'sink'},{p:'dishwasher'},...(r.has('oven')?[{f:'worktop-90',as:'top'}]:[]),{f:'range-steel',as:'range'}]);if(l.names.range)r.f('hood-steel',r.local(l.names.range).x,.45,0,{mount:'wall',e:1.78,quiet:true});r.row(['signage','tv','epaper'],'back',l.end+.25,w-.05,{y:1.7,max:1});r.wall(['tv','signage'],'left',3.4,{y:1.65});
+  const {w,d}=r;r.zone('stall');const l=r.line('back',.1,[{p:'fridge'},{f:'sink-steel',as:'sink'},{p:'dishwasher'},...(r.has('oven')?[{f:'steel-bench-90',as:'top'}]:[]),{f:'range-steel',as:'range'}]);if(l.names.range)r.f('hood-steel',r.local(l.names.range).x,.45,0,{mount:'wall',e:1.78,quiet:true});r.row(['signage','tv','epaper'],'back',l.end+.25,w-.05,{y:1.7,max:1});r.wall(['tv','signage'],'left',3.4,{y:1.65});
   const c=r.f('counter',1.55,2.05),c2=r.f('counter',4.35,2.05);r.on(c,['monitor','tablet'],-.75,-.05,{rot:180,quiet:true});r.prop('tray-rect',c,.1,.08);r.prop('food-plated-meal',c2,-.3,.05);r.prop('tray-rect',c2,.4,.08);
   r.stand(c,1.5,1.35,0,'stand-tray','waiter');if(l.names.range)r.front(l.names.range,'stand-cook','chef');r.front(c,'stand-meal','customer',{tx:.35,dist:.35,turn:0});r.front(c2,'stand-pay','shopper',{tx:-.2});
   r.zone('a');const a=r.table('table-dining-four',1.45,4.5,'cafe-metal',{n:2,s:2});eaters(r,a,[[a.n[0],'sit-eat','student'],[a.n[1],'sit-phone','student'],[a.s[1],'sit-eat','customer']]);
@@ -69,6 +69,8 @@ export const DINING_PLANS={
  },
  fellowship:r=>{
   const k=kitchenRun(r,{to:4.6}),{w,d}=r;if(k.water)r.front(k.water,'stand-fill','customer');else if(k.fridges[0])r.front(k.fridges[0],'stand-door','customer');
+  // 교회 친교실 — 벽의 십자가와 소식 게시판이 어디인지 알려 준다
+  r.zone('cross');r.pin('wall-cross','left',2.2,.95);r.pin('notice-board','left',4.0,1.0,{quiet:true});
   r.zone('a');const a=r.table('table-family-six',1.75,3.65,'folding-event',{n:3,s:3,pitch:.6});eaters(r,a,[[a.n[0],'sit-eat','customer'],[a.n[2],'sit-talk','customer'],[a.s[0],'sit-eat','shopper'],[a.s[2],'sit-phone','student']]);
   r.zone('b');const b=r.table('table-family-six',5.1,3.65,'folding-event',{n:3,s:3,pitch:.6});eaters(r,b,[[b.n[1],'sit-eat','student'],[b.s[0],'sit-drink','customer'],[b.s[1],'sit-talk','customer']]);
   r.stand(b.table,3.75,3.35,285,'stand-tray','customer');void w;void d;
@@ -77,7 +79,7 @@ export const DINING_PLANS={
   // 식사 · 프로그램 — 어르신은 흰머리이고, 소파는 화면을 본다
   const {w,d}=r,play=/프로그램/.test(r.room.name||''),big=/공용 식당/.test(r.room.name||'');if(r.has('fridge','dishwasher'))r.zone('back').line('back',.1,[{p:'fridge'},{f:'worktop-sink',as:'sink'},{p:'dishwasher'}]);
   r.zone('screens');const back=r.inRoom().some(o=>o.zone==='back'),s=r.row(['tv','signage'],'back',back?3.4:1.6,w-.6,{y:1.55,space:.6,max:2})[0];
-  r.zone('a');const a=r.table('table-dining-four',1.75,2.85,'care-highback',play?{s:2,gap:.1,pitch:.72}:{n:2,s:1,gap:.1,pitch:.72}),an=play?a.s:a.n;order(r,a.table,0,0); // 프로그램 시간에는 모두 앞의 진행자를 본다
+  r.zone('a');const a=r.table('table-dining-four',1.75,2.85,'care-highback',play?{s:2,gap:.1,pitch:.72}:{n:2,s:1,gap:.1,pitch:.72}),an=play?a.s:a.n;r.pin('hand-rail','left',play?3.9:big?1.9:3.6,.8,{quiet:true});order(r,a.table,0,0); // 프로그램 시간에는 모두 앞의 진행자를 본다
   eaters(r,a,[[an[0],play?'sit-tablet':'sit-eat','senior'],[an[1],play?'sit-listen':'sit-drink','senior'],...(big?[[a.s[0],'sit-eat','senior']]:[])],{food:!play});r.stand(a.table,.75,2.35,285,play?'stand-tablet-show':'stand-examine','caregiver');
   r.zone('b');const b=r.table('table-dining-four',play?4.7:5.0,play?2.95:3.35,'care-highback',play?{s:2,gap:.1,pitch:.72}:{n:2,gap:.1,pitch:.72}),wc=r.face(r.f('wheelchair-manual',play?6.15:5.0,play?3.0:4.4,play?90:180),b.table,'dine');order(r,b.table,0,0);
   if(play){r.sit(b.s[0],'sit-raise','senior');r.sit(b.s[1],'sit-cheer','senior');r.sit(wc,'sit-listen','senior');if(s)r.stand(s,Math.max(2.9,r.local(s).x-1.05),1.35,340,'stand-stretch','caregiver',{uses:[s.id]});}
@@ -87,11 +89,11 @@ export const DINING_PLANS={
  },
  canteen:r=>{
   // 배식 줄과 식탁 사이는 1m 이상 비운다
-  const {w,d}=r,who=diners(r),pick=i=>who[i%who.length];r.zone('kitchen');const l=r.line('back',.1,[{p:'fridge'},{f:'sink-steel',as:'sink'},{p:'dishwasher'},...(r.has('oven')||r.has('microwave')?[{f:'worktop-90',as:'top'}]:[])]);r.on(l.names.top,['oven','microwave'],0,.02);
+  const {w,d}=r,who=diners(r),pick=i=>who[i%who.length];r.zone('kitchen');const l=r.line('back',.1,[{p:'fridge'},{f:'sink-steel',as:'sink'},{p:'dishwasher'},...(r.has('oven')||r.has('microwave')?[{f:'steel-bench-90',as:'top'}]:[])]);r.on(l.names.top,['oven','microwave'],0,.02);
   const wash=r.has('washer');if(wash){r.zone('laundry');const m=r.p('washer',w-.42,.46,0);r.f('partition-acoustic',w-1.25,.75,90,{quiet:true});if(m)r.front(m,'squat-load',pick(0));}
   r.zone('screens');menu(r,Math.max(l.end+.2,3.6),w-(wash?2.55:.15),{max:2,space:.12}); // 세탁 코너의 칸막이가 화면을 가리지 않는 데까지만
   r.zone('serving');const s=r.f('serving-line',1.95,2.0);r.stand(s,1.15,1.2,0,'stand-both-mid','chef');r.stand(s,2.65,1.2,0,'stand-both-mid','chef');
-  [.85,1.85,2.8].forEach((x,i)=>r.stand(s,x,2.85,180,'stand-meal',pick(i)));
+  [.85,1.85,2.8].forEach((x,i)=>r.stand(s,x,2.85,180,'stand-meal',pick(i),pick(i)==='child'?{scale:.8}:{}));
   r.zone('a');const a=r.table('table-family-six',1.45,4.7,'training-stack',{rotation:90,e:2,west:2,gap:.08});eaters(r,a,[[a.w[0],'sit-eat',pick(0)],[a.w[1],'sit-talk',pick(1)],[a.e[1],'sit-phone',pick(2)]]);
   r.zone('b');const b=wash?r.table('table-dining-four',4.85,2.95,'training-stack',{n:2,s:2,pitch:.62}):r.table('table-family-six',5.3,2.45,'training-stack',{n:3,s:3,pitch:.6});eaters(r,b,[[b.n[0],'sit-eat',pick(1)],[b.n.at(-1),'sit-phone',pick(2)],[b.s[0],'sit-eat',pick(0)],[b.s.at(-1),'sit-drink',pick(1)]]);
   r.zone('c');const c=r.table('table-dining-four',5.42,5.05,'training-stack',{e:1,west:1});eaters(r,c,[[c.w[0],'sit-eat',pick(0)],[c.e[0],'sit-talk',pick(2)]]);r.zone('tray');r.f('tray-return',.3,3.35,270,{quiet:true});void d;

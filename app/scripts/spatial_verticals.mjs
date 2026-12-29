@@ -166,14 +166,32 @@ function fitRoom(entry,industry,style,library,assets){
   throw new Error('Too many placement retries for '+entry.room.key);
 }
 
-export function buildVerticalTemplates({taxonomy,solutions,layouts,library,styleFor}){
+/**
+ * 분류(taxonomy)에 2026-12-28 에 더한 공간(space-additions.json)을 이어 붙인 버티컬 목록.
+ *   분류의 버티컬 · 공간 · 구역이 먼저 오고 더한 것이 뒤에 붙으므로, 예전 템플릿의 id 와 순서는 그대로다.
+ *   솔루션은 분류의 공간은 vertical_space_solution.json, 더한 공간은 설명 자료(space-metadata.json)에서 온다.
+ */
+export function mergedVerticals({taxonomy,layouts,additions}){
+  const layoutById=new Map(layouts.verticals.map(v=>[v.id,v])),extra=new Map((additions?.verticals||[]).map(v=>[v.id,v]));
+  const spacesOf=more=>(more?.spaces||[]).map(s=>({id:s.id,name:s.name,products:s.products,cases:s.cases||[],added:true})),profilesOf=more=>Object.fromEntries((more?.spaces||[]).map(s=>[s.id,{profile:s.profile,...(s.capacity?{capacity:s.capacity}:{})}]));
+  const base=taxonomy.verticals.map(vertical=>{
+    const layout=layoutById.get(vertical.id);if(!layout)throw new Error('Missing vertical layout '+vertical.id);
+    const more=extra.get(vertical.id);extra.delete(vertical.id);
+    return more?{vertical:{...vertical,spaces:[...vertical.spaces,...spacesOf(more)]},layout:{...layout,spaces:{...layout.spaces,...profilesOf(more)},zones:[...layout.zones,...more.zones]}}:{vertical,layout};
+  });
+  for(const more of extra.values()){
+    if(!more.group||!more.label)throw new Error('Unknown vertical in space-additions.json: '+more.id);
+    base.push({vertical:{id:more.id,name:more.name,group:more.group,size_segment:more.size_segment,size_criteria:more.size_criteria,spaces:spacesOf(more),added:true},layout:{id:more.id,label:more.label,...(more.style?{style:more.style}:{}),spaces:profilesOf(more),zones:more.zones}});
+  }
+  return base;
+}
+export function buildVerticalTemplates({taxonomy,solutions,layouts,additions=null,metadata=null,library,styleFor}){
   const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-  const solutionBySpace=new Map(solutions.verticals.flatMap(v=>v.spaces.map(s=>[s.id,s.solutions])));
-  const layoutById=new Map(layouts.verticals.map(v=>[v.id,v]));
+  const solutionBySpace=new Map(solutions.verticals.flatMap(v=>v.spaces.map(s=>[s.id,s.solutions]))),solutionName=new Map(solutions.solution_catalog.map(s=>[s.id,s.name]));
+  for(const [id,meta]of Object.entries(metadata?.spaces||{}))if(!solutionBySpace.has(id)&&meta.solutions)solutionBySpace.set(id,meta.solutions.map(s=>{if(!solutionName.has(s.id))throw new Error(id+' names an unknown solution '+s.id);return {solution:s.id,solution_name:solutionName.get(s.id),scenario:s.scenario};}));
   const industries=Object.entries(layouts.groups).map(([code,group])=>({code,name:group.name}));
   const templates=[],verticals=[];
-  for(const vertical of taxonomy.verticals){
-    const layout=layoutById.get(vertical.id);if(!layout)throw new Error('Missing vertical layout '+vertical.id);
+  for(const {vertical,layout}of mergedVerticals({taxonomy,layouts,additions})){
     const industry=vertical.group,style=layout.style||layouts.groups[industry]?.style||styleFor(industry);
     const rooms=new Map(),spaces=[];
     for(const space of vertical.spaces){
@@ -184,13 +202,15 @@ export function buildVerticalTemplates({taxonomy,solutions,layouts,library,style
       spaces.push({id:space.id,name:spaceTitle(space.name),profile:config.profile,categories:space.products,coverage:entry.coverage,
         solutions:(solutionBySpace.get(space.id)||[]).map(s=>({id:s.solution,name:s.solution_name,scenario:s.scenario}))});
     }
-    const source=extra=>({type:'vertical-taxonomy',verticalId:vertical.id,taxonomyVersion:taxonomy.meta.version,...extra,note:'삼성 B2B 버티컬 · 공간 · 제품군 분류 기반 개념 구성 · 실측 도면 아님'});
+    // 더한 공간 — 근거가 되는 도입 사례가 있으면 그 id 를, 없으면 업종 지식으로 더했다는 말을 남긴다
+    const added=new Set(vertical.spaces.filter(s=>s.added).map(s=>s.id)),casesOf=new Map(vertical.spaces.map(s=>[s.id,s.cases||[]]));
+    const source=(extra,ids)=>ids.every(id=>added.has(id))?{type:'vertical-addition',verticalId:vertical.id,...extra,...(ids.some(id=>casesOf.get(id).length)?{caseIds:[...new Set(ids.flatMap(id=>casesOf.get(id)))]}:{}),note:'삼성 B2B 제품군이 놓이는 공간을 더한 개념 구성 · 실측 도면 아님'}:{type:'vertical-taxonomy',verticalId:vertical.id,taxonomyVersion:taxonomy.meta.version,...extra,note:'삼성 B2B 버티컬 · 공간 · 제품군 분류 기반 개념 구성 · 실측 도면 아님'};
     for(const zone of layout.zones){
       const name=layout.zones.length===1?`${layout.label} · 전체 맵`:`${layout.label} · ${zone.name}`;
-      for(const variant of VARIANTS)templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${vertical.id}-${zone.key}-${variant}`,name,industry,vertical.id,'full',variant,zone.spaces.map(id=>structuredClone(rooms.get(id))),style,source({zone:zone.key})));
+      for(const variant of VARIANTS)templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${vertical.id}-${zone.key}-${variant}`,name,industry,vertical.id,'full',variant,zone.spaces.map(id=>structuredClone(rooms.get(id))),style,source({zone:zone.key},zone.spaces)));
     }
     for(const space of vertical.spaces)for(const variant of VARIANTS)
-      templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${space.id}-${variant}`,`${layout.label} · ${spaceTitle(space.name)}`,industry,vertical.id,'single',variant,[structuredClone(rooms.get(space.id))],style,source({spaceId:space.id})));
+      templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${space.id}-${variant}`,`${layout.label} · ${spaceTitle(space.name)}`,industry,vertical.id,'single',variant,[structuredClone(rooms.get(space.id))],style,source({spaceId:space.id},[space.id])));
     verticals.push({id:vertical.id,name:vertical.name,label:layout.label,group:industry,sizeSegment:vertical.size_segment,sizeCriteria:vertical.size_criteria,size:layout.size,
       zones:layout.zones.map(z=>({key:z.key,name:z.name,spaces:z.spaces})),spaces});
   }

@@ -43,15 +43,17 @@ const sidePlate=(x,y,z,t,h,d,material='body',o={})=>ext('x',rect(z,y,d,h),t,mate
 const floorPlate=(x,y,z,w,t,d,material='body',o={})=>ext('y',rect(x,z,w,d),t,material,{at:y,...o});
 const HALF=Math.PI/2;
 
-/** 두 층 높이의 외벽 — 아래는 진열창이 이어진 저층 띠, 위는 줄눈이 있는 석재 패널, 그 사이와 꼭대기에 돌림띠. 예전 좌표로 짓고 옮긴다(벽 앞면 z 0.12 → 0.085)
- *   bays: 진열창 가운데 x · slits: 세로로 좁은 창 줄의 가운데 x(그 줄은 폭 0.55 의 끝 칸이 된다) · cols: 가운데 패널 칸 수 */
-const facade=(W,wall,bays,slits,cols)=>{const ys=[1.6,2.45,3.3],mid=slits.length?W-1.124:W;
+/** 두 층 높이의 외벽 — 아래는 불 켜진 매장 진열창과 유리문이 이어진 1층, 위는 줄눈이 있는 석재 패널, 그 사이와 꼭대기에 돌림띠. 예전 좌표로 짓고 옮긴다(벽 앞면 z 0.12 → 0.085)
+ *   bays: 진열창 가운데 x · doors: 그 가운데 유리문인 칸 · slits: 세로로 좁은 창 줄의 가운데 x(그 줄은 폭 0.55 의 끝 칸이 된다) · cols: 가운데 패널 칸 수 */
+const facade=(W,wall,bays,slits,cols,doors=[])=>{const ys=[2.62,3.46],mid=slits.length?W-1.124:W,GOODS=['#c9573f','#e0a63f','#55708a','#6f9a5d','#c98a9a','#efe6cf'];
   return move([pierced(0,2.145,0,W,4.29,.224,slits.flatMap(x=>ys.map(y=>[x,y,.36,.6])),'#a8a297',{finish:'matte'}),plate(0,2.145,-.116,W,4.29,.008,wall,{finish:'matte'}),
-   pierced(0,.51,.1335,W,1.02,.043,bays.flatMap(x=>[-.3225,.3225].map(d=>[R(x+d),.52,.605,.84])),'#8f9a9d'),
-   ...bays.flatMap(x=>[plate(x,.52,.115,1.25,.84,.006,'#3f5560',{finish:'matte'}),plate(x,.905,.1195,1.19,.03,.003,'light'),plate(x,.52,.131,1.25,.84,.012,'glass')]),
-   ...cladding(0,2.645,.12,mid,3.01,cols,3,wall,{finish:'stone'}),
-   ...slits.flatMap(x=>[pierced(R(Math.sign(x)*(W/2-.275)),2.645,.116,.55,3.01,.008,ys.map(y=>[x,y,.36,.6]),wall,{finish:'stone'}),plate(x,2.45,-.107,.36,2.3,.01,'#4d6673',{finish:'matte'}),...ys.flatMap(y=>sashWindow(x,y,.36,.6,.12,{cols:1}))]),
-   ext('x',[[.112,1.02],[.172,1.02],[.19,1.045],[.19,1.11],[.168,1.14],[.112,1.14]],W,'#a59f95',{finish:'stone'}),
+   pierced(0,.99,.1335,W,1.98,.043,bays.flatMap(x=>[-.3225,.3225].map(d=>[R(x+d),doors.includes(x)?.93:1.0,.605,doors.includes(x)?1.8:1.6])),'#5d686d'),
+   ...bays.flatMap((x,i)=>{const door=doors.includes(x);return [plate(x,.98,.1135,1.25,1.74,.003,door?'#b99f74':'#d9c49a',{finish:'matte'}),plate(x,1.74,.1185,1.19,.05,.003,'light'),
+     ...(door?[plate(x,.93,.131,1.25,1.8,.01,'glass'),...[-.06,.06].map(d=>plate(R(x+d),.95,.16,.022,.5,.018,'silver'))]
+      :[...[.5,1.02].map(y=>plate(x,y,.118,1.1,.03,.004,'#8a6f4c',{finish:'matte'})),...[-.42,-.14,.14,.42].flatMap((d,k)=>[plate(R(x+d),R(.5+.015+.13+(k%2)*.03),.1185,.17,R(.26+(k%2)*.06),.004,GOODS[(i*2+k)%6],{finish:'matte'}),plate(R(x+d),R(1.02+.015+.11+((k+1)%2)*.03),.1185,.15,R(.22+((k+1)%2)*.06),.004,GOODS[(i*3+k+2)%6],{finish:'matte'})]),plate(x,1.0,.131,1.25,1.6,.01,'glass')])];}),
+   ...cladding(0,3.125,.12,mid,2.05,cols,2,wall,{finish:'stone'}),
+   ...slits.flatMap(x=>[pierced(R(Math.sign(x)*(W/2-.275)),3.125,.116,.55,2.05,.008,ys.map(y=>[x,y,.36,.6]),wall,{finish:'stone'}),plate(x,3.04,-.107,.36,1.5,.01,'#4d6673',{finish:'matte'}),...ys.flatMap(y=>sashWindow(x,y,.36,.6,.12,{cols:1}))]),
+   ext('x',[[.112,1.98],[.172,1.98],[.19,2.005],[.19,2.07],[.168,2.1],[.112,2.1]],W,'#a59f95',{finish:'stone'}),
    ext('x',[[.112,4.15],[.142,4.15],[.152,4.185],[.176,4.198],[.19,4.24],[.19,4.29],[.112,4.29]],W,'#a59f95',{finish:'stone'}),
    plate(0,4.295,.015,W,.01,.27,'#d6d0c5',{finish:'stone'})],0,0,-.035);};
 /** 벽돌 기둥 — 모르타르 속 기둥에 벽돌 켜를 줄눈만큼 띄워 쌓는다. y0~y1 사이에 courses 켜 */
@@ -97,7 +99,11 @@ export const MODELS={
  'gate-arch':[...[-1.62,1.62].flatMap(x=>[slab(x,.006,0,.42,.012,.42,'#8b9296',{r:.02,finish:'paint'}),box(x,.98,0,.28,1.95,.28,'#1f4558',{finish:'matte'}),
    box(x,.087,0,.296,.15,.296,'#8b9296',{finish:'paint'}),box(x,.582,0,.3,.826,.3,'#2f6f8f',{cornerRadius:.07}),box(x,1.479,0,.3,.952,.3,'#2f6f8f',{cornerRadius:.07})]),
   box(0,1.98,.02,3.54,.05,.3,'#f1ece0'),box(0,2.5275,-.04,3.54,1.045,.16,'#2f6f8f'),box(0,2.5275,.041,3.3,.82,.006,'#3a7fa1',{finish:'paint'}),...[2.13,2.925].map(y=>box(0,y,.043,3.3,.025,.008,'#f1ece0')),...[-1.64,1.64].map(x=>box(x,2.5275,.043,.025,.82,.008,'#f1ece0')),box(0,3.06,-.045,3.54,.02,.17,'#f1ece0'),
-  ...[2.2,2.9].map(y=>box(0,y,-.14,3.4,.05,.04,'#59636a',{finish:'paint'})),...[-1.15,0,1.15].map(x=>box(x,2.55,-.139,.05,.65,.038,'#59636a',{finish:'paint'}))],
+  ...[2.2,2.9].map(y=>box(0,y,-.14,3.4,.05,.04,'#59636a',{finish:'paint'})),...[-1.15,0,1.15].map(x=>box(x,2.55,-.139,.05,.65,.038,'#59636a',{finish:'paint'})),
+  // 간판 — 별과 풍선, 전구 줄. 화면을 달면 그 뒤로 가려진다
+  ext('z',Array.from({length:10},(_,k)=>{const a=Math.PI/2+k*Math.PI/5,q=k%2?.125:.3;return [R(Math.cos(a)*q),R(2.51+Math.sin(a)*q)];}),.005,'#f6c453',{at:.0465,finish:'gloss'}),
+  ...[[-.72,2.6,'#e2574c'],[-.95,2.44,'#f0f3ee'],[-.5,2.43,'#7fd0a4'],[.72,2.6,'#7fb8f0'],[.95,2.44,'#f08fb0'],[.5,2.43,'#f0f3ee']].flatMap(([x,y,m])=>[ball(x,y,.045,.095,.115,.004,m,{finish:'gloss'}),box(x,R(y-.19),.0455,.008,.16,.002,'#f1ece0')]),
+  ...Array.from({length:13},(_,k)=>R(-1.5+k*.25)).flatMap(x=>[2.18,2.875].map(y=>ball(x,y,.045,.022,.022,.005,'#fff3cf',{finish:'glow',segments:[8,6]})))],
  // 화면을 거는 벽 판 2.3 × 2.3 × 0.1 — 세워 둔 칸막이 벽. 앞면(z 0.05)에 화면이나 조작부를 건다
  'display-wall':wallPanel(2.3,2.3,.1,2),
  // 화면을 거는 넓은 벽 판 5.6 × 3.0 × 0.1 — 큰 화면을 거는 칸막이 벽. 앞면은 z 0.05
@@ -175,10 +181,10 @@ export const MODELS={
  'media-column':[box(0,.05,0,1.39,.1,.33,'#22282c'),box(0,1.51,0,1.39,2.82,.33,'#22282c',{finish:'matte'}),box(0,.3825,0,1.42,.565,.36,'#39434a',{cornerRadius:.03}),box(0,1.8,0,1.42,2.25,.36,'#39434a',{cornerRadius:.03}),
   box(0,2.9375,0,1.37,.025,.31,'light'),box(0,2.98,0,1.46,.06,.4,'#59656c'),...[-1,1].map(s=>sidePlate(s*.712,2.3,0,.004,.6,.22,'#59656c',{finish:'grille'})),
   ...[-.3,.3].flatMap(x=>[plate(x,1.5,-.182,.56,2.3,.004,'#39434a',{tone:.1}),handle(R(x-Math.sign(x)*.22),1.4,-.184,.14,{vertical:true,out:-.011,material:'#aeb9bd',finish:'paint'})])],
- // 두 층 높이의 건물 외벽 6.3 × 4.3 × 0.31 — 진열창 넷의 저층과 석재 패널 벽, 양 끝에 좁은 창이 세 층. 벽 앞면은 예전 자리(z 0.085)
- 'facade-tower':facade(6.3,'#cfc9bf',[-2.3,-.75,.75,2.3],[-2.88,2.88],4),
- // 모퉁이로 이어지는 건물 외벽 4.7 × 4.3 × 0.31 — 옆면이라 조금 어두운 석재 패널, 진열창 셋. 벽 앞면은 예전 자리(z 0.085)
- 'facade-side':facade(4.7,'#c6c0b5',[-1.5,0,1.5],[],4),
+ // 두 층 높이의 건물 외벽 6.3 × 4.3 × 0.31 — 불 켜진 진열창 셋과 유리문이 있는 1층, 위는 석재 패널 벽, 양 끝에 좁은 창이 두 층. 벽 앞면은 예전 자리(z 0.085)
+ 'facade-tower':facade(6.3,'#cfc9bf',[-2.3,-.75,.75,2.3],[-2.88,2.88],4,[.75]),
+ // 모퉁이로 이어지는 건물 외벽 4.7 × 4.3 × 0.31 — 옆면이라 조금 어두운 석재 패널, 진열창 둘과 유리문. 벽 앞면은 예전 자리(z 0.085)
+ 'facade-side':facade(4.7,'#c6c0b5',[-1.5,0,1.5],[],4,[0]),
  // 쌓아 둔 모래주머니 1.98 × 0.33 × 0.3 — 아래 다섯 · 위 넷을 엇갈려 쌓았다. 자루마다 처지고 조금씩 틀어졌다
  'sandbag-wall':move([...[-.8,-.4,0,.4,.8].map((x,i)=>soft(x,.085,i%2?.004:-.004,.352,.17,.26,i%2?'#b7a57e':'#c2b18b',{radius:.07,crown:.012,belly:.012,finish:'fabric',rotate:[0,(i%3-1)*.04,0]})),
   ...[-.6,-.2,.2,.6].map((x,i)=>soft(x,.239,i%2?-.006:.006,.36,.158,.25,i%2?'#c2b18b':'#ab9870',{radius:.07,crown:.012,belly:.012,finish:'fabric',rotate:[0,(1-i%3)*.05,i%2?-.03:.03]}))],.0011,0,0),

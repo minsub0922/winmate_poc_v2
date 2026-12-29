@@ -6,6 +6,7 @@
 //   accent [마감, 색]            뒷벽 한 면만 다르게(포인트 벽) — 안내대 뒤 루버, 침대 머리맡 패브릭, 거실 아트월
 //   floor  [바닥재, 색]           plank · tile · tile-small · carpet · carpet-tile · terrazzo · vinyl · concrete · epoxy · rubber · raised · marble · paver · asphalt · grass · deck
 //   색은 공간 스타일(STYLES)의 벽 · 바닥 색 쪽으로 조금 당겨 쓴다(render-three.js) — 스타일을 바꾸면 전체 색조가 함께 따라간다.
+import {PACK_INTERIORS} from './plans/packs.js';
 const I=(wall,floor,dado,accent)=>({wall,floor,...(dado?{dado}:{}),...(accent?{accent}:{})});
 // 벽의 색조 — 밝고 채도가 낮은 파스텔. 서로 ΔE 12 안팎은 떨어져야 그늘진 왼쪽 벽에서도 다른 방으로 읽힌다(검사: tools/interior-felt.mjs · spatial-space-characters.mjs)
 const WHITE='#f3f1ea',CREAM='#eedfc0',SAND='#e3d3b8',GREIGE='#d8cfbf',TAUPE='#d6c9bb',BLUSH='#ebcfc3',ROSE='#e6d3d8',PEACH='#f0d9c0',BUTTER='#f1e6bd',OLIVE='#dcdcc0',
@@ -88,6 +89,7 @@ export const INTERIORS={
  lobby:I(['stone','#e7e5de'],['tile','#e2e1dc']),
  'elevator-hall':I(['stone','#d5d0c6'],['marble','#e4e0d7']),
  control:I(['acoustic','#bcc8d3'],['raised','#b3bbc3']),
+ 'ops-office':I(['stripe','#d9dfe6'],['carpet-tile','#a3aeb7'],['wood','#c2a680',.9]),
  'plant-control':I(['panel','#b9d6d5'],['raised','#bfc8c9']),
  'command-room':I(['acoustic',INK],['raised','#a7b0b9']),
  'dealing-room':I(['panel',SLATE],['raised','#aab2ba']),
@@ -197,6 +199,8 @@ export const INTERIORS={
  // 공간 사이 통로(여러 공간을 한 판에 올린 지도)
  corridor:I(null,['tile','#e3e6e2']),
 };
+// 2026-12-28 에 더한 공간들의 인테리어 — 공간 성격과 같은 이름(plans/packs.js)
+Object.assign(INTERIORS,PACK_INTERIORS);
 const group=(id,names)=>names.split(' ').map(name=>[name,id]);
 // 제 이름의 인테리어가 따로 없는 공간 성격이 쓰는 것(같은 이름이 있으면 그것이 먼저다 — interiorId)
 const BY_CHARACTER=Object.fromEntries([
