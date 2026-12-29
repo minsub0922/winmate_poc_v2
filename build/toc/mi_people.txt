@@ -206,7 +206,7 @@ of_kiosk | 키오스크를 쓰는 사람 — 검은 코트 | ks-black | n c | OF
 of_cowork_manager | 커뮤니티 매니저 — 하늘색 블라우스 · 커피 | lw-sky | u g c | of_cowork ; OF rs_officetel | 커뮤니티 매니저 공유오피스 입주 상담 운영 |
 
 ## 주거
-rs_family_beige | 아기를 안은 부부 — 베이지 니트 · 회색 티 | baby-beige | c g | rs_apt rs_officetel id_partner ; HT rt_hyper FN MD | 입주민 자녀 가구 신혼 가족 세대 육아 청약 |
+rs_family_beige | 아기를 안은 부부 — 베이지 니트 · 회색 티 | baby-beige | c g | rs_apt rs_officetel id_partner ; HT rt_hyper FN MD sv_laundry sv_beauty rt_small | 입주민 자녀 가구 신혼 가족 세대 육아 청약 |
 rs_resident_gray | 주민 — 회색 카디건 · 장바구니 | hm-gray | c | HOME ; rt_hyper rt_small | 주민 입주민 세대 주부 맞벌이 관리비 | noupper
 rs_resident_pink | 주민 — 분홍 카디건 · 장바구니 | hm-pink | c | HOME rt_hyper ; rt_small | 주민 입주민 엄마 세대 이웃 단지 | noupper
 rs_resident_navy | 주민 — 남색 카디건 · 장바구니 | hm-navy | c | HOME ; rt_hyper rt_small | 주민 입주민 세대 장보기 이웃 커뮤니티 | noupper
@@ -273,7 +273,7 @@ fn_client_f | 창구를 찾은 고객 — 회색 코트 | sh-gray | c g | FN ; C
 fn_kiosk | 키오스크를 쓰는 사람 — 남색 코트 | ks-navy | n c | FN TL ; CIV OF HT RT | 무인 상담 키오스크 ATM 디지털 데스크 고객 셀프 |
 
 ## 미디어 · 광고 · 방송
-ma_foreign | 외국인 관광객 — 붉은 셔츠 · 배낭 · 휴대폰 | tt-red | c n | ad_ooh tp_park rt_flag ; HT pb_transport tp_museum | 관광객 외국인 유동 인구 여행객 사진 광고 |
+ma_foreign | 외국인 관광객 — 붉은 셔츠 · 배낭 · 휴대폰 | tt-red | c n | ad_ooh tp_park rt_flag ; HT pb_transport tp_museum * -MF -mi_military | 관광객 외국인 유동 인구 여행객 사진 광고 | ask=외국인,해외,관광,여행,글로벌,유학
 ma_walker_f | 거리를 지나는 사람 — 올리브색 코트 | sh-olive | c g | ad_ooh pb_transport ; rt_flag mb_studio | 유동 인구 보행자 시민 여성 직장인 거리 승객 | nofull
 ma_pd | 콘텐츠 담당 — 초록 재킷 · 커피 · 사원증 | lm-green | u k c | MA ; tp_museum of_cowork | PD 연출 감독 제작 방송 콘텐츠 기획자 스튜디오 |
 ma_anchor | 스튜디오 직원 — 와인색 블라우스 · 커피 | lw-wine | u g c | mb_studio ; ad_ooh OF | 진행자 작가 방송 스태프 스튜디오 쇼호스트 |
@@ -498,7 +498,7 @@ cu_viewer_couple | 영화 보러 온 커플 — 회색 셔츠 · 분홍 니트 �
 cu_viewer_navy | 경기 보러 온 부부 — 남색 셔츠 · 노란 니트 · 팝콘 · 음료 | pc-navy & dr-yellow(g-.04,d.1) | c g | vn_stadium vn_cinema ; tp_park | 관중 관객 부부 커플 응원 경기 매점 간식 | cut=.45
 fb_mom_kid | 음료를 든 엄마와 아이 — 연보라 니트 · 줄무늬 티 | dr-lilac & boy(g-.03) | c g | FB tp_park vn_cinema ; rt_mall | 가족 엄마 아이 손님 키즈 간식 주말 어린이 | noupper
 fb_mom_kid_sky | 음료를 든 엄마와 아이 — 하늘색 니트 · 줄무늬 티 | dr-sky & boy(g-.03) | c g | FB tp_park vn_cinema ; rt_mall vn_stadium | 가족 엄마 아이 손님 세트 방학 자녀 어린이 | noupper
-rs_mom_kid | 단지 카페에 온 엄마와 아이 — 초록 니트 · 줄무늬 티 · 음료 | dr-green & boy(g-.03) | c g | rs_apt id_partner ; md_clinic rt_mall ed_academy | 엄마 아이 가족 자녀 입주민 주민 어린이 커뮤니티 육아 | noupper
+rs_mom_kid | 단지 카페에 온 엄마와 아이 — 초록 니트 · 줄무늬 티 · 음료 | dr-green & boy(g-.03) | c g | rs_apt id_partner ; md_clinic rt_mall ed_academy SV rt_small sf_fitness ed_k12 | 엄마 아이 가족 자녀 입주민 주민 어린이 커뮤니티 육아 | noupper
 cu_dad_kid | 팝콘을 든 아빠와 아들 — 파란 셔츠 · 줄무늬 티 | pc-blue & boy(g-.03) | c g | vn_cinema vn_stadium tp_park | 아빠 아들 가족 자녀 아이 관객 관람 방학 어린이 | noupper
 cu_dad_kid_green | 놀이공원에 온 아빠와 아들 — 초록 셔츠 · 줄무늬 티 · 팝콘 | pc-green & boy(g-.03) | c g | tp_park vn_stadium ; vn_cinema | 아빠 아들 가족 자녀 아이 나들이 주말 어린이 이용객 | noupper
 rs_senior_family | 부모님 댁을 찾은 3대 가족 — 희끗한 머리 · 분홍 니트 · 아기 | gf-senior(d.6) & baby-pink(g-.05) | c g n@rs_senior | rs_senior md_ltc ; rs_apt id_partner | 3대 가족 조부모 할머니 손주 어르신 시니어 면회 부모 |
@@ -587,8 +587,8 @@ pb_wheel_m | 휠체어를 탄 이용객 — 회색 티 · 무릎담요 | sm-whee
 of_wheel_navy | 휠체어를 탄 방문객 — 남색 티 · 무릎담요 | sm-wheel-navy~ | c p | OF FN oe_telco HOME ; HT RT SV rg_church | 휠체어 방문객 고객 접근성 배리어프리 장애인 직원 무장애 이동 엘리베이터 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
 cu_wheel_steel | 휠체어를 탄 관객 — 청회색 티 · 체크 담요 | sm-wheel-steel | c p | CU HT ; RT FB pb_transport | 휠체어 관객 투숙객 관람 배리어프리 무장애 장애인 좌석 이동 대기 | cut=.57 ask=휠체어,장애인,약자,배리어프리,무장애,거동
 rs_elder_cane | 지팡이를 짚은 어르신 — 희끗한 머리 · 갈색 외투 | tr-cane-brown | c p g | rs_senior md_ltc ; MD rg_church CIV rs_apt | 어르신 고령 지팡이 보행 입주자 할아버지 거동 산책 노인 | noupper
-md_elder_cane | 진료를 온 어르신 — 희끗한 머리 · 회색 외투 · 지팡이 | tr-cane-gray~ | c p | MD ; CIV FN rs_senior | 어르신 환자 고령 지팡이 보행 외래 접수 대기 노인 | noupper ask=어르신,고령,노인,지팡이,거동,보행,시니어,할아버지
-pb_elder_cane | 창구를 찾은 어르신 — 희끗한 머리 · 남색 외투 · 지팡이 | tr-cane-navy | c p n | CIV FN oe_telco ; MD rg_church tp_museum rs_senior | 어르신 고령 지팡이 디지털 약자 민원인 승객 연금 노인 창구 | noupper ask=지팡이,어르신,고령,노인,거동,약자
+md_elder_cane | 진료를 온 어르신 — 희끗한 머리 · 회색 외투 · 지팡이 | tr-cane-gray~ | c p | MD ; CIV FN rs_senior * -MF | 어르신 환자 고령 지팡이 보행 외래 접수 대기 노인 | noupper ask=어르신,고령,노인,지팡이,거동,보행,시니어,할아버지,약자
+pb_elder_cane | 창구를 찾은 어르신 — 희끗한 머리 · 남색 외투 · 지팡이 | tr-cane-navy | c p n | CIV FN oe_telco ; MD rg_church tp_museum rs_senior * -MF | 어르신 고령 지팡이 디지털 약자 민원인 승객 연금 노인 창구 | noupper ask=지팡이,어르신,고령,노인,거동,약자,시니어
 s_call_gray | 원격 관제 상담원 — 헤드셋 · 회색 재킷 · 사원증 · 태블릿 | sv-head-gray | s u e | * | 원격 관제 상담원 헤드셋 모니터링 콜센터 고객센터 | ask=원격,관제,콜센터,고객센터,비대면,전화,모니터링,헤드셋
 s_call_sky | 고객 상담원 — 헤드셋 · 하늘색 재킷 · 태블릿 | bk-head-sky~ | s u g | * | 고객 상담 상담원 콜센터 헤드셋 문의 접수 AS 고객센터 친절 응대 | ask=콜센터,고객센터,비대면,원격,관제,전화,예약실,헤드셋
 s_noc_m | 관제 센터 요원 — 헤드셋 · 남색 정장 | wk-head-navy | s o e | * | 관제 요원 원격 모니터링 24시간 장애 대응 헤드셋 상황실 | nofull cut=.42 ask=관제,상황실,원격,모니터링,콜센터,전화,헤드셋,방재

@@ -15,6 +15,7 @@ import { resolveImg } from "../repositories/proposals.js";
 import { GeneratedImageCard, ImageCardShimmer, LayoutImageGenerationCards, LayoutImageGenerationError, RegenerateLayoutImage } from "./layout-image-generation.jsx";
 import { isPersonSlot, personBody, personOf, personSlotName, peopleOf, searchPeople, miFresh, personGroup, personFits, rankMiPeople, PERSON_BODIES, PERSON_GROUPS, PERSON_KINDS } from '../domain/templates/mi_people.js';
 import { isVpPersonSlot, vpSlotName, vpPeople, vpPersonOf, vpPicture, vpFresh, vpHome, rankVpPeople, searchVpPeople, VP_STAGES, VP_VERTICALS } from '../domain/templates/vp_people.js';
+import { useFoundPeople, inFoundOrder } from '../services/people-search.js';
 import '../styles/image-picker.css';
 
 export const IMAGE_PAGE_SIZE = 21;
@@ -50,9 +51,10 @@ function StagingPicker({ slot, current, place, onPick, onClose }) {
   }, [order, vertical]);
   const stages = useMemo(() => Object.keys(VP_STAGES).filter((k) => vpPeople().some((p) => p.stage.includes(k))), []);
   const groups = useMemo(() => [...new Set(VP_VERTICALS.map((v) => v[2]))].map((g) => [g, VP_VERTICALS.filter((v) => v[2] === g)]), []);
-  const list = useMemo(() => searchVpPeople(all, q, { stage, vertical }), [all, q, stage, vertical]);
+  const found = useFoundPeople(q, { kind: 'vp', vertical: vertical || own });
+  const list = useMemo(() => found ? searchVpPeople(inFoundOrder(all, found.order), '', { stage, vertical }) : searchVpPeople(all, q, { stage, vertical }), [all, found, q, stage, vertical]);
   const now = vpPersonOf(current?.src);
-  return <Modal size="wide image-picker person-picker vp-person-picker" onClose={onClose} title="인물 넣기" sub={vpSlotName(slot) + " 칸 — 연출 " + list.length + "컷"} footer={<>
+  return <Modal size="wide image-picker person-picker vp-person-picker" onClose={onClose} title="인물 넣기" sub={vpSlotName(slot) + " 칸 — " + (found?.near ? "비슷한 " : "") + "연출 " + list.length + "컷"} footer={<>
       <span className="sp" />
       {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}>
         <Icon name="trash" size={14} />인물 비우기</DeleteButton>}
@@ -61,7 +63,7 @@ function StagingPicker({ slot, current, place, onPick, onClose }) {
     <div className="pk-bar">
       <div className="pk-search">
         <label className="sr" htmlFor="vp-q">연출 검색</label>
-        <input id="vp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 · 소품 (예: 손님, 태블릿, 안전모)" onChange={(e) => setQ(e.target.value)} />
+        <input id="vp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 · 하는 일 (예: 태블릿 든 직원)" onChange={(e) => setQ(e.target.value)} />
       </div>
       <label className="pk-stage">
         <span className="sr">업종</span>
@@ -114,17 +116,18 @@ function PersonPicker({ slot, current, place, onPick, onClose }) {
     if (!home && !order.length) return rows;
     return rows.map((p, n) => [p, at.has(p.id) ? at.get(p.id) : (home && personFits(p, home) ? 1e4 : 2e4) + n]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
   }, [body, order, placeKey]);
-  const list = useMemo(() => searchPeople(all, q, { group, kind }), [all, q, group, kind]);
+  const found = useFoundPeople(q, { kind: 'mi', body, vertical: place?.vertical || '' });
+  const list = useMemo(() => found ? searchPeople(inFoundOrder(all, found.order), '', { group, kind }) : searchPeople(all, q, { group, kind }), [all, found, q, group, kind]);
   const now = personOf(current?.src);
   return (
-    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={personSlotName(slot) + ' 칸 — ' + PERSON_BODIES[body] + ' 연출 ' + all.length + '컷'}
+    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={personSlotName(slot) + ' 칸 — ' + (found?.near ? '비슷한 ' : '') + PERSON_BODIES[body] + ' 연출 ' + (found ? list : all).length + '컷'}
       footer={<>
         <span className="sp" />
         {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}><Icon name="trash" size={14} />인물 비우기</DeleteButton>}
         <button className="btn" onClick={onClose}>닫기</button>
       </>}>
       <div className="pk-bar">
-        <div className="pk-search"><label className="sr" htmlFor="pp-q">인물 검색</label><input id="pp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 (예: 직원, 안전모, 투숙객)" onChange={(e) => setQ(e.target.value)} /></div>
+        <div className="pk-search"><label className="sr" htmlFor="pp-q">인물 검색</label><input id="pp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 · 하는 일 (예: 앉아서 휴대폰 보는 손님)" onChange={(e) => setQ(e.target.value)} /></div>
         <label className="pk-stage"><span className="sr">업종</span>
           <select className="input" aria-label="업종으로 거르기" value={group} onChange={(e) => setGroup(e.target.value)}>
             <option value="">모든 업종</option>

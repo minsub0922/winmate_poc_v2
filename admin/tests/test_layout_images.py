@@ -86,6 +86,11 @@ def test_a_person_slot_offers_only_people_of_its_own_kind(client):
         assert 0 < found['total'] < r['total'] and all('/people/' + body + '/' in x['src'] for x in found['items'])
         none = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '메뉴보드'}).json()
         assert none['total'] == 0, '사진 라이브러리에서 찾지 않는다'
+        # 말로 찾는다 — 다 맞는 그림이 앞에(까닭 = 맞은 말), 어느 그림에도 없는 물건이면 비슷한 것이라고 밝힌다(2026-12-29 "이미지 검색이 잘되도록 metadata 잘 정의해서")
+        talk = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '태블릿 든 간호사'}).json()
+        assert talk['total'] and not talk['near'] and all('nurse' in x['src'] for x in talk['items'][:3]) and {'태블릿', '간호사'} <= set(talk['items'][0]['why']), talk['items'][:3]
+        near = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '청소기 미는 직원'}).json()
+        assert near['total'] and near['near'] and not r['near']
         thumb = client.get(f'/api/layout-library/{f}/images/file', params={'src': r['items'][0]['src']})
         assert thumb.status_code == 200 and thumb.headers['content-type'].startswith('image/')
         for s in photos:   # 같은 장의 사진 칸은 그대로 사진 라이브러리

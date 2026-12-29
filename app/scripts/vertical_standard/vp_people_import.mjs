@@ -22,7 +22,7 @@
 //
 //   node app/scripts/vertical_standard/vp_people_import.mjs            작업 폴더에서 들여온다
 //   node app/scripts/vertical_standard/vp_people_import.mjs --check    저장소 파일끼리 맞는지만 본다(작업 폴더 없이)
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LAB = path.resolve(process.env.VP_LAB || path.join(ROOT, '..', 'winmatev2-vp-lab'));
@@ -109,5 +109,7 @@ function build() {
 }
 
 if (!process.argv.includes('--check')) { if (!fs.existsSync(path.join(LAB, 'r15/export.json'))) { console.error(`작업 폴더가 없다: ${LAB} (VP_LAB 로 알려 준다)`); process.exit(1); } build(); }
+// 검색용 설명 자료 — 새 그림에 설명이 없으면 여기서 멈춘다(app/data/people/README.md)
+execFileSync(process.execPath, [fileURLToPath(new URL('../build_people_index.mjs', import.meta.url)), ...(process.argv.includes('--check') ? ['--check'] : [])], { stdio: 'inherit' });
 const errors = check(); if (errors.length) { console.error([...new Set(errors)].slice(0, 40).join('\n')); process.exit(1); }
 if (process.argv.includes('--check')) console.log(`vp_people: 최신 · 그림 ${read(FILE.data).people.length}개 · 사례 ${read(FILE.cases).rows.length}개`);

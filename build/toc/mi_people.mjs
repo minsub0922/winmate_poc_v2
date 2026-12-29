@@ -23,7 +23,7 @@
 // 새 연출을 더할 때: 작업 폴더의 new16.txt(한 사람) · scenes16.txt(함께 있는 장면) · new17/list.txt(새로 그린 상황)에 한 줄 → mkcat.py → renderall.sh → 이 스크립트 --import → (견본에 쓰려면) build/toc/mi_content.json.
 // 이미 내보낸 연출의 id 는 지우지 않는다 — 저장된 제안서가 그림 주소로 가리킨다. 그만 권할 연출은 old, 상반신만 그만 쓸 연출은 noupper(파일은 남는다).
 //   붙인 느낌이 나서 지운 연출은 작업 폴더의 gone.txt(지운 id → 그 컷에 있던 한 사람의 연출)에 남긴다 — 표의 gone. 그 주소를 가진 제안서를 열면 지운 그림 대신 그 사람이 나온다.
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sharp = createRequire(path.join(ROOT, 'package.json'))('sharp');
 const PUB = path.join(ROOT, 'app/web/public');
@@ -53,7 +53,7 @@ const INSIDE = { cinema: ['pc', 'dr', 'boy'], family: ['girl'], couple: ['ph'], 
 const RELEASED_UPPER = ['home', 'ht_traveler', 'rt_shopper'];
 /** 같은 사진의 다른 이름(사원증 · 짐을 지운 차림) → 원래 자세 — 한 장에 같은 사람이 두 번 서지 않게 */
 const SAME = { gm: 'lm', gw: 'lw', cv: 'tr', ct: 'sh', cd: 'hm' };
-const COUNT = { cinema: 3, family: 4, baby: 3, couple: 2, selfie: 2, visitors: 2, bench: 2, movers: 2 };
+const COUNT = { cinema: 3, family: 3, baby: 3, couple: 2, selfie: 2, visitors: 2, bench: 2, movers: 2 };
 
 const problems = [];
 /** 목록 한 줄 → { id, role, n, kinds, only?, main, also, not?, old?, ask?, words, pose }
@@ -158,4 +158,8 @@ async function main() {
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   console.log(`인물 연출 ${people.length} · 전신 ${people.filter((p) => p.full).length} · 상반신 ${people.filter((p) => p.upper).length} · 사물 ${objects.length}` + (check ? ' — 맞음' : ''));
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  await main();
+  // 검색용 설명 자료 — 새 그림에 설명이 없으면 여기서 멈춘다(app/data/people/README.md)
+  execFileSync(process.execPath, [path.join(ROOT, 'app/scripts/build_people_index.mjs'), ...(process.argv.includes('--check') ? ['--check'] : [])], { stdio: 'inherit' });
+}

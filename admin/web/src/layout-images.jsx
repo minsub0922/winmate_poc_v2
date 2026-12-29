@@ -63,7 +63,7 @@ export function ImagePicker({ f, slot, src, original, ratio, rect, readOnly, fix
         <option value="">모든 업종</option>
         {[...new Set(list.verticals.map(v => v[2]))].map(g => <optgroup key={g} label={g}>{list.verticals.filter(v => v[2] === g).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</optgroup>)}
       </select>}
-      <span className="li-count">{list?.q ? '검색' : '관련'} {number(list?.total || 0)}</span>
+      <span className="li-count">{list?.q ? (list.near ? '비슷한' : '검색') : '관련'} {number(list?.total || 0)}</span>
       {changed && !readOnly && <Button onClick={() => onPick(original)}><Glyph d={BACK} size={12}/>원래 이미지</Button>}
     </div>
     {error && <ErrorBox error={error} retry={() => load(0)}/>}

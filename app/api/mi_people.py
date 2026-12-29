@@ -11,7 +11,7 @@
 
 고르는 차례(rank → assign):
   1. 그 업종에 서도 되는 연출만 남긴다 — 목록의 업종(main 잘 맞는 곳 · also 어색하지 않은 곳 · * 모든 업종 · not 그 가운데 빼는 곳). old 는 새로 권하지 않는다. ask 가 붙은 연출은 곁의 글이 그 상황을 말할 때만. 다른 업종의 차림(간호복 · 군복 · 가운 …)은 나오지 않는다.
-  2. 점수 = 업종 + 칸이 바라는 사람 + 곁의 글에 나오는 낱말(드문 낱말일수록 무겁게) + 칸에 크게 들어가는 정도 + 고객마다 다른 작은 흔들림(seed).
+  2. 점수 = 업종 + 칸이 바라는 사람 + 곁의 글에 나오는 낱말(드문 낱말일수록 무겁게) + 칸에 적힌 이름이 말하는 사람으로 보이는 정도(people_search.fit — 설명 자료 app/data/people) + 칸에 크게 들어가는 정도 + 고객마다 다른 작은 흔들림(seed).
   3. 한 장 · 한 제안서 안에서: 같은 사람은 한 번 · 한 장에 같은 자세를 두 번 쓰지 않는다 · 앉은 사람은 선 사람들 옆에 세우지 않는다(글이 부를 때만) · 그 사람을 이름으로 말하는 칸(이해관계자 · 이용자 유형)부터 정한다.
 자동 구성(poc/mi_flow.py people) · 화면(/api/mi-people) · 업종 견본(build/toc/build_content.py) · 관리자 인물 고르기가 이 모듈 하나를 쓴다.
 """
@@ -26,7 +26,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from . import mi_layouts
+from . import mi_layouts, people_search
 
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'mi_people.json'
 SRC = re.compile(r'^/assets/mi/people/(?:(full|upper)/|cut-|person-)([a-z0-9_]+)\.webp$')   # cut- · person- = 2026-12-14 전의 주소(한 폴더)
@@ -161,16 +161,22 @@ def _said(text: Any, extra: bool = True) -> str:
 
 
 # 여럿을 말하는 이름 — 가족 · 친구 · 부서처럼. 이런 말이 없으면 칸에 적힌 이름은 한 사람이다(「재택근무 직장인」에 점심 나온 직장인 둘이 서지 않게)
-MANY = re.compile(r'가족|부부|커플|연인|신혼|친구|일행|(?<!치)단체|모임|동료|이웃|동아리|동호회|함께|둘(?!러|레)|셋(?!업|트|톱|팅)|모자(?=$| )|모녀|부녀|남매|자매|형제|(?<!학)부모|아이와|아이를|아기|영유아|육아|산모|상견례|하객|인파|(?<!스)팀(?!장|원|\s?매니저|\s?리더)|부서(?!장)|조직(?!문화|장)|위원회|조합(?!원)|'
+MANY = re.compile(r'가족|부부|커플|연인|신혼|친구|일행|(?<!치)단체|모임|동료|이웃|동아리|동호회|함께|둘(?!러|레)|셋(?!업|트|톱|팅)|모자(?=$| )|모녀|부녀|남매|자매|형제|(?<!학)부모|아이와|아이를|(?:부모|엄마|아빠|보호자)[와과]|아기|영유아|육아|산모|상견례|하객|인파|(?:(?<!스)팀|부서|조직|위원회|조합)(?=$|[\s·,/]*(?:$|[·,/]))|'
                   r'(?:손님|고객|직원|학생|사람|선수|주민|회원|환자|아이|장병|교사|관객|신도|성도|청년|어르신)들')
 
+BOTH = re.compile(r'(?:학생|아이|어린이|손주|자녀|아기|부모|엄마|아빠|보호자|어르신|환자)(?:와|과)\s')   # 「초등학생과 부모」 — 두 사람을 나란히 부르는 이름
 
-def _words_score(p: dict, said: str) -> float:
+
+# 어느 업종 · 어느 직업에나 붙는 말 — 이 말 하나가 같다고 그 사람은 아니다(「전기 기사」와 「택배 기사」, 「동물병원 보호자」와 「병원 안내 직원」)
+DULL = frozenset('기사 직원 담당 담당자 관리 관리자 운영 매니저 강사 감독 팀장 책임자 요원 회원 손님 고객 사람 병원 호텔 매장 학교 센터 회사 서비스 지원 업무 시설 안내 교육 상담 점검'.split())
+
+
+def _words_score(p: dict, said: str, dull: float = 1.0) -> float:
     """글에 나오는 이 사람의 낱말 — 드문 낱말일수록 무겁고(긴 낱말도: 「점주」보다 「가맹점주」), 역할 이름의 낱말은 더. 셋까지만 센다(찾는 말이 많은 연출이 유리해지지 않게)"""
     if not said:
         return 0.0
     rare = doc()['_rare']
-    got = sorted((rare[w] * (1.25 if w in p['_headset'] else 1) * min(1.25, .85 + .075 * len(w)) for w, rx in p['_terms'] if rx.search(said)), reverse=True)
+    got = sorted((rare[w] * (dull if w in DULL else 1) * (1.25 if w in p['_headset'] else 1) * min(1.25, .85 + .075 * len(w)) for w, rx in p['_terms'] if rx.search(said)), reverse=True)
     return sum(g * f for g, f in zip(got, (1, .6, .4)))
 
 
@@ -200,9 +206,15 @@ def _jitter(*key: Any) -> float:
     return int(hashlib.md5('|'.join(map(str, key)).encode('utf-8')).hexdigest()[:8], 16) / 0xffffffff
 
 
+# 이름이 말하는 사람의 갈래(people_search.role_of) → 바라는 칸 글자. 이용자 칸(6-1)에 직원의 이름이 오면 손님이 아니라 직원을 세운다
+KIND_OF = {'손님': 'cpn', '직원': 'uo', '현장': 'sduo', '경영진': 'k'}
+
+
 def rank(slot: dict, vid: Any, seed: Any = '') -> List[Tuple[float, str]]:
     """이 칸에 설 수 있는 연출 [(점수, id)] — 높은 것부터. slot: { body, want, box, text(그 사람을 말하는 글), near(그 상황을 말하는 글), sample? }"""
-    text, near = _said(slot.get('text')), _said(slot.get('near'), extra=False)
+    text, near, name = _said(slot.get('text')), _said(slot.get('near'), extra=False), plain(slot.get('text'))
+    who = people_search.role_of(name, vertical(vid)) if name else None
+    want = ''.join(dict.fromkeys(KIND_OF[who['reads'][0]] + slot['want'])) if who and slot['want'][:1] in ('c', 'p') else slot['want']
     rows = []
     for p in people():
         ind = industry_fit(p, vid) if p.get(slot['body']) and not p.get('old') else None
@@ -210,8 +222,8 @@ def rank(slot: dict, vid: Any, seed: Any = '') -> List[Tuple[float, str]]:
             continue
         high, area = _room(p, slot['body'], slot['box'])
         if high >= SMALL:
-            rows.append((p, ind, wanted(kinds_in(p, vid), slot['want']), _words_score(p, text), high, area))
-    name = plain(slot.get('text')); many = bool(MANY.search(name))
+            rows.append((p, ind, wanted(kinds_in(p, vid), want), _words_score(p, text, .3 if who else 1.0), high, area))
+    many = bool(MANY.search(name))
     told = name + ' ' + plain(slot.get('near'))
     named = any(kind is not None and said >= 1.5 for _, _, kind, said, _, _ in rows)
     out = []
@@ -220,13 +232,18 @@ def rank(slot: dict, vid: Any, seed: Any = '') -> List[Tuple[float, str]]:
             if named or said < 3:
                 continue
             kind = 0.0
-        s = ind + kind + 1.5 * said + .6 * _words_score(p, near) + 1.4 * high + .8 * area
-        if p.get('ask') and not any(w in told for w in p['ask']):
+        s = ind + kind + (.9 if who else 1.5) * said + .6 * _words_score(p, near) + 1.4 * high + .8 * area
+        shot = people_search.picture('mi/' + p['id']) if who else None
+        if who:   # 그 사람으로 보이는가 — 차림이 다른 직업 · 처지를 말하면 깎는다(「전기 기사」에 택배 상자를 든 사람, 「면접 온 사람」에 사원증을 건 직원)
+            s += people_search.fit(shot, who, slot['body'])
+        is_job = who and shot and who['reads'][0] in ('직원', '현장') and set(who['look']) & set(shot['tags'])   # 이름이 바로 그 차림으로 일하는 사람(「급식 위탁사」 = 조리복 · 앞치마)
+        if p.get('ask') and not is_job and not any(w in told for w in p['ask']):
             s -= 12   # 휠체어 · 지팡이 · 조리사 · 상담원 … — 곁의 글이 그 상황을 말할 때만(목록의 ask=). 비슷한 말을 덧붙인 글(SAY)이 아니라 적힌 글 그대로와 견준다 — 「급식 먹는 학생」에 조리사가 서지 않게
         if name and (p['n'] >= 2) != many:   # 이름이 적힌 칸 — 한 사람이면 한 사람 연출, 여럿이면 여럿이 함께 있는 연출부터
-            s -= 2.4 if many else 3.5
+            s -= (8.0 if BOTH.search(name) else 3.0) if many else 3.5
         s += .6 if p['id'] == slot.get('sample') else 0
-        out.append((s + 1.1 * _jitter(seed, slot.get('sheet'), slot.get('key'), p['id']), p['id']))
+        # 이름이 적힌 칸은 그 사람으로 보이는 정도가 이미 갈라 놓았다 — 비슷하게 맞는 사람들 사이에서는 고객마다 다르게
+        out.append((s + (2.6 if who else 1.1) * _jitter(seed, slot.get('sheet'), slot.get('key'), p['id']), p['id']))
     return sorted(out, reverse=True)
 
 
@@ -262,7 +279,7 @@ def assign(slots: Iterable[dict], vid: Any, used: Iterable[Any] = (), seed: Any 
                 continue
             if s['body'] == 'full' and crowd[s.get('sheet')] > 1 and SIT & set(pose):
                 score -= 4   # 선 사람들 옆에는 글이 바로 그 사람(휠체어 이용객 …)을 부를 때만
-            score -= 1.4 * sum(min(deck[x], 3) for x in pose) / len(pose) + .6 * min((worn or {}).get(pid, 0), 5)   # 제안서 안에서 자주 나온 자세(· 다른 견본에 선 사람)는 뒤로
+            score -= 1.4 * sum(min(deck[x], 3) for x in pose) / len(pose) + .7 * min((worn or {}).get(pid, 0), 8)   # 제안서 안에서 자주 나온 자세(· 다른 견본에 선 사람)는 뒤로
             if best is None or score > best[0]:
                 best = (score, pid)
         if best is None:

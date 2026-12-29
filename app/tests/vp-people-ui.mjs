@@ -4,6 +4,7 @@
 //   "before / after 가 단순히 표정만 바뀌는게 아니라 각 워딩에 맞는 상황 연출이 중요해"(2026-12-14) ·
 //   "하나의 에셋으로만 표현하게해. 그리고 업종별 제품,솔루션 별 더 다양하게 케이스 나눠서"(2026-12-28)
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +30,7 @@ try {
   await context.route(url => url.pathname.startsWith('/api/'), route => {
     const name = new URL(route.request().url()).pathname;
     if (name === '/api/bootstrap') return route.fulfill({ json: boot });
+    if (name === '/api/people-search') return route.fulfill({ json: JSON.parse(execFileSync(path.join(root, 'app/.venv/bin/python'), ['-B', '-c', 'import json,sys; from app.api import people_search as S; print(json.dumps(S.api(json.loads(sys.argv[1]))))', JSON.stringify(route.request().postDataJSON())], { cwd: root, encoding: 'utf8' })) });   // 서버의 찾기를 그대로
     if (name === '/api/vp-people') {   // 서버의 고르기(app/api/vp_people.py)를 흉내 낸다 — 첫 칸만 고르고 나머지는 못 고름
       asked = route.request().postDataJSON();
       if (asked.rank) return route.fulfill({ json: { order: ['pz-camel', 'cd-beige', 'cm-beige'] } });   // 인물 고르기 팝업 — 그 칸의 문장에 어울리는 차례
@@ -71,6 +73,8 @@ try {
   await picker.getByLabel('업종으로 거르기').selectOption('');
   await picker.getByLabel('연출 검색').fill('안전모');
   const found = await shown(); assert.ok(found.length >= 5 && found.every(id => id.startsWith('tc-')), '역할 · 차림 · 소품으로 찾는다 — ' + found);
+  await picker.getByLabel('연출 검색').fill('서류 든 할아버지');
+  await page.waitForFunction(() => { const ids = [...document.querySelectorAll('.person-picker .imgopt')].map(e => e.dataset.personId); return ids.length >= 3 && ids.slice(0, 3).every(id => id.startsWith('hq-elder')); });   // 표에 없는 말도 설명 자료로 찾는다
   await picker.getByLabel('연출 검색').fill('');
   await picker.locator('.imgopt[data-person-id="pz-camel"]').click();
   assert.deepEqual(await page.evaluate(() => window.__picked), { src: cut('pz-camel').src, fit: 'contain', name: cut('pz-camel').name, keep: true });

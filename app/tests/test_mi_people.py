@@ -134,7 +134,7 @@ def test_every_industry_has_its_own_people_not_only_the_generic_ones():
 # ------------------------------------------------------------------ 고르기
 @pytest.mark.parametrize('f, n, vid, text, near, want', [
     # 7-2 이해관계자 — 요구서의 조직 · 직무 이름
-    ('L_TOC_MI72A', 'zp0', 'fb_cafe', '점포개발팀', '매출 대비 효과', {'k_work_plum', 'k_marketing_f', 'k_consult_m'}),
+    ('L_TOC_MI72A', 'zp0', 'fb_cafe', '점포개발팀', '매출 대비 효과', {'k_work_plum', 'k_marketing_f', 'k_consult_m', 'k_lead_camel', 'k_brand_talk', 'k_plan_pair'}),
     ('L_TOC_MI72A', 'zp1', 'ht_large', '프런트 · 객실팀', '업무 편의 · 응대', {'ht_concierge', 'ht_bell', 'k_room_f', 'of_front_char', 'ht_house', 'ht_front_pair'}),
     ('L_TOC_MI72A', 'zp1', 'pb_agency', '민원실 공무원', '업무 편의 · 응대', {'k_buyer_f', 'k_file_gray', 'k_gov_f', 'k_finance_m', 'of_staff_white', 'pb_office_team'}),
     ('L_TOC_MI72A', 'zp1', 'ed_k12', '교사 · 학생', '수업 편의', {'ed_teacher_f', 'ed_teacher_m', 'ed_pupil', 's_remote_f'}),

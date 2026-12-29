@@ -162,6 +162,17 @@ async def mi_people_pick(request: Request):
     return mi_people.api(body if isinstance(body, dict) else {})
 
 
+@app.post('/api/people-search')
+async def people_search_api(request: Request):
+    """인물 고르기의 검색 — 「앉아서 핸드폰 보는 여자」 「호텔 직원 태블릿」 처럼 말로 찾는다(app/api/people_search.py · 설명 자료 app/data/people)."""
+    from . import people_search
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail='JSON 본문이 필요합니다')
+    return people_search.api(body if isinstance(body, dict) else {})
+
+
 @app.get('/api/layout-library')
 def live_layout_library(response: Response):
     response.headers['Cache-Control'] = 'no-store'

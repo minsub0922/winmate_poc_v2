@@ -2,6 +2,7 @@
 //   node app/tests/mi-person-picker-ui.mjs
 // 사용자 지시 2026-12-14: "사람 이미지영역은 기존의 다른 사진 영역과 분리되어야해. 그리고 전신, 상반신도 구분하고 영역도 구분하는데 asset 도 구분이 명확히 되어야해."
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,8 @@ const PEOPLE = read('mi_people');
 const boot = { catalog: read('catalog'), products: read('products_db'), images: read('images'), capabilities: null, user: { username: 'mi-person-test', auth_enabled: false } };
 const output = path.join(root, 'app/tests/output/mi-person-picker'); fs.mkdirSync(output, { recursive: true });
 const server = await createServer({ root: path.join(root, 'app/web'), configFile: path.join(root, 'app/web/vite.config.js'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false } });
+const INDEX = new Map(read('people/index').pictures.map(r => [r.id, r]));
+const found = body => JSON.parse(execFileSync(path.join(root, 'app/.venv/bin/python'), ['-B', '-c', 'import json,sys; from app.api import people_search as S; print(json.dumps(S.api(json.loads(sys.argv[1]))))', JSON.stringify(body)], { cwd: root, encoding: 'utf8' }));   // 서버의 찾기(app/api/people_search.py)를 그대로 부른다
 const errors = []; const pass = text => console.log('PASS', text);
 let browser;
 try {
@@ -25,6 +28,7 @@ try {
     const name = new URL(route.request().url()).pathname;
     if (name === '/api/mi-people') { const body = route.request().postDataJSON(); asked.push(body); if (body.rank) return route.fulfill({ json: { order: ['md_nurse_navy', 'md_front_f'] } });
       return reply ? route.fulfill({ json: reply(body) }) : route.fulfill({ status: 503, json: { code: 'test_no_api' } }); }
+    if (name === '/api/people-search') { asked.push({ search: route.request().postDataJSON() }); return route.fulfill({ json: found(route.request().postDataJSON()) }); }
     return name === '/api/bootstrap' ? route.fulfill({ json: boot }) : route.fulfill({ status: 503, json: { code: 'test_no_api' } });
   });
   await context.route('**/img/**', route => {
@@ -62,6 +66,15 @@ try {
     const found = await picker.locator('.imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
     assert.ok(found.length >= 1 && found.length < want.length && found.includes('mf_worker'), '역할 · 차림으로 찾는다 — ' + found);
     await picker.getByLabel('인물 검색').fill('메뉴보드'); assert.equal(await picker.locator('.imgopt').count(), 0); assert.equal(await picker.locator('.pk-empty').count(), 1);
+    // 말로 찾기 — 표에 없는 말(핸드폰 · 앉아서)도 설명 자료로 찾고, 맞는 그림이 앞에 온다(사용자 지시 2026-12-29 "이미지 검색이 잘되도록 metadata 잘 정의해서")
+    await picker.getByLabel('인물 검색').fill('앉아서 핸드폰 보는 여자'); await picker.locator('.imgopt').first().waitFor();
+    const talked = await picker.locator('.imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
+    assert.ok(talked.length >= 4 && talked.slice(0, 4).every(id => ['자세:앉아 있음', '소품:휴대폰', '성별:여성'].every(t => INDEX.get('mi/' + id).tags.includes(t))), '말로 찾는다 — ' + talked);
+    assert.deepEqual(asked.filter(x => x.search).at(-1).search, { q: '앉아서 핸드폰 보는 여자', kind: 'mi', body, vertical: '' });
+    // 어느 그림에도 없는 물건 — 비슷한 그림이라고 밝힌다
+    assert.doesNotMatch(await picker.locator('.mhead p').innerText(), /비슷한/);
+    await picker.getByLabel('인물 검색').fill('청소기 미는 직원'); await page.waitForFunction(() => /비슷한/.test(document.querySelector('.person-picker .mhead p')?.innerText || ''));
+    assert.ok(await picker.locator('.imgopt').count() > 0);
     await picker.getByLabel('인물 검색').fill('');
     // 업종 · 상황으로 거르기
     const ids = () => picker.locator('.imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
