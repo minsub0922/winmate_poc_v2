@@ -1,7 +1,8 @@
 // 가치 제안 (VP) 상세 장의 BEFORE · AFTER 인물 칸 — 앱에서: 연출 고르기 · 그리기(도입 전은 흑백 · 연하게) · 글과 겹치지 않음 · PPTX 도 화면처럼. 모델은 부르지 않는다.
 //   node app/tests/vp-people-ui.mjs
 // 사용자 지시: 상세 장은 [세부 제안 + 제품 · 솔루션 이미지] | BEFORE(흑백 · 연한 글) → AFTER(컬러), 배경 없는 실사 사람(2026-12-10) ·
-//   "before / after 가 단순히 표정만 바뀌는게 아니라 각 워딩에 맞는 상황 연출이 중요해"(2026-12-14)
+//   "before / after 가 단순히 표정만 바뀌는게 아니라 각 워딩에 맞는 상황 연출이 중요해"(2026-12-14) ·
+//   "하나의 에셋으로만 표현하게해. 그리고 업종별 제품,솔루션 별 더 다양하게 케이스 나눠서"(2026-12-28)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,8 @@ import { createServer } from '../web/node_modules/vite/dist/node/index.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = name => JSON.parse(fs.readFileSync(path.join(root, 'app/data', name + '.json'), 'utf8'));
 const PEOPLE = JSON.parse(fs.readFileSync(path.join(root, 'app/web/src/domain/templates/vp_people.json'), 'utf8'));
+const cut = id => { const row = PEOPLE.people.find(p => p[0] === id); assert.ok(row, id); return { id, src: PEOPLE.dir + id + '.webp', name: row[2], stage: PEOPLE.poses[row[1]].stage }; };
+const fits = (row, v) => !row[3] || Math.floor(parseInt(row[3], 36) / 2 ** PEOPLE.verticals.findIndex(x => x[0] === v)) % 2 === 1;   // 그 업종에 세울 수 있는 차림
 const DECK = JSON.parse(fs.readFileSync(path.join(root, 'app/web/src/domain/templates/standard_vertical_scenarios.json'), 'utf8')).fills;
 const sheet = (sid, f) => DECK[sid].find(x => x.f === f);
 const boot = { catalog: read('catalog'), products: read('products_db'), images: read('images'), capabilities: null, user: { username: 'vp-people-test', auth_enabled: false } };
@@ -28,7 +31,8 @@ try {
     if (name === '/api/bootstrap') return route.fulfill({ json: boot });
     if (name === '/api/vp-people') {   // 서버의 고르기(app/api/vp_people.py)를 흉내 낸다 — 첫 칸만 고르고 나머지는 못 고름
       asked = route.request().postDataJSON();
-      return route.fulfill({ json: { picks: Object.fromEntries(asked.slots.map((s, n) => [s.key, n === 0 ? { id: 'sc-queue', src: '/assets/vp/people/upper/sc-queue.webp', name: '줄을 선 사람들', fit: 'ok', stage: 'crowd' } : null])) } });
+      if (asked.rank) return route.fulfill({ json: { order: ['pz-camel', 'cd-beige', 'cm-beige'] } });   // 인물 고르기 팝업 — 그 칸의 문장에 어울리는 차례
+      return route.fulfill({ json: { picks: Object.fromEntries(asked.slots.map((s, n) => [s.key, n === 0 ? { ...cut('pz-camel'), fit: 'ok', stage: 'ticket' } : null])) } });
     }
     return route.fulfill({ status: 503, json: { code: 'test_no_api' } });
   });
@@ -39,42 +43,52 @@ try {
   });
   const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message)); page.setDefaultTimeout(20000);
   await page.goto('http://127.0.0.1:' + server.httpServer.address().port); await page.locator('.home').waitFor();
-  const mount = (slot, current) => page.evaluate(async ({ slot, current }) => {
+  const mount = (slot, current, place) => page.evaluate(async ({ slot, current, place }) => {
     const React = (await import('/node_modules/.vite/deps/react.js')).default;
     const { createRoot } = (await import('/node_modules/.vite/deps/react-dom_client.js')).default;
     const { ImagePicker } = await import('/src/components/imagepick.jsx');
     document.querySelector('.app').style.display = 'none'; window.__root?.unmount(); window.__host?.remove();
     const host = document.createElement('div'); document.body.appendChild(host); window.__host = host; window.__picked = undefined;
-    window.__root = createRoot(host); window.__root.render(React.createElement(ImagePicker, { slot, current, models: [], context: { products: [], solutions: [], cases: [] }, onPick: v => { window.__picked = v; }, onClose: () => {} }));
-  }, { slot, current });
+    window.__root = createRoot(host); window.__root.render(React.createElement(ImagePicker, { slot, current, place, models: [], context: { products: [], solutions: [], cases: [] }, onPick: v => { window.__picked = v; }, onClose: () => {} }));
+  }, { slot, current, place });
 
   // ① 연출 고르기 — 전 · 후 인물 칸은 연출 컷만(MI 인물 · 사진 라이브러리가 아니다)
-  const now = PEOPLE.people.find(p => p.id === 'st-kiosk');
+  const now = cut('ks-beige'), shown = () => page.locator('.person-picker .imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
   await mount({ kind: 'person', body: 'upper', phase: 'after', of: '9', hint: '도입 후' }, { src: now.src, name: now.name });
   const picker = page.getByRole('dialog', { name: '인물 넣기', exact: true }); await picker.waitFor();
   const srcs = await picker.locator('.imgopt img').evaluateAll(ims => ims.map(im => im.getAttribute('src')));
-  assert.deepEqual(srcs, PEOPLE.people.map(p => p.src + '?v=' + PEOPLE.rev), '연출 컷 전부, 연출 컷만 — 주소에는 그림의 판이 붙는다');
+  assert.deepEqual(srcs, PEOPLE.people.map(p => PEOPLE.dir + p[0] + '.webp?v=' + PEOPLE.rev), '연출 컷 전부, 연출 컷만 — 주소에는 그림의 판이 붙는다');
   assert.match(await picker.locator('.mhead p').innerText(), /도입 후\(AFTER\) 인물 칸/);
   assert.equal(await picker.locator('.dropzone').count(), 0, '사진 올리기는 없다');
-  assert.deepEqual(await picker.locator('.imgopt[aria-pressed="true"]').evaluateAll(els => els.map(e => e.dataset.personId)), ['st-kiosk'], '지금 컷 표시');
+  assert.deepEqual(await picker.locator('.imgopt[aria-pressed="true"]').evaluateAll(els => els.map(e => e.dataset.personId)), ['ks-beige'], '지금 컷 표시');
   await page.waitForFunction(() => [...document.querySelectorAll('.person-picker .imgopt img')].slice(0, 21).every(im => im.complete && im.naturalWidth > 0));
   await page.screenshot({ path: `${output}/picker.png`, animations: 'disabled' });
-  await picker.getByLabel('상황으로 거르기').selectOption('crowd');
-  const crowd = await picker.locator('.imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
-  assert.deepEqual(crowd, PEOPLE.people.filter(p => p.stage.includes('crowd')).map(p => p.id), '상황으로 거른다');
+  await picker.getByLabel('상황으로 거르기').selectOption('ticket');
+  assert.deepEqual(await shown(), PEOPLE.people.filter(p => PEOPLE.poses[p[1]].stage.includes('ticket')).map(p => p[0]), '상황으로 거른다');
   await picker.getByLabel('상황으로 거르기').selectOption('');
+  await picker.getByLabel('업종으로 거르기').selectOption('mi_military');
+  const army = await shown(); assert.deepEqual([...army].sort(), PEOPLE.people.filter(p => fits(p, 'mi_military')).map(p => p[0]).sort(), '업종으로 거른다'); assert.ok(army.some(id => id.includes('-mil')) && !army.some(id => id.startsWith('ns-')));
+  await picker.getByLabel('업종으로 거르기').selectOption('');
   await picker.getByLabel('연출 검색').fill('안전모');
-  const found = await picker.locator('.imgopt').evaluateAll(els => els.map(e => e.dataset.personId));
-  assert.ok(found.length >= 1 && found.length < 30 && found.includes('st-factory-worker'), '역할 · 차림 · 소품으로 찾는다 — ' + found);
+  const found = await shown(); assert.ok(found.length >= 5 && found.every(id => /^(tc|crew)-/.test(id)) && found.some(id => id.startsWith('crew-')), '역할 · 차림 · 소품으로 찾는다 — ' + found);
   await picker.getByLabel('연출 검색').fill('');
-  await picker.locator('.imgopt[data-person-id="sc-queue"]').click();
-  assert.deepEqual(await page.evaluate(() => window.__picked), { src: '/assets/vp/people/upper/sc-queue.webp', fit: 'contain', name: PEOPLE.people.find(p => p.id === 'sc-queue').name, keep: true });
-  pass(`전 · 후 인물 칸의 연출 고르기 — ${srcs.length}컷, 상황으로 거르고 역할 · 소품으로 찾는다`);
+  await picker.locator('.imgopt[data-person-id="pz-camel"]').click();
+  assert.deepEqual(await page.evaluate(() => window.__picked), { src: cut('pz-camel').src, fit: 'contain', name: cut('pz-camel').name, keep: true });
+  // 제안서의 칸에서 열면 — 그 업종에 세울 수 있는 차림만, 그 줄의 문장 · 제품에 어울리는 차례(서버)로
+  const cafeFill = sheet('bs_std_fb_cafe', 'L_VS_CORE_1');
+  await mount({ kind: 'person', body: 'upper', phase: 'before', of: '7', hint: '도입 전' }, null, { vertical: 'fb_cafe', ind: 'FB', f: 'L_VS_CORE_1', i: 2, t: cafeFill.t });
+  await page.waitForFunction(() => document.querySelector('.person-picker .imgopt')?.dataset.personId === 'pz-camel');
+  assert.deepEqual(asked.rank, { phase: 'B', text: cafeFill.t['7'], tag: cafeFill.t['5'] }); assert.equal(asked.vertical, 'fb_cafe');
+  assert.equal(await page.getByLabel('업종으로 거르기').inputValue(), 'fb_cafe'); const cafeIds = await shown();
+  assert.deepEqual(cafeIds.slice(0, 3), ['pz-camel', 'cd-beige', 'cm-beige']); assert.ok(cafeIds.length < srcs.length && cafeIds.every(id => fits(PEOPLE.people.find(p => p[0] === id), 'fb_cafe')));
+  await page.screenshot({ path: `${output}/picker-cafe.png`, animations: 'disabled' });
+  pass(`전 · 후 인물 칸의 연출 고르기 — ${srcs.length}컷, 업종 · 상황으로 거르고 역할 · 소품으로 찾고, 제안서에서는 그 문장에 어울리는 차례로`);
   // 다른 인물 칸(시장 분석 MI)은 그대로 MI 인물 고르기
   await mount({ kind: 'person', body: 'upper', hint: '인물' }, null);
   await page.getByRole('dialog', { name: '인물 넣기', exact: true }).waitFor();
   assert.ok((await page.locator('.person-picker .imgopt img').evaluateAll(ims => ims.map(im => im.getAttribute('src')))).every(s => s.startsWith('/assets/mi/people/upper/')), 'MI 인물 칸은 MI 인물만');
-  assert.equal(await page.getByLabel('상황으로 거르기').count(), 0);
+  assert.equal(await page.locator('.person-picker [data-person-set="vp"]').count(), 0);   // 시장 분석의 상황 거르기는 그 장의 칸(고객 · 발주 · 사용 조직 …)이다
+  assert.ok(!(await page.getByLabel('상황으로 거르기').locator('option').allTextContents()).includes(PEOPLE.stages.ticket));
   pass('단계 표시가 없는 인물 칸(시장 분석 MI)은 그 칸 종류의 인물 고르기 그대로');
 
   // ② 그리기 — 표준 덱의 상세 장: 사람이 실리고, 도입 전은 흑백 · 연하게, 글이 인물 칸에 들어가지 않는다 · 빈 칸은 조용히 빈다
@@ -82,7 +96,7 @@ try {
   const drawn = await page.evaluate(async ({ cafe, logi }) => {
     const BLANK = { src: '', hidden: true, intentional: true, name: '' };
     const { applyOverrides, readImageSlots } = await import('/src/domain/slides/Slide.jsx');
-    const { layoutHtml } = await import('/src/services/catalog.js');
+    const { layoutHtml, loadLayoutHtml } = await import('/src/services/catalog.js'); await loadLayoutHtml();
     const { STATIC_KINDS } = await import('/src/services/images.js');
     const { LOCKED_FIX } = await import('/src/domain/slides/evidence.js');
     const draw = (f, ov) => { const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:720px;z-index:99999;background:#fff'; host.className = 'slide-inner'; host.innerHTML = layoutHtml(f); document.body.appendChild(host);
@@ -121,12 +135,12 @@ try {
   // ③ 서버에 고르기를 묻는다 — 장의 전 · 후 문장과 지금 그림을 보내고, 못 고른 칸은 일부러 비운 값으로 받는다
   const picked = await page.evaluate(async ({ cafe }) => {
     const { pickVpPeople } = await import('/src/domain/templates/vp_people.js');
-    return pickVpPeople({ vertical: 'fb_cafe', sheets: [{ f: 'L_VS_CORE_1', t: { ...cafe.t, 7: '점심에 손님이 길게 줄을 섭니다' }, img: cafe.img, was: { 7: cafe.t['7'] } }, { f: 'L_VS_NEEDS', t: {}, img: {} }], used: ['/assets/vp/people/upper/st-work.webp'] });
+    return pickVpPeople({ vertical: 'fb_cafe', sheets: [{ f: 'L_VS_CORE_1', t: { ...cafe.t, 7: '점심에 손님이 길게 줄을 섭니다' }, img: cafe.img, was: { 7: cafe.t['7'] } }, { f: 'L_VS_NEEDS', t: {}, img: {} }], used: ['/assets/vp/people/upper/wk-navy.webp'] });
   }, { cafe });
   assert.deepEqual(asked.slots.map(s => [s.key, s.row, s.phase, s.text]), [['0:2', 0, 'B', '점심에 손님이 길게 줄을 섭니다'], ['0:3', 0, 'A', cafe.t['9']], ['0:4', 1, 'B', cafe.t['14']], ['0:5', 1, 'A', cafe.t['16']]]);
-  assert.equal(asked.vertical, 'fb_cafe'); assert.deepEqual(asked.used, ['/assets/vp/people/upper/st-work.webp']);
+  assert.equal(asked.vertical, 'fb_cafe'); assert.deepEqual(asked.used, ['/assets/vp/people/upper/wk-navy.webp']);
   assert.equal(asked.slots[0].keep, cafe.img['2'].src); assert.equal(asked.slots[0].was, cafe.t['7']); assert.equal(asked.slots[0].tag, cafe.t['5']);
-  assert.deepEqual(picked[0]['2'], { src: '/assets/vp/people/upper/sc-queue.webp', fit: 'contain', name: '줄을 선 사람들', keep: true });
+  assert.deepEqual(picked[0]['2'], { src: cut('pz-camel').src, fit: 'contain', name: cut('pz-camel').name, keep: true });
   assert.deepEqual(picked[0]['3'], { src: '', hidden: true, intentional: true, name: '' }); assert.deepEqual(picked[1], {});
   pass('고르기는 서버에 묻는다 — 문장 · 지금 컷 · 이미 쓴 컷을 보내고, 못 고른 칸은 일부러 비운다');
 

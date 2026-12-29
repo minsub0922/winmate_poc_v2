@@ -75,7 +75,11 @@ def test_a_person_slot_offers_only_people_of_its_own_kind(client):
         r = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'ratio': 0.8}).json()
         assert r['person'] == body and r['current']['src'] == slot['value'] and r['total'] >= 20
         assert all(x['src'].startswith(f'/assets/mi/people/{body}/') for x in r['items']), '그 종류의 인물만'
-        assert all(x['kind'] == '인물 · ' + {'full': '전신', 'upper': '상반신'}[body] for x in r['items'])
+        # 그 칸이 바라는 사람(명세 want: 1-3 = 발주 · 의사결정, 6-3 = 새 경험)이 앞에 — 업종 · 칸 이름으로도 찾는다(2026-12-24)
+        want = {'upper': '발주 · 의사결정', 'full': '새 경험'}[body]
+        assert all(want in x['kind'] for x in r['items'][:8]), [x['kind'] for x in r['items'][:8]]
+        by_kind = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '병의원'}).json()
+        assert 0 < by_kind['total'] < r['total']
         assert slot['value'] not in {x['src'] for x in r['items']}
         seen[body] = {x['src'] for x in r['items']}
         found = client.get(f"/api/layout-library/{f}/images/{slot['id']}", params={'src': slot['value'], 'q': '안전모'}).json()
@@ -92,3 +96,22 @@ def test_a_person_slot_offers_only_people_of_its_own_kind(client):
     photo = next(s for s in d11['base_slots'] if s['kind'] == 'img' and not s.get('person'))
     got = client.get(f"/api/layout-library/L_TOC_MI11/images/{photo['id']}", params={'src': photo['value'], 'ratio': 1.0}).json()
     assert 'person' not in got and not any('/assets/mi/people/' in x['src'] for x in got['items'])
+
+
+def test_a_before_after_slot_offers_only_stagings_and_filters_by_industry(client):
+    """가치 제안 상세 장의 전 · 후 인물 칸 — 연출 컷(컷 하나 = 사진 한 장)만, 업종을 고르면 그 업종에 세울 수 있는 차림만(사용자 2026-12-28 "업종별 제품,솔루션 별 더 다양하게")"""
+    def ask(**params):
+        return client.get('/api/layout-library/L_VS_CORE_1/images/2', params={'ratio': 124 / 220, **params}).json()
+
+    every = ask()
+    assert every['staging'] and every['total'] >= 380 and len(every['verticals']) == 44 and every['vertical'] == ''
+    assert all(x['src'].startswith('/assets/vp/people/upper/') for x in every['items'])
+    army, cafe = ask(v='mi_military'), ask(v='fb_cafe')
+    assert army['vertical'] == 'mi_military' and 60 <= army['total'] < every['total'] and 100 <= cafe['total'] < every['total']
+
+    def names(v, q):
+        return {x['src'].rsplit('/', 1)[1] for x in ask(v=v, q=q)['items']}
+    assert any('-mil' in n for n in names('mi_military', '전투복')) and not names('fb_cafe', '전투복')
+    assert names('md_hospital', '간호') and not names('fb_cafe', '간호')
+    assert ask(v='없는업종')['total'] == every['total']   # 모르는 업종이면 거르지 않는다
+

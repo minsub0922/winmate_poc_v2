@@ -272,7 +272,13 @@
      "i": 3,
      "src": "HF",
      "hint": "업종의 대표 고객 · 이용자",
-     "body": "full"
+     "body": "full",
+     "want": "cg",
+     "near": [],
+     "box": [
+      216,
+      176
+     ]
     }
    },
    "rows": [
@@ -505,7 +511,13 @@
      "i": 3,
      "src": "HF",
      "hint": "업종의 대표 고객 · 이용자",
-     "body": "full"
+     "body": "full",
+     "want": "cg",
+     "near": [],
+     "box": [
+      216,
+      176
+     ]
     }
    },
    "rows": [],
@@ -1143,7 +1155,15 @@
      "i": 0,
      "src": "HU",
      "hint": "숨은 니즈를 말하는 키맨(직무가 보이는 차림)",
-     "body": "upper"
+     "body": "upper",
+     "want": "kuo",
+     "near": [
+      "nq"
+     ],
+     "box": [
+      190,
+      188
+     ]
     }
    },
    "rows": [],
@@ -1592,7 +1612,17 @@
      "i": 2,
      "src": "HU",
      "hint": "설치 · 관제 서비스 기사(안전모 · 태블릿)",
-     "body": "upper"
+     "body": "upper",
+     "want": "s",
+     "near": [
+      "sl",
+      "it2",
+      "is2"
+     ],
+     "box": [
+      170,
+      246
+     ]
     }
    },
    "rows": [],
@@ -1835,19 +1865,43 @@
      "i": 0,
      "src": "HU",
      "hint": "성장 · 영업 가치를 체감하는 사람(역할이 보이는 차림)",
-     "body": "upper"
+     "body": "upper",
+     "want": "g",
+     "near": [
+      "vk0"
+     ],
+     "box": [
+      150,
+      246
+     ]
     },
     "vp1": {
      "i": 1,
      "src": "HU",
      "hint": "효율 · 현장 가치를 체감하는 사람(역할이 보이는 차림)",
-     "body": "upper"
+     "body": "upper",
+     "want": "e",
+     "near": [
+      "vk1"
+     ],
+     "box": [
+      150,
+      246
+     ]
     },
     "vp2": {
      "i": 2,
      "src": "HU",
      "hint": "ESG · 시설 가치를 체감하는 사람(역할이 보이는 차림)",
-     "body": "upper"
+     "body": "upper",
+     "want": "z",
+     "near": [
+      "vk2"
+     ],
+     "box": [
+      150,
+      246
+     ]
     },
     "rp0": {
      "i": 3,
@@ -2155,7 +2209,20 @@
      "i": 1,
      "src": "HF",
      "hint": "현장에서 기다리거나 쓰는 고객 · 이용자",
-     "body": "full"
+     "body": "full",
+     "want": "pc",
+     "near": [
+      "sa2",
+      "sp2",
+      "sa3",
+      "sp3",
+      "a0c",
+      "a1c"
+     ],
+     "box": [
+      185,
+      166
+     ]
     }
    },
    "rows": [
@@ -3444,7 +3511,15 @@
      "i": 2,
      "src": "HU",
      "hint": "두 번째 격차를 겪는 이용자",
-     "body": "upper"
+     "body": "upper",
+     "want": "pc",
+     "near": [
+      "g2n"
+     ],
+     "box": [
+      112,
+      192
+     ]
     }
    },
    "rows": [
@@ -4501,21 +4576,39 @@
      "src": "HF",
      "hint": "이용자 유형 1 을 보여 주는 인물",
      "body": "full",
-     "of": "gn0"
+     "of": "gn0",
+     "want": "cu",
+     "near": [],
+     "box": [
+      108,
+      196
+     ]
     },
     "gp1": {
      "i": 1,
      "src": "HF",
      "hint": "이용자 유형 2 을 보여 주는 인물",
      "body": "full",
-     "of": "gn1"
+     "of": "gn1",
+     "want": "cu",
+     "near": [],
+     "box": [
+      108,
+      196
+     ]
     },
     "gp2": {
      "i": 2,
      "src": "HF",
      "hint": "이용자 유형 3 을 보여 주는 인물",
      "body": "full",
-     "of": "gn2"
+     "of": "gn2",
+     "want": "cu",
+     "near": [],
+     "box": [
+      108,
+      196
+     ]
     },
     "ep": {
      "i": 3,
@@ -5049,7 +5142,17 @@
      "i": 0,
      "src": "HF",
      "hint": "새 경험을 쓰는 이용자(기기와 함께)",
-     "body": "full"
+     "body": "full",
+     "want": "n",
+     "near": [
+      "cc",
+      "en0",
+      "en1"
+     ],
+     "box": [
+      250,
+      254
+     ]
     }
    },
    "rows": [
@@ -5801,21 +5904,45 @@
      "src": "HU",
      "hint": "이해관계자 1(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn0"
+     "of": "zn0",
+     "want": "k",
+     "near": [
+      "zi0"
+     ],
+     "box": [
+      148,
+      150
+     ]
     },
     "zp1": {
      "i": 1,
      "src": "HU",
      "hint": "이해관계자 2(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn1"
+     "of": "zn1",
+     "want": "u",
+     "near": [
+      "zi1"
+     ],
+     "box": [
+      148,
+      150
+     ]
     },
     "zp2": {
      "i": 2,
      "src": "HU",
      "hint": "이해관계자 3(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn2"
+     "of": "zn2",
+     "want": "o",
+     "near": [
+      "zi2"
+     ],
+     "box": [
+      148,
+      150
+     ]
     }
    },
    "rows": [
@@ -6156,35 +6283,75 @@
      "src": "HU",
      "hint": "이해관계자 1(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn0"
+     "of": "zn0",
+     "want": "kd",
+     "near": [
+      "zi0"
+     ],
+     "box": [
+      87,
+      144
+     ]
     },
     "zp1": {
      "i": 1,
      "src": "HU",
      "hint": "이해관계자 2(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn1"
+     "of": "zn1",
+     "want": "d",
+     "near": [
+      "zi1"
+     ],
+     "box": [
+      87,
+      144
+     ]
     },
     "zp2": {
      "i": 2,
      "src": "HU",
      "hint": "이해관계자 3(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn2"
+     "of": "zn2",
+     "want": "d",
+     "near": [
+      "zi2"
+     ],
+     "box": [
+      87,
+      144
+     ]
     },
     "zp3": {
      "i": 3,
      "src": "HU",
      "hint": "이해관계자 4(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn3"
+     "of": "zn3",
+     "want": "ok",
+     "near": [
+      "zi3"
+     ],
+     "box": [
+      87,
+      144
+     ]
     },
     "zp4": {
      "i": 4,
      "src": "HU",
      "hint": "이해관계자 5(직무가 보이는 차림)",
      "body": "upper",
-     "of": "zn4"
+     "of": "zn4",
+     "want": "cu",
+     "near": [
+      "zi4"
+     ],
+     "box": [
+      87,
+      144
+     ]
     }
    },
    "rows": [

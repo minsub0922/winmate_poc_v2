@@ -20,6 +20,8 @@
 .li-search { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: 8px; background: #f1f4f8; color: #8391a5; }
 .li-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 12px; color: #1d2c42; outline: 0; }
 .li-search:focus-within { box-shadow: 0 0 0 2px #93c5fd; }
+.li-ind { height: 32px; max-width: 190px; padding: 0 8px; border: 0; border-radius: 8px; background: #f1f4f8; font: inherit; font-size: 12px; font-weight: 600; color: #4b5b72; cursor: pointer; }
+.li-ind:focus-visible { outline: 0; box-shadow: 0 0 0 2px #93c5fd; }
 .li-count { font-size: 11px; font-weight: 600; color: #8391a5; white-space: nowrap; }
 .li-bar .button { height: 32px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .li-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; overflow-y: auto; min-height: 120px; max-height: min(56vh, 520px); padding: 2px; }

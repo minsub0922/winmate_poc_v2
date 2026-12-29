@@ -16,6 +16,22 @@ sys.path.insert(0, HERE)
 SRC = {'F': '고정', 'S': '눈썹', 'A': 'AI 작성', 'C': '고객 입력', 'R': '시장 근거', 'K': '사례', 'P': '제품 · 솔루션', 'X': '코드 계산',
        'I': '업종 사진', 'KI': '사례 사진', 'PI': '제품 컷', 'HF': '인물 · 전신', 'HU': '인물 · 상반신'}
 BODY_OF = {'HF': 'full', 'HU': 'upper'}   # 인물 칸 출처 → 칸 종류(data-body) = 자산 폴더
+# 인물 칸이 바라는 사람(사용자 지시 2026-12-24 "업종별, 그리고 다양한 상황을 커버") — 칸: (칸 글자 — 앞에 있을수록 먼저, 그 상황을 말하는 곁의 글 칸)
+#   칸 글자 = 인물 목록(build/toc/mi_people.txt)의 넷째 칸: c 고객 · 이용자 p 불편 · 기다림 n 새 경험 k 발주 · 의사결정 u 사용 조직 o 운영 조직 d 시행 · 시공 · 설계 s 서비스 기사 g 성장 e 효율 z ESG
+#   고르기 = app/api/mi_people.py(자동 구성 · 앱 · 견본이 같은 규칙). 그 사람을 이름으로 말하는 칸(이해관계자 · 이용자 유형)은 imgs 의 of 가 맡는다
+WANT = {
+    'L_TOC_MI11': {'cut': ('cg', [])},
+    'L_TOC_MI11K': {'cut': ('cg', [])},
+    'L_TOC_MI13': {'np': ('kuo', ['nq'])},
+    'L_TOC_MI22': {'sp': ('s', ['sl', 'it2', 'is2'])},
+    'L_TOC_MI23': {'vp0': ('g', ['vk0']), 'vp1': ('e', ['vk1']), 'vp2': ('z', ['vk2'])},
+    'L_TOC_MI31': {'cut': ('pc', ['sa2', 'sp2', 'sa3', 'sp3', 'a0c', 'a1c'])},
+    'L_TOC_MI43': {'g2p': ('pc', ['g2n'])},
+    'L_TOC_MI61': {'gp0': ('cu', []), 'gp1': ('cu', []), 'gp2': ('cu', [])},
+    'L_TOC_MI63': {'cp': ('n', ['cc', 'en0', 'en1'])},
+    'L_TOC_MI72A': {'zp0': ('k', ['zi0']), 'zp1': ('u', ['zi1']), 'zp2': ('o', ['zi2'])},
+    'L_TOC_MI72B': {'zp0': ('kd', ['zi0']), 'zp1': ('d', ['zi1']), 'zp2': ('d', ['zi2']), 'zp3': ('ok', ['zi3']), 'zp4': ('cu', ['zi4'])},
+}
 FB = {'keyword': '숫자 대신 짧은 키워드(2–5자) — 단위 칸은 비움', 'blank': '비움(요소의 나머지는 그대로)', 'drop': '이 요소가 없으면 장을 쓰지 않음'}
 
 # 공통 칸
@@ -472,6 +488,14 @@ def main():
             if of and of[0] not in named: raise SystemExit(f'{fid} {nm}: 따르는 글 칸 {of[0]} 이 장에 없음')
             # of: 이 그림이 따르는 글 칸 — 인물은 그 칸이 말하는 사람(이해관계자 · 이용자 유형), 제품 컷은 그 칸이 말하는 종류의 고른 제품
             imgs[nm] = {'i': I[nm], 'src': src, 'hint': hint, **({'body': body} if body else {}), **({'of': of[0]} if of else {})}
+            if body:
+                want, near = WANT[fid][nm]
+                if [c for c in near if c not in named]: raise SystemExit(f'{fid} {nm}: 곁의 글 칸 {near} 이 장에 없음')
+                # box: 장에 그려진 칸 크기(가로 · 세로 px) — 폭이 넓은 무리를 좁은 칸에 고르지 않게
+                m = re.search(r'<div style="([^"]*)" data-slot="Person" data-img="%d"' % I[nm], Hs[fid])
+                wh = [int(float(re.search(r'(?:^|;)\s*%s:\s*([\d.]+)px' % k, m.group(1)).group(1))) for k in ('width', 'height')]
+                imgs[nm].update(want=want, near=near, box=wh)
+        if {nm for nm, v in imgs.items() if v.get('body')} != set(WANT.get(fid, {})): raise SystemExit(f'{fid}: WANT 와 인물 칸이 다름')
         if set(I) - set(imgs): raise SystemExit(f'{fid}: 명세에 없는 그림 {sorted(set(I) - set(imgs))}')
         # 칸 역할의 「칸 이름」 → 「칸 N」
         for v in named.values():

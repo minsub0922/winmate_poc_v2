@@ -1,0 +1,24 @@
+/* 「전체 파트」 팝업 — 가치 제안 (VP) 카드의 업종 × 제품/솔루션 사례(vp-cases.jsx). 카드 색 · 흑백 처리는 상세 장(L_VS_CORE_n)과 같다 */
+.vpc{margin-top:18px;padding-top:14px;border-top:1px solid var(--lp-line)}
+.vpc>header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vpc h5{margin:0;font-size:12px;font-weight:700;color:var(--lp-ink);letter-spacing:-.2px}
+.vpc h5 b{margin-left:3px;color:#2a5f8f;font-variant-numeric:tabular-nums}
+.vpc>ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:12px 0 0;padding:0}
+.vpc li{min-width:0}
+.vpc h6{display:flex;align-items:baseline;gap:6px;margin:0 0 6px;font-size:10.5px;color:#5c7482;white-space:nowrap;min-width:0}
+.vpc h6 strong{flex:none;font-weight:700;color:var(--lp-ink)}
+.vpc h6 span,.vpc h6 em{min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-weight:500;color:#8a9aa5}
+.vpc h6 span{color:#2a5f8f}
+.vpc h6 i{flex:none;margin-left:auto;font-style:normal;font-size:9px;font-weight:600;color:#137e71;background:#e6f4f0;border-radius:999px;padding:1px 7px}
+.vpc li>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vpc-side{position:relative;margin:0;height:132px;border-radius:10px;overflow:hidden;background:#f3f4f6;color:#5b6673}
+.vpc-side.after{background:#e6ebfb;color:#16243d}
+.vpc-side b{position:absolute;left:10px;top:9px;font-size:8px;font-weight:700;letter-spacing:.4px;color:#9aa5b1}
+.vpc-side.after b{color:#2f5fd0}
+.vpc-side figcaption{position:absolute;left:10px;top:23px;width:calc(100% - 82px);min-width:78px;font-size:11px;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}
+.vpc-side.after figcaption{font-weight:700}
+.vpc-side img{position:absolute;right:0;bottom:0;width:70px;height:124px;object-fit:contain;object-position:center bottom}
+.vpc-side.before img{filter:grayscale(1);opacity:.76}
+.vpc-more{display:flex;margin:14px auto 0}
+@media (max-width:1400px){.vpc>ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1020px){.vpc>ol{grid-template-columns:minmax(0,1fr)}}

@@ -186,7 +186,9 @@ class KeywordSampleTest(unittest.TestCase):
         self.assertIsNotNone(x)
         norm = base._STATE['pictures'].norm_src
         cut = str(MI['toc_slots']['L_TOC_MI11K']['img']['cut'])
-        self.assertEqual(norm(x['ov']['img'].get(cut)), norm(k['img'][cut]), '업종 견본의 인물 누끼 그대로')
+        from app.api import mi_people   # 인물은 견본에서 시작해 이 업종 · 이 칸에 맞는 연출로 고른다(2026-12-24)
+        got = mi_people.person_of(norm(x['ov']['img'].get(cut)))
+        self.assertTrue(got and got[1] == 'full' and mi_people.industry_fit(mi_people.person(got[0]), 'fb_cafe'), got)
         with self.assertRaises(Exception):
             base.compose._auto_body({**body, 'mi': {'alts': {f'L_TOC_MI{i}': {} for i in range(7)}}})
 
@@ -376,17 +378,17 @@ class StatedTextTest(unittest.TestCase):
 
 
 class PictureTest(unittest.TestCase):
-    def test_person_cutouts_stay_as_the_industry_sample(self):
+    def test_a_person_slot_shows_someone_of_this_industry_and_this_slot(self):
+        """3-1 의 인물은 불편 · 기다림(명세 want 'pc') — 견본 한 사람이 모든 제안서에 서지 않고, 이 업종 · 이 칸에 맞는 연출에서 고른다(2026-12-24)"""
+        from app.api import mi_people
         out, part, _, _ = run(['L_TOC_MI31'])
         x = sheet(part, 'L_TOC_MI31')
-        src = {x_['f']: x_ for x_ in MI['sheets']['fb_cafe']}['L_TOC_MI31']['img']
-        persons = [n for n, im in MI_SPEC['L_TOC_MI31']['imgs'].items() if im.get('body')]
-        self.assertTrue(persons)
-        for n in persons:
-            k = str(MI_SPEC['L_TOC_MI31']['imgs'][n]['i'])
-            if k in src:
-                self.assertEqual(base._STATE['pictures'].norm_src(x['ov']['img'].get(k)), base._STATE['pictures'].norm_src(src[k]))
-
+        im = MI_SPEC['L_TOC_MI31']['imgs']['cut']
+        pid, body = mi_people.person_of(base._STATE['pictures'].norm_src(x['ov']['img'].get(str(im['i']))))
+        p = mi_people.person(pid)
+        self.assertEqual(body, 'full')
+        self.assertTrue(set(p['kinds']) & set(im['want']) and mi_people.industry_fit(p, 'fb_cafe'), p)
+        self.assertEqual(x['agent']['mi']['people'], {'cut': pid})   # 흐름 기록에 남는다
 
     def test_a_person_slot_takes_only_a_person_file_of_its_own_kind(self):
         """인물 칸은 사진 칸과 다른 종류다(사용자 지시 2026-12-14) — 전신 칸에는 people/full, 상반신 칸에는 people/upper 의 그림만.
@@ -394,7 +396,8 @@ class PictureTest(unittest.TestCase):
         from app.api.poc import mi_flow
         self.assertEqual(mi_flow.person_src('/assets/mi/people/cut-ht_guest.webp', 'upper'), '/assets/mi/people/upper/ht_guest.webp')
         self.assertEqual(mi_flow.person_src({'src': '/assets/mi/people/upper/barista.webp', 'fit': 'contain'}, 'full'), '/assets/mi/people/full/barista.webp')
-        self.assertEqual(mi_flow.person_src('/assets/mi/people/person-kiosk.webp', 'upper'), '/assets/mi/people/full/kiosk.webp', '상반신 파일이 없는 사람은 전신 파일')
+        self.assertEqual(mi_flow.person_src('/assets/mi/people/person-cu_family.webp', 'upper'), '/assets/mi/people/full/cu_family.webp', '상반신 파일이 없는 사람은 전신 파일')
+        self.assertEqual(mi_flow.person_src('/assets/mi/people/upper/home.webp', 'upper'), '/assets/mi/people/upper/home.webp', '목록에서 뺀 상반신도 저장된 제안서의 것은 그대로')
         self.assertEqual(mi_flow.person_src('img/ph/fb-counter-menu.jpg', 'upper'), 'img/ph/fb-counter-menu.jpg', '인물 자산이 아니면 그대로')
         # 장마다: 명세의 인물 칸 = 라이브러리의 person 칸 = 칸 모드 person, 견본 그림은 그 종류의 폴더
         for f, sp in MI_SPEC.items():
@@ -408,7 +411,7 @@ class PictureTest(unittest.TestCase):
                     self.assertEqual((L['modes'].get('img') or {}).get(k), 'person', f'{f} {n}: 칸 모드')
                     sample = next(x['sample'] for x in L['images'] if str(x['i']) == k)
                     self.assertIn(f"/assets/mi/people/{im['body']}/", sample, f'{f} {n}')
-        # 구성 결과: 예전 주소 · 다른 종류의 견본이 와도 그 칸 종류의 파일, 사진으로 바뀌지 않는다
+        # 구성 결과: 예전 주소 · 다른 종류의 견본이 와도 그 칸 종류의 인물, 사진으로 바뀌지 않는다
         sheets = {x['f']: x for x in MI['sheets']['fb_cafe']}
         saved = copy.deepcopy(sheets['L_TOC_MI13']['img'])
         np = str(MI_SPEC['L_TOC_MI13']['imgs']['np']['i'])
@@ -418,7 +421,7 @@ class PictureTest(unittest.TestCase):
         finally:
             sheets['L_TOC_MI13']['img'] = saved
         x = sheet(part, 'L_TOC_MI13')
-        self.assertEqual(base._STATE['pictures'].norm_src(x['ov']['img'].get(np)), '/assets/mi/people/upper/barista.webp')
+        self.assertTrue(base._STATE['pictures'].norm_src(x['ov']['img'].get(np)).startswith('/assets/mi/people/upper/'))
 
 
 class GroundedEngineTest(unittest.TestCase):

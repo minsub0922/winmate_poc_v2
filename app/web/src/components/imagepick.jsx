@@ -6,8 +6,8 @@ import { searchImages } from '../services/search.js';
 import { useImagePeek } from './imagepeek.jsx';
 import { useImageLibrary } from '../services/image-library.js';
 import { PImg } from '../services/products.js';
-import { isPersonSlot, personBody, personOf, personSlotName, peopleOf, searchPeople, PERSON_BODIES } from '../domain/templates/mi_people.js';
-import { isVpPersonSlot, vpSlotName, vpPeople, vpPersonOf, vpPicture, vpFresh, searchVpPeople, VP_STAGES, VP_KINDS } from '../domain/templates/vp_people.js';
+import { isPersonSlot, personBody, personOf, personSlotName, peopleOf, searchPeople, miFresh, personGroup, personFits, rankMiPeople, PERSON_BODIES, PERSON_GROUPS, PERSON_KINDS } from '../domain/templates/mi_people.js';
+import { isVpPersonSlot, vpSlotName, vpPeople, vpPersonOf, vpPicture, vpFresh, vpHome, rankVpPeople, searchVpPeople, VP_STAGES, VP_VERTICALS } from '../domain/templates/vp_people.js';
 import '../styles/image-picker.css';
 
 export const IMAGE_PAGE_SIZE = 21;
@@ -20,16 +20,33 @@ export function ImagePicker(props) {
   return isVpPersonSlot(props.slot) ? <StagingPicker {...props} /> : isPersonSlot(props.slot) ? <PersonPicker {...props} /> : <PhotoPicker {...props} />;
 }
 /* 연출 고르기 — 가치 제안 상세 장의 BEFORE · AFTER 인물 칸(domain/templates/vp_people.js · 자산 /assets/vp/people/upper).
-   상황(여럿이 몰림 · 상담 · 태블릿으로 확인 …)으로 거르고, 역할 · 차림 · 소품 · 동작으로 찾는다. 표정으로 고르지 않는다 */
-function StagingPicker({ slot, current, onPick, onClose }) {
+   이 제안서의 업종에 세울 수 있는 차림만, 그 줄의 문장 · 제품에 어울리는 차례로 보인다(place: { vertical, ind, f, i, t } — 자동 구성과 같은 고르기).
+   업종 · 상황(상담 · 태블릿으로 확인 …)으로 거르고, 역할 · 차림 · 소품 · 동작으로 찾는다. 표정으로 고르지 않는다 */
+function StagingPicker({ slot, current, place, onPick, onClose }) {
+  const own = VP_VERTICALS.some(([id]) => id === place?.vertical) ? place.vertical : '';
   const [q, setQ] = useState('');
   const [stage, setStage] = useState('');
-  const all = useMemo(() => vpPeople(), []);
-  const stages = useMemo(() => Object.keys(VP_STAGES).filter((k) => all.some((p) => p.stage.includes(k))), [all]);
-  const list = useMemo(() => searchVpPeople(all, q, stage), [all, q, stage]);
+  const [vertical, setVertical] = useState(own);
+  const [order, setOrder] = useState([]);
+  const placeKey = JSON.stringify(place || null);
+  useEffect(() => {
+    setOrder([]);
+    if (!place?.f) return;
+    const asking = new AbortController();
+    rankVpPeople(place, { signal: asking.signal }).then(setOrder).catch(() => {});
+    return () => asking.abort();
+  }, [placeKey]);
+  const all = useMemo(() => {
+    const at = new Map(order.map((id, n) => [id, n])), rows = vpPeople();
+    if (!at.size && !vertical) return rows;
+    return rows.map((p, n) => [p, at.has(p.id) ? at.get(p.id) : (vpHome(p, vertical) ? 1e4 : 2e4) + n]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
+  }, [order, vertical]);
+  const stages = useMemo(() => Object.keys(VP_STAGES).filter((k) => vpPeople().some((p) => p.stage.includes(k))), []);
+  const groups = useMemo(() => [...new Set(VP_VERTICALS.map((v) => v[2]))].map((g) => [g, VP_VERTICALS.filter((v) => v[2] === g)]), []);
+  const list = useMemo(() => searchVpPeople(all, q, { stage, vertical }), [all, q, stage, vertical]);
   const now = vpPersonOf(current?.src);
   return (
-    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={vpSlotName(slot) + ' 칸 — 문장의 상황을 보여 주는 연출 ' + all.length + '컷'}
+    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={vpSlotName(slot) + ' 칸 — 연출 ' + list.length + '컷'}
       footer={<>
         <span className="sp" />
         {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}><Icon name="trash" size={14} />인물 비우기</DeleteButton>}
@@ -37,6 +54,12 @@ function StagingPicker({ slot, current, onPick, onClose }) {
       </>}>
       <div className="pk-bar">
         <div className="pk-search"><label className="sr" htmlFor="vp-q">연출 검색</label><input id="vp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 · 소품 (예: 손님, 태블릿, 안전모)" onChange={(e) => setQ(e.target.value)} /></div>
+        <label className="pk-stage"><span className="sr">업종</span>
+          <select className="input" aria-label="업종으로 거르기" value={vertical} onChange={(e) => setVertical(e.target.value)}>
+            <option value="">모든 업종</option>
+            {groups.map(([g, rows]) => <optgroup key={g} label={g}>{rows.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</optgroup>)}
+          </select>
+        </label>
         <label className="pk-stage"><span className="sr">상황</span>
           <select className="input" aria-label="상황으로 거르기" value={stage} onChange={(e) => setStage(e.target.value)}>
             <option value="">모든 상황</option>
@@ -49,22 +72,39 @@ function StagingPicker({ slot, current, onPick, onClose }) {
           onClick={() => onPick(vpPicture(person))}>
           <span className="th"><img src={vpFresh(person.src)} alt={person.name} loading="lazy" style={{ objectFit: 'contain', objectPosition: 'center bottom' }} /></span>
           <span className="c">{person.name}</span>
-          <span className="g">{person.stage.slice(0, 2).map((k) => VP_STAGES[k]).join(' / ')}{person.n > 1 ? ' · ' + person.n + '명' : ''}{person.kind === 'scene' ? ' · ' + VP_KINDS.scene : ''}</span>
+          <span className="g">{person.stage.slice(0, 2).map((k) => VP_STAGES[k]).join(' / ')}</span>
         </button>)}
         {!list.length && <div className="pk-empty" style={{ gridColumn: '1 / -1' }}>맞는 연출이 없어요.</div>}
       </div>
     </Modal>
   );
 }
-/* 인물 고르기 — 전신 칸에는 전신 인물만, 상반신 칸에는 상반신 인물만(domain/templates/mi_people.js · 자산 /assets/mi/people/full · upper) */
-function PersonPicker({ slot, current, onPick, onClose }) {
+/* 인물 고르기 — 전신 칸에는 전신 인물만, 상반신 칸에는 상반신 인물만(domain/templates/mi_people.js · 자산 /assets/mi/people/full · upper).
+   이 제안서의 업종 · 그 칸 · 곁의 글에 어울리는 연출부터 보인다(place: { vertical, ind, seed, f, i, t } — 자동 구성과 같은 고르기). 업종 · 상황으로 거르고 역할 · 차림으로 찾는다 */
+function PersonPicker({ slot, current, place, onPick, onClose }) {
   const body = personBody(slot);
   const [q, setQ] = useState('');
-  const all = useMemo(() => peopleOf(body), [body]);
-  const list = useMemo(() => searchPeople(all, q), [all, q]);
+  const [group, setGroup] = useState('');
+  const [kind, setKind] = useState('');
+  const [order, setOrder] = useState([]);
+  const placeKey = JSON.stringify(place || null);
+  useEffect(() => {
+    setOrder([]);
+    if (!place?.f) return;
+    const asking = new AbortController();
+    rankMiPeople(place, { signal: asking.signal }).then(setOrder).catch(() => {});
+    return () => asking.abort();
+  }, [placeKey]);
+  const all = useMemo(() => {
+    const home = personGroup(place?.vertical) || personGroup(place?.ind), at = new Map(order.map((id, n) => [id, n]));
+    const rows = peopleOf(body);
+    if (!home && !order.length) return rows;
+    return rows.map((p, n) => [p, at.has(p.id) ? at.get(p.id) : (home && personFits(p, home) ? 1e4 : 2e4) + n]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
+  }, [body, order, placeKey]);
+  const list = useMemo(() => searchPeople(all, q, { group, kind }), [all, q, group, kind]);
   const now = personOf(current?.src);
   return (
-    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={personSlotName(slot) + ' 칸 — ' + PERSON_BODIES[body] + ' 인물 ' + all.length + '명'}
+    <Modal size="wide image-picker person-picker" onClose={onClose} title="인물 넣기" sub={personSlotName(slot) + ' 칸 — ' + PERSON_BODIES[body] + ' 연출 ' + all.length + '컷'}
       footer={<>
         <span className="sp" />
         {current && <DeleteButton className="btn btn-ghost btn-danger" onClick={() => onPick(null)}><Icon name="trash" size={14} />인물 비우기</DeleteButton>}
@@ -72,13 +112,25 @@ function PersonPicker({ slot, current, onPick, onClose }) {
       </>}>
       <div className="pk-bar">
         <div className="pk-search"><label className="sr" htmlFor="pp-q">인물 검색</label><input id="pp-q" data-autofocus className="input" value={q} placeholder="역할 · 차림 (예: 직원, 안전모, 투숙객)" onChange={(e) => setQ(e.target.value)} /></div>
+        <label className="pk-stage"><span className="sr">업종</span>
+          <select className="input" aria-label="업종으로 거르기" value={group} onChange={(e) => setGroup(e.target.value)}>
+            <option value="">모든 업종</option>
+            {Object.entries(PERSON_GROUPS).map(([k, g]) => <option key={k} value={k}>{g.name}</option>)}
+          </select>
+        </label>
+        <label className="pk-stage"><span className="sr">상황</span>
+          <select className="input" aria-label="상황으로 거르기" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="">모든 상황</option>
+            {Object.entries(PERSON_KINDS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+          </select>
+        </label>
       </div>
       <div className="imgrid" data-person-body={body}>
         {list.map((person) => <button key={person.id} className="imgopt" aria-label={person.role} aria-pressed={!!now && now.id === person.id} data-person-id={person.id}
           onClick={() => onPick({ src: person.src, name: person.role, fit: 'contain', keep: true })}>
-          <span className="th"><img src={person.src} alt={person.role} loading="lazy" style={{ objectFit: 'contain', objectPosition: 'center bottom' }} /></span>
+          <span className="th"><img src={miFresh(person.src)} alt={person.role} loading="lazy" style={{ objectFit: 'contain', objectPosition: 'center bottom' }} /></span>
           <span className="c">{person.role}</span>
-          <span className="g">{PERSON_BODIES[body]}{person.n > 1 ? ' · ' + person.n + '명' : ''}</span>
+          <span className="g">{PERSON_KINDS[kind || person.kinds[0]]}{person.n > 1 ? ' · ' + person.n + '명' : ''}</span>
         </button>)}
         {!list.length && <div className="pk-empty" style={{ gridColumn: '1 / -1' }}>맞는 인물이 없어요.</div>}
       </div>

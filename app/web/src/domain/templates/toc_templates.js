@@ -408,6 +408,8 @@ function miSheet(k, V, c, D) {
   const swap = (v) => (typeof v === 'string' && book.cust && D && D.cust && D.cust !== book.cust ? v.split(book.cust).join(D.cust) : v);
   for (const [n, v] of Object.entries(ov.t || {})) s.t(n, swap(v));
   for (const [n, x] of Object.entries(ov.img || {})) s.img(n, x.src, x.kind);
+  // 인물 — 묶음 견본의 사람은 묶음의 대표 업종에 맞춘 것이라, 다른 세부 업종은 그 업종에 맞는 연출로(build_content.py mi_people)
+  for (const [n, who] of Object.entries((((CONTENT && CONTENT.miPeople) || {})[V.id] || {})[K.f] || {})) s.img(n, `/assets/mi/people/${who}.webp`, 'person');
   return s;
 }
 /** 7-2 — 프로젝트 유형(A 자가 자산형 · B 개발 · 시공형): 샘플 고객 자료(V.mi72)가 정하면 그것, 아니면 그 업종 묶음 견본의 유형 */

@@ -39,6 +39,7 @@ node app/scripts/export_agent_data.mjs
 # 같은 그림 표(주소가 달라도 같은 사진) — 자동 구성 · 장별 AI 채우기가 한 제안서에 같은 사진을 두 번 쓰지 않게. 바뀐 그림만 다시 읽는다.
 node app/scripts/build_picture_ids.mjs
 npm --prefix app/web run build
+node app/scripts/prune_people_dist.mjs
 app/.venv/bin/python -B app/scripts/preflight.py
 if [[ -n "${WINMATE_SETUP_PASSWORD:-}" ]]; then
   app/.venv/bin/python -B app/scripts/manage_auth.py --ensure --password-env WINMATE_SETUP_PASSWORD

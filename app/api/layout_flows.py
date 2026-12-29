@@ -644,7 +644,7 @@ def base_flow(f: str, meta: dict, slots: list, fill: str = 'inherit') -> dict:
 # 시장 분석 (MI): 칸 출처 → 흐름 입력 — 고객 입력은 추출한 고객 숫자 · 사실, 시장 근거는 감사 통과 근거, 사례 · 제품은 고른 품목
 MI_SRC_INPUTS = {'C': ('customer_figures', 'kpis', 'site_scale', 'current_setup', 'schedule', 'budget'), 'R': ('industry', 'market_evidence'),
                  'K': ('case_ids',), 'P': ('product_ids', 'solution_ids'), 'S': ('section_index',), 'A': ('requirement_points',)}
-MI_IMG_INPUTS = {'I': ('industry', 'used_pictures'), 'KI': ('case_ids', 'used_pictures'), 'PI': ('product_ids',), 'HF': ('used_pictures',), 'HU': ('used_pictures',)}   # HF · HU: 인물 칸(전신 · 상반신)
+MI_IMG_INPUTS = {'I': ('industry', 'used_pictures'), 'KI': ('case_ids', 'used_pictures'), 'PI': ('product_ids',), 'HF': ('industry', 'used_pictures'), 'HU': ('industry', 'used_pictures')}   # HF · HU: 인물 칸(전신 · 상반신)
 MI_REQUIRED = ('industry', 'market_evidence', 'case_ids', 'section_index')
 
 
@@ -953,9 +953,11 @@ def logic_for(kind: str, flow: dict, modes, f: str = None) -> dict:
         'shorten': {'steps': [_step('파트 작성 결과', 'max 를 넘은 칸(s · i · v)', 'llm.json → 줄인 문구(사실 · 모델 · 수량 보존)')], 'builtin': []},
         'agent': {'steps': [_step('이 장 (작성 뒤)', 'AI 칸(i · v · max) · 읽는 입력 · 도구 목록', 'llm.json → calls(도구 · 질의) → 도구 결과 → items(i · v)')], 'builtin': []},
         'pictures': {'steps': [_step(LIB + ' › images', '사진(src · desc · kind · 업종 · 공간 · 크기)', 'pictures.candidates(규칙 거르기 · 칸 비율) → auto_image 고르기 → auto_image_verify')]
-                     + ([_step('app/data/mi_people.json · 고른 제품', '인물 칸 · 제품 컷 곁의 글(이해관계자 · 이용자 유형 · 지표 이름)',
-                               '인물은 그 글이 말하는 사람의 역할로 코드가 고름(전신 · 상반신 종류 그대로 · 한 장에 한 번) · 제품 컷은 그 글이 말하는 종류의 고른 제품')]
-                        if sp and any(im.get('of') for im in (sp.get('imgs') or {}).values()) else []),
+                     + ([_step('app/data/mi_people.json › people · app/data/mi_layouts.json › imgs(want · of · near)', '세부 업종 · 그 칸이 바라는 사람 · 곁의 글(이해관계자 · 이용자 유형 · 그 상황)',
+                               '글이 다 정해진 뒤 코드가 고름(app/api/mi_people.py) — 이 업종에 서는 연출만 · 같은 사람은 제안서에 한 번 · 한 장에 같은 자세 한 번 · 전신 · 상반신 종류 그대로')]
+                        if sp and any(im.get('body') for im in (sp.get('imgs') or {}).values()) else [])
+                     + ([_step('고른 제품', '제품 컷 곁의 글(지표 이름)', '제품 컷은 그 글이 말하는 종류의 고른 제품')]
+                        if sp and any(im.get('of') and im['src'] == 'PI' for im in (sp.get('imgs') or {}).values()) else []),
                      'builtin': ['image_search']},
         'verify': {'steps': [_step('칸 묶음 검수 호출 (auto_part_verify) — 장마다 칸 12개 이하 · 동시에',
                                    '그 칸들의 실제 값 · 그 장이 답할 요구(원문) · 그 장 항목의 자료 — 프롬프트 3,200자 이하',

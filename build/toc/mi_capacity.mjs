@@ -63,7 +63,7 @@ try {
   await page.locator('.home').waitFor();
   const want = Object.fromEntries(fids.map(f => [f, Object.entries(spec[f].cells).filter(([n, c]) => !['F', 'S'].includes(c.src) && n !== 'conf').map(([, c]) => c.i)]));
   out = await page.evaluate(async (want) => {
-    const { layoutHtml } = await import('/src/services/catalog.js');
+    const { layoutHtml } = await import('/src/services/catalog.js').then(async (m) => { await m.loadLayoutHtml(); return m; });   // 장의 HTML 은 따로 실린다(2026-12-28 부터)
     const host = document.createElement('div'); host.className = 'slide-inner';
     host.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:720px;background:#fff;z-index:9999;overflow:hidden'; document.body.appendChild(host);
     const box = host.getBoundingClientRect();   // (자리를 나눠 쓰는 상자를 찾을 때: 장 전체를 싼 상자는 뺀다)

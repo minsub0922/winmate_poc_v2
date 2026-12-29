@@ -78,7 +78,7 @@ def test_unchanged_sentences_keep_the_exemplar_people():
                 assert sl['img'][str(i)] == was and sl['img_meta'][str(i)]['kept'] is True, (sl['f'], i)
 
 
-def test_a_new_sentence_gets_a_cut_for_its_situation_and_an_unreadable_one_is_left_empty():
+def test_a_new_sentence_gets_a_cut_for_its_situation_and_a_plain_one_gets_a_seamless_cut():
     slides = part()
     core = slides[1]
     core['t']['7'] = '점심시간에 손님이 계산대 앞에 길게 줄을 섭니다'      # 새로 쓴 BEFORE
@@ -86,7 +86,8 @@ def test_a_new_sentence_gets_a_cut_for_its_situation_and_an_unreadable_one_is_le
     vp_flow.people({'vertical': 'fb_cafe'}, slides)
     got = vp_people.person_of(core['img']['2'])
     assert got and core['img_meta']['2']['stage'] in ('crowd', 'wait') and core['img_meta']['2']['fit'] == 'ok'   # 줄을 선 장면이 보이는 컷
-    assert core['img']['3'] == vp_people.empty() and core['img_meta']['3']['fit'] == 'none'
+    after = vp_people.person_of(core['img']['3'])   # 사람도 동작도 없는 문장 — 비우지 않고 그 업종의 '도입 후' 모습으로 잇는다(2026-12-24 seamless match)
+    assert after and after['id'] != got['id'] and core['img_meta']['3']['fit'] == 'tmp'
     pics = [k for sl in slides[1:] for i in vp_people.CORE_SLOTS for p in [vp_people.person_of(sl['img'][str(i)])] if p for k in p['pics']]
     assert len(pics) == len(set(pics))   # 한 파트에 같은 그림은 한 번
 

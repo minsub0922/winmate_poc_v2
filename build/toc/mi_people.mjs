@@ -1,116 +1,157 @@
-// 시장 분석 (MI) 인물 누끼 자산 — 전신 · 상반신을 폴더 · 표 · 칸 종류에서 모두 따로 둔다 (사용자 지시 2026-12-14:
+// 시장 분석 (MI) 인물 연출 — 전신 · 상반신을 폴더 · 표 · 칸 종류에서 모두 따로 둔다 (사용자 지시 2026-12-14:
 //   "사람 이미지영역은 기존의 다른 사진 영역과 분리되어야해. 그리고 전신, 상반신도 구분하고 영역도 구분하는데 asset 도 구분이 명확히 되어야해").
+// 업종별 · 상황별로 넓힌 목록 (사용자 지시 2026-12-24: "현재 우리가 다루는 업종별, 그리고 다양한 상황 (여러 사업제안서 등 검색)을 커버할 수 있도록 에셋을 다각화해").
 //
+// 여럿이 나오는 연출의 기준은 사람 수가 아니라 느낌이다 (사용자 지시 2026-12-29: "사람이 꼭 하나여야 하는게 아니라 서로다른 asset 을 단순 합성한 느낌이 나는것만 정리해야해").
+//   차림 칸이 「가 & 나」 = 여럿이 함께 있는 장면 — 옆 사람을 보거나 같은 일을 하는 사람끼리만 세우고, 눈가림 시험(진짜 단체 사진과 섞어 새 검토자가 점수)에서 붙인 느낌이 없던 것만 둔다(작업 폴더 scenes16.txt · scene16.mjs).
+//   각자 카메라를 보고 나란히 · 줄로 · 무리로 서 있던 예전 구성( + > < * )은 이 스크립트가 거절한다.
+//
+//   build/toc/mi_people.txt                           연출 목록(손으로 고치는 원본) — id | 이름 | 차림 | 칸 | 업종 | 찾는 말 | (noupper: 상반신 칸에는 쓰지 않는다 · nofull: 전신 칸에는 쓰지 않는다 · old: 새로 권하지 않는다)
 //   app/web/public/assets/mi/people/full/<id>.webp    전신 — 머리부터 발까지(소품 포함). 전신 칸(data-body="full")에만.
 //   app/web/public/assets/mi/people/upper/<id>.webp   상반신 — 머리부터 허리께까지, 아래는 반듯하게 잘린다(칸 아래 끝에 붙여 쓴다). 상반신 칸(data-body="upper")에만.
 //   app/web/public/assets/mi/objects/<id>.webp        사물 누끼(키오스크 · 외벽 화면 …) — 인물이 아니다. 인물 칸에 쓰지 않는다.
+//   app/data/mi_people.json = app/web/src/domain/templates/mi_people.json   표 — 서버(app/api/mi_people.py 고르기) · 관리자 · 앱(mi_people.js)
 //
-//   node build/toc/mi_people.mjs            상반신 파일을 전신에서 다시 자르고 표(app/data/mi_people.json · app/web/src/domain/templates/mi_people.json)를 쓴다
-//   node build/toc/mi_people.mjs --check    파일 · 표가 맞는지만 본다(바꾸지 않는다)
+//   node build/toc/mi_people.mjs                      목록과 그림 파일로 표를 다시 쓴다(이름 · 칸 · 업종 · 찾는 말을 고친 뒤)
+//   node build/toc/mi_people.mjs --import [작업 폴더]  작업 폴더에서 목록과 그림을 들여온 뒤 표를 쓴다(기본: 저장소 옆 winmatev2-vp-lab/mi16)
+//   node build/toc/mi_people.mjs --check              파일 · 표가 맞는지만 본다(바꾸지 않는다)
 //
-// 상반신은 전신 원본에서 코드로 자른다(새 그림을 만들지 않는다 — 사용자 지시 2026-12-10 "다른 API 쓰지 마"): 불투명 화소의 위에서 cut(전신 키의 비율)까지,
-// 그 띠의 좌우 투명 여백을 걷는다. x: [왼, 오](전신 폭의 비율)는 옆에 선 소품(카운터 · 연단)을 빼거나 남길 때.
-// 새 인물을 더할 때: 전신 파일을 people/full/ 에 넣고 아래 표에 한 줄 → 이 스크립트 → build/toc/mi_content.json 에서 칸 종류에 맞는 주소로 쓴다.
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+// 그림은 모두 스튜디오 원본 인물 그대로다(사용자 지시 2026-12-24: "원래 있던 자연스러운 연출 샷들 기반으로 다각화만 해 … 억지스럽게 제품이나 판낼 등을 억지로 넣지마").
+//   바꾸는 것은 옷 색(전투복 무늬도 옷 색이다) · 머리 희끗함 · 좌우 · 손에 든 짐 지우기 · 함께 있는 사람 · 자르는 자리(짐이 보이지 않는 상반신)뿐이고, 자세 · 손 · 든 것은 원본에 있던 것만이다. 그리는 코드는 작업 폴더에 있다(README).
+// 새 연출을 더할 때: 작업 폴더의 new16.txt(한 사람) · scenes16.txt(함께 있는 장면)에 한 줄 → mkcat.py → renderall.sh → 이 스크립트 --import → (견본에 쓰려면) build/toc/mi_content.json.
+// 이미 내보낸 연출의 id 는 지우지 않는다 — 저장된 제안서가 그림 주소로 가리킨다. 그만 권할 연출은 old, 상반신만 그만 쓸 연출은 noupper(파일은 남는다).
+//   붙인 느낌이 나서 지운 연출은 작업 폴더의 gone.txt(지운 id → 그 컷에 있던 한 사람의 연출)에 남긴다 — 표의 gone. 그 주소를 가진 제안서를 열면 지운 그림 대신 그 사람이 나온다.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sharp = createRequire(path.join(ROOT, 'package.json'))('sharp');
 const PUB = path.join(ROOT, 'app/web/public');
 const DIR = '/assets/mi/people', OBJ = '/assets/mi/objects';
+const LIST = path.join(ROOT, 'build/toc/mi_people.txt');
+const LAB = path.resolve(ROOT, '..', 'winmatev2-vp-lab', 'mi16');
+const GONE = path.join(ROOT, 'build/toc/mi_people_gone.txt');
 export const BODIES = { full: '전신', upper: '상반신' };
-
-// id · 역할(차림 · 소품) · 사람 수 · 찾는 말 · 상반신(cut = 전신 키에서 자르는 높이 비율 · false = 상반신으로 쓰지 않음: 앉은 사람 · 아이가 낀 가족 · 큰 소품을 함께 든 사람)
-const PEOPLE = [
-  ['barista', '바리스타 — 앞치마 · 커피 잔', 1, '카페 매장 직원 외식', { cut: .445, x: [.18, .6] }],
-  ['courier', '택배 기사 — 상자 둘', 1, '물류 배송 기사', { cut: .5 }],
-  ['cu_family', '가족 관람객 — 부모와 아이 · 팝콘', 3, '극장 가족 관객 문화', false],
-  ['cu_fan', '응원하는 팬 — 수건 · 유니폼', 1, '경기장 관객 팬', { cut: .5 }],
-  ['cu_usher', '안내 직원 — 모자 · 폴로 · 안내 손짓', 1, '시설 안내 운영 직원', { cut: .47 }],
-  ['ed_prof', '강연하는 교수 — 연단', 1, '학교 교수 강연 임원', { cut: .47 }],
-  ['fn_banker', '금융 · 사무 직원 — 정장 · 태블릿', 1, '은행 창구 직원 영업', { cut: .47 }],
-  ['home', '장 본 주민 — 카디건 · 장바구니', 1, '주민 입주민 손님 주거', { cut: .47 }],
-  ['hq', '본사 임원 — 회색 정장 · 노트북', 1, '임원 본사 발주 경영', { cut: .47 }],
-  ['ht_couple', '여행 커플 — 휴대폰을 함께 봄', 2, '호텔 여행 커플 투숙객', { cut: .47 }],
-  ['ht_family', '가족 여행객 — 캐리어', 4, '호텔 가족 여행 투숙객', false],
-  ['ht_guest', '투숙객 — 가운 · 머그', 1, '호텔 객실 투숙객', { cut: .47 }],
-  ['ht_traveler', '출장객 — 코트 · 캐리어', 1, '호텔 출장 비즈니스 투숙객', { cut: .47 }],
-  ['kiosk', '키오스크를 쓰는 이용자 — 트렌치코트', 1, '셀프 주문 무인 이용자', false],
-  ['ma_commuter', '휴대폰을 보며 걷는 통근자 — 패딩', 1, '통근 유동 인구 이용자', { cut: .47 }],
-  ['ma_lunch', '커피를 든 직장인 둘', 2, '직장인 점심 오피스', { cut: .47 }],
-  ['ma_night', '셀카를 찍는 커플 — 정장 · 드레스', 2, '저녁 유동 인구 관객', { cut: .5 }],
-  ['md_nurse', '간호사 — 수술복 · 태블릿', 1, '병원 의료진 간호', { cut: .47 }],
-  ['md_visitors', '병문안 온 보호자 둘 — 과일 바구니', 2, '병원 보호자 방문객', { cut: .5 }],
-  ['mf_lead', '현장 반장 — 안전 조끼 · 클립보드', 1, '제조 물류 현장 관리 시공', { cut: .47 }],
-  ['mf_worker', '설비 기사 — 안전모 · 작업복', 1, '제조 시설 설비 생산직', { cut: .47 }],
-  ['of_worker', '사무직 직원 — 셔츠 · 커피 · 노트북', 1, '오피스 직원 사용 조직', { cut: .47 }],
-  ['owner', '매장 점주 — 앞치마 · 클립보드', 1, '점주 매장 자영업 운영', { cut: .47 }],
-  ['pb_tech', '설치 · 관제 기사 — 안전모 · 가방 · 태블릿', 1, '설치 서비스 기사 유지보수', { cut: .47 }],
-  ['poster', '매장 직원 — 검은 앞치마 · 안내판', 1, '매장 직원 리테일', { cut: .47 }],
-  ['puzzled', '영수증을 보며 갸웃하는 손님 — 커피', 1, '손님 고객 불편 대기', { cut: .47 }],
-  ['rs_family', '아기를 안은 부부', 3, '주거 입주민 신혼 가족', false],
-  ['rs_movers', '소파를 나르는 설치 기사 둘', 2, '설치 배송 물류 입주', false],
-  ['rt_shopper', '쇼핑객 — 코트 · 쇼핑백', 1, '리테일 쇼핑 손님', { cut: .47 }],
-  ['rt_waiting', '벤치에서 기다리는 두 사람', 2, '대기 손님 이용자', false],
-  ['supervisor', '운영 책임자 — 재킷 · 사원증 · 태블릿', 1, '운영 관리자 키맨 본부', { cut: .47 }],
-  ['tour', '배낭을 멘 여행객 — 휴대폰', 1, '관광 여행 방문객 손님', { cut: .47 }],
-  ['work', '정장 입은 직장인 — 서류 가방', 1, '직장인 발주 시행 영업', { cut: .47 }],
-];
+/** 칸이 바라는 사람 — 목록의 넷째 칸. 명세의 인물 칸은 want 로 이 글자를 적는다(build/toc/mi_spec.py) */
+export const KINDS = { c: '고객 · 이용자', p: '불편 · 기다림', n: '새 경험', k: '발주 · 의사결정', u: '사용 조직', o: '운영 조직', d: '시행 · 시공 · 설계', s: '서비스 기사', g: '성장', e: '효율', z: 'ESG' };
+/** 업종 묶음 → 세부 업종(앱의 업종 44) */
+export const GROUPS = {
+  HT: ['호텔 · 숙박', 'ht_large ht_mid ht_stay'], FB: ['외식 · 카페', 'fb_qsr fb_cafe fb_rest'], RT: ['리테일', 'rt_mall rt_hyper rt_flag rt_small'],
+  SV: ['서비스 매장', 'sv_unmanned sv_screen sv_laundry sv_beauty'], TL: ['통신 매장', 'oe_telco'], CU: ['문화 · 여가 · 집회', 'tp_park tp_museum vn_stadium vn_cinema sf_fitness rg_church'],
+  OF: ['오피스', 'of_hq of_sme of_cowork'], RS: ['주거', 'rs_apt rs_officetel rs_senior id_partner'], ED: ['학교 · 교육', 'ed_univ ed_k12 ed_academy'],
+  PB: ['공공 · 교통 · 국방', 'pb_agency pb_transport mi_military'], MD: ['병의원 · 요양', 'md_tertiary md_hospital md_clinic md_ltc'], MF: ['제조 · 물류', 'mf_factory mf_logistics'],
+  FN: ['금융', 'fn_bank fn_hq'], MA: ['미디어 · 광고', 'ad_ooh mb_studio'],
+};
+/** 업종 묶음 여럿을 한 이름으로 — FAC: 시설팀이 따로 있는 업종(안전모 · 조끼를 입은 사람이 「운영 · 효율 · ESG」에 서는 곳. 카페 · 통신 매장 · 은행 창구에는 서지 않는다) · CIV: 군 시설을 뺀 공공(민원인 · 승객 · 창구 공무원) · HOME: 시니어 레지던스를 뺀 주거(젊은 주민) · BIZ: 정장에 서류 가방을 든 사람이 손님인 곳 */
+const ALIAS = { FAC: ['MF', 'PB', 'RS', 'MD', 'ED', 'CU', 'OF', 'HT', 'rt_mall', 'rt_hyper'], CIV: ['pb_agency', 'pb_transport'], HOME: ['rs_apt', 'rs_officetel', 'id_partner'], BIZ: ['FN', 'OF', 'HT', 'oe_telco', 'MF', 'pb_agency', 'pb_transport'] };
 const OBJECTS = [
   ['pb_display', '세로형 안내 키오스크'], ['ma_screen', '건물 외벽 LED 화면'], ['ht_bed', '객실 침대'], ['of_blueprint', '안전모와 도면'],
 ];
-const ALPHA = 40;
+// 구성의 앞 글자 = 스튜디오 원본의 자세. 여럿이 함께 찍힌 원본은 그 안의 사람(따로 떼어 쓰는 자세)도 함께 적는다 — 한 장에 같은 자세를 두 번 놓지 않으려고 쓴다
+const INSIDE = { cinema: ['pc', 'dr', 'boy'], family: ['girl'], couple: ['ph'], selfie: ['gl'], visitors: ['gf', 'bs'], bench: ['sf', 'sm'] };
+/** 2026-12-14 에 내보낸 뒤 그만 쓰기로 한 상반신 — 파일은 남긴다(저장된 제안서가 주소로 가리킨다) */
+const RELEASED_UPPER = ['home', 'ht_traveler', 'rt_shopper'];
+/** 같은 사진의 다른 이름(사원증 · 짐을 지운 차림) → 원래 자세 — 한 장에 같은 사람이 두 번 서지 않게 */
+const SAME = { gm: 'lm', gw: 'lw', cv: 'tr', ct: 'sh', cd: 'hm' };
+const COUNT = { cinema: 3, family: 4, baby: 3, couple: 2, selfie: 2, visitors: 2, bench: 2, movers: 2 };
 
-async function pixels(file) {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return { data, w: info.width, h: info.height };
-}
-function bbox(p, x0 = 0, x1 = p.w, y0 = 0, y1 = p.h) {
-  let l = p.w, t = p.h, r = -1, b = -1;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (p.data[(y * p.w + x) * 4 + 3] > ALPHA) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
-  return r < 0 ? null : { l, t, r, b, w: r - l + 1, h: b - t + 1 };
-}
-/** 전신 파일 → 상반신: 위에서 cut 까지 · 그 띠의 좌우 여백을 걷는다 */
-async function upperOf(src, opt) {
-  const p = await pixels(src); const all = bbox(p);
-  const xa = Math.round(all.l + all.w * (opt.x ? opt.x[0] : 0)), xb = Math.round(all.l + all.w * (opt.x ? opt.x[1] : 1));
-  const yb = Math.round(all.t + all.h * opt.cut);
-  const band = bbox(p, xa, xb, all.t, yb);
-  return sharp(src).extract({ left: band.l, top: band.t, width: band.w, height: yb - band.t }).webp({ quality: 90, alphaQuality: 95 }).toBuffer();
-}
-const size = async file => { const m = await sharp(file).metadata(); return { w: m.width, h: m.height }; };
-
-const check = process.argv.includes('--check');
 const problems = [];
-const people = [];
-for (const [id, role, n, words, up] of PEOPLE) {
-  const full = path.join(PUB, DIR, 'full', id + '.webp'), upper = path.join(PUB, DIR, 'upper', id + '.webp');
-  if (!fs.existsSync(full)) { problems.push(`전신 파일 없음: ${id}`); continue; }
-  const row = { id, role, n, words: words.split(' '), full: { src: `${DIR}/full/${id}.webp`, ...(await size(full)) } };
-  if (up) {
-    if (!check) { fs.mkdirSync(path.dirname(upper), { recursive: true }); fs.writeFileSync(upper, await upperOf(full, up)); }
-    if (!fs.existsSync(upper)) problems.push(`상반신 파일 없음: ${id}`);
-    else row.upper = { src: `${DIR}/upper/${id}.webp`, ...(await size(upper)) };
-  } else if (fs.existsSync(upper)) { if (check) problems.push(`표에는 상반신이 없는데 파일이 있음: ${id}`); else fs.rmSync(upper); }
-  people.push(row);
+/** 목록 한 줄 → { id, role, n, kinds, only?, main, also, not?, old?, words, pose }
+ *    only: 그 칸 글자는 이 업종에서만(목록의 u@MF: 공사 조끼를 입은 사람이 은행의 「사용 조직」에 서지 않게) · not: 모든 업종(*)에서 빼는 업종(목록의 * -MF)
+ *    old: 새로 권하지 않는다 — 저장된 제안서가 가리키는 그림이라 표와 파일은 남긴다 */
+export function readList(file = LIST) {
+  const vids = new Set(Object.values(GROUPS).flatMap(([, v]) => v.split(' ')));
+  const seen = new Set(), rows = [];
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const f = line.split('|').map((x) => x.trim());
+    if (f.length < 6) { problems.push('칸이 모자란 줄: ' + line.slice(0, 60)); continue; }
+    const [id, role, def, kinds, industries, words, opt = ''] = f;
+    if (!/^[a-z0-9_]+$/.test(id) || seen.has(id)) problems.push('id 가 겹치거나 모양이 다르다: ' + id);
+    seen.add(id);
+    const only = {}; let ks = '';
+    for (const t of kinds.split(/\s+/)) {
+      const [k, at] = t.split('@');
+      if (!Object.hasOwn(KINDS, k)) problems.push(`${id}: 없는 칸 글자 ${k}`);
+      if (at) (only[k] ||= []).push(...(ALIAS[at] || [at]));
+      if (!ks.includes(k)) ks += k;
+    }
+    const names = industries.split(/[\s;]+/), not = names.filter((x) => x.startsWith('-')).map((x) => x.slice(1));
+    const [main, also] = [...industries.split(';'), ''].slice(0, 2).map((s) => s.trim().split(/\s+/).filter((x) => x && !x.startsWith('-')).flatMap((x) => ALIAS[x] || [x]));
+    for (const v of [...main, ...also, ...not, ...Object.values(only).flat()]) if (v !== '*' && !Object.hasOwn(GROUPS, v) && !vids.has(v)) problems.push(`${id}: 없는 업종 ${v}`);
+    if (/[+<>*]/.test(def)) problems.push(`${id}: 나란히 세우기만 한 연출은 쓰지 않는다 — ${def}`);
+    // 한 사람(또는 함께 찍힌 사진) = 차림 하나 · 함께 있는 장면 = 차림 & 차림(괄호는 서는 자리 — 작업 폴더의 scene16.mjs 가 읽는다)
+    const who = def.split('&').map((t) => /^\s*([a-z]+)(?:-[a-z-]+)?~?(?:\([^()]*\))?\s*$/.exec(t)?.[1]), bases = who.filter(Boolean).map((b) => SAME[b] || b);
+    if (who.some((b) => !b)) problems.push(`${id}: 차림을 읽지 못함 — ${def}`);
+    if (new Set(bases).size < bases.length) problems.push(`${id}: 한 장면에 같은 사람이 두 번 — ${def}`);
+    rows.push({ id, role, n: bases.reduce((n, b) => n + (COUNT[b] || 1), 0), kinds: ks, ...(Object.keys(only).length ? { only } : {}), main, also, ...(not.length ? { not } : {}), ...(/\bold\b/.test(opt) ? { old: true } : {}), words: words.split(/\s+/), pose: [...new Set(bases.flatMap((b) => [b, ...(INSIDE[b] || [])]))], noupper: /\bnoupper\b/.test(opt), nofull: /\bnofull\b/.test(opt) });
+    if (rows.at(-1).noupper && rows.at(-1).nofull) problems.push(`${id}: 전신도 상반신도 쓰지 않는다`);
+  }
+  return rows;
 }
-const known = new Set(PEOPLE.map(p => p[0]));
-for (const body of Object.keys(BODIES)) for (const f of fs.existsSync(path.join(PUB, DIR, body)) ? fs.readdirSync(path.join(PUB, DIR, body)) : []) {
-  if (f.startsWith('.')) continue;
-  if (!known.has(f.replace(/\.webp$/, ''))) problems.push(`표에 없는 ${BODIES[body]} 파일: ${body}/${f}`);
+const size = async (file) => { const m = await sharp(file).metadata(); return { w: m.width, h: m.height }; };
+const files = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => !f.startsWith('.')) : []);
+
+/** 지운 연출 → 대신 보일 연출 { 지운 id: id } */
+function readGone(ids) {
+  const out = {};
+  for (const line of fs.existsSync(GONE) ? fs.readFileSync(GONE, 'utf8').split('\n') : []) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const [from, to] = line.split('|').map((x) => x.trim());
+    if (ids.has(from)) problems.push('지운 연출이 목록에 남아 있다: ' + from);   // 'full/<id>' · 'upper/<id>' = 그 종류의 그림만 지운 연출
+    if (!ids.has(to)) problems.push(`지운 연출 ${from} 의 대신할 연출이 목록에 없다: ${to}`);
+    out[from] = to;
+  }
+  return out;
 }
-for (const f of fs.readdirSync(path.join(PUB, DIR))) if (!f.startsWith('.') && !Object.hasOwn(BODIES, f)) problems.push(`people/ 바로 아래에는 파일을 두지 않는다(full · upper 로 나눈다): ${f}`);
-const objects = [];
-for (const [id, name] of OBJECTS) {
-  const file = path.join(PUB, OBJ, id + '.webp');
-  if (!fs.existsSync(file)) { problems.push(`사물 파일 없음: ${id}`); continue; }
-  objects.push({ id, name, src: `${OBJ}/${id}.webp`, ...(await size(file)) });
+
+function bringIn(lab) {
+  fs.copyFileSync(path.join(lab, 'catalog.txt'), LIST); fs.copyFileSync(path.join(lab, 'gone.txt'), GONE);
+  const list = readList();
+  for (const body of Object.keys(BODIES)) {
+    const ids = new Set(list.filter((r) => !(body === 'full' && r.nofull) && !(body === 'upper' && r.noupper && !RELEASED_UPPER.includes(r.id))).map((r) => r.id));
+    const from = path.join(lab, 'out', body), to = path.join(PUB, DIR, body);
+    fs.mkdirSync(to, { recursive: true });
+    for (const f of files(from)) if (ids.has(f.replace(/\.webp$/, ''))) fs.copyFileSync(path.join(from, f), path.join(to, f));
+    for (const f of files(to)) if (!ids.has(f.replace(/\.webp$/, ''))) fs.rmSync(path.join(to, f));
+  }
 }
-const doc = { note: 'build/toc/mi_people.mjs 가 만든다(손으로 고치지 않는다) — 시장 분석 (MI) 인물 누끼: 전신(full) · 상반신(upper)은 파일도 칸도 따로, 사물(objects)은 인물이 아니다',
-  bodies: BODIES, dir: { full: `${DIR}/full/`, upper: `${DIR}/upper/`, objects: `${OBJ}/` }, people, objects };
-const text = JSON.stringify(doc, null, 1) + '\n';
-for (const out of ['app/data/mi_people.json', 'app/web/src/domain/templates/mi_people.json']) {
-  const p = path.join(ROOT, out);
-  if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) problems.push(`표가 낡음: ${out} — node build/toc/mi_people.mjs`); }
-  else fs.writeFileSync(p, text);
+
+async function main() {
+  const check = process.argv.includes('--check');
+  const at = process.argv.indexOf('--import');
+  if (at > 0) bringIn(process.argv[at + 1] && !process.argv[at + 1].startsWith('-') ? path.resolve(process.argv[at + 1]) : LAB);
+  const list = readList(); const people = []; const rev = crypto.createHash('md5');
+  for (const { noupper, nofull, ...p } of list) {
+    const row = { ...p };
+    for (const body of Object.keys(BODIES)) {
+      if ((body === 'upper' && noupper) || (body === 'full' && nofull)) continue;
+      const file = path.join(PUB, DIR, body, p.id + '.webp');
+      if (!fs.existsSync(file)) { if (body === 'full' || nofull) problems.push(`${BODIES[body]} 파일 없음: ${p.id}`); continue; }
+      row[body] = { src: `${DIR}/${body}/${p.id}.webp`, ...(await size(file)) };
+      rev.update(p.id + body).update(fs.readFileSync(file));
+    }
+    if (row.full || row.upper) people.push(row);
+  }
+  for (const body of Object.keys(BODIES)) { const known = new Set(list.filter((p) => !(body === 'full' && p.nofull)).map((p) => p.id)); for (const f of files(path.join(PUB, DIR, body))) if (!known.has(f.replace(/\.webp$/, ''))) problems.push(`목록에 없는 ${BODIES[body]} 파일: ${body}/${f}`); }
+  for (const f of files(path.join(PUB, DIR))) if (!Object.hasOwn(BODIES, f)) problems.push(`people/ 바로 아래에는 파일을 두지 않는다(full · upper 로 나눈다): ${f}`);
+  const objects = [];
+  for (const [id, name] of OBJECTS) {
+    const file = path.join(PUB, OBJ, id + '.webp');
+    if (!fs.existsSync(file)) { problems.push(`사물 파일 없음: ${id}`); continue; }
+    objects.push({ id, name, src: `${OBJ}/${id}.webp`, ...(await size(file)) });
+  }
+  // rev: 그림이 하나라도 바뀌면 달라진다 — 같은 이름으로 내용이 바뀐 그림을 브라우저가 예전 것으로 그리지 않게 주소 뒤에 붙인다(mi_people.js miFresh)
+  const gone = readGone(new Set(list.map((p) => p.id)));
+  const doc = { note: 'build/toc/mi_people.mjs 가 만든다(손으로 고치지 않는다 — 원본은 build/toc/mi_people.txt) — 시장 분석 (MI) 인물 연출: 한 사람 · 함께 찍힌 사진 · 여럿이 함께 있는 장면, 전신(full) · 상반신(upper)은 파일도 칸도 따로, 사물(objects)은 인물이 아니다. gone = 붙인 느낌이 나서 지운 연출 → 대신 보일 연출',
+    rev: rev.digest('hex').slice(0, 8), bodies: BODIES, kinds: KINDS, groups: Object.fromEntries(Object.entries(GROUPS).map(([k, [name, v]]) => [k, { name, vids: v.split(' ') }])),
+    dir: { full: `${DIR}/full/`, upper: `${DIR}/upper/`, objects: `${OBJ}/` } };
+  const lines = (xs) => '[\n' + xs.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n ]';
+  const text = '{\n' + Object.entries(doc).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + `,\n "gone": ${JSON.stringify(gone)},\n "people": ${lines(people)},\n "objects": ${lines(objects)}\n}\n`;
+  for (const out of ['app/data/mi_people.json', 'app/web/src/domain/templates/mi_people.json']) {
+    const p = path.join(ROOT, out);
+    if (check) { if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) problems.push(`표가 낡음: ${out} — node build/toc/mi_people.mjs`); }
+    else if (!problems.length) fs.writeFileSync(p, text);
+  }
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log(`인물 연출 ${people.length} · 전신 ${people.filter((p) => p.full).length} · 상반신 ${people.filter((p) => p.upper).length} · 사물 ${objects.length}` + (check ? ' — 맞음' : ''));
 }
-if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
-console.log(`인물 ${people.length} · 전신 ${people.length} · 상반신 ${people.filter(p => p.upper).length} · 사물 ${objects.length}` + (check ? ' — 맞음' : ''));
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main();

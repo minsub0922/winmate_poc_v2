@@ -1033,6 +1033,12 @@ def samples(code):
     return {'cust': D['cust'], 'name': D['name'], 'kind': D['s72']['kind'], 'sheets': out}
 
 
+def texts(code):
+    """업종 하나의 견본 — 장마다 모든 글 {fid: {칸 번호: 글}}(기본 견본과 같은 값도) — 인물 고르기가 곁의 글을 읽는다(build_content.py)"""
+    D = CONTENT[code]
+    return {s.fid: {str(i): v for i, v in enumerate(s.raw_t)} for s in (fn(D) for fn, *_ in SHEETS) if s is not None}
+
+
 def render(code):
     """업종 하나의 견본으로 그린 장 {fid: html} — 시안과 맞대어 보는 용도(python3 build/toc/mi.py <업종> <out.json>)"""
     D = CONTENT[code]; out = {}

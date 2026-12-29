@@ -1,7 +1,8 @@
 // 「전체 파트」 팝업 — 가치 제안 (VP) 카드: 새 장(첫 장은 열 이름 없이 · 상세 장은 [세부 제안 + 제품 이미지] | BEFORE → AFTER + 문장의 상황을 보여 주는 사람)과
 //   업종 드롭다운(업종을 고르면 그 업종 표준 제안서의 내용 · 사람으로). 격리 서버에서 실행한다 — 읽기만 한다, 모델은 부르지 않는다.
 //   WINMATE_ADMIN_TEST_URL=http://127.0.0.1:8799 WINMATE_ADMIN_TEST_PASSWORD=… [CHROME=…] node admin/tests/vp-industry-ui.mjs
-// 사용자 지시: "admin 전체파트에서 vp 파트 레이아웃 개선해줘"(2026-12-10) · "이를 기반으로 admin vp 파트에 적용해"(2026-12-14)
+// 사용자 지시: "admin 전체파트에서 vp 파트 레이아웃 개선해줘"(2026-12-10) · "이를 기반으로 admin vp 파트에 적용해"(2026-12-14) ·
+//   "업종별 제품,솔루션 별 더 다양하게 케이스 나눠서 최대한 만들어내봐"(2026-12-28 — 카드 아래 「제품 · 솔루션별 사례」)
 import { chromium } from '../../app/web/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +31,7 @@ try {
   const dialog = page.getByRole('dialog', { name: '전체 파트' });
   const card = dialog.locator('.lpx-card[data-part="needs"]');
   await card.waitFor({ timeout: 30000 }); await card.scrollIntoViewIfNeeded();
-  const select = card.locator('.lpx-vp select');
+  const select = card.getByLabel('가치 제안 (VP) 업종 선택');
   /** 그 장의 미리보기 문서에서 읽는다 — 글 칸 · 인물 칸. 미리보기는 내용을 얹으며 다시 그려지므로(틀이 바뀐다) 그림이 다 실릴 때까지 틀을 다시 잡아 가며 기다린다 */
   const read = () => ({
     ready: document.querySelectorAll('[data-tb]').length > 5 && [...document.querySelectorAll('img')].every(im => im.complete),
@@ -78,10 +79,10 @@ try {
     assert.equal(await card.locator('.lpx-title h4').evaluate(e => e.firstChild.textContent), '가치 제안 (VP)');
     assert.equal(await card.getAttribute('data-kind'), 'flow');
     assert.deepEqual(await card.locator('.lpx-sheet').evaluateAll(els => els.map(e => e.dataset.layout)), ['L_VS_DIV_R4', 'L_VS_NEEDS', 'L_VS_CORE_1', 'L_VS_CORE_2', 'L_VS_CORE_3']);
-    assert.equal(await select.count(), 1); assert.equal(await card.locator('.lpx-vp option').count(), 44); assert.ok(await card.locator('.lpx-vp optgroup').count() >= 10);
+    assert.equal(await select.count(), 1); assert.equal(await select.locator('option').count(), 44); assert.ok(await select.locator('optgroup').count() >= 10);
     assert.equal(await select.inputValue(), 'fb_cafe');
     assert.equal(await card.locator('.lpx-defined').count(), 0);
-    assert.equal(await dialog.locator('.lpx-vp').count(), 1, '다른 파트에는 없다');
+    assert.equal(await dialog.locator('.lpx-title .lpx-vp').count(), 1, '다른 파트에는 없다');
   });
   await step('처음 보이는 업종(카페 · 베이커리) — 니즈 · 메시지 · 전후 문장과 그 문장의 사람이 표준 제안서 그대로, 도입 전 사람은 흑백 · 연하게', async () => {
     await same('fb_cafe');
@@ -110,6 +111,27 @@ try {
     await page.screenshot({ path: path.join(out, 'zoom.png') });
     await page.keyboard.press('Escape');
     assert.equal(await zoom.count(), 0); assert.equal(await dialog.count(), 1);
+  });
+  await step('제품 · 솔루션별 사례 — 고른 업종의 사례가 문장과 사람으로 이어지고, 제품을 고르거나 「모든 업종」으로 넓혀 본다', async () => {
+    const book = JSON.parse(fs.readFileSync(path.join(root, 'app/web/src/domain/templates/vp_cases.json'), 'utf8'));
+    const part = card.getByRole('region', { name: '제품 · 솔루션별 사례' }); await part.scrollIntoViewIfNeeded();
+    const total = async () => Number((await part.locator('h5 b').textContent()).replace(/,/g, ''));
+    const of = (v, item) => book.rows.filter(r => (!v || r[0] === v) && (!item || r[1] === item));
+    assert.equal(await total(), of('mf_logistics').length); assert.equal(await part.locator('ol > li').count(), 9);
+    assert.deepEqual(await part.locator('ol > li').evaluateAll(els => [...new Set(els.map(e => e.dataset.vertical))]), ['mf_logistics']);
+    const first = of('mf_logistics')[0], li = part.locator('ol > li').first();
+    assert.equal(await li.locator('.before figcaption').textContent(), first[4]); assert.equal(await li.locator('.after figcaption').textContent(), first[6]);
+    assert.equal(await li.locator('.before img').getAttribute('data-person-id'), first[5]); assert.equal(await li.locator('.after img').getAttribute('data-person-id'), first[7]);
+    await page.waitForFunction(() => [...document.querySelectorAll('.vpc li')].slice(0, 6).every(e => [...e.querySelectorAll('img')].every(im => im.complete && im.naturalWidth > 1)));
+    assert.equal(await li.locator('.before img').evaluate(e => getComputedStyle(e).filter), 'grayscale(1)');
+    await part.getByRole('button', { name: /더 보기/ }).click(); assert.ok(await part.locator('ol > li').count() > 9);
+    await part.getByLabel('사례의 제품 · 솔루션 선택').selectOption('s_knox'); assert.equal(await total(), of('mf_logistics', 's_knox').length);
+    await part.getByRole('button', { name: '모든 업종' }).click(); assert.equal(await total(), of('', 's_knox').length);
+    assert.ok(await part.locator('ol > li').evaluateAll(els => new Set(els.map(e => e.dataset.vertical)).size) >= 2);
+    await page.waitForFunction(() => [...document.querySelectorAll('.vpc img')].slice(0, 18).every(im => im.complete && im.naturalWidth > 1));   // 늦게 싣는 그림까지
+    await part.screenshot({ path: path.join(out, 'cases.png') });
+    await select.selectOption('md_hospital'); await part.getByRole('button', { name: '모든 업종' }).click(); await part.getByLabel('사례의 제품 · 솔루션 선택').selectOption('');
+    assert.equal(await total(), of('md_hospital').length);
   });
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

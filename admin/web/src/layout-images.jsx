@@ -19,19 +19,20 @@ export const slotTitle = slot => (slot.person ? `인물 · ${BODY[slot.person] |
 
 export function ImagePicker({ f, slot, src, original, ratio, rect, readOnly, fixed, onFixed, onPick, close }) {
   const ref = useRef(null), [anchor] = useState(src);
+  const [vertical, setVertical] = useState('');   // 가치 제안 상세 장의 인물 칸 — 업종으로 거르기(서버가 준 목록)
   const [q, setQ] = useState(''), [query, setQuery] = useState(''), [list, setList] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [place, setPlace] = useState(null);
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 250); return () => clearTimeout(t); }, [q]);
   const asked = useRef('');
   async function load(offset = 0) {
-    const q = query; asked.current = q;
+    const q = query, key = q + '|' + vertical; asked.current = key;
     setBusy(true); setError('');
     try {
-      const r = await api(`/layout-library/${enc(f)}/images/${enc(slot.id)}?src=${enc(anchor || '')}&ratio=${ratio ? ratio.toFixed(3) : 0}&q=${enc(q)}&offset=${offset}`);
-      if (asked.current !== q) return;   // 그 사이 검색어가 바뀜
+      const r = await api(`/layout-library/${enc(f)}/images/${enc(slot.id)}?src=${enc(anchor || '')}&ratio=${ratio ? ratio.toFixed(3) : 0}&q=${enc(q)}&offset=${offset}${vertical ? '&v=' + enc(vertical) : ''}`);
+      if (asked.current !== key) return;   // 그 사이 검색어가 바뀜
       setList(prev => offset && prev ? { ...r, q, items: [...prev.items, ...r.items] } : { ...r, q });
-    } catch (e) { if (asked.current === q) setError(e.message); } finally { if (asked.current === q) setBusy(false); }
+    } catch (e) { if (asked.current === key) setError(e.message); } finally { if (asked.current === key) setBusy(false); }
   }
-  useEffect(() => { load(0); }, [query]);
+  useEffect(() => { load(0); }, [query, vertical]);
   useEffect(() => {
     const down = e => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest?.('.lr-hit, .lr-lockbtn')) close(); };
     const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
@@ -58,6 +59,10 @@ export function ImagePicker({ f, slot, src, original, ratio, rect, readOnly, fix
       {[cur.kind, ...cur.industries.slice(0, 1), ...cur.spaces.slice(0, 1), cur.w && `${cur.w}×${cur.h}`].filter(Boolean).map((x, k) => <span key={k}>{x}</span>)}</p>}
     <div className="li-bar">
       <label className="li-search"><Glyph d={SEARCH} size={13}/><input aria-label={person ? '인물 검색' : '이미지 검색'} placeholder={person ? '인물 검색 (역할 · 차림)' : '이미지 검색'} value={q} onChange={e => setQ(e.target.value)}/></label>
+      {!!list?.verticals?.length && <select className="li-ind" aria-label="업종으로 거르기" value={vertical} onChange={e => setVertical(e.target.value)}>
+        <option value="">모든 업종</option>
+        {[...new Set(list.verticals.map(v => v[2]))].map(g => <optgroup key={g} label={g}>{list.verticals.filter(v => v[2] === g).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</optgroup>)}
+      </select>}
       <span className="li-count">{list?.q ? '검색' : '관련'} {number(list?.total || 0)}</span>
       {changed && !readOnly && <Button onClick={() => onPick(original)}><Glyph d={BACK} size={12}/>원래 이미지</Button>}
     </div>

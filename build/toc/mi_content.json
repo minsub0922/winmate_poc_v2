@@ -39,7 +39,7 @@
     "객실은 손님 휴대폰과 연결",
     "에너지는 객실 단위로 관리"
    ],
-   "cut": "/assets/mi/people/full/ht_traveler.webp",
+   "cut": "/assets/mi/people/full/ht_foreign_pair.webp",
    "src": "OO관광연구원, 호텔업 운영 실태조사, 2025"
   },
   "s12": {
@@ -138,7 +138,7 @@
     "4개 언어"
    ],
    "need": "“프런트 인력을<br>객실 밖 서비스로<br>돌리고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/ht_concierge.webp",
    "ksf": [
     "피크 1시간 처리량",
     "PMS 실시간 연동",
@@ -263,7 +263,7 @@
      "31",
      "38",
      "%",
-     "/assets/mi/people/upper/ht_guest.webp"
+     "/assets/mi/people/upper/ht_arrive_f.webp"
     ],
     [
      "clock",
@@ -272,7 +272,7 @@
      "18",
      "3",
      "분",
-     "/assets/mi/people/upper/fn_banker.webp"
+     "/assets/mi/people/upper/ht_house.webp"
     ],
     [
      "leaf",
@@ -281,7 +281,7 @@
      "100",
      "85",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/k_green_f.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -354,7 +354,7 @@
     "피크 1시간에 대기가 몰린다",
     "객실 요청은 전화로만 받는다"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/ht_wait_couple.webp",
    "src": "현장 관찰 · 직원 인터뷰, H 호텔 서울"
   },
   "s32": {
@@ -542,7 +542,7 @@
    "g2": [
     "셀프 서비스",
     "2.2",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/ht_wait_home.webp"
    ],
    "small": [
     [
@@ -752,7 +752,7 @@
    "seg_label": "End-user · 투숙객 구성",
    "personas": [
     [
-     "/assets/mi/people/full/hq.webp",
+     "/assets/mi/people/full/ht_biz_brown.webp",
      "비즈니스",
      "41"
     ],
@@ -850,7 +850,7 @@
    "title": "도착에서 객실까지, 손님이 줄 서지 않는 호텔을 만듭니다",
    "concept": "“기다림 없는 체크인”",
    "sub": "로비에 들어선 순간부터 객실 문을 열 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/ht_kiosk_pair.webp",
    "exps": [
     [
      [
@@ -1006,7 +1006,7 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_dev_m.webp",
      "시행사",
      "사업성 · 일정"
     ],
@@ -1016,17 +1016,17 @@
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/d_arch_m.webp",
      "설계사",
      "배선 · 공간"
     ],
     [
-     "/assets/mi/people/upper/owner.webp",
+     "/assets/mi/people/upper/k_room_f.webp",
      "운영사",
      "유지보수"
     ],
     [
-     "/assets/mi/people/upper/tour.webp",
+     "/assets/mi/people/upper/ht_mobile.webp",
      "투숙객",
      "빠른 체크인"
     ]
@@ -1075,19 +1075,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_plan_pair.webp",
      "발주 조직",
      "전략기획팀",
      "투자 대비 효과"
     ],
     [
-     "/assets/mi/people/upper/cu_usher.webp",
+     "/assets/mi/people/upper/ht_front_pair.webp",
      "사용 조직",
      "프런트 · 객실팀",
      "업무 편의 · 응대"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/cu_team_op.webp",
      "운영 조직",
      "시설 · IT팀",
      "유지보수 · 보안"
@@ -1147,7 +1147,7 @@
     "메뉴는 본사에서 한 번에",
     "비용은 매장 단위로 관리"
    ],
-   "cut": "/assets/mi/people/full/home.webp",
+   "cut": "/assets/mi/people/full/fb_mom_kid_sky.webp",
    "src": "OO외식산업연구원, 외식업 경영 실태조사, 2025"
   },
   "s12": {
@@ -1245,7 +1245,7 @@
     "메뉴 일괄 변경"
    ],
    "need": "“계산대 직원을<br>음료 만드는 데<br>돌리고 싶다”",
-   "need_cut": "/assets/mi/people/upper/barista.webp",
+   "need_cut": "/assets/mi/people/upper/fb_barista_brown.webp",
    "ksf": [
     "피크 1시간 주문 처리량",
     "POS · 앱 주문 연동",
@@ -1340,7 +1340,7 @@
     "메뉴보드 · 매장 음악 기기는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_care_m.webp",
     "절반만",
     "설치는 외주,<br>원격 관리는 없음"
    ],
@@ -1370,7 +1370,7 @@
      "28",
      "35",
      "%",
-     "/assets/mi/people/upper/of_worker.webp"
+     "/assets/mi/people/upper/fb_pickup.webp"
     ],
     [
      "clock",
@@ -1379,7 +1379,7 @@
      "9",
      "3",
      "분",
-     "/assets/mi/people/upper/poster.webp"
+     "/assets/mi/people/upper/fb_baker.webp"
     ],
     [
      "leaf",
@@ -1388,7 +1388,7 @@
      "100",
      "86",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_data_f.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -1461,7 +1461,7 @@
     "점심 1시간에 주문이 몰린다",
     "픽업 호출은 목소리로만"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/fb_student.webp",
    "src": "현장 관찰 · 직원 인터뷰, C 커피 강남점"
   },
   "s32": {
@@ -1649,7 +1649,7 @@
    "g2": [
     "셀프 주문",
     "2.0",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/fb_receipt.webp"
    ],
    "small": [
     [
@@ -1864,12 +1864,12 @@
      "46"
     ],
     [
-     "/assets/mi/people/full/tour.webp",
+     "/assets/mi/people/full/fb_couple_red.webp",
      "2030",
      "34"
     ],
     [
-     "/assets/mi/people/full/cu_family.webp",
+     "/assets/mi/people/full/rt_baby.webp",
      "가족",
      "20"
     ]
@@ -1957,7 +1957,7 @@
    "title": "들어와서 음료를 받을 때까지, 줄 서지 않는 매장을 만듭니다",
    "concept": "“기다림 없는 주문”",
    "sub": "문을 열고 들어온 순간부터 음료를 받을 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/fb_kiosk_green.webp",
    "exps": [
     [
      [
@@ -2113,19 +2113,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_work_plum.webp",
      "발주 조직",
      "점포개발팀",
      "매출 대비 효과"
     ],
     [
-     "/assets/mi/people/upper/owner.webp",
+     "/assets/mi/people/upper/fb_barista_navy.webp",
      "사용 조직",
      "점장 · 매장 직원",
      "주문 편의 · 응대"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/of_data_gray.webp",
      "운영 조직",
      "시설 · IT팀",
      "유지보수 · 보안"
@@ -2284,7 +2284,7 @@
     "본사 일괄 변경"
    ],
    "need": "“가격 바꾸는 직원을<br>매장 응대로<br>돌리고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/rt_mart_owner.webp",
    "ksf": [
     "하룻밤 안 전 점포 가격 교체",
     "POS · 가격 실시간 연동",
@@ -2379,7 +2379,7 @@
     "매장 사이니지 · 냉장 쇼케이스는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_deliver_blue.webp",
     "절반만",
     "설치는 외주,<br>원격 관제는 없음"
    ],
@@ -2409,7 +2409,7 @@
      "34",
      "40",
      "%",
-     "/assets/mi/people/upper/tour.webp"
+     "/assets/mi/people/upper/k_marketing_f.webp"
     ],
     [
      "clock",
@@ -2418,7 +2418,7 @@
      "360",
      "30",
      "분",
-     "/assets/mi/people/upper/poster.webp"
+     "/assets/mi/people/upper/owner.webp"
     ],
     [
      "leaf",
@@ -2427,7 +2427,7 @@
      "100",
      "83",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_guide_f.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -2500,7 +2500,7 @@
     "주말 오후에 계산이 몰린다",
     "가격은 종이로 손으로 바꾼다"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/rt_price_check.webp",
    "src": "현장 관찰 · 직원 인터뷰, R 마트 송파점"
   },
   "s32": {
@@ -2689,7 +2689,7 @@
    "g2": [
     "셀프 계산",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/rt_client_m.webp"
    ],
    "small": [
     [
@@ -2904,12 +2904,12 @@
      "44"
     ],
     [
-     "/assets/mi/people/full/ma_lunch.webp",
+     "/assets/mi/people/full/rt_dual_couple.webp",
      "맞벌이",
      "31"
     ],
     [
-     "/assets/mi/people/full/puzzled.webp",
+     "/assets/mi/people/full/rt_single.webp",
      "1인 가구",
      "25"
     ]
@@ -2997,7 +2997,7 @@
    "title": "매대에서 계산까지, 손님이 멈추지 않는 마트를 만듭니다",
    "concept": "“멈춤 없는 장보기”",
    "sub": "매대 앞에서 계산대를 나설 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/rt_kiosk_red.webp",
    "exps": [
     [
      [
@@ -3153,27 +3153,27 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_consult_m.webp",
      "시행사",
      "사업성 · 일정"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/d_worker_m.webp",
      "시공사",
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/d_arch_f.webp",
      "설계사",
      "배선 · 동선"
     ],
     [
-     "/assets/mi/people/upper/fn_banker.webp",
+     "/assets/mi/people/upper/supervisor.webp",
      "운영사",
      "매장 운영"
     ],
     [
-     "/assets/mi/people/upper/home.webp",
+     "/assets/mi/people/upper/rt_client_home.webp",
      "손님",
      "빠른 장보기"
     ]
@@ -3232,7 +3232,7 @@
     "특별관이 객단가를 올린다",
     "빈 상영관은 쉬게 한다"
    ],
-   "cut": "/assets/mi/people/full/cu_family.webp",
+   "cut": "/assets/mi/people/full/ma_party_steel.webp",
    "src": "OO영상산업연구원, 극장 운영 실태조사, 2025"
   },
   "s12": {
@@ -3330,7 +3330,7 @@
     "매점 메뉴보드"
    ],
    "need": "“매표소 직원을<br>상영관 안내로<br>돌리고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/cu_guide_red.webp",
    "ksf": [
     "상영 직전 15분 처리량",
     "예매 · 매점 실시간 연동",
@@ -3425,7 +3425,7 @@
     "상영관 LED · 사이니지는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/d_electric_m.webp",
     "절반만",
     "설치는 외주,<br>원격 관제는 없음"
    ],
@@ -3455,7 +3455,7 @@
      "24",
      "31",
      "%",
-     "/assets/mi/people/upper/tour.webp"
+     "/assets/mi/people/upper/cu_viewer_green.webp"
     ],
     [
      "clock",
@@ -3464,7 +3464,7 @@
      "12",
      "3",
      "분",
-     "/assets/mi/people/upper/owner.webp"
+     "/assets/mi/people/upper/cu_theater_f.webp"
     ],
     [
      "leaf",
@@ -3473,7 +3473,7 @@
      "100",
      "84",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_exec_m.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -3546,7 +3546,7 @@
     "상영 직전 15분에 몰린다",
     "매점 주문은 말로만 받는다"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/cu_wait_couple.webp",
    "src": "현장 관찰 · 직원 인터뷰, M 시네마 용산"
   },
   "s32": {
@@ -3735,7 +3735,7 @@
    "g2": [
     "셀프 주문",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/cu_puzzled.webp"
    ],
    "small": [
     [
@@ -3945,17 +3945,17 @@
    "seg_label": "End-user · 관객 구성",
    "personas": [
     [
-     "/assets/mi/people/full/ht_couple.webp",
+     "/assets/mi/people/full/ht_couple_navy.webp",
      "커플",
      "38"
     ],
     [
-     "/assets/mi/people/full/rs_family.webp",
+     "/assets/mi/people/full/cu_family.webp",
      "가족",
      "35"
     ],
     [
-     "/assets/mi/people/full/cu_fan.webp",
+     "/assets/mi/people/full/cu_wait_phone.webp",
      "10 · 20대",
      "27"
     ]
@@ -4043,7 +4043,7 @@
    "title": "도착에서 좌석까지, 관객이 줄 서지 않는 극장을 만듭니다",
    "concept": "“기다림 없는 입장”",
    "sub": "극장에 들어선 순간부터 좌석에 앉을 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/cu_kiosk_red.webp",
    "exps": [
     [
      [
@@ -4204,22 +4204,22 @@
      "사업성 · 일정"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/d_super_m.webp",
      "시공사",
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/d_arch_m.webp",
      "설계사",
      "배선 · 음향"
     ],
     [
-     "/assets/mi/people/upper/hq.webp",
+     "/assets/mi/people/upper/k_strategy_f.webp",
      "운영사",
      "극장 운영"
     ],
     [
-     "/assets/mi/people/upper/puzzled.webp",
+     "/assets/mi/people/upper/cu_viewer_m.webp",
      "관객",
      "빠른 입장"
     ]
@@ -4278,7 +4278,7 @@
     "회의 시작이 곧 생산성",
     "빈 층은 에너지를 끈다"
    ],
-   "cut": "/assets/mi/people/full/ma_lunch.webp",
+   "cut": "/assets/mi/people/full/of_team3.webp",
    "src": "OO부동산연구원, 오피스 이용 실태조사, 2025"
   },
   "s12": {
@@ -4377,7 +4377,7 @@
     "원클릭 화상 회의"
    ],
    "need": "“총무팀이 장비 지원<br>대신 공간 기획을<br>하고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/k_admin_f.webp",
    "ksf": [
     "회의 시작 1분 안 연결",
     "예약 · 출입 실시간 연동",
@@ -4472,7 +4472,7 @@
     "회의실 화면 · 사이니지는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_care_m.webp",
     "절반만",
     "설치는 외주,<br>원격 관제는 없음"
    ],
@@ -4502,7 +4502,7 @@
      "41",
      "72",
      "%",
-     "/assets/mi/people/upper/fn_banker.webp"
+     "/assets/mi/people/upper/k_startup_m.webp"
     ],
     [
      "clock",
@@ -4511,7 +4511,7 @@
      "10",
      "1",
      "분",
-     "/assets/mi/people/upper/hq.webp"
+     "/assets/mi/people/upper/of_staff_black.webp"
     ],
     [
      "leaf",
@@ -4520,7 +4520,7 @@
      "100",
      "82",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_data_f.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -4593,7 +4593,7 @@
     "회의실은 예약만 차 있다",
     "장비 연결은 사람마다 다르다"
    ],
-   "cut": "/assets/mi/people/full/puzzled.webp",
+   "cut": "/assets/mi/people/full/of_puzzled.webp",
    "src": "현장 관찰 · 직원 인터뷰, K 그룹 판교 사옥"
   },
   "s32": {
@@ -4782,7 +4782,7 @@
    "g2": [
     "회의실 예약",
     "2.0",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/of_app_black.webp"
    ],
    "small": [
     [
@@ -4991,17 +4991,17 @@
    "seg_label": "End-user · 이용자 구성",
    "personas": [
     [
-     "/assets/mi/people/full/of_worker.webp",
+     "/assets/mi/people/full/k_sales_m.webp",
      "사무 · 영업",
      "52"
     ],
     [
-     "/assets/mi/people/full/tour.webp",
+     "/assets/mi/people/full/of_staff_pink.webp",
      "하이브리드",
      "30"
     ],
     [
-     "/assets/mi/people/full/md_visitors.webp",
+     "/assets/mi/people/full/of_kiosk.webp",
      "방문객",
      "18"
     ]
@@ -5089,7 +5089,7 @@
    "title": "출근에서 회의까지, 직원이 기다리지 않는 일터를 만듭니다",
    "concept": "“기다림 없는 회의”",
    "sub": "사옥에 들어선 순간부터 회의가 시작될 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/of_mobile.webp",
    "exps": [
     [
      [
@@ -5245,27 +5245,27 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_finance_m.webp",
      "시행 · 발주",
      "사업성 · 일정"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/d_civil_m.webp",
      "시공사",
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/rt_shopper.webp",
+     "/assets/mi/people/upper/d_arch_m.webp",
      "설계사",
      "배선 · 공간"
     ],
     [
-     "/assets/mi/people/upper/owner.webp",
+     "/assets/mi/people/upper/k_ceo_m.webp",
      "운영사",
      "시설 운영"
     ],
     [
-     "/assets/mi/people/upper/ht_traveler.webp",
+     "/assets/mi/people/upper/of_worker.webp",
      "임직원",
      "바로 회의"
     ]
@@ -5324,7 +5324,7 @@
     "집은 휴대폰과 연결돼야",
     "관리비는 세대 단위로 관리"
    ],
-   "cut": "/assets/mi/people/full/rs_family.webp",
+   "cut": "/assets/mi/people/full/rs_walk_couple.webp",
    "src": "OO주택산업연구원, 주택 시장 동향 조사, 2025"
   },
   "s12": {
@@ -5423,7 +5423,7 @@
     "입주 전 일괄 설치"
    ],
    "need": "“입주 민원 대응 대신<br>단지 브랜드에<br>힘을 쓰고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/k_plan_m.webp",
    "ksf": [
     "입주 전 일괄 설치 · 점검",
     "월패드 · 가전 앱 연동",
@@ -5518,7 +5518,7 @@
     "빌트인 가전 · 에어컨은 공급 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_deliver_brown.webp",
     "절반만",
     "설치는 협력사,<br>입주 후 AS는 따로"
    ],
@@ -5548,7 +5548,7 @@
      "82",
      "94",
      "%",
-     "/assets/mi/people/upper/tour.webp"
+     "/assets/mi/people/upper/rs_visitor_f.webp"
     ],
     [
      "clock",
@@ -5557,7 +5557,7 @@
      "14",
      "3",
      "일",
-     "/assets/mi/people/upper/fn_banker.webp"
+     "/assets/mi/people/upper/rt_adviser.webp"
     ],
     [
      "leaf",
@@ -5566,7 +5566,7 @@
      "100",
      "83",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/rs_manager.webp"
     ]
    ],
    "qlabel": "경영진 메시지 · 대표이사 신년사",
@@ -5639,7 +5639,7 @@
     "입주 첫 주에 설치가 몰린다",
     "연동은 세대마다 따로 한다"
    ],
-   "cut": "/assets/mi/people/full/rs_movers.webp",
+   "cut": "/assets/mi/people/full/rs_wait_install.webp",
    "src": "현장 관찰 · 직원 인터뷰, O 파크 광교"
   },
   "s32": {
@@ -5828,7 +5828,7 @@
    "g2": [
     "입주 설치",
     "2.0",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/rs_defect.webp"
    ],
    "small": [
     [
@@ -6037,17 +6037,17 @@
    "seg_label": "End-user · 입주민 구성",
    "personas": [
     [
-     "/assets/mi/people/full/ht_couple.webp",
+     "/assets/mi/people/full/rs_couple_beige.webp",
      "신혼",
      "34"
     ],
     [
-     "/assets/mi/people/full/cu_family.webp",
+     "/assets/mi/people/full/rs_family_beige.webp",
      "자녀 가구",
      "45"
     ],
     [
-     "/assets/mi/people/full/puzzled.webp",
+     "/assets/mi/people/full/rt_single.webp",
      "1인 가구",
      "21"
     ]
@@ -6135,7 +6135,7 @@
    "title": "입주 첫날부터 기다림 없이 사는 집을 만듭니다",
    "concept": "“입주날 완성되는 집”",
    "sub": "현관문을 연 순간부터 첫 밤을 보낼 때까지",
-   "cut": "/assets/mi/people/full/home.webp",
+   "cut": "/assets/mi/people/full/rs_app_pair.webp",
    "exps": [
     [
      [
@@ -6291,27 +6291,27 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_dev_m.webp",
      "시행사",
      "사업성 · 분양"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/d_worker_m.webp",
      "시공사",
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/k_space_f.webp",
      "설계사",
      "배선 · 평면"
     ],
     [
-     "/assets/mi/people/upper/hq.webp",
+     "/assets/mi/people/upper/k_admin_f.webp",
      "관리사무소",
      "단지 운영"
     ],
     [
-     "/assets/mi/people/upper/ht_guest.webp",
+     "/assets/mi/people/upper/rs_resident_m.webp",
      "입주민",
      "바로 생활"
     ]
@@ -6370,7 +6370,7 @@
     "기기는 학교 단위로 관리",
     "빈 교실은 에너지를 끈다"
    ],
-   "cut": "/assets/mi/people/full/ed_prof.webp",
+   "cut": "/assets/mi/people/full/ed_lecturer_gray.webp",
    "src": "OO교육개발원, 디지털 교육 실태조사, 2025"
   },
   "s12": {
@@ -6469,7 +6469,7 @@
     "수업 자료 연동"
    ],
    "need": "“교사가 기기 대신<br>수업 준비에 시간을<br>쓰게 하고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/k_dean_m.webp",
    "ksf": [
     "수업 시작 1분 안 준비",
     "기기 · 수업 자료 실시간 연동",
@@ -6564,7 +6564,7 @@
     "태블릿 · 전자칠판은 보급 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_hvac_m.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관리는 없음"
    ],
@@ -6594,7 +6594,7 @@
      "64",
      "81",
      "%",
-     "/assets/mi/people/upper/tour.webp"
+     "/assets/mi/people/upper/ed_teacher_f.webp"
     ],
     [
      "clock",
@@ -6603,7 +6603,7 @@
      "8",
      "1",
      "분",
-     "/assets/mi/people/upper/hq.webp"
+     "/assets/mi/people/upper/k_buyer_f.webp"
     ],
     [
      "leaf",
@@ -6612,7 +6612,7 @@
      "100",
      "84",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/of_facility.webp"
     ]
    ],
    "qlabel": "교육감 메시지 · 신년사",
@@ -6685,7 +6685,7 @@
     "수업 첫 8분이 기기 준비",
     "고장은 다음 날에야 고친다"
    ],
-   "cut": "/assets/mi/people/full/puzzled.webp",
+   "cut": "/assets/mi/people/full/ed_bench_beige.webp",
    "src": "현장 관찰 · 교사 인터뷰, G 교육청 관내 중학교"
   },
   "s32": {
@@ -6874,7 +6874,7 @@
    "g2": [
     "자료 연동",
     "2.0",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/tl_bill.webp"
    ],
    "small": [
     [
@@ -7083,17 +7083,17 @@
    "seg_label": "End-user · 이용자 구성",
    "personas": [
     [
-     "/assets/mi/people/full/cu_fan.webp",
+     "/assets/mi/people/full/sv_study.webp",
      "학생",
      "84"
     ],
     [
-     "/assets/mi/people/full/fn_banker.webp",
+     "/assets/mi/people/full/s_remote_f.webp",
      "교사",
      "9"
     ],
     [
-     "/assets/mi/people/full/rs_family.webp",
+     "/assets/mi/people/full/ed_parent_brown.webp",
      "학부모",
      "7"
     ]
@@ -7181,7 +7181,7 @@
    "title": "수업 종이 울리면 바로 시작되는 교실을 만듭니다",
    "concept": "“켜면 바로 수업”",
    "sub": "종이 울린 순간부터 수업이 끝날 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/ed_pupil.webp",
    "exps": [
     [
      [
@@ -7337,19 +7337,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_public_head.webp",
      "발주 조직",
      "교육청 시설과",
      "예산 · 일정"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/ed_teacher_m.webp",
      "사용 조직",
      "교사 · 학생",
      "수업 편의"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/of_it_f.webp",
      "운영 조직",
      "행정실 · 정보 담당",
      "유지보수 · 보안"
@@ -7409,7 +7409,7 @@
     "정류장은 정보 창구",
     "청사는 에너지 목표를 지켜야"
    ],
-   "cut": "/assets/mi/people/full/home.webp",
+   "cut": "/assets/mi/people/full/pb_citizen_family.webp",
    "src": "OO행정연구원, 지자체 디지털 행정 실태조사, 2025"
   },
   "s12": {
@@ -7508,7 +7508,7 @@
     "접근성 인증"
    ],
    "need": "“창구 공무원을<br>복지 상담으로<br>돌리고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/k_buyer_f.webp",
    "ksf": [
     "고령층도 쓰는 무인 민원",
     "행정망 실시간 연동",
@@ -7603,7 +7603,7 @@
     "안내 사이니지 · 관제 모니터는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_hvac_m.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관제는 없음"
    ],
@@ -7633,7 +7633,7 @@
      "71",
      "84",
      "점",
-     "/assets/mi/people/upper/tour.webp"
+     "/assets/mi/people/upper/fn_client_f.webp"
     ],
     [
      "clock",
@@ -7642,7 +7642,7 @@
      "23",
      "5",
      "분",
-     "/assets/mi/people/upper/fn_banker.webp"
+     "/assets/mi/people/upper/of_it_f.webp"
     ],
     [
      "leaf",
@@ -7651,7 +7651,7 @@
      "100",
      "79",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/of_facility.webp"
     ]
    ],
    "qlabel": "시장 메시지 · 신년사",
@@ -7724,7 +7724,7 @@
     "오전 2시간에 민원이 몰린다",
     "고령층은 무인기 앞에서 멈춘다"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/pb_citizen_seat.webp",
    "src": "현장 관찰 · 공무원 인터뷰, S 시 OO구청"
   },
   "s32": {
@@ -7913,7 +7913,7 @@
    "g2": [
     "무인 민원",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/pb_citizen_home.webp"
    ],
    "small": [
     [
@@ -8123,17 +8123,17 @@
    "seg_label": "End-user · 민원 이용자 구성",
    "personas": [
     [
-     "/assets/mi/people/full/ma_lunch.webp",
+     "/assets/mi/people/full/work.webp",
      "직장인",
      "41"
     ],
     [
-     "/assets/mi/people/full/md_visitors.webp",
+     "/assets/mi/people/full/rs_senior_m.webp",
      "중장년",
      "35"
     ],
     [
-     "/assets/mi/people/full/puzzled.webp",
+     "/assets/mi/people/full/ma_commuter.webp",
      "청년",
      "24"
     ]
@@ -8221,7 +8221,7 @@
    "title": "길 찾기부터 민원까지, 시민이 기다리지 않는 도시를 만듭니다",
    "concept": "“기다림 없는 도시”",
    "sub": "집을 나선 순간부터 민원을 끝낼 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/pb_kiosk_pair.webp",
    "exps": [
     [
      [
@@ -8377,19 +8377,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_gov_f.webp",
      "발주 조직",
      "정보화담당관",
      "예산 · 보안"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/pb_office_team.webp",
      "사용 조직",
      "민원실 공무원",
      "업무 편의 · 응대"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/pb_fac_team.webp",
      "운영 조직",
      "청사 관리 · 전산",
      "유지보수 · 보안"
@@ -8548,7 +8548,7 @@
     "대기 호출 화면"
    ],
    "need": "“간호사가 기록 대신<br>환자 곁에 더 있게<br>하고 싶다”",
-   "need_cut": "/assets/mi/people/upper/md_nurse.webp",
+   "need_cut": "/assets/mi/people/upper/md_nurse_patient.webp",
    "ksf": [
     "오전 피크 처리량",
     "EMR · 수납 실시간 연동",
@@ -8643,7 +8643,7 @@
     "의료 모니터 · 병실 TV는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_remote_f.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관제는 없음"
    ],
@@ -8673,7 +8673,7 @@
      "58",
      "67",
      "%",
-     "/assets/mi/people/upper/home.webp"
+     "/assets/mi/people/upper/md_guard_f.webp"
     ],
     [
      "clock",
@@ -8682,7 +8682,7 @@
      "19",
      "4",
      "분",
-     "/assets/mi/people/upper/supervisor.webp"
+     "/assets/mi/people/upper/md_front_f.webp"
     ],
     [
      "leaf",
@@ -8691,7 +8691,7 @@
      "100",
      "85",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/s_green_m.webp"
     ]
    ],
    "qlabel": "의료원장 메시지 · 신년사",
@@ -8764,7 +8764,7 @@
     "오전 2시간에 외래가 몰린다",
     "호출은 목소리와 번호표로"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/md_bench_teal.webp",
    "src": "현장 관찰 · 직원 인터뷰, M 의료원 본원"
   },
   "s32": {
@@ -8953,7 +8953,7 @@
    "g2": [
     "무인 수납",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/md_patient_home.webp"
    ],
    "small": [
     [
@@ -9163,17 +9163,17 @@
    "seg_label": "End-user · 환자 구성",
    "personas": [
     [
-     "/assets/mi/people/full/puzzled.webp",
+     "/assets/mi/people/full/md_patient_m.webp",
      "외래 환자",
      "52"
     ],
     [
-     "/assets/mi/people/full/rs_family.webp",
+     "/assets/mi/people/full/md_family_mint.webp",
      "보호자 · 가족",
      "31"
     ],
     [
-     "/assets/mi/people/full/tour.webp",
+     "/assets/mi/people/full/md_elder_navy.webp",
      "검진 고객",
      "17"
     ]
@@ -9261,7 +9261,7 @@
    "title": "도착에서 진료실까지, 환자가 기다리지 않는 병원을 만듭니다",
    "concept": "“기다림 없는 외래”",
    "sub": "병원에 들어선 순간부터 진료실에 들어갈 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/md_kiosk_pair.webp",
    "exps": [
     [
      [
@@ -9417,27 +9417,27 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_chair_m.webp",
      "시행 · 의료원",
      "사업성 · 일정"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/d_electric_m.webp",
      "시공사",
      "공기 · 원가"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/d_arch_f.webp",
      "설계사",
      "배선 · 동선"
     ],
     [
-     "/assets/mi/people/upper/fn_banker.webp",
+     "/assets/mi/people/upper/k_care_f.webp",
      "운영팀",
      "원무 · 간호"
     ],
     [
-     "/assets/mi/people/upper/ht_guest.webp",
+     "/assets/mi/people/upper/md_patient_f.webp",
      "환자",
      "빠른 진료"
     ]
@@ -9496,7 +9496,7 @@
     "지시는 종이에서 태블릿으로",
     "전기요금이 원가를 흔든다"
    ],
-   "cut": "/assets/mi/people/full/rs_movers.webp",
+   "cut": "/assets/mi/people/full/mf_crew_pair.webp",
    "src": "OO산업연구원, 제조업 디지털 전환 실태조사, 2025"
   },
   "s12": {
@@ -9595,7 +9595,7 @@
     "태블릿 900대"
    ],
    "need": "“반장이 라인을 돌지 않고<br>화면으로 지시하게<br>하고 싶다”",
-   "need_cut": "/assets/mi/people/upper/fn_banker.webp",
+   "need_cut": "/assets/mi/people/upper/mf_lead.webp",
    "ksf": [
     "라인별 실시간 KPI",
     "MES · 설비 데이터 연동",
@@ -9690,7 +9690,7 @@
     "사무실 모니터 · 태블릿은 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/s_hvac_m.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관제는 없음"
    ],
@@ -9720,7 +9720,7 @@
      "91",
      "98",
      "%",
-     "/assets/mi/people/upper/work.webp"
+     "/assets/mi/people/upper/k_sales_m.webp"
     ],
     [
      "clock",
@@ -9729,7 +9729,7 @@
      "38",
      "12",
      "시간",
-     "/assets/mi/people/upper/mf_lead.webp"
+     "/assets/mi/people/upper/mf_worker_blue.webp"
     ],
     [
      "leaf",
@@ -9738,7 +9738,7 @@
      "100",
      "80",
      "",
-     "/assets/mi/people/upper/supervisor.webp"
+     "/assets/mi/people/upper/k_green_f.webp"
     ]
    ],
    "qlabel": "대표 메시지 · 신년사",
@@ -9811,7 +9811,7 @@
     "교대 직후 30분에 지시가 몰린다",
     "설비 이상은 순회하다 발견한다"
    ],
-   "cut": "/assets/mi/people/full/puzzled.webp",
+   "cut": "/assets/mi/people/full/mf_shift_line.webp",
    "src": "현장 관찰 · 작업자 인터뷰, J 정밀 창원 본공장"
   },
   "s32": {
@@ -10000,7 +10000,7 @@
    "g2": [
     "작업자 모바일",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/rt_stock.webp"
    ],
    "small": [
     [
@@ -10210,17 +10210,17 @@
    "seg_label": "End-user · 현장 작업자 구성",
    "personas": [
     [
-     "/assets/mi/people/full/mf_worker.webp",
+     "/assets/mi/people/full/mf_worker_green.webp",
      "생산직",
      "58"
     ],
     [
-     "/assets/mi/people/full/courier.webp",
+     "/assets/mi/people/full/s_deliver_blue.webp",
      "물류",
      "27"
     ],
     [
-     "/assets/mi/people/full/of_worker.webp",
+     "/assets/mi/people/full/of_staff_green.webp",
      "엔지니어",
      "15"
     ]
@@ -10308,7 +10308,7 @@
    "title": "출입부터 출하까지, 멈추지 않는 공장을 만듭니다",
    "concept": "“멈추지 않는 공장”",
    "sub": "공장 문을 들어선 순간부터 출하까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/mf_kiosk_olive.webp",
    "exps": [
     [
      [
@@ -10464,19 +10464,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/ed_prof.webp",
+     "/assets/mi/people/upper/hq.webp",
      "발주 조직",
      "경영기획 · 공장장",
      "투자 · 일정"
     ],
     [
-     "/assets/mi/people/upper/hq.webp",
+     "/assets/mi/people/upper/mf_ware_khaki.webp",
      "사용 조직",
      "생산기술팀",
      "라인 배치 · 지시"
     ],
     [
-     "/assets/mi/people/upper/cu_usher.webp",
+     "/assets/mi/people/upper/s_clean_teal.webp",
      "운영 조직",
      "설비 · IT",
      "유지보수 · 보안"
@@ -10536,7 +10536,7 @@
     "점포는 상담 공간으로 바뀐다",
     "줄어든 점포도 에너지는 그대로"
    ],
-   "cut": "/assets/mi/people/full/tour.webp",
+   "cut": "/assets/mi/people/full/fn_couple_camel.webp",
    "src": "OO금융연구원, 은행 채널 이용 실태조사, 2025"
   },
   "s12": {
@@ -10635,7 +10635,7 @@
     "무인 상담기 120대"
    ],
    "need": "“창구 직원이<br>서류 대신 상담에<br>집중하게 하고 싶다”",
-   "need_cut": "/assets/mi/people/upper/supervisor.webp",
+   "need_cut": "/assets/mi/people/upper/fn_branch_team.webp",
    "ksf": [
     "설명 · 서명을 한 화면에",
     "계정계 실시간 연동",
@@ -10760,7 +10760,7 @@
      "12",
      "18",
      "만 명",
-     "/assets/mi/people/upper/fn_banker.webp"
+     "/assets/mi/people/upper/fn_client_m.webp"
     ],
     [
      "clock",
@@ -10769,7 +10769,7 @@
      "18",
      "6",
      "분",
-     "/assets/mi/people/upper/hq.webp"
+     "/assets/mi/people/upper/s_remote_f.webp"
     ],
     [
      "leaf",
@@ -10778,7 +10778,7 @@
      "100",
      "82",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_consult_m.webp"
     ]
    ],
    "qlabel": "은행장 메시지 · 신년사",
@@ -10851,7 +10851,7 @@
     "점심 · 월말에 창구가 몰린다",
     "고령 손님은 서식 앞에서 멈춘다"
    ],
-   "cut": "/assets/mi/people/full/rt_waiting.webp",
+   "cut": "/assets/mi/people/full/fn_puzzled_camel.webp",
    "src": "현장 관찰 · 직원 인터뷰, Y 은행 OO지점"
   },
   "s32": {
@@ -11040,7 +11040,7 @@
    "g2": [
     "무인 상담",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/pb_citizen_seat.webp"
    ],
    "small": [
     [
@@ -11250,17 +11250,17 @@
    "seg_label": "End-user · 점포 이용 고객 구성",
    "personas": [
     [
-     "/assets/mi/people/full/ma_lunch.webp",
+     "/assets/mi/people/full/ma_commuter.webp",
      "직장인",
      "44"
     ],
     [
-     "/assets/mi/people/full/md_visitors.webp",
+     "/assets/mi/people/full/rs_senior_m.webp",
      "시니어",
      "34"
     ],
     [
-     "/assets/mi/people/full/owner.webp",
+     "/assets/mi/people/full/fb_owner_wine.webp",
      "자영업자",
      "22"
     ]
@@ -11348,7 +11348,7 @@
    "title": "앱 예약부터 서명까지, 손님이 기다리지 않는 점포를 만듭니다",
    "concept": "“기다림 없는 점포”",
    "sub": "앱에서 예약한 순간부터 서명을 마칠 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/fn_kiosk.webp",
    "exps": [
     [
      [
@@ -11504,19 +11504,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/work.webp",
+     "/assets/mi/people/upper/k_team_m.webp",
      "발주 조직",
      "디지털전략부",
      "예산 · 보안"
     ],
     [
-     "/assets/mi/people/upper/of_worker.webp",
+     "/assets/mi/people/upper/fn_banker.webp",
      "사용 조직",
      "점포 직원",
      "상담 · 응대"
     ],
     [
-     "/assets/mi/people/upper/mf_lead.webp",
+     "/assets/mi/people/upper/of_it_m.webp",
      "운영 조직",
      "총무 · IT",
      "유지보수 · 보안"
@@ -11576,7 +11576,7 @@
     "건물 외벽이 곧 매체",
     "밝기가 곧 전기요금"
    ],
-   "cut": "/assets/mi/people/full/ma_night.webp",
+   "cut": "/assets/mi/people/full/ma_street_friends.webp",
    "src": "OO광고산업연구원, 옥외광고 산업 통계, 2025"
   },
   "s12": {
@@ -11675,7 +11675,7 @@
     "자동 밝기 조절"
    ],
    "need": "“광고 교체를 위해<br>현장에 가는 일을<br>없애고 싶다”",
-   "need_cut": "/assets/mi/people/upper/hq.webp",
+   "need_cut": "/assets/mi/people/upper/of_op_f.webp",
    "ksf": [
     "화면 4,800면 동시 송출",
     "고장 화면 실시간 감지",
@@ -11770,7 +11770,7 @@
     "교통 매체 사이니지는 운영 중"
    ],
    "svc": [
-    "/assets/mi/people/upper/pb_tech.webp",
+    "/assets/mi/people/upper/d_electric_m.webp",
     "절반만",
     "설치는 업체마다,<br>원격 관제는 없음"
    ],
@@ -11800,7 +11800,7 @@
      "100",
      "128",
      "",
-     "/assets/mi/people/upper/work.webp"
+     "/assets/mi/people/upper/k_marketing_f.webp"
     ],
     [
      "clock",
@@ -11809,7 +11809,7 @@
      "48",
      "1",
      "시간",
-     "/assets/mi/people/upper/of_worker.webp"
+     "/assets/mi/people/upper/k_startup_m.webp"
     ],
     [
      "leaf",
@@ -11818,7 +11818,7 @@
      "100",
      "78",
      "",
-     "/assets/mi/people/upper/mf_worker.webp"
+     "/assets/mi/people/upper/z_guide_f.webp"
     ]
    ],
    "qlabel": "대표 메시지 · 신년사",
@@ -11891,7 +11891,7 @@
     "교체는 밤 시간 현장 방문으로",
     "꺼진 화면은 민원으로 안다"
    ],
-   "cut": "/assets/mi/people/full/poster.webp",
+   "cut": "/assets/mi/people/full/s_outdoor_olive.webp",
    "src": "현장 관찰 · 직원 인터뷰, Q 미디어 운영센터"
   },
   "s32": {
@@ -12080,7 +12080,7 @@
    "g2": [
     "고장 감지",
     "2.1",
-    "/assets/mi/people/upper/ma_commuter.webp"
+    "/assets/mi/people/upper/of_puzzled.webp"
    ],
    "small": [
     [
@@ -12289,17 +12289,17 @@
    "seg_label": "End-user · 유동 인구 구성",
    "personas": [
     [
-     "/assets/mi/people/full/ma_lunch.webp",
+     "/assets/mi/people/full/ma_walk_pair.webp",
      "직장인",
      "46"
     ],
     [
-     "/assets/mi/people/full/tour.webp",
+     "/assets/mi/people/full/ed_student_f.webp",
      "20대",
      "32"
     ],
     [
-     "/assets/mi/people/full/ht_traveler.webp",
+     "/assets/mi/people/full/tour.webp",
      "관광객",
      "22"
     ]
@@ -12387,7 +12387,7 @@
    "title": "역 입구부터 밤 거리까지, 꺼지지 않는 매체를 만듭니다",
    "concept": "“꺼지지 않는 매체”",
    "sub": "집을 나선 순간부터 돌아올 때까지",
-   "cut": "/assets/mi/people/full/kiosk.webp",
+   "cut": "/assets/mi/people/full/rt_app_couple.webp",
    "exps": [
     [
      [
@@ -12543,19 +12543,19 @@
    ],
    "stake": [
     [
-     "/assets/mi/people/upper/supervisor.webp",
+     "/assets/mi/people/upper/k_file_navy.webp",
      "발주 조직",
      "교통공사 광고사업팀",
      "수익 · 안전"
     ],
     [
-     "/assets/mi/people/upper/fn_banker.webp",
+     "/assets/mi/people/upper/of_market_wine.webp",
      "사용 조직",
      "매체 운영팀",
      "송출 · 교체"
     ],
     [
-     "/assets/mi/people/upper/cu_usher.webp",
+     "/assets/mi/people/upper/ma_field_team.webp",
      "운영 조직",
      "송출 · 시설",
      "유지보수 · 보안"

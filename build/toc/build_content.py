@@ -212,6 +212,42 @@ def subs_common():
                 promo=dict(id=promo['id'], active=promo.get('state') == 'active' and promo.get('status') == 'active', validTo=promo['validTo']) if promo else None,
                 addon=SUBS.get('addon'))  # 요구사항에 따라 다른 목차 구성에 더하는 '구독 솔루션 제안' 규칙(신호 · 목차 틀 · 자리)
 
+# 시장 분석 (MI) 견본의 인물 — 업종 묶음 12개의 견본(mi_content.json)은 묶음의 대표 업종에 맞춰 손으로 골랐고, 같은 묶음의 다른 세부 업종은 그 업종의 사람으로
+#   여기서 고른다(자동 구성과 같은 고르기 app/api/mi_people.py — 업종 · 칸 · 견본의 글). 사용자 지시 2026-12-24: "업종별, 그리고 다양한 상황을 커버할 수 있도록 에셋을 다각화해"
+# 묶음마다 손으로 고른 사람 그대로 두는 업종 — 견본의 글이 말하는 업종, 그리고 관리자 「전체 파트」 미리보기가 묶음의 대표로 쓰는 업종(admin/web/src/ua-sectors.js MI_CLUSTERS 의 첫 업종)
+MI_REP = {'HT': 'ht_large', 'FB': 'fb_cafe fb_qsr', 'RT': 'rt_hyper rt_mall', 'CU': 'vn_cinema tp_park', 'OF': 'of_hq', 'RS': 'rs_apt', 'ED': 'ed_k12 ed_univ', 'PB': 'pb_agency',
+          'MD': 'md_hospital md_tertiary', 'MF': 'mf_factory', 'FN': 'fn_bank', 'MA': 'ad_ooh'}
+MI_CLUSTER = {'SV': 'RT', 'OE': 'RT', 'TP': 'CU', 'VN': 'CU', 'SF': 'CU', 'RG': 'CU', 'AD': 'MA', 'MB': 'MA', 'ID': 'RS', 'MI': 'PB'}   # 앱 toc_templates.js MI_GROUP_OF 와 같다
+
+
+def mi_people(order):
+    """{세부 업종: {장: {인물 칸 이름: 'full/<id>' | 'upper/<id>'}}} — 묶음의 대표 업종(MI_REP)은 견본 그대로라 넣지 않는다"""
+    from collections import Counter
+    root = os.path.abspath(os.path.join(APP, '..'))
+    if root not in sys.path: sys.path.insert(0, root)
+    from app.api import mi_people as P
+    import mi
+    text = {code: mi.texts(code) for code in mi.CONTENT}
+    # 견본에 선 사람 — 다른 업종의 견본에는 되도록 다른 사람이 서게 한다
+    worn = Counter(P.person_of(src)[0] for code in mi.CONTENT for src in re.findall(r'/assets/mi/people/(?:full|upper)/[a-z0-9_]+\.webp', json.dumps(mi.CONTENT[code])))
+    out = {}
+    for vid in order:
+        code = MI_CLUSTER.get(vid[:2].upper(), vid[:2].upper())
+        if vid in MI_REP[code].split(): continue
+        rows = []
+        for f, t in text[code].items():
+            if f == 'L_TOC_MI11K' or (f.startswith('L_TOC_MI72') and not f.endswith(mi.CONTENT[code]['s72']['kind'])): continue
+            rows += P.slots_of(f, t, f)
+        got = P.assign(rows, vid, (), vid, worn)
+        sheets = {}
+        for s in rows:
+            sheets.setdefault(s['sheet'], {})[s['name']] = f"{s['body']}/{got[s['key']]}"
+        sheets['L_TOC_MI11K'] = dict(sheets['L_TOC_MI11'])   # 1-1 을 대신하는 장
+        worn.update(got.values())
+        out[vid] = sheets
+    return out
+
+
 def main():
     out = dict(v={}, g={})
     for v in PROD['verticals']:
@@ -223,6 +259,7 @@ def main():
     out['sx'] = use_names()
     import mi  # 시장 분석 (MI) 표준 7세트 — 업종 12묶음 견본(칸 이름 → 값, 2026-12-10)
     out['mi'] = {code: mi.samples(code) for code in mi.CONTENT}
+    out['miPeople'] = mi_people(out['order'])
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('verticals', len(out['v']), 'bytes', os.path.getsize(OUT))
     return out
@@ -232,6 +269,7 @@ if __name__ == '__main__':
         import mi
         cur = json.load(open(OUT, encoding='utf-8'))
         cur['mi'] = {code: mi.samples(code) for code in mi.CONTENT}
+        cur['miPeople'] = mi_people(cur['order'])
         json.dump(cur, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
         print('mi', len(cur['mi']), 'bytes', os.path.getsize(OUT))
         sys.exit(0)

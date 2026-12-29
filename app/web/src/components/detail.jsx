@@ -26,7 +26,8 @@ import { rankImages, KIND_GROUP, KIND_NAME, fileToStoredImage, suggestImages } f
 import { readUnits, unitState, STATE_LABEL, buildPool, toEvidence, evKey, attribute, suggestForUnit, sheetRecs, hostOf, FIXED_RE, unitProducts, planProductSwap, productEv } from '../domain/slides/evidence.js';
 import { ContextExplorer, folderOf } from './ctxexplorer.jsx';
 import { webSourcesFor } from '../services/websources.js';
-import { TREND_LABEL } from '../services/market-research.js';
+import { TREND_LABEL, verticalOf } from '../services/market-research.js';
+import { isPersonSlot } from '../domain/templates/mi_people.js';
 import { FavButton } from './fav.jsx';
 import { ContextSlide } from './context-slide.jsx';
 import { BirdseyeStage } from './birdseye-live.jsx';
@@ -595,6 +596,10 @@ export function LayoutDetail({ p, partId, uid: luid, onClose, open, pageNo }) {
   return <DetailBody key={luid} p={p} part={part} x={x} l={L[x.f]} onClose={onClose} open={open} pageNo={pageNo} />;
 }
 
+/** 인물 고르기가 어울리는 연출부터 보이게 — 이 제안서의 업종 · 그 장의 글(mi_people.js rankMiPeople). 인물 칸은 사진 후보 창을 거치지 않고 바로 인물 고르기를 연다 */
+const personPlace = (p, x, i) => ({ vertical: verticalOf(p)?.id || p.layoutPlan?.vertical || p.spacePlan?.vertical?.id || '', ind: p.ind || '', seed: [p.customer, p.title].filter(Boolean).join(' '), f: x.f, i,
+  t: Object.fromEntries(readBlocks(x.f, x.ov, true).map((b) => [b.i, b.s])) });
+
 function DetailBody({ p, part, x, l, onClose, open, pageNo }) {
   const [sel, setSel] = useState(null); // unit key
   const [hi, setHi] = useState(null); // unit keys to highlight
@@ -767,7 +772,7 @@ function DetailBody({ p, part, x, l, onClose, open, pageNo }) {
         <ContextSlide p={p} x={o === x.ov ? x : { ...x, ov: o }} pageNo={pageNo} width={w} editable onText={setText}
         selUnit={sel} hiUnits={hiKeys} onSelect={(k) => setSel(k)}
         onSpatial={spatialEligible?openSpatialPicker:undefined}
-        onImage={(i, el) => { if (fill.st.step !== 'idle') return; setPop({ i, el }); }} onImageDrop={(i, file) => { uploadTo(i, file); setSel('i' + i); }} />}</BirdseyeStage>}
+        onImage={(i, el) => { if (fill.st.step !== 'idle') return; if (isPersonSlot(slots.find((s) => s.i === i))) { setPop(null); setPick(i); } else setPop({ i, el }); }} onImageDrop={(i, file) => { uploadTo(i, file); setSel('i' + i); }} />}</BirdseyeStage>}
       panel={<>{contextNote}{adapting ? <FeedbackPopup message="현재 요구사항과 선택한 제품·솔루션으로 레이아웃을 채우는 중…" kind="progress"/> : fill.st.step !== 'idle' ? <FillFlow fill={fill} x={x} />
         : unit ? <UnitPanel key={unit.key} p={p} part={part} x={x} l={l} unit={unit} pool={pool} qs={fill.qs} setQs={fill.setQs}
           onBack={() => setSel(null)} onFill={runFill} onAddEv={(e) => addEv(unit.key, e)} onRemoveEv={(k) => removeEv(unit.key, k)}
@@ -786,7 +791,7 @@ function DetailBody({ p, part, x, l, onClose, open, pageNo }) {
         onClear={() => { setImg(pop.i, null); toast('이미지를 비웠어요'); setPop(null); }} />}
       {swap && <ContextExplorer p={p} kind="products" start={folderOf('products', swap.from)} ind={p.ind || inferIndustry(reqText(p))}
         pick={{ current: 'product:' + swap.from, onPick: (ref) => doSwap(swap.key, swap.from, ref.split(':')[1]) }} onClose={() => setSwap(null)} />}
-      {pick != null && <ImagePicker slot={curSlot} current={{ ...curSlot, ...(x.ov.img && x.ov.img[pick]) }} models={models} context={p.ctx} contextText={reqText(p)}
+      {pick != null && <ImagePicker slot={curSlot} current={{ ...curSlot, ...(x.ov.img && x.ov.img[pick]) }} models={models} context={p.ctx} contextText={reqText(p)} place={personPlace(p, x, pick)}
         onClose={() => setPick(null)} onPick={(v) => { setImg(pick, v, fromPicked(v)); setPick(null); toast(v ? '이미지를 넣었어요' : '이미지를 비웠어요'); }} />}
     </SheetView>
   );

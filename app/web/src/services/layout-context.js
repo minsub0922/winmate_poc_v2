@@ -21,6 +21,7 @@ import { loadTocContent } from '../domain/templates/toc_templates.js';
 import { hasPlaceholder, stripPlaceholders, numberOnly, unitOnly, alternativeLayouts, VALUE_LABELS } from '../domain/slides/placeholders.js';
 import { qualityIssues } from '../domain/slides/quality.js';
 import { VP_CORE, VP_CORE_SLOTS, VP_DEAD, pickVpPeople, vpNeedQuote, vpPersonOf } from '../domain/templates/vp_people.js';
+import { isPersonSlot, personOf, pickMiPeople } from '../domain/templates/mi_people.js';
 
 const compact = s => String(s || '').toUpperCase().replace(/[\s-]/g, '');
 export function layoutTextBudgets(f, ov) {
@@ -791,7 +792,36 @@ async function resolvePlaceholders(p, part, x, result, options = {}) {
  * 자리표시([00] · [확인 필요] …)는 결과에 남기지 않는다 — 채울 수 없으면 레이아웃을 바꾼다(resolvePlaceholders).
  */
 export async function personalizeLayout(p, part, x, options = {}) {
-  return finishValueSheet(p, part, x, await resolvePlaceholders(p, part, x, await fillLayout(p, part, x, options), options), options);
+  return finishMarketPeople(p, x, await finishValueSheet(p, part, x, await resolvePlaceholders(p, part, x, await fillLayout(p, part, x, options), options), options), options);
+}
+
+/**
+ * 시장 분석 (MI) 장의 인물 칸 — 업종 · 그 칸이 바라는 사람 · 곁의 글에 맞는 연출로(자동 구성의 app/api/poc/mi_flow.py people 과 같은 고르기 — 서버가 한다).
+ *   지금 놓인 사람이 이 업종에 서도 되고 그 사람을 말하는 글(이해관계자 · 이용자 유형)이 그대로면 그대로 둔다. 다른 업종의 사람 · 다른 장에 이미 놓인 사람 ·
+ *   글이 다른 사람을 말하게 된 칸은 다시 고른다. 사람이 직접 고른 칸은 건드리지 않는다. 서버에 묻지 못하면 지금 그림 그대로 둔다.
+ */
+export async function finishMarketPeople(p, x, result, { signal } = {}) {
+  const f = result?.f || x.f;
+  if (!result?.ov || !/^L_TOC_MI/.test(f)) return result;
+  const slots = readImageSlots(f, null).filter(isPersonSlot).map(s => String(s.i));
+  if (!slots.length) return result;
+  await loadTocContent();   // 세부 업종 목록(verticalOf)
+  const same = f === x.f, manual = i => same && (x.ov?.img?.[i]?.selectedBy === 'user' || x.ev?.['i' + i]?.by === 'user');
+  const now = { ...(same ? x.ov?.img : null), ...(result.ov.img || {}) };
+  const texts = (sheet, ov) => Object.fromEntries(readBlocks(sheet, ov, true).map(b => [b.i, b.s]));
+  const placed = im => (im?.src && personOf(im.src) ? im.src : '');
+  const used = [...(p.parts || []).flatMap(s => s.layouts || []).filter(l => l.uid !== x.uid).flatMap(l => Object.values(l.ov?.img || {})), ...slots.filter(manual).map(i => now[i])].map(placed).filter(Boolean);
+  const open = slots.filter(i => !manual(i));
+  const got = await pickMiPeople({ vertical: verticalOf(p)?.id || '', ind: p.ind || '', seed: [p.customer, p.title].filter(Boolean).join(' '), used,
+    sheets: [{ f, t: texts(f, result.ov), keep: Object.fromEntries(open.map(i => [i, placed(now[i])]).filter(([, src]) => src)), was: same ? texts(f, x.ov) : null }] }, { signal });
+  if (!got) return result;
+  const img = { ...(result.ov.img || {}) }, ev = { ...(result.ev || {}) };
+  for (const i of open) {
+    if (!got[0][i] || got[0][i].src === placed(now[i])) continue;
+    img[i] = got[0][i];
+    ev['i' + i] = { by: 'ai', at: Date.now(), reason: '업종과 곁의 글에 맞는 연출로 골랐습니다', src: [] };
+  }
+  return { ...result, ov: { ...result.ov, img }, ev };
 }
 
 /**

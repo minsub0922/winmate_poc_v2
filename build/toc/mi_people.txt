@@ -1,0 +1,561 @@
+# 시장 분석 (MI) 인물 연출 목록 — id | 이름(역할 · 상황 — 보이는 것) | 차림 | 칸 | 업종(; 뒤 = 어색하지 않은 곳) | 찾는 말 | 상반신
+#   기준(사용자 2026-12-29): "사람이 꼭 하나여야 하는게 아니라 서로다른 asset 을 단순 합성한 느낌이 나는것만 정리해야해"
+#     한 사람(또는 함께 찍힌 사진: couple 커플 · selfie 정장 커플 · visitors 문병 · bench 벤치 · baby 아기 가족 · family 캐리어 가족 · cinema 팝콘 가족 · movers 소파를 나르는 둘) = 차림 하나.
+#     여럿이 함께 있는 장면 = 가 & 나 — 옆 사람을 보거나 같은 일을 하는 사람끼리만, 눈가림 시험(진짜 단체 사진과 섞어 새 검토자가 점수)에서 붙인 느낌이 없던 것만. 원본은 작업 폴더의 scenes16.txt.
+#     그냥 나란히 · 줄로 · 무리로 세우던 예전 구성( + > < * )은 쓰지 않는다 — 들여오기가 거절한다.
+#   칸: c 고객 · 이용자  p 불편 · 기다림  n 새 경험  k 발주 · 의사결정  u 사용 조직  o 운영 조직  d 개발(시행 · 시공 · 설계)  s 서비스 기사  g 성장 가치  e 효율 가치  z ESG 가치
+#       u@MF = 그 칸은 그 업종에서만 (공사 조끼를 입은 사람이 은행의 「사용 조직」에 서지 않게)
+#   업종 묶음: HT FB RT SV TL CU OF RS ED PB MD MF FN MA · CIV = 군 시설을 뺀 공공(pb_agency pb_transport) · HOME = 시니어 레지던스를 뺀 주거 · BIZ = 정장 손님이 자연스러운 곳(은행 · 사옥 · 호텔 · 통신 · 제조 · 역) · * = 모든 업종(* -MF 처럼 빼는 업종을 적는다) · FAC = 시설팀이 따로 있는 업종(MF PB RS MD ED CU OF HT 대형 매장)
+#   마지막 칸: noupper 상반신 칸에 쓰지 않는다 · nofull 전신 칸에 쓰지 않는다(짐이 보이지 않는 상반신으로만 뜻이 맞는 사람) · nobag 손에 든 짐을 지웠다(같은 사진) · cut= 상반신 자르는 자리 · old 새로 권하지 않는다(저장된 제안서의 그림만 살려 둔다)
+#   바꾸는 것은 옷 색 · 머리 희끗함 · 좌우 · 짐 지우기 · 함께 있는 사람뿐이다. 자세 · 손 · 든 것은 원본 그대로.
+
+
+## 기존 33 — id 를 그대로 둔다(저장된 제안서가 가리킨다)
+barista | 바리스타 — 검은 앞치마 · 커피 잔 | br-black | u e k@FB | fb_cafe ; FB of_cowork | 바리스타 카페 직원 점주 음료 매장 크루 홀 | cut=.42 x=0,.505
+courier | 택배 기사 — 회색 작업복 · 상자 둘 | cr-gray | u s p | mf_logistics rs_apt rs_officetel rt_small ; MF RT OF rs_senior mb_studio | 택배 배송 물류 기사 상자 운반 하차 입고 입출고 스태프 | cut=.5
+cu_family | 가족 관람객 — 부모와 아이 · 팝콘 | cinema | c g | vn_cinema vn_stadium tp_park | 가족 관객 관람객 극장 아이 부모 나들이 자녀 | noupper
+cu_fan | 응원하는 팬 — 남색 유니폼 · 수건 | fn-navy | c g | vn_stadium | 팬 관객 응원 경기 관중 서포터 | nofull cut=.7
+cu_usher | 안내 직원 — 남색 모자 · 폴로 · 안내 손짓 | us-navy | u e o | tp_park vn_stadium vn_cinema pb_transport ; rt_mall rt_hyper pb_agency MD mf_logistics | 안내 직원 역무원 운영 시설 매표 주차 스태프 현장 |
+ed_prof | 강연하는 교수 — 남색 카디건 | pf-navy | k u c | ED rg_church ; tp_museum | 교수 강사 강연 강의 총장 학장 목사 설교 연사 연단 | cut=.326
+fn_banker | 창구 직원 — 남색 정장 · 태블릿 | bk-navy | u e g | FN ; HT rt_mall rt_flag TL MD OF CIV | 은행 창구 행원 상담 영업 금융 프런트 직원 은행원 |
+home | 장 본 주민 — 베이지 카디건 · 장바구니 | hm-beige | c | HOME rt_hyper rt_small ; ad_ooh | 주민 입주민 주부 손님 장보기 소비자 세대 | noupper
+hq | 본사 임원 — 회색 정장 · 노트북 | hq-gray | k d | * | 임원 본사 본부장 이사 부사장 경영 발주 투자 시행사 사업성 일정 |
+ht_couple | 여행 커플 — 휴대폰을 함께 봄 · 배낭 | couple | c n g | HT tp_park pb_transport ; tp_museum vn_cinema vn_stadium RT FB MA TL rs_officetel ed_univ | 커플 연인 여행객 투숙객 신혼 친구 앱 예약 2030 데이트 관람객 |
+ht_family | 가족 여행객 — 캐리어 둘과 아이 | family | c g | HT pb_transport | 가족 여행객 투숙객 캐리어 아이 부모 휴가 이용객 자녀 | noupper
+ht_guest | 투숙객 — 흰 가운 · 머그 | gs-white | c g | HT | 투숙객 객실 외국인 휴식 숙박 스파 |
+ht_traveler | 출장객 — 남색 코트 · 캐리어 | tr-navy | c p | HT pb_transport ; ad_ooh | 출장 비즈니스 투숙객 여행 승객 이용객 바이어 | noupper
+kiosk | 키오스크를 쓰는 사람 — 베이지 코트 | ks-beige | n c | HT FB RT SV CU MD CIV TL FN ; ED OF | 키오스크 셀프 무인 주문 발급 체크인 이용자 고객 발권 |
+ma_commuter | 휴대폰을 보며 걷는 통근자 — 남색 패딩 | cm-navy | c p n | MA pb_transport OF ; ED FB RT SV TL FN MD CIV rs_apt rs_officetel vn_cinema vn_stadium | 통근 직장인 청년 학생 유동 인구 이용자 휴대폰 1인 |
+ma_night | 행사장에서 사진 찍는 남녀 — 정장 · 검은 드레스 | selfie | c g | vn_cinema HT MA ; rt_flag | 커플 저녁 관객 파티 연회 하객 유동 공연 20대 행사 |
+md_nurse | 간호사 — 하늘색 간호복 · 태블릿 | ns-blue | u e | MD ; rs_senior | 간호사 의료진 병동 외래 간호 차트 |
+md_visitors | 문병 온 보호자 둘 — 선물 · 과일 바구니 | visitors | c | md_tertiary md_hospital md_ltc rs_senior | 보호자 문병 방문객 가족 면회 중장년 |
+mf_lead | 현장소장 — 주황 조끼 · 점검표 · 무전기 | ld-orange | d u@MF k@MF p@MF g@MF | MF ; * | 시공사 현장소장 공사 시공 반장 안전 공기 원가 건설 생산 작업 지시 |
+mf_worker | 설비 기사 — 흰 안전모 · 청회색 작업복 · 태블릿 | tc-steel | u s o z | MF | 설비 기사 정비 생산직 작업자 유지보수 안전 시설 점검 | cut=.6
+of_worker | 사무직 직원 — 하늘색 셔츠 · 커피 · 노트북 | of-sky | c u e | OF ; ed_univ fb_cafe MA fn_hq | 직원 사무직 회사원 개발자 프리랜서 IT 임직원 직장인 | cut=.56
+owner | 매장 점주 — 베이지 앞치마 · 점검표 | ow-beige | k u e | FB rt_small ; rt_hyper sv_laundry ht_stay | 점주 사장 자영업 오너 매장 운영 가맹점주 점장 |
+pb_tech | 설치 기사 — 흰 안전모 · 공구 가방 · 태블릿 | tc-navy | s o@FAC | * | 설치 서비스 기사 유지보수 방문 점검 A/S 엔지니어 | cut=.6
+puzzled | 종이를 보며 갸웃하는 사람 — 회색 스웨터 | pz-gray | p c | FB RT SV TL ; RS OF MA CIV FN ED | 손님 고객 불편 갸웃 영수증 요금 대기 소비자 번호표 |
+rs_family | 아기를 안은 부부 — 남색 니트 · 회색 티 | baby | c g | rs_apt rs_officetel id_partner rt_mall ; HT MD FN tp_park rt_hyper pb_agency | 신혼 부부 가족 아기 입주민 육아 예비 입주 자녀 보호자 |
+rs_movers | 소파를 나르는 기사 둘 — 회색 작업복 | movers | s | RS ; OF HT | 이사 입주 설치 배송 운반 가구 서비스 유지보수 | noupper
+rt_shopper | 쇼핑객 — 아이보리 코트 · 쇼핑백 | sh-ivory | c g | RT ad_ooh ; TL sv_beauty | 쇼핑 고객 손님 백화점 소비자 여성 | noupper
+rt_waiting | 벤치에서 기다리는 두 사람 — 휴대폰 · 티셔츠 | bench | c | * -MF -mi_military | 대기 기다림 손님 이용자 환자 민원인 순서 벤치 | noupper
+supervisor | 운영 책임자 — 남색 재킷 · 사원증 · 태블릿 | sv-navy | k u o e n@MF | * | 운영 책임자 매니저 팀장 관리자 점장 지배인 본부 |
+tour | 배낭을 멘 외국인 여행객 — 베이지 셔츠 · 휴대폰 | tt-beige | c n | HT tp_park tp_museum pb_transport rt_flag rt_mall ; vn_stadium ad_ooh FB | 외국인 관광객 여행객 배낭 방문객 관광 투숙객 |
+work | 직장인 — 남색 정장 | wk-navy | k c@BIZ d | * | 직장인 시행사 발주처 영업 회사원 출근 비즈니스 개발 사업성 일정 서류 가방 | cut=.42
+
+## 발주 · 의사결정(k)
+k_ceo_m | 대표이사 — 남색 재킷 · 노트북 | hq-navy | k g | * | 대표 CEO 사장 대표이사 총지배인 은행장 지점장 운영사 이사 본부장 경영 |
+k_head_m | 사업본부장 — 차콜 정장 · 노트북 | hq-char | k d | * | 본부장 사업부장 임원 시행사 대표 사업성 투자 부문장 센터장 일정 |
+k_chair_m | 이사장 — 희끗한 머리 · 회색 정장 · 노트북 | hq-senior | k c@FN | * | 이사장 회장 원로 조합장 위원장 고문 창업주 은행장 총장 자산관리 시니어 시행사 사업성 일정 |
+k_dean_m | 기관장 — 갈색 재킷 · 노트북 | hq-brown | k | ED CIV rg_church tp_museum ; RS CU MD | 기관장 교장 원장 학장 관장 구청장 처장 국장 총무처장 |
+k_elder_dean | 원로 원장 — 희끗한 머리 · 갈색 재킷 | hq-senior-brown | k | rg_church ED rs_senior tp_museum ; RS MD CIV | 원장 이사장 총장 목사 장로 시설장 관장 원로 교장 |
+k_public_head | 공공기관 국장 — 차콜 정장 · 남색 결재판 | hq-folder | k | PB ED ; MD FN | 국장 과장 기관장 구청장 부시장 공사 교육청 발주처 행정 서류 |
+k_plan_m | 개발사업 임원 — 짙은 남색 재킷 · 노트북 | hq-blazer | k d | RS OF CU MA ; HT RT MD MF | 개발사업 건설사 임원 상품 분양 시행사 시행 투자 광고주 사업성 일정 |
+k_team_m | 사업팀장 — 푸른 재킷 · 노트북 | hq-blue | k d u | * | 사업팀 팀장 전략 기획 발주 담당 부장 실무 심의 추진단 시행사 사업성 일정 |
+k_site_m | 사업소장 — 올리브색 재킷 · 노트북 | hq-olive | k o z | PB RS MF tp_park ; ED CU | 사업소장 소장 센터장 관리 운영 시설공단 단장 |
+k_strategy_f | 전략기획 팀장 — 차콜 재킷 · 사원증 · 태블릿 | sv-char | k o d | * | 전략 기획 경영지원 본사 팀장 총무 PM 발주 심의 디지털전략 |
+k_marketing_f | 마케팅 담당 — 파란 재킷 · 사원증 · 태블릿 | sv-blue | k u g | RT FB TL MA CU ; OF RS HT | 마케팅 홍보 브랜드 콘텐츠 기획 영업전략 광고사업팀 |
+k_admin_f | 행정 · 총무 담당 — 베이지 재킷 · 사원증 | sv-beige | k u o | ED CIV MD RS ; OF FN | 행정 총무 교육청 행정실장 관리사무소 기획 원무 |
+k_gov_f | 정보화 담당관 — 청록 재킷 · 사원증 · 태블릿 | sv-teal | k o u e | PB ED ; MD | 정보화 담당관 주무관 공공 교통 스마트도시 디지털 공무원 데이터 |
+k_room_f | 객실 · 매장 팀장 — 버건디 재킷 · 태블릿 | sv-wine | k u e | HT vn_cinema ; CU rt_mall | 객실팀장 지배인 프런트 매니저 운영 총괄 점장 |
+k_care_f | 원무 책임자 — 하늘색 재킷 · 사원증 · 태블릿 | sv-sky | u k e | MD sv_beauty ; rs_senior | 원무 접수 수납 상담실장 코디네이터 병원 행정 데스크 |
+k_green_f | ESG 기획 담당 — 초록 재킷 · 사원증 · 태블릿 | sv-green | z k o | * | ESG 환경 에너지 탄소 지속가능 기획 담당 절감 |
+k_finance_m | 재무 · 구매 담당 — 회색 정장 | wk-gray | k o c@BIZ u@PB e | * | 재무 구매 총무 예산 조달 계약 투자 회계 공무원 사무관 직장인 시행사 사업성 일정 서류 가방 | cut=.42
+k_dev_m | 시행 · 발주 담당 — 차콜 정장 · 붉은 넥타이 | wk-char | k d | * | 시행사 발주처 건물주 투자 사업성 일정 자산 개발 서류 가방 | cut=.42
+k_sales_m | 법인 영업 담당 — 파란 정장 | wk-blue | g u c | FN RT TL MF OF MA ; RS | 영업 세일즈 고객관리 상담 외근 수출 바이어 서류 가방 | cut=.42
+k_consult_m | 컨설턴트 — 갈색 재킷 | wk-brown | d k c@BIZ g | * | 컨설턴트 자문 기획 투자 영업 사업 개발 방문객 협력사 거래처 시행사 사업성 일정 서류 가방 | cut=.42
+k_audit_m | 본점 심사역 — 검은 정장 · 와인색 넥타이 | wk-black | k u c | FN OF ; HT | 심사역 딜러 애널리스트 금융 본점 의전 지배인 투자 서류 가방 | cut=.42
+k_buyer_f | 창구 · 구매 담당 — 회색 정장 · 태블릿 | bk-gray | u k e | CIV ED MD FN ; MF OF | 구매 조달 계약 민원 창구 공무원 행정 안내데스크 주무관 원무 |
+k_startup_m | 젊은 창업 대표 — 갈색 재킷 · 커피 · 사원증 | lm-brown | k c g e | of_cowork MA SV ; OF fb_cafe | 창업 대표 스타트업 디자이너 프리랜서 젊은 사장 직장인 무인 매장 운영자 점주 |
+k_space_f | 공간 · 전시 기획자 — 검은 블라우스 · 커피 · 사원증 | lw-black | k d u | rt_flag tp_museum id_partner mb_studio ; MA RT CU OF RS | VMD 디자이너 전시 기획 큐레이터 공간 인테리어 연출 설계 설계사 배선 |
+
+## 개발 — 시행 · 시공 · 설계 · 감리(d)
+d_arch_f | 설계사 — 흰 셔츠 · 노트북 · 커피 | of-white | d c@OF u@OF | * | 설계사 건축가 배선 공간 디자인 도면 연구원 평면 동선 음향 | cut=.56
+d_arch_m | 건축 · 공간 설계자 — 회색 재킷 · 커피 · 사원증 | lm-gray | d u@OF c@OF | * | 설계사 건축가 설계 공간 동선 기획 연구원 배선 평면 음향 도면 |
+d_arch_f_camel | 설계사 — 카멜색 셔츠 · 노트북 · 커피 | of-camel | d | * | 설계사 건축가 배선 공간 디자인 도면 평면 동선 음향 인테리어 | cut=.56
+d_arch_m_camel | 공간 디자이너 — 카멜 재킷 · 커피 · 사원증 | lm-camel | d | * | 설계사 건축가 설계 공간 동선 배선 평면 디자이너 인테리어 음향 |
+d_super_m | 감리 · 현장 책임자 — 형광 조끼 · 점검표 · 무전기 | ld-yellow | d u@MF o@MF k@mf_logistics g@MF | mf_logistics ; * | 감리 안전 관리자 물류 현장 시공 센터 하역 반장 입출고 조장 시공사 공기 원가 |
+d_civil_m | 공사 감독관 — 파란 조끼 · 점검표 | ld-blue | d o@FAC | CIV ED MD RS ; * | 감독관 공사관리 시설과 청사 관리 공무원 시공 점검 발주처 시공사 공기 원가 |
+d_electric_m | 전기 · 통신 시공 기사 — 차콜 작업복 · 주황 안전모 | tc-char | d s p@MA o@MA o@FAC | MA ; * | 전기 통신 배선 시공 공사 기사 설비 네트워크 현장 교체 야간 광고판 설치 서비스 유지보수 시공사 공기 원가 | cut=.6
+d_worker_m | 시공 작업자 — 붉은 안전모 · 공구 가방 · 태블릿 | tc-red | d s | * | 시공 작업자 건설 현장 골조 인테리어 공사 측정 설치 서비스 유지보수 시공사 공기 원가 | cut=.6
+
+## 서비스 — 설치 · 점검 · 관제 · 배송(s)
+s_hvac_m | 공조 엔지니어 — 회색 작업복 · 파란 안전모 | tc-gray | s o@FAC z@FAC | * | 에어컨 공조 냉난방 세척 점검 엔지니어 필터 시스템 설치 서비스 유지보수 원격 장애 | cut=.6
+s_care_m | 설비 케어 기사 — 파란 작업복 · 공구 가방 | tc-blue | s | * | 케어 관리 기사 정기 방문 필터 가전 세척 유지보수 설치 서비스 안전모 | cut=.6
+s_green_m | 에너지 설비 기사 — 초록 작업복 · 노란 안전모 | tc-green | s z@FAC o@FAC | * | 에너지 절감 설비 점검 태양광 전력 환경 ESG 기사 설치 서비스 유지보수 | cut=.6
+s_inspect_m | 설비 점검 기사 — 베이지 작업복 · 공구 가방 · 태블릿 | tc-beige | s o@FAC z@FAC | * | 점검 측정 유지보수 센서 공조 냉장 설비 검사 전력 검침 설치 서비스 원격 장애 안전모 | cut=.6
+s_remote_f | 운영 · 상담 담당 — 회색 재킷 · 사원증 · 태블릿 | sv-gray | s u o e k@ED g@ED | ED ; * | 원격 관제 모니터링 상담 콜센터 운영 대행 교사 선생님 담임 강사 교직원 설치 서비스 유지보수 장애 |
+s_consult_f | 상담 매니저 — 파란 정장 · 태블릿 | bk-blue | u g | TL FN ; RT HT MD id_partner | 상담 컨설팅 도입 안내 영업 매니저 통신 요금 고객 자산관리 |
+s_teach_m | 교육 강사 — 초록 카디건 | pf-green | u | ED CIV ; rs_senior rg_church | 교육 강사 연수 사용법 디지털배움터 설명회 튜터 연단 | cut=.326
+s_deliver_blue | 배송 기사 — 파란 작업복 · 상자 둘 | cr-blue | s u@MF | MF RT ; * | 배송 납품 택배 설치 물류 기사 상자 입고 서비스 유지보수 | cut=.5
+s_deliver_brown | 이사 · 배송 기사 — 갈색 작업복 · 상자 | cr-brown | s u p | RS mf_logistics mb_studio ; rt_small OF FB sv_laundry | 택배 배송 기사 상자 물류 이사 비품 장비 운반 스태프 설치 서비스 유지보수 | cut=.5
+s_mover_blue | 가구 · 가전을 들이는 기사 둘 — 파란 작업복 | movers-blue | s | RS HT OF | 입주 설치 운반 이사 가구 가전 배송 교체 서비스 유지보수 | noupper
+s_mover_green | 이전 · 설치 작업자 둘 — 초록 작업복 | movers-green | s | OF ED RS | 이전 설치 운반 사무실 이사 가구 교체 폐기 서비스 유지보수 | noupper
+
+## 호텔 · 숙박
+ht_concierge | 호텔 컨시어지 — 버건디 정장 · 태블릿 | bk-wine | u e g | HT ; vn_cinema rt_mall | 컨시어지 프런트 호텔리어 버틀러 연회 VIP 응대 지배인 |
+ht_bell | 발렛 · 주차 직원 — 검은 모자 · 폴로 · 안내 손짓 | us-black | u e | HT rt_mall ; vn_cinema vn_stadium | 도어맨 발렛 주차 의전 안내 프런트 벨맨 |
+ht_house | 조식 · 객실 지원 직원 — 흰 앞치마 · 점검표 | ow-white | u e | HT ; rs_senior fb_rest fb_cafe | 하우스키퍼 객실 정비 조식 린넨 홀 직원 조리 |
+ht_foreign | 외국인 여행객 — 흰 셔츠 · 배낭 · 휴대폰 | tt-white | c n | HT tp_park tp_museum vn_stadium pb_transport ; RT ad_ooh FB rs_officetel ed_univ | 외국인 관광객 자유여행 배낭 유학생 투숙객 주재원 관람객 |
+ht_biz_brown | 출장객 — 갈색 코트 · 캐리어 | tr-brown | c p | HT pb_transport | 출장 비즈니스 바이어 투숙객 승객 임원 지사장 | noupper
+ht_biz_black | 출장객 — 검은 코트 · 캐리어 | tr-black | c p | HT pb_transport ; ad_ooh | 출장 비즈니스 투숙객 승객 심야 도착 이용객 | noupper
+ht_family_green | 가족 여행객 — 초록 점퍼 · 캐리어 둘 | family-green | c g | HT pb_transport | 가족 여행 호캉스 자녀 투숙객 휴가 나들이 아이 | noupper
+ht_family_gray | 가족 여행객 — 회색 점퍼 · 캐리어 둘 | family-gray | c g | HT pb_transport | 가족 여행 자녀 투숙객 휴가 아이 부모 방학 | noupper
+ht_couple_navy | 휴대폰을 함께 보는 커플 — 남색 점퍼 · 배낭 | couple-navy | c n g | HT CU rs_officetel rs_apt ; RT ad_ooh pb_transport FN TL id_partner ed_univ | 커플 연인 여행 체크인 앱 예약 신혼 2030 예비 입주 관람객 전시 |
+ht_robe_biz | 스파 이용객 — 베이지 가운 · 머그 | gs-beige | c g | HT ; sv_beauty | 스파 휴식 투숙객 외국인 관리 고객 웰니스 |
+ht_wait_couple | 기다리는 두 사람 — 남색 티 · 검은 청재킷 | bench-navy | c | HT CIV MD ; * -MF -mi_military | 로비 대기 투숙객 방문객 출입 기다림 순서 벤치 | noupper
+ht_wait_coat | 프런트에서 기다리는 투숙객 — 밝은 회색 코트 | tr-ash | p c | HT ; pb_transport | 투숙객 체크인 대기 프런트 로비 기다림 지연 중년 출장 불편 | nofull
+ht_wait_home | 조식 자리를 기다리는 투숙객 — 와인색 카디건 | hm-wine | p c | HT ; tp_museum rg_church | 투숙객 조식 대기 자리 기다림 여성 불편 소음 문의 | nofull
+ht_mobile | 휴대폰으로 예약을 확인하는 이용자 — 회색 점퍼 | ph-gray | n c | HT HOME ; RT FB SV CU TL FN MD CIV | 모바일 체크인 앱 휴대폰 디지털 키 투숙객 예약 스마트홈 입주민 |
+ht_arrive_f | 로비에 도착한 투숙객 — 베이지 코트 | sh-beige | c g | HT ; pb_transport | 투숙객 고객 도착 로비 여성 호캉스 예약 재방문 여행객 | nofull
+
+## 외식 · 카페
+fb_owner_navy | 카페 점주 — 남색 앞치마 · 점검표 | ow-navy | k u e | FB ; rt_small sv_laundry | 점주 사장 카페 가맹점주 점장 매장 운영 자영업 |
+fb_owner_m | 바리스타 겸 점주 — 초록 앞치마 · 커피 | br-green | u g k@FB | fb_cafe ; FB of_cowork | 바리스타 점주 카페 사장 직원 매장 음료 | cut=.42 x=0,.505
+fb_barista_brown | 바리스타 — 갈색 앞치마 · 커피 잔 | br-brown | u e g | fb_cafe ; FB | 바리스타 직원 크루 카페 음료 로스터리 매장 | cut=.42 x=0,.505
+fb_barista_navy | 카페 매니저 — 남색 앞치마 · 커피 잔 | br-navy | u e k@FB | fb_cafe ; FB of_cowork | 매니저 점장 바리스타 카페 음료 매장 가맹 | cut=.42 x=0,.505
+fb_owner_wine | 식당 사장 — 와인색 앞치마 · 장부 | ow-wine | k@FB k@rt_small u@FB u@rt_small c@FN | fb_rest rt_small FN ; FB | 식당 사장 자영업자 상인 소상공인 점주 업주 대출 |
+fb_owner_brown | 로스터리 카페 점주 — 갈색 앞치마 · 점검표 | ow-brown | k u e | fb_cafe fb_rest ; rt_small | 카페 점주 로스터리 베이커리 점장 매장 |
+fb_baker | 베이커리 직원 — 분홍 앞치마 · 점검표 | ow-pink | u e | fb_cafe ; fb_rest rt_mall rt_small | 베이커리 직원 제빵 매장 카페 크루 디저트 |
+fb_office_run | 노트북과 커피를 든 손님 — 노란 셔츠 | of-yellow | c n u@ed_univ | ed_univ of_cowork ; fb_cafe OF | 카공 프리랜서 대학원생 연구원 조교 직장인 손님 커피 2030 | cut=.56
+fb_student | 휴대폰을 보는 청년 — 베이지 패딩 | cm-beige | c p n | fb_cafe ed_univ ed_academy sv_unmanned ; FB RT rs_officetel | 대학생 학생 카공 청년 1인 손님 취준생 |
+fb_couple_red | 메뉴를 고르는 커플 — 빨간 점퍼 · 배낭 | couple-red | c n g | FB tp_park ; RT CU rs_officetel ed_univ TL | 커플 연인 데이트 손님 앱 주문 QR 2030 |
+fb_receipt | 종이를 보며 갸웃하는 사람 — 남색 스웨터 | pz-navy | p c | FB RT SV ; TL | 주문 오류 불만 영수증 손님 갸웃 환불 요금 가격 불일치 |
+fb_pickup | 음료 두 잔을 받아 든 손님 — 노란 니트 | dr-yellow | c g n | FB ; vn_cinema vn_stadium tp_park | 픽업 음료 손님 포장 카페 테이크아웃 관객 |
+fb_drink_green | 음료 두 잔을 든 손님 — 초록 니트 | dr-green | c g | fb_cafe fb_qsr vn_cinema ; tp_park vn_stadium | 음료 손님 관객 매점 친구 테이크아웃 나들이 |
+fb_kiosk_green | 키오스크를 쓰는 사람 — 초록 코트 | ks-green | n c | FB SV RT CIV ; HT CU MD TL FN | 키오스크 셀프 주문 무인 손님 결제 메뉴 발급 |
+fb_client_home | 식당을 찾은 손님 — 베이지 카디건 | hm-beige | c p | fb_rest fb_cafe ; fb_qsr sv_laundry | 손님 고객 여성 외식 가족 모임 대기 예약 동네 | nofull
+fb_client_m | 저녁 모임에 온 손님 — 차콜 코트 | tr-char | c p | fb_rest ; fb_cafe sv_screen TL | 손님 고객 중년 회식 모임 예약 대기 접대 | nofull
+fb_rider | 식자재 납품 기사 — 붉은 모자 · 상자 | cr-red | s u p | FB rt_small ; MF rt_hyper | 납품 배달 기사 식자재 배송 포장 상자 설치 서비스 유지보수 | cut=.5
+
+## 리테일
+rt_adviser | 상담 매니저 — 카멜 정장 · 태블릿 | bk-camel | u g e | rt_mall rt_flag id_partner ed_academy ; HT sv_beauty RS | 백화점 매장 상담 분양 상담사 스타일 응대 판매 입시 학원 실장 |
+rt_brand_staff | 플래그십 매니저 — 검은 정장 · 태블릿 | bk-black | u g k | rt_flag rt_mall tp_museum ; vn_cinema HT FN | 플래그십 점장 매니저 브랜드 도슨트 안내 VIP |
+rt_mart_owner | 신선 코너 담당 — 초록 앞치마 · 점검표 | ow-green | u e k z | rt_hyper rt_small ; FB rt_mall | 마트 신선 매니저 점포 재고 점검 점주 꽃집 가격 |
+rt_stock | 입고 담당 — 초록 작업복 · 상자 둘 | cr-green | u p s | rt_hyper rt_small mf_logistics ; rt_mall MF | 입고 진열 검품 배송 상자 재고 직원 납품 작업자 | cut=.5
+rt_valet | 안전 · 주차 요원 — 검은 조끼 · 무전기 | ld-guard | u o | vn_stadium tp_park rt_mall ; rt_hyper vn_cinema pb_transport | 주차 보안 방호 경비 요원 순찰 관제 안전요원 행사 |
+rt_shopper_pink | 쇼핑객 — 분홍 코트 · 쇼핑백 | sh-pink | c g | RT ; ad_ooh sv_beauty | 쇼핑 손님 백화점 고객 여성 단골 소비자 | noupper
+rt_shopper_camel | 쇼핑객 — 카멜 코트 · 쇼핑백 | sh-camel | c g | RT ad_ooh ; TL | 쇼핑 손님 VIP 고객 유동 소비자 단골 | noupper
+rt_shopper_red | 쇼핑객 — 붉은 코트 · 쇼핑백 | sh-red | c g | rt_mall rt_flag ad_ooh ; rt_hyper rt_small | 쇼핑 손님 연말 세일 고객 유동 소비자 | noupper
+rt_shopper_black | 쇼핑객 — 검은 코트 · 쇼핑백 | sh-black | c g | rt_mall rt_flag ; ad_ooh rt_small sv_beauty | 쇼핑 손님 고객 단골 VIP 재방문 | noupper
+rt_single | 휴대폰을 보는 청년 — 하늘색 패딩 | cm-sky | c n | rt_small rt_hyper rs_officetel sv_laundry ; RT SV HOME TL FB ED | 1인 가구 혼자 청년 직장인 자취 손님 앱 쿠폰 |
+rt_client_m | 매장을 찾은 중년 손님 — 갈색 코트 | tr-brown | c p | RT ; ad_ooh TL id_partner | 손님 고객 중년 남성 매장 문의 대기 쇼핑 | nofull
+rt_client_home | 매장을 찾은 손님 — 초록 카디건 | hm-green | c p | RT ; TL FB SV | 손님 고객 여성 주부 매장 문의 대기 장보기 | nofull
+rt_baby | 쇼핑 나온 아기 가족 — 분홍 니트 · 회색 티 | baby-pink | c g | rt_mall rt_hyper rs_apt ; FB MD tp_park HT | 유모차 아기 가족 부부 육아 쇼핑 주말 손님 |
+rt_price_check | 가격을 확인하는 손님 — 와인색 스웨터 · 종이 | pz-wine | p c | RT SV ; FB TL | 가격 불일치 영수증 손님 갸웃 환불 할인 확인 |
+rt_kiosk_red | 키오스크를 쓰는 사람 — 버건디 코트 | ks-wine | n c | RT SV vn_cinema ; FB HT | 셀프 계산 키오스크 무인 결제 손님 발권 |
+rt_app_couple | 휴대폰을 함께 보는 커플 — 국방색 점퍼 · 배낭 | couple-green | n c g | RT tp_museum ; HT FB CU ad_ooh pb_transport | 앱 쿠폰 휴대폰 매장 찾기 커플 손님 안내 2030 전시 해설 |
+
+## 서비스 매장 · 통신
+sv_owner_black | 매장 점장 — 검은 앞치마 · 점검표 | ow-black | k u e | sv_laundry sv_beauty rt_small ; FB rt_flag | 원장 점장 점주 살롱 매장 대표 자영업 |
+sv_care_pink | 뷰티 관리사 — 분홍 유니폼 · 태블릿 | ns-pink | u e | sv_beauty md_clinic | 뷰티 관리사 실장 피부 코디네이터 상담 치과위생사 |
+sv_care_beige | 뷰티 관리사 — 베이지 유니폼 · 태블릿 | ns-beige | u e k@sv_beauty | sv_beauty ; md_clinic HT | 뷰티 관리사 실장 디자이너 살롱 스파 테라피스트 |
+sv_care_black | 살롱 스태프 — 검은 유니폼 · 태블릿 | ns-black | u e k@sv_beauty | sv_beauty | 스타일리스트 디자이너 살롱 매니저 헤어 원장 |
+sv_beauty_wait | 차례를 기다리는 사람 — 회색 청재킷 | sf-gray | c p n | SV MD ; RT TL FN CIV CU | 대기 손님 예약 기다림 휴대폰 순서 환자 벤치 | cut=.475
+sv_client_f | 예약하고 온 손님 — 분홍 코트 | sh-pink | c g | sv_beauty ; SV TL | 손님 고객 예약 시술 여성 단골 재방문 | nofull
+sv_client_home | 세탁물을 맡기러 온 이웃 — 남색 카디건 | hm-navy | c p | sv_laundry sv_unmanned ; HOME | 손님 이웃 주민 세탁 무인 여성 대기 자취 주부 | nofull
+sv_golf_host | 매장 매니저 — 회색 폴로 · 모자 · 안내 손짓 | us-gray | u e k@SV | sv_screen vn_stadium ; HT tp_park sv_unmanned sf_fitness | 골프 매니저 프로 코치 안내 캐디 점주 레슨 센터 |
+sv_study | 휴대폰을 보는 학생 — 파란 패딩 | cm-blue | c n p | ED sv_unmanned ; fb_cafe rs_officetel TL | 수험생 학생 스터디카페 독서실 취준생 예약 청년 대학생 고등학생 |
+sv_unmanned_pay | 키오스크를 쓰는 사람 — 회색 코트 | ks-gray | n c@SV c@rt_small | SV rt_small ; HT OF CIV rs_officetel | 무인 키오스크 셀프 결제 스터디카페 세탁 출입 등록 방문 접수 |
+tl_adviser | 통신 매장 상담사 — 청록 정장 · 태블릿 | bk-teal | u g e | TL ; FN rt_flag CIV | 통신 상담사 요금제 매장 개통 유심 직원 창구 |
+tl_bill | 종이를 보며 갸웃하는 사람 — 파란 스웨터 | pz-blue | p c | TL ED ; RT SV RS FN CIV | 요금 고지서 할인 약정 갸웃 손님 안내문 학생 신청 오류 통신 |
+tl_client_f | 요금 상담을 온 고객 — 하늘색 코트 | sh-sky | c g | TL ; FN rt_mall | 고객 상담 요금제 가입 개통 여성 번호 이동 만족 | nofull
+
+## 문화 · 여가 · 집회 시설
+cu_guide_red | 매표 · 안내 직원 — 빨간 모자 · 안내 손짓 | us-red | u e | vn_cinema vn_stadium tp_park ; rt_hyper pb_transport | 매표 안내 직원 캐스트 스태프 입장 관람 행사 |
+cu_guide_green | 공원 안내 직원 — 초록 모자 · 안내 손짓 | us-green | u e z | tp_park ; vn_stadium pb_transport RS | 공원 안내 환경 미화 직원 캐스트 관리 관광 |
+cu_guide_orange | 센터 안내 직원 — 주황 폴로 · 안내 손짓 | us-orange | u e g | tp_park vn_stadium ; rt_hyper sf_fitness | 센터 매니저 안내 강사 관장 회원 관리 행사 스태프 |
+sf_guide_wine | 센터 안내 직원 — 와인색 폴로 · 모자 · 안내 손짓 | us-wine | u e g | sf_fitness sv_screen ; vn_stadium tp_park | 안내 센터 직원 매니저 회원 관리 프런트 스태프 레슨 |
+sv_guest_drink | 음료를 든 손님 — 분홍 니트 | dr-pink | c g | sv_screen ; vn_stadium FB | 손님 회원 여성 친구 음료 휴식 레저 모임 재방문 |
+sf_member_app | 앱으로 예약을 확인하는 회원 — 남색 점퍼 | ph-navy | c g n | SV sf_fitness ; CU RT TL FN | 회원 앱 예약 모바일 단골 손님 이용자 재방문 휴대폰 |
+sf_member_work | 퇴근길에 들른 회원 — 정장 | wk-wine | c | sf_fitness sv_screen ; fb_rest | 회원 직장인 퇴근 저녁 손님 단골 운동 레슨 모임 서류 가방 | cut=.42
+cu_safety_red | 행사 안전요원 — 빨간 조끼 · 무전기 | ld-red | u o z | vn_stadium tp_park vn_cinema ; CU MF | 안전요원 행사 경호 진행 보안 통제 소방 방재 |
+cu_docent | 전시 해설사 — 초록 정장 · 태블릿 | bk-green | u g | tp_museum ; rg_church rt_flag | 도슨트 해설 큐레이터 전시 안내 학예사 교육 |
+cu_theater_f | 상영관 매니저 — 보라색 정장 · 태블릿 | bk-plum | u k g e | vn_cinema ; tp_museum sf_fitness rt_flag | 극장 매니저 공연장 하우스 매표 운영 점장 |
+cu_viewer_m | 팝콘을 든 관객 — 남색 셔츠 | pc-navy | c g | vn_cinema vn_stadium tp_park | 관객 관람객 팝콘 매점 손님 영화 1인 관람 |
+cu_viewer_green | 팝콘을 든 관객 — 초록 셔츠 | pc-green | c g | vn_cinema vn_stadium tp_park | 관객 관람객 팝콘 매점 손님 영화 재관람 |
+cu_viewer_f | 음료를 든 관객 — 하늘색 니트 | dr-sky | c g | vn_cinema vn_stadium tp_park ; FB | 관객 음료 매점 손님 관람객 친구 커플 |
+cu_family_red | 나들이 온 가족 — 빨강 · 노랑 · 줄무늬 | cinema-red | c g | tp_park vn_stadium vn_cinema | 가족 나들이 테마파크 관람객 아이 부모 주말 | noupper
+cu_family_green | 나들이 온 가족 — 초록 · 분홍 · 줄무늬 | cinema-green | c g | vn_cinema tp_park vn_stadium | 가족 나들이 관람객 아이 부모 주말 자녀 | noupper
+cu_fan_red | 응원하는 팬 — 빨간 유니폼 · 수건 | fn-red | c g | vn_stadium | 팬 관중 응원 홈팬 서포터 경기 10 20대 | nofull cut=.7
+cu_fan_sky | 응원하는 팬 — 하늘색 유니폼 · 수건 | fn-sky | c g | vn_stadium | 팬 관중 응원 원정 서포터 경기 관객 | nofull cut=.7
+cu_rest_pair | 차례를 기다리는 두 사람 — 하늘색 티 · 초록 청재킷 | bench-sky | c | sf_fitness ed_univ ed_academy sv_unmanned ; * -MF -mi_military | 회원 대기 기구 순서 학생 수업 쉬는 시간 벤치 벤치 | noupper
+cu_wait_couple | 순서를 기다리는 두 사람 — 초록 티 · 회색 청재킷 | bench-green | c | CU ; * -MF -mi_military | 대기 커플 순서 벤치 기다림 입장 예약 관람객 벤치 | noupper
+cu_visitor_m | 전시를 보러 온 관람객 — 검은 코트 | tr-black | c p | tp_museum rg_church vn_cinema ; tp_park vn_stadium sf_fitness | 관람객 방문객 중년 전시 미술관 신도 교인 남성 | nofull
+cu_visitor_f | 전시를 보러 온 관람객 — 카멜 코트 | sh-camel | c g | tp_museum rg_church ; vn_cinema vn_stadium | 관람객 방문객 전시 미술관 여성 신도 교인 회원 재방문 | nofull
+cu_puzzled | 안내를 찾는 방문객 — 베이지 스웨터 · 종이 | pz-beige | p c | CU HT ; RS | 관람객 방문객 길 찾기 안내 갸웃 표 예매 오류 투숙객 문의 불편 |
+cu_wait_phone | 입장을 기다리는 사람 — 초록 패딩 · 휴대폰 | cm-green | p c n | CU ; HT | 관람객 관중 입장 대기 발권 줄 예매 회원 휴대폰 앱 신도 |
+cu_wait_home | 차례를 기다리는 방문객 — 분홍 카디건 | hm-pink | p c | CU ; HT | 관람객 방문객 대기 차례 줄 여성 신도 교인 회원 불편 | nofull
+cu_pastor | 강단에서 말씀을 전하는 사람 — 검은 카디건 | pf-black | k u | rg_church | 목사 신부 설교 예배 강론 연사 집회 원장 연단 | cut=.326
+cu_church_gift | 봉사 나온 이웃 둘 — 선물 · 과일 바구니 | visitors-navy | c u@rg_church g | rg_church rs_senior ; MD | 봉사자 이웃 방문 성도 신도 명절 권사 나눔 |
+
+## 오피스
+of_staff_pink | 사무직 직원 — 분홍 셔츠 · 커피 · 노트북 | of-pink | c u e | OF ; MA fb_cafe fn_hq | 직원 임직원 하이브리드 사무직 신입 회사원 | cut=.56
+of_staff_green | 연구 · 개발 직원 — 초록 셔츠 · 노트북 | of-green | c u | OF ed_univ mf_factory ; fb_cafe | 연구원 개발자 대학원생 직원 엔지니어 R&D | cut=.56
+of_it_f | IT 담당 — 남색 셔츠 · 노트북 · 커피 | of-navy | o u e | * | IT 전산 정보 보안 네트워크 시스템 담당 개발 | cut=.56
+of_staff_black | 사무직 직원 — 검은 셔츠 · 노트북 · 커피 | of-black | u c e | OF mb_studio ; FN MA mf_factory | 직원 사무직 기획 콘텐츠 엔지니어 제작 | cut=.56
+of_staff_olive | 사무직 직원 — 초록 블라우스 · 커피 · 사원증 | lw-green | c u | OF MA ; fb_cafe fn_hq ad_ooh | 직원 사무직 회사원 총무 임직원 점심 동료 직장인 |
+of_it_m | 전산 · 운영 담당 — 검은 재킷 · 사원증 | lm-black | o u c@OF | OF FN MA | 전산 보안 정보보호 IT 관제 시스템 엔지니어 운영 |
+of_op_m | 운영 담당 — 올리브색 재킷 · 커피 · 사원증 | lm-olive | o u@OF c@OF | OF FN MA | 운영 총무 시설 구매 담당 직원 사무 관리 조직 |
+of_facility | 시설팀장 — 남색 조끼 · 점검표 · 무전기 | ld-navy | o@FAC z@FAC e@FAC | * | 시설 관리 팀장 방재 설비 운영 조직 역무 안전 |
+of_guest_m | 사옥을 찾은 방문객 — 남색 코트 | tr-navy | c p | OF fn_hq ; MA MF | 방문객 거래처 손님 협력사 출입 안내데스크 대기 중년 | nofull
+of_guest_f | 사옥을 찾은 방문객 — 검은 코트 | sh-black | c g | OF fn_hq ; MA | 방문객 거래처 손님 협력사 출입 회의 여성 | nofull
+of_puzzled | 메모를 보며 갸웃하는 사람 — 검은 스웨터 | pz-black | p | OF ED SV ; RT TL FB MA | 연결 오류 갸웃 직원 회의 화면 불편 당황 |
+of_mobile | 휴대폰을 보는 직장인 — 회색 패딩 | cm-gray | n c p | OF ; FN CIV SV TL MD | 앱 좌석 예약 출입 휴대폰 직장인 모바일 사원증 |
+of_kiosk | 키오스크를 쓰는 사람 — 검은 코트 | ks-black | n c | OF FN CIV MD ; HT ED MF TL | 방문 접수 키오스크 출입 셀프 안내 로비 |
+of_cowork_manager | 커뮤니티 매니저 — 하늘색 블라우스 · 커피 | lw-sky | u g c | of_cowork ; OF rs_officetel | 커뮤니티 매니저 공유오피스 입주 상담 운영 |
+
+## 주거
+rs_family_beige | 아기를 안은 부부 — 베이지 니트 · 회색 티 | baby-beige | c g | rs_apt rs_officetel id_partner ; HT rt_hyper FN MD | 입주민 자녀 가구 신혼 가족 세대 육아 청약 |
+rs_resident_gray | 주민 — 회색 카디건 · 장바구니 | hm-gray | c | HOME ; rt_hyper rt_small | 주민 입주민 세대 주부 맞벌이 관리비 | noupper
+rs_resident_pink | 주민 — 분홍 카디건 · 장바구니 | hm-pink | c | HOME rt_hyper ; rt_small | 주민 입주민 엄마 세대 이웃 단지 | noupper
+rs_resident_navy | 주민 — 남색 카디건 · 장바구니 | hm-navy | c | HOME ; rt_hyper rt_small | 주민 입주민 세대 장보기 이웃 커뮤니티 | noupper
+rs_visitor_f | 모델하우스를 찾은 예비 입주자 — 아이보리 코트 | sh-ivory | c g | rs_apt rs_officetel id_partner ; FN | 예비 입주 청약 분양 방문객 고객 여성 상담 | nofull
+rs_visitor_m | 상담을 온 예비 입주자 — 고동색 코트 | tr-mocha | c p | id_partner rs_officetel ; rs_apt rs_senior | 예비 입주 임차 고객 계약 방문객 중년 보증금 상담 | nofull
+rs_single_f | 휴대폰을 보는 1인 가구 — 카키 점퍼 | ph-khaki | c n g | rs_officetel rs_apt ; RT SV MA FB TL | 1인 가구 여성 직장인 사회초년생 세입자 앱 입주민 |
+rs_senior_m | 서류철을 든 중년 — 희끗한 머리 · 갈색 재킷 | hq-elder | c p g k@RS | rs_senior FN CIV ; RS MD rg_church | 어르신 시니어 은퇴 입주자 고령 할아버지 민원인 |
+rs_manager | 단지 관리소장 — 초록 조끼 · 점검표 · 무전기 | ld-green | o@FAC u@RS z@FAC | RS tp_park ; * | 관리소장 조경 미화 환경 단지 시설 안전 녹지 탄소 에너지 |
+rs_defect | 종이를 보며 갸웃하는 사람 — 초록 스웨터 | pz-green | p c | HOME ; FN CIV TL SV | 관리비 고지서 민원 하자 주민 갸웃 요금 세입자 |
+rs_wait_install | 기다리는 사람 — 청재킷 | sf-denim | c p n | HOME ; TL ED CIV | 입주 설치 대기 AS 기다림 입주민 예약 벤치 | cut=.475
+
+## 학교 · 교육
+ed_lecturer_brown | 교수 · 강사 — 갈색 카디건 | pf-brown | u k c | ED ; rg_church tp_museum | 교수 강사 강의 연수 교사 특강 해설 설명회 연단 | cut=.326
+ed_lecturer_gray | 교수 · 강사 — 회색 카디건 | pf-gray | u c g | ED ; rg_church tp_museum | 교수 강사 강의 특강 연수 교사 설명회 초빙 해설 연단 | cut=.326
+ed_student_f | 휴대폰을 보는 대학생 — 하늘색 점퍼 | ph-sky | c n g | ed_univ ed_academy ; fb_cafe ad_ooh rs_officetel sv_unmanned TL | 학생 대학생 여학생 재학생 청소년 20대 신입생 |
+ed_student_seat | 벤치에 앉은 학생 — 카키 재킷 · 휴대폰 | sf-khaki | c p n | ed_univ ed_academy ; sv_unmanned pb_transport CIV | 학생 대학생 쉬는 시간 대기 통학 셔틀 자습 벤치 | cut=.475
+ed_student_foreign | 외국인 유학생 — 파란 셔츠 · 배낭 | tt-blue | c n g | ed_univ ; HT rs_officetel ed_academy | 유학생 외국인 교환학생 배낭 재학생 다문화 여행객 |
+ed_pupil | 어린이 · 초등학생 — 줄무늬 티 | girl | c n g | tp_park tp_museum ; ed_k12 ed_academy vn_cinema md_clinic rs_apt sv_unmanned | 초등 초등학생 저학년 유치원 어린이 아이 자녀 원생 돌봄 관람객 체험 |
+ed_teacher_f | 교사 — 베이지 블라우스 · 커피 · 사원증 | lw-beige | u g e c | ED | 교사 선생님 담임 교직원 강사 수업 교무실 사용 조직 학교 |
+ed_teacher_m | 교사 — 남색 재킷 · 커피 · 사원증 | lm-navy | u g e c | ED | 교사 선생님 담임 교직원 부장 강사 수업 사용 조직 학교 |
+ed_parent_f | 상담을 온 학부모 — 카멜색 카디건 | hm-camel | c p | ed_k12 ed_academy ; ed_univ | 학부모 보호자 부모 엄마 상담 설명회 방과 후 하원 민원 | nofull
+ed_parent_coat | 입학 설명회에 온 학부모 — 와인색 코트 | sh-wine | c g | ed_k12 ed_academy | 학부모 보호자 부모 엄마 입학 설명회 참관 상담 만족 | nofull
+ed_parent_m | 하교를 기다리는 아버지 — 회남색 코트 | tr-slate | c p | ed_k12 ed_academy ; ed_univ | 학부모 아버지 부모 보호자 하교 대기 픽업 셔틀 상담 | nofull
+
+## 공공 · 교통
+pb_station | 현장 안내 요원 — 하늘색 피케 티 · 안내 손짓 | us-sky | u e g | pb_transport ; pb_agency tp_park vn_stadium | 역무원 안내 승무원 버스 기사 교통 직원 터미널 자원봉사 병원 주차 |
+pb_citizen_seat | 순서를 기다리는 사람 — 검은 청재킷 | sf-black | c p n | CIV FN MD ; * -MF -mi_military | 민원인 대기 번호표 순서 기다림 환자 고객 휴대폰 벤치 | cut=.475
+pb_citizen_family | 아기와 함께 온 가족 — 초록 니트 · 회색 티 | baby-green | c g | CIV MD ; FN HT rt_mall rs_apt | 가족 아기 부부 민원 출생신고 보호자 시민 소아과 환자 |
+pb_citizen_home | 민원을 보러 온 주민 — 차콜 카디건 | hm-char | c p | pb_agency ; pb_transport FN TL | 민원인 주민 시민 창구 대기 여성 신청 서류 | nofull
+pb_citizen_coat | 창구를 찾은 시민 — 올리브색 코트 | tr-olive | c p | pb_agency pb_transport ; FN MD | 시민 민원인 승객 중년 남성 창구 대기 문의 | nofull
+
+## 국방 — 전투복은 군 시설에만
+mil_box | 보급 상자를 나르는 장병 — 전투복 · 상자 둘 | cr-mil | c u p | mi_military | 장병 병사 군인 보급 군수 물자 운반 생활관 입고 부대 | cut=.5
+mil_duty | 점검하는 간부 — 전투복 · 점검표 · 무전기 | ld-mil | u k o e g p | mi_military | 간부 당직 장교 부사관 지휘관 부대 근무 점검 지휘통제실 사용 조직 |
+mil_tech | 시설 · 통신 담당 장병 — 전투복 · 공구 가방 · 태블릿 | tc-mil | o u e n z c p | mi_military | 시설 통신 공병 정비 장병 운영 조직 유지보수 네트워크 전산 설비 에너지 태블릿 안전모 | cut=.6
+mil_family | 면회 온 가족 둘 — 선물 · 과일 바구니 | visitors-beige | c g | mi_military ; pb_transport | 면회 가족 부모 방문객 위병소 장병 가족 입영 수료식 |
+mil_note | 신청서를 보는 방문객 — 국방색 스웨터 · 종이 | pz-olive | p c | mi_military | 면회 신청서 방문객 가족 종이 대기 오류 불편 민원 위병소 |
+mil_guide | 부대 안내 직원 — 올리브색 폴로 · 모자 · 안내 손짓 | us-olive | u g n e | mi_military | 안내 출입 면회 위병소 복지시설 직원 통제 교육 부대 |
+mil_youth | 입영을 앞둔 청년 — 카키 패딩 · 휴대폰 | cm-khaki | c p n | mi_military ; pb_agency | 입영 청년 신병 모바일 안내 신청 휴대폰 장병 예비군 대기 |
+mil_staff_m | 군무원 — 청회색 재킷 · 커피 · 사원증 | lm-slate | u g e c | mi_military ; pb_agency | 군무원 행정 재정 계약 담당 직원 주무관 사용 조직 업무 |
+mil_staff_f | 군무원 — 남색 블라우스 · 커피 · 사원증 | lw-navy | u g e c | mi_military ; pb_agency | 군무원 행정 인사 복지 담당 직원 주무관 사용 조직 업무 만족 |
+
+## 병의원 · 요양
+md_nurse_mint | 간호사 — 민트 간호복 · 태블릿 | ns-mint | u e | MD ; rs_senior | 간호사 외래 의료진 간호부 병동 접수 |
+md_nurse_navy | 병동 간호사 — 남색 간호복 · 태블릿 | ns-navy | u e | MD ; rs_senior | 간호사 병동 의료진 수술실 회진 간호부 야간 |
+md_nurse_wine | 전담 간호사 — 와인색 간호복 · 태블릿 | ns-wine | u e | MD ; rs_senior | 전담 간호사 치료사 물리치료 의료진 재활 |
+md_care_green | 돌봄 · 재활 담당 — 초록 유니폼 · 태블릿 | ns-green | u e | md_ltc rs_senior ; MD | 요양보호사 돌봄 간병 생활지도사 케어 직원 재활 |
+md_front_f | 접수 · 상담 직원 — 하늘색 재킷 · 태블릿 | bk-sky | u e g | MD sv_beauty ; FN | 원무 접수 수납 코디네이터 상담실장 창구 데스크 |
+md_patient_m | 휴대폰을 보는 사람 — 국방색 패딩 | cm-olive | c p n | MD ; CIV FN SV TL | 환자 외래 내원객 청년 직장인 1인 검진 예약 손님 |
+md_patient_f | 휴대폰을 보며 기다리는 사람 — 초록 청재킷 | sf-green | c p n | MD ; CIV FN sv_beauty | 환자 외래 내원객 대기 호출 접수 여성 보호자 앱 알림 벤치 | cut=.475
+md_patient_home | 진료를 기다리는 환자 — 하늘색 카디건 | hm-sky | c p | MD ; CIV | 환자 외래 내원객 보호자 대기 검진 여성 주부 순서 | nofull
+md_guard_m | 외래를 찾은 보호자 — 회색 코트 | tr-gray~ | c p | MD ; rs_senior | 보호자 환자 중년 내원객 외래 검진 남성 수납 대기 | nofull
+md_guard_f | 보호자로 온 가족 — 남색 코트 | sh-navy | c g | MD rs_senior | 보호자 가족 자녀 방문 면회 여성 내원객 만족 | nofull
+md_visit_wine | 문병 온 두 사람 — 와인색 재킷 · 과일 바구니 | visitors-wine | c | md_tertiary md_hospital md_ltc rs_senior | 문병 보호자 방문객 가족 면회 선물 과일 중장년 |
+md_kiosk | 키오스크를 쓰는 사람 — 분홍 코트 | ks-pink | n c | MD CIV ; FN sv_beauty FB RT | 무인 수납 접수 키오스크 보호자 환자 처방전 |
+
+## 제조 · 물류
+mf_worker_blue | 생산 라인 작업자 — 파란 작업복 · 노란 안전모 · 태블릿 | tc-cobalt | u c e p g@MF | MF | 생산직 작업자 라인 공정 현장 직원 조립 | cut=.6
+mf_worker_green | 품질 · 설비 담당 — 초록 작업복 · 흰 안전모 · 태블릿 | tc-moss | u c e z s | MF | 품질 검사 QC 작업자 공정 생산관리 데이터 설비 효율 에너지 | cut=.6
+
+## 금융
+fn_client_m | 자산 상담을 온 고객 — 카멜 코트 | tr-camel~ | c g | FN | 고객 자산가 투자자 VIP 상담 예금 PB 중년 퇴직 연금 | nofull
+fn_client_f | 창구를 찾은 고객 — 회색 코트 | sh-gray | c g | FN ; CIV TL | 고객 창구 상담 대출 예금 여성 직장인 재방문 | nofull
+fn_kiosk | 키오스크를 쓰는 사람 — 남색 코트 | ks-navy | n c | FN TL ; CIV OF HT RT | 무인 상담 키오스크 ATM 디지털 데스크 고객 셀프 |
+
+## 미디어 · 광고 · 방송
+ma_foreign | 외국인 관광객 — 붉은 셔츠 · 배낭 · 휴대폰 | tt-red | c n | ad_ooh tp_park rt_flag ; HT pb_transport tp_museum | 관광객 외국인 유동 인구 여행객 사진 광고 |
+ma_walker_f | 거리를 지나는 사람 — 올리브색 코트 | sh-olive | c g | ad_ooh pb_transport ; rt_flag mb_studio | 유동 인구 보행자 시민 여성 직장인 거리 승객 | nofull
+ma_pd | 콘텐츠 담당 — 초록 재킷 · 커피 · 사원증 | lm-green | u k c | MA ; tp_museum of_cowork | PD 연출 감독 제작 방송 콘텐츠 기획자 스튜디오 |
+ma_anchor | 스튜디오 직원 — 와인색 블라우스 · 커피 | lw-wine | u g c | mb_studio ; ad_ooh OF | 진행자 작가 방송 스태프 스튜디오 쇼호스트 |
+ma_extra_wait | 촬영 차례를 기다리는 출연자 — 짙은 청재킷 | sf-navy | c p | mb_studio ; vn_cinema sv_beauty | 출연자 대기 촬영 배우 순서 분장 스튜디오 벤치 | cut=.475
+
+## 성과 — 만족한 고객 · 숨 돌린 직원 · 절감
+g_happy_family | 만족한 가족 손님 — 회색 셔츠 · 하늘색 니트 · 팝콘 | cinema-gray | g c | vn_cinema tp_park vn_stadium | 가족 손님 만족 재방문 나들이 아이 | noupper
+z_exec_m | 지속가능경영 임원 — 짙은 초록 재킷 · 노트북 | hq-green | z k | * | ESG 지속가능 탄소중립 임원 본부장 환경 경영 녹색 |
+z_data_f | ESG 데이터 담당 — 올리브색 재킷 · 사원증 · 태블릿 | sv-olive | z o e | * | ESG 데이터 에너지 탄소 공시 관리 환경 절감 담당 모니터링 |
+z_consult_m | 탄소 · 에너지 자문 담당 — 차콜 정장 · 초록 넥타이 | wk-green | z k d | * | ESG 자문 컨설턴트 탄소 에너지 감축 인증 공시 녹색 건축 환경 서류 가방 | cut=.42
+z_owner_f | 친환경 매장 점주 — 연두 앞치마 · 점검표 | ow-sage | z u k | FB rt_small SV ; rt_hyper ht_stay | ESG 친환경 점주 매장 절감 에너지 일회용 줄이기 가맹점주 사장 |
+z_guide_f | 에너지 · 친환경 상품 상담 담당 — 올리브색 정장 · 태블릿 | bk-olive | z u g | FB SV TL FN MA rt_small rt_flag ; RT HT | ESG 친환경 에너지 효율 등급 절감 상담 매장 담당 |
+
+## ───── 2026-12-28 한 장짜리로 넓힌 것
+## 함께 찍힌 사진 — 동료 · 일행 · 가족 (한 사진 안에서 옷 색만)
+cu_church_pair | 이웃 둘 — 남색 재킷 · 회색 재킷 · 선물 · 과일 바구니 | visitors-green | c g u@rg_church | rg_church rs_apt rs_senior ; MD | 이웃 성도 봉사자 방문 나눔 명절 가족 |
+rs_senior_son | 함께 온 어머니와 아들 — 희끗한 머리 · 청회색 재킷 · 선물 · 과일 바구니 | visitors-elder | c g | rs_senior md_ltc ; MD rg_church | 어르신 시니어 고령 할머니 손주 가족 입주자 면회 명절 |
+cu_church_elder | 함께 온 이웃 둘 — 희끗한 머리 · 보라색 재킷 · 선물 · 과일 바구니 | visitors-elder-violet | c g u@rg_church | rg_church rs_senior ; md_ltc | 어르신 성도 권사 청년 봉사자 이웃 나눔 명절 시니어 |
+ht_party_char | 연회에 온 커플 — 차콜 정장 · 검은 드레스 | selfie-char | c g | HT vn_cinema ; MA rt_flag rt_mall | 연회 하객 커플 파티 기념사진 저녁 투숙객 |
+fb_party_brown | 기념일을 즐기는 커플 — 갈색 정장 · 검은 드레스 | selfie-brown | c g | fb_rest rt_flag ; HT MA vn_cinema | 기념일 커플 손님 저녁 예약 사진 인증 |
+ma_party_steel | 시사회에 온 남녀 — 청회색 정장 · 검은 드레스 | selfie-steel | c g | mb_studio vn_cinema ad_ooh ; HT tp_museum rt_mall | 시사회 관객 행사 출연자 하객 사진 인증 |
+cu_party_gray | 개막 행사를 찾은 남녀 — 회색 정장 · 검은 드레스 | selfie-gray | c g | tp_museum id_partner ; HT MA vn_cinema rt_flag | 개막 행사 전시 초대 손님 하객 사진 |
+cu_couple_sky | 관광지를 찾은 커플 — 하늘색 점퍼 · 배낭 · 휴대폰 | couple-sky | c n g | tp_park tp_museum pb_transport ; vn_stadium HT FB RT ad_ooh | 커플 연인 관광 여행객 나들이 앱 예약 2030 관람객 |
+rs_couple_beige | 새집을 알아보는 커플 — 베이지 점퍼 · 배낭 · 휴대폰 | couple-beige | c n g | id_partner rs_apt rs_officetel ; FN TL HT rt_flag rt_hyper | 신혼부부 신혼 예비 입주 부부 청약 커플 앱 2030 고객 |
+ht_family_sky | 아기와 함께 온 투숙객 — 하늘색 니트 · 회색 티 | baby-sky | c g | HT tp_park ; rt_hyper FN MD rs_apt rs_officetel | 가족 여행객 투숙객 부부 아기 나들이 휴가 자녀 |
+fn_family_wine | 아기와 함께 상담 온 부부 — 와인색 니트 · 회색 티 | baby-wine | c g | FN TL rg_church ; MD rs_apt rt_flag CIV | 신혼 부부 가족 대출 적금 보험 고객 교인 자녀 |
+rt_bench_wine | 쉬어 가는 두 사람 — 와인색 티 · 푸른 청재킷 | bench-wine | c | rt_mall rt_hyper sv_laundry ; * -MF -mi_military | 쇼핑 손님 휴식 대기 커플 벤치 기다림 벤치 | cut=.475 noupper
+ed_bench_beige | 쉬는 시간의 학생 둘 — 베이지 티 · 검은 청재킷 | bench-beige | c | ED sv_unmanned ; * -MF -mi_military | 학생 대학생 쉬는 시간 라운지 대기 벤치 친구 벤치 | cut=.475 noupper
+pb_bench_black | 순서를 기다리는 두 사람 — 검은 티 · 카키 청재킷 | bench-black | c | CIV FN MD ; * -MF -mi_military | 민원인 승객 대기 순서 환자 고객 벤치 벤치 | cut=.475 noupper
+ht_family_navy | 휴가 온 가족 — 남색 점퍼 · 캐리어 둘 | family-navy | c g | HT pb_transport | 가족 여행객 투숙객 휴가 자녀 아이 부모 연휴 | noupper
+ht_family_wine | 연휴에 떠나는 가족 — 와인색 점퍼 · 캐리어 둘 | family-wine | c g | pb_transport HT | 가족 귀성 여행객 연휴 명절 자녀 아이 부모 승객 | noupper
+cu_family_navy | 나들이 온 가족 — 남색 셔츠 · 연보라 니트 · 팝콘 | cinema-navy | c g | vn_stadium vn_cinema tp_park | 가족 관중 관람객 나들이 아이 부모 주말 | noupper
+cu_family_brown | 주말 가족 관객 — 갈색 셔츠 · 청록 니트 · 팝콘 | cinema-brown | c g | vn_cinema tp_park vn_stadium | 가족 관객 관람객 주말 아이 부모 자녀 | noupper
+## 커피를 든 손님 · 방문객
+fn_guest_char | 상담을 마친 고객 — 차콜 재킷 · 커피 | gm-char~ | c g | FN TL ; id_partner rt_flag OF | 고객 상담 대출 투자 젊은 직장인 재방문 만족 |
+ht_guest_steel | 출장 온 투숙객 — 청회색 재킷 · 커피 | gm-bluegray~ | c g | ht_large ht_mid pb_transport ; OF FN MA | 출장 비즈니스 투숙객 승객 라운지 조식 재방문 |
+fb_regular_m | 단골손님 — 고동색 재킷 · 커피 | gm-mocha~ | c g | FB of_cowork ; RT sv_unmanned ad_ooh | 단골 손님 카페 재방문 직장인 커피 |
+rt_guest_gray | 쇼룸을 둘러보는 손님 — 밝은 회색 재킷 · 커피 | gm-lightgray~ | c g | rt_flag rt_mall id_partner ; RT MA vn_cinema | 손님 고객 쇼룸 구매 VIP 상담 재방문 |
+ed_grad_m | 대학원생 — 짙은 초록 재킷 · 커피 | gm-forest~ | c g u | ed_univ ; ed_academy OF | 대학원생 연구원 학생 조교 재학생 성인 학습자 |
+rs_resident_m | 입주민 — 모래색 재킷 · 커피 | gm-sand~ | c g | HOME ; rt_small FB TL | 입주민 주민 세대 1인 가구 직장인 단지 만족 |
+ma_guest_tan | 거리를 즐기는 사람 — 황갈색 재킷 · 커피 | gm-tan~ | c g | ad_ooh rt_mall ; RT FB pb_transport vn_cinema | 유동 인구 보행자 손님 시민 산책 재방문 |
+mf_partner_m | 공장을 찾은 협력사 담당 — 회갈색 재킷 · 커피 | gm-taupe~ | c g | MF OF ; CIV fn_hq MA | 협력사 바이어 방문객 거래처 고객사 납품처 견학 |
+fb_guest_burgundy | 저녁 모임에 온 손님 — 짙은 와인색 재킷 · 커피 | gm-burgundy~ | c g | fb_rest sv_screen ; FB vn_cinema HT | 손님 모임 저녁 예약 회식 재방문 만족 |
+ma_promo_m | 홍보 · 전시 담당 — 와인색 재킷 · 커피 · 사원증 | lm-wine | u k g | MA rt_flag tp_museum ; OF HT CU | 홍보 전시 광고 기획 콘텐츠 담당 매니저 |
+tl_guest_f | 상담을 온 손님 — 청록 블라우스 · 커피 | gw-teal | c g | TL id_partner ; RT FN rs_officetel | 고객 상담 요금 가입 손님 여성 만족 |
+sv_guest_lilac | 관리받으러 온 고객 — 연보라 블라우스 · 커피 | gw-lilac | c g | sv_beauty rt_flag ; md_clinic SV | 고객 예약 시술 관리 여성 단골 만족 |
+ht_guest_coral | 라운지의 투숙객 — 살구색 블라우스 · 커피 | gw-coral | c g | HT ; pb_transport FB | 투숙객 라운지 조식 여행객 여성 출장 재방문 |
+rt_vip_f | VIP 고객 — 보라색 블라우스 · 커피 | gw-violet | c g | rt_flag rt_mall FN ; HT MA | VIP 고객 자산가 단골 라운지 여성 재방문 |
+rs_resident_f | 입주민 — 민트색 블라우스 · 커피 | gw-mint | c g | HOME ; rt_hyper rt_small FB | 입주민 주민 세대 맞벌이 단지 커뮤니티 만족 |
+ed_parent_brown | 상담을 마친 학부모 — 갈색 블라우스 · 커피 | gw-brown | c g | ed_k12 ed_academy ; ed_univ id_partner FB | 학부모 보호자 엄마 상담 설명회 만족 재등록 |
+pb_guest_steel | 업무를 마친 시민 — 푸른 회색 블라우스 · 커피 | gw-steel | c g | CIV FN ; TL MF OF | 시민 민원인 고객 승객 방문객 만족 직장인 |
+rt_guest_red | 장 보러 나온 손님 — 빨간 블라우스 · 커피 | gw-red | c g | rt_hyper rt_small ; RT sv_beauty FB | 손님 고객 주부 단골 장보기 여성 만족 |
+fb_guest_yellow | 카페 손님 — 노란 블라우스 · 커피 | gw-yellow | c g | FB ; RT tp_park SV of_cowork | 손님 카페 디저트 여성 재방문 단골 만족 |
+of_staff_white | 사무직 직원 — 흰 블라우스 · 커피 · 사원증 | lw-white | u c@OF g | OF fn_hq MF ; MA ED pb_agency | 직원 사무직 임직원 행정 총무 사용 조직 만족 |
+ed_admin_pink | 교무 · 행정 직원 — 분홍 블라우스 · 사원증 | lw-pink | u e g | ED ; OF pb_agency FN | 교무 행정 직원 교직원 상담 학사 사용 조직 |
+of_op_f | 운영 담당 — 회색 블라우스 · 사원증 | lw-gray | o u e | OF MA TL ; RT FN CU HT | 운영 담당 매니저 총무 콘텐츠 매장 관리 조직 |
+rt_shopper_green | 쇼핑객 — 초록 코트 · 쇼핑백 | sh-green | c g | RT ; ad_ooh sv_beauty | 쇼핑 손님 고객 단골 봄 세일 재방문 | noupper
+rs_visit_green | 면회 온 가족 — 초록 코트 | ct-green | c g | rs_senior md_ltc ; MD rg_church CIV | 가족 자녀 보호자 면회 방문객 여성 만족 | nofull
+sv_client_gray | 차례를 기다리는 손님 — 회색 카디건 | cd-gray | p c | SV TL ; RT FB FN CIV | 손님 고객 대기 여성 불편 문의 순서 | nofull
+cu_guest_coat | 공연을 보러 온 관객 — 와인색 코트 | tr-wine | c p | vn_cinema mb_studio ; HT fb_rest rg_church | 관객 관람객 공연 방청객 중년 남성 대기 | nofull
+## 기다리는 사람 · 쉬는 사람(벤치)
+md_wait_m | 진료 순서를 기다리는 사람 — 회색 티 | sm-gray | c p | MD CIV ; FN SV | 환자 내원객 대기 순서 민원인 남성 기다림 벤치 | noupper
+sf_rest_m | 상담 차례를 기다리는 회원 — 남색 티 | sm-navy | c p | sf_fitness sv_screen ; CU | 회원 휴식 운동 남성 이용자 쉬는 시간 벤치 | noupper
+fb_wait_m | 자리를 기다리는 손님 — 베이지 티 | sm-beige | c p | FB rt_small ; RT HT TL | 손님 대기 자리 기다림 남성 점심 벤치 | noupper
+ht_wait_wine | 로비에 앉아 기다리는 투숙객 — 와인색 티 | sm-wine | c p | HT vn_cinema ; tp_park pb_transport | 투숙객 대기 로비 체크인 관객 남성 기다림 벤치 | noupper
+rs_wait_sky | 소식을 기다리는 1인 가구 — 하늘색 티 | sm-sky | c p | rs_officetel rs_apt ; ed_academy ed_univ sv_laundry | 1인 가구 입주민 청년 자취 휴식 남성 벤치 | noupper
+sv_wait_brown | 빨래를 기다리는 사람 — 갈색 티 | sm-brown | c p | sv_laundry sv_unmanned ; rs_officetel FB | 손님 대기 세탁 무인 자취 청년 기다림 벤치 | noupper
+rt_wait_wine | 상담 차례를 기다리는 손님 — 와인색 청재킷 | sf-wine | c p n | rt_flag tp_museum ; RT CU TL HT | 손님 대기 상담 순서 휴대폰 여성 관람객 벤치 | cut=.475
+## 휴대폰 · 키오스크
+cu_young_mustard | 휴대폰을 보는 청년 — 겨자색 패딩 | cm-mustard | c p n | vn_cinema sv_screen mb_studio ; FB RT OF FN TL ed_univ | 청년 관객 회원 1인 휴대폰 예매 직장인 |
+rt_wait_red | 입장을 기다리는 청년 — 빨간 패딩 · 휴대폰 | cm-red | p c n | rt_mall tp_park vn_stadium ; FB RT CU ad_ooh | 대기 줄 청년 손님 관중 팝업 오픈런 휴대폰 |
+fb_app_red | 앱으로 주문하는 손님 — 빨간 점퍼 · 휴대폰 | ph-red | n c g | FB rt_small ; RT SV tp_park | 앱 주문 쿠폰 손님 여성 픽업 휴대폰 재방문 |
+of_app_black | 퇴근길에 앱을 보는 직장인 — 검은 점퍼 · 휴대폰 | ph-black | n c | OF rs_officetel MF ; FN TL MA pb_transport | 직장인 앱 예약 퇴근 여성 휴대폰 모바일 임직원 |
+rs_app_green | 단지 앱을 쓰는 입주민 — 초록 점퍼 · 휴대폰 | ph-green | n c g | rs_apt id_partner ; HOME rg_church CIV | 입주민 주민 앱 스마트홈 단지 예약 여성 만족 |
+sv_app_pink | 예약을 확인하는 고객 — 분홍 점퍼 · 휴대폰 | ph-pink | n c g | sv_beauty md_clinic ; MD SV | 예약 고객 앱 알림 환자 여성 단골 휴대폰 |
+rs_app_beige | 부모님 소식을 보는 자녀 — 베이지 점퍼 · 휴대폰 | ph-beige | n c g | rs_senior md_ltc ; MD ED CIV | 보호자 자녀 가족 앱 알림 안부 학부모 휴대폰 |
+tl_kiosk_sky | 키오스크를 쓰는 사람 — 하늘색 코트 | ks-sky | n c | TL fn_hq sv_unmanned ; OF FN SV CIV | 무인 셀프 키오스크 개통 접수 고객 방문 등록 |
+ht_kiosk_camel | 키오스크를 쓰는 사람 — 카멜색 코트 | ks-camel | n c | HT rt_mall ; RT CU FB | 셀프 체크인 키오스크 투숙객 길 안내 손님 |
+cu_kiosk_red | 키오스크를 쓰는 사람 — 빨간 코트 | ks-red | n c | tp_park vn_stadium vn_cinema ; CU FB RT | 무인 발권 키오스크 관람객 예매 매표 손님 |
+mf_kiosk_olive | 출입을 등록하는 방문객 — 올리브색 코트 · 키오스크 | ks-olive | n c | MF mi_military ; OF CIV ED | 방문 등록 출입 키오스크 방문객 협력사 면회 |
+rs_kiosk_brown | 키오스크를 쓰는 사람 — 갈색 코트 | ks-brown | n c | rs_senior rg_church ED ; RS MD CIV | 키오스크 셀프 접수 등록 방문객 보호자 학부모 |
+ed_kiosk_white | 키오스크를 쓰는 사람 — 흰 코트 | ks-white | n c | tp_museum ed_univ mb_studio ; CU MD ED ad_ooh | 키오스크 셀프 도서관 전시 발권 방문객 안내 |
+## 관람객 · 회원 · 아이
+cu_fan_green | 응원하는 팬 — 초록 유니폼 · 수건 | fn-green | c g | vn_stadium | 팬 관중 응원 홈팬 경기 서포터 관객 | nofull cut=.7
+cu_fan_orange | 응원하는 팬 — 주황 유니폼 · 수건 | fn-orange | c g | vn_stadium | 팬 관중 응원 경기 서포터 가족 관객 | nofull cut=.7
+cu_fan_yellow | 응원하는 팬 — 노란 유니폼 · 수건 | fn-yellow | c g | vn_stadium | 팬 관중 응원 경기 서포터 원정 관객 | nofull cut=.7
+sf_member_gray | 운동을 마친 회원 — 회색 티 · 수건 | fn-gray | g c | sf_fitness sv_screen ; vn_stadium | 회원 운동 성취 만족 재등록 남성 기록 | nofull cut=.7
+sf_member_black | 기록을 세운 회원 — 검은 티 · 수건 | fn-black | g c | sf_fitness sv_screen ; vn_stadium | 회원 운동 기록 목표 만족 레슨 스크린골프 | nofull cut=.7
+cu_popcorn_red | 팝콘을 든 관중 — 빨간 셔츠 | pc-red | c g | vn_stadium vn_cinema tp_park | 관중 관객 매점 간식 경기 손님 |
+cu_popcorn_char | 팝콘을 든 관객 — 차콜 셔츠 | pc-char | c g | vn_cinema vn_stadium tp_park | 관객 영화 심야 매점 1인 손님 |
+cu_popcorn_blue | 팝콘을 든 관람객 — 파란 셔츠 | pc-blue | c g | tp_park vn_cinema vn_stadium | 관람객 놀이공원 매점 간식 손님 나들이 |
+cu_boy | 어린이 관람객 — 줄무늬 티 · 음료 | boy | c g | tp_park vn_cinema vn_stadium ; rt_mall fb_qsr | 어린이 아이 자녀 초등 관람객 나들이 손님 |
+fb_drink_ivory | 음료 두 잔을 받아 든 손님 — 아이보리 니트 | dr-ivory | c g | fb_cafe rt_mall ; FB | 음료 픽업 손님 테이크아웃 친구 여성 만족 |
+fb_drink_navy | 음료 두 잔을 든 손님 — 남색 니트 | dr-navy | c g n | fb_qsr of_cowork ; FB | 음료 손님 동료 테이크아웃 직장인 점심 주문 |
+sf_drink_red | 음료를 든 회원 — 빨간 니트 | dr-red | c g | sf_fitness sv_screen ; vn_stadium tp_park FB | 회원 음료 휴식 라운지 여성 모임 |
+cu_drink_lilac | 음료를 든 관객 — 연보라 니트 | dr-lilac | c g | vn_cinema tp_park ; FB rt_mall | 관객 음료 매점 친구 나들이 여성 손님 |
+ma_drink_gray | 음료를 챙기는 스태프 — 회색 니트 | dr-gray | u c | mb_studio of_cowork ; FB | 스태프 직원 촬영 준비 음료 동료 간식 |
+ht_robe_mint | 스파를 즐기는 고객 — 민트 가운 · 머그 | gs-mint | c g | ht_large ht_stay sv_beauty ; HT | 스파 고객 휴식 관리 외국인 여성 |
+ht_robe_gray | 아침을 맞은 투숙객 — 회색 가운 · 머그 | gs-gray | c g | HT | 투숙객 객실 조식 외국인 휴식 만족 |
+sv_robe_pink | 관리를 받는 고객 — 분홍 가운 · 머그 | gs-pink | c g | sv_beauty ; HT | 고객 시술 관리 휴식 여성 만족 피부 |
+ed_foreign_green | 교환학생 — 초록 셔츠 · 배낭 · 휴대폰 | tt-green | c n | ed_univ tp_museum ; HT ad_ooh pb_transport | 교환학생 유학생 외국인 관람객 배낭 여행객 |
+pb_foreign_navy | 길을 찾는 외국인 — 남색 셔츠 · 배낭 · 휴대폰 | tt-navy | c n | pb_transport rt_mall ; HT ad_ooh tp_park tp_museum | 외국인 승객 관광객 환승 여행객 길 찾기 |
+## 어르신
+md_elder_navy | 진료를 온 중장년 — 희끗한 머리 · 청회색 재킷 · 서류철 | hq-elder-navy | c p g | md_tertiary md_hospital rs_senior ; MD CIV | 어르신 환자 시니어 고령 외래 보호자 할아버지 |
+fn_elder_gray | 연금 상담을 온 고객 — 희끗한 머리 · 회색 재킷 · 서류철 | hq-elder-gray | c p g | FN CIV ; rs_senior rg_church TL | 고객 어르신 연금 은퇴 자산 상담 민원인 시니어 |
+## 발주 · 의사결정
+k_gm_wine | 총지배인 — 와인색 재킷 · 노트북 | hq-wine | k g d@HT | HT vn_cinema tp_museum ; CU RT MA | 총지배인 지배인 대표 운영사 관장 사장 |
+k_file_gray | 심사 · 계약 담당 — 회색 정장 · 서류철 | hq-file-gray | k c@FN | CIV FN MD ; OF ED MF | 심사 계약 발주 구매 담당 과장 조달 서류 |
+k_file_navy | 사업 심의 담당 — 남색 재킷 · 서류철 | hq-file-navy | k d | * | 심의 사업 발주 부장 담당 검토 이사 서류 |
+k_file_brown | 법인 사무국장 — 갈색 재킷 · 서류철 | hq-file-brown | k o | ED rg_church RS ; MD CIV | 사무국장 법인 행정 이사 재단 조합 서류 |
+k_file_blue | 계약 · 보험 담당 — 푸른 재킷 · 서류철 | hq-file-blue | k u g | FN TL RT ; OF MF SV | 계약 보험 영업 담당 구매 상담 서류 |
+k_file_olive | 시설 발주 담당 — 올리브색 재킷 · 서류철 | hq-file-olive | k o | mi_military MF PB ; RS tp_park ED | 시설 발주 구매 조달 담당 군무원 사업 서류 |
+k_work_olive | 공공 · 국방 사업 담당 — 올리브색 재킷 | wk-olive | k d | mi_military CIV ; * | 공공 국방 사업 담당 조달 발주 용역 시행 서류 가방 | cut=.42
+k_work_sand | 분양 · 개발 담당 — 베이지 재킷 | wk-sand | k d g | RS HT id_partner ; * | 분양 개발 시행사 부동산 투자 사업성 담당 서류 가방 | cut=.42
+k_work_forest | 에너지 투자 담당 — 짙은 초록 재킷 | wk-forest | z k d | * | 에너지 투자 절감 ESG 탄소 담당 심사 서류 가방 | cut=.42
+k_work_plum | 가맹 본사 담당 — 보라색 재킷 | wk-plum | k d g | FB RT SV ; * | 가맹 본사 점포 개발 담당 프랜차이즈 슈퍼바이저 서류 가방 | cut=.42
+k_lead_plum | 전시 · 공연 기획 팀장 — 보라색 재킷 · 태블릿 | sv-plum | k u o | CU MA rt_flag ; HT ED | 전시 공연 기획 팀장 운영 연출 담당 |
+k_lead_camel | 매장 운영 팀장 — 카멜색 재킷 · 태블릿 | sv-camel | k o u e | RT FB SV ; HT CU id_partner | 매장 운영 팀장 슈퍼바이저 점포 관리 본사 |
+of_front_char | 리셉션 · 비서 담당 — 차콜 정장 · 태블릿 | bk-charcoal | u e g | fn_hq OF mb_studio ; TL HT CU ED MF | 리셉션 비서 총무 안내 방문객 응대 직원 |
+## 매장 · 시설 직원
+fb_owner_red | 분식점 사장 — 빨간 앞치마 · 점검표 | ow-red | k u e | fb_qsr rt_small ; FB vn_cinema | 사장 점주 분식 자영업 가맹점주 매장 |
+md_meal_gray | 영양사 · 급식 담당 — 회색 앞치마 · 점검표 | ow-gray | u e | ED rs_senior md_ltc ; HT MF pb_agency | 영양사 급식 조리 식당 직원 배식 위생 |
+sv_owner_camel | 세탁소 사장 — 카멜색 앞치마 · 접수 장부 | ow-camel | k u e | sv_laundry ht_stay ; SV rt_small | 사장 점주 세탁소 자영업 매장 접수 |
+md_care_sky | 생활 지원 담당 — 하늘색 앞치마 · 기록지 | ow-sky | u e | md_ltc rs_senior ; ed_k12 | 돌봄 요양 생활 지원 간병 직원 케어 |
+cu_staff_lilac | 문화센터 · 체험 담당 — 연보라 앞치마 · 점검표 | ow-lilac | u e g | tp_park rt_mall ; ed_academy fb_cafe tp_museum | 체험 문화센터 강사 직원 키즈 프로그램 |
+fb_barista_khaki | 바리스타 — 카키색 앞치마 · 커피 잔 | br-khaki | u e g | fb_cafe of_cowork ; FB | 바리스타 직원 카페 크루 음료 매장 | cut=.42 x=0,.505
+fb_barista_teal | 바리스타 — 청록 앞치마 · 커피 잔 | br-teal | u e g | fb_cafe ; FB | 바리스타 크루 직원 카페 음료 매장 | cut=.42 x=0,.505
+fb_barista_red | 카페 크루 — 빨간 앞치마 · 커피 잔 | br-red | u e | fb_cafe fb_qsr ; FB | 크루 알바 직원 카페 음료 매장 | cut=.42 x=0,.505
+fb_owner_gray | 로스터리 사장 — 회색 앞치마 · 커피 잔 | br-gray | u k@FB g | fb_cafe ; FB of_cowork | 사장 로스터리 점주 바리스타 카페 원두 | cut=.42 x=0,.505
+fb_barista_wine | 카페 점장 — 와인색 앞치마 · 커피 잔 | br-wine | u k@FB e | fb_cafe ; FB | 점장 매니저 카페 바리스타 직원 매장 | cut=.42 x=0,.505
+sv_care_lilac | 피부 관리사 — 연보라 유니폼 · 태블릿 | ns-lilac | u e k@sv_beauty | sv_beauty md_clinic | 피부 관리사 실장 상담 뷰티 시술 직원 |
+md_therapist | 재활 치료사 — 회색 의료복 · 태블릿 | ns-gray | u e | md_ltc md_hospital md_clinic ; MD rs_senior | 재활 물리 치료사 의료진 간호 직원 운동 |
+md_nurse_teal | 수술실 간호사 — 청록 의료복 · 태블릿 | ns-teal | u e | md_tertiary md_hospital ; MD | 수술실 간호사 의료진 병동 중환자 간호부 |
+md_guide_teal | 병원 안내 직원 — 청록 폴로 · 모자 · 안내 손짓 | us-teal | u e g | MD ; rs_senior CIV ED | 병원 안내 직원 봉사자 주차 접수 시설 |
+ht_guide_beige | 리조트 안내 직원 — 베이지 폴로 · 모자 · 안내 손짓 | us-beige | u e g | HT tp_museum ; tp_park rg_church | 리조트 안내 직원 액티비티 관람 해설 봉사자 |
+of_market_wine | 마케팅 담당 — 와인색 셔츠 · 노트북 · 커피 | of-wine | u k c@OF | RT MA OF ; FB TL CU FN | 마케팅 기획 콘텐츠 담당 직원 본사 광고 | cut=.56
+of_data_gray | 데이터 · 전산 담당 — 회색 셔츠 · 노트북 · 커피 | of-gray | o u e | * | 데이터 전산 IT 시스템 담당 분석 보안 네트워크 | cut=.56
+ed_staff_mint | 학원 · 교육 운영 담당 — 민트색 셔츠 · 노트북 · 커피 | of-mint | u e c | ED ; OF TL SV | 교육 학원 운영 강사 상담 조교 교직원 | cut=.56
+of_teach_wine | 사내 강사 — 와인색 카디건 | pf-wine | u c g | OF fn_hq ED ; tp_museum rg_church | 강사 연수 교육 발표 세미나 임원 교수 연단 | cut=.326
+rs_teach_beige | 어르신 교실 강사 — 베이지 카디건 | pf-beige | u g | rs_senior md_ltc ; ED rg_church CIV | 강사 어르신 교실 프로그램 교육 설명회 연단 | cut=.326
+## 현장 · 시공 · 서비스
+of_facility_gray | 시설 관리 담당 — 회색 조끼 · 점검표 · 무전기 | ld-gray | o@FAC e@FAC u@MF | * | 시설 관리 담당 설비 운영 점검 유지 |
+md_safety_teal | 방재 · 안전 담당 — 청록 조끼 · 점검표 · 무전기 | ld-teal | o@FAC z@FAC d | MD PB ; * | 방재 안전 담당 소방 점검 설비 시공 |
+mf_signal_lime | 안전 감시 담당 — 연두 조끼 · 점검표 · 무전기 | ld-lime | p@MF u@MF o@MF d | MF MA ; * | 안전 감시 신호수 하역 현장 시공 작업 지시 설비 이상 반장 순회 라인 |
+cu_stage_wine | 공연 · 행사 진행 — 와인색 조끼 · 무전기 | ld-wine | u o | vn_cinema mb_studio vn_stadium ; CU HT | 공연 행사 진행 무대 연출 스태프 운영 |
+mf_ware_khaki | 창고 · 물류 관리자 — 카키색 조끼 · 점검표 · 무전기 | ld-khaki | u o e k | mf_logistics rt_hyper ; MF rt_mall | 창고 물류 관리자 재고 입출고 센터 반장 |
+s_fire_wine | 소방 설비 기사 — 와인색 작업복 · 공구 가방 · 태블릿 | tc-wine | s o@FAC | * | 소방 설비 방재 점검 기사 유지보수 서비스 안전모 | cut=.6
+s_clean_teal | 클린룸 · 의료 설비 기사 — 청록 작업복 · 공구 가방 · 태블릿 | tc-teal | s o@FAC n@MF | MD MF ; * | 의료 설비 클린룸 항온항습 점검 기사 서비스 안전모 | cut=.6
+s_outdoor_olive | 옥외 설비 기사 — 올리브색 작업복 · 공구 가방 · 태블릿 | tc-olive | s z@FAC d | mi_military tp_park ad_ooh ; * | 옥외 설비 조경 간판 태양광 기사 시공 유지보수 안전모 | cut=.6
+s_net_slate | 통신 · 네트워크 기사 — 청회색 작업복 · 공구 가방 · 태블릿 | tc-slate | s d | OF TL FN ; * | 통신 네트워크 배선 기사 설치 구축 서비스 유지보수 안전모 | cut=.6
+mf_pack_orange | 하역 · 포장 작업자 — 주황 작업복 · 상자 둘 | cr-orange | u p s c | MF ; rt_hyper | 하역 포장 작업자 물류 상자 출고 분류 | cut=.5
+s_deliver_navy | 배송 · 설치 기사 — 남색 작업복 · 상자 둘 | cr-navy | s u@MF p | * | 배송 설치 납품 기사 상자 서비스 유지보수 | cut=.5
+of_supply_beige | 비품을 나르는 직원 — 베이지 작업복 · 상자 둘 | cr-beige | u s p | OF ED CIV ; HT MD SV | 비품 총무 운반 직원 상자 이전 배송 | cut=.5
+cu_stage_box | 무대 · 행사 물품 담당 — 와인색 작업복 · 상자 둘 | cr-wine | u p s | CU mb_studio ; ad_ooh HT | 무대 행사 장비 운반 설치 스태프 상자 | cut=.5
+md_supply_teal | 의료 소모품 배송 기사 — 청록 작업복 · 상자 둘 | cr-teal | s p u | MD ; ED CIV rs_senior | 의료 소모품 약품 배송 기사 상자 물류 납품 | cut=.5
+s_it_char | 전산 장비 납품 기사 — 차콜 작업복 · 상자 둘 | cr-char | s p | OF FN TL ED MA ; * | 전산 장비 납품 설치 기사 상자 교체 서비스 | cut=.5
+## 종이를 보며 갸웃하는 사람
+fn_puzzled_camel | 약관을 다시 읽는 고객 — 카멜색 스웨터 · 종이 | pz-camel | p c | FN id_partner ; CIV MD TL | 고객 약관 서류 계약 갸웃 불편 대기 |
+md_puzzled_sky | 안내문을 보는 환자 — 하늘색 스웨터 · 종이 | pz-sky | p c | MD ; rs_senior CIV | 환자 안내문 접수 수납 갸웃 대기 불편 |
+cu_puzzled_brown | 안내지를 든 관람객 — 갈색 스웨터 · 종이 | pz-brown | p c | tp_museum tp_park rg_church ; CU HT | 관람객 안내지 길 찾기 갸웃 불편 일정 |
+rt_puzzled_plum | 할인 쪽지를 보는 손님 — 보라색 스웨터 · 종이 | pz-plum | p c | rt_hyper rt_mall ; RT FB SV | 손님 할인 행사 가격 갸웃 영수증 불편 |
+
+## 함께 찍힌 사진 — 업종마다 다른 일행 (합성을 지운 자리를 채운다)
+md_family_mint | 진료를 온 아기 가족 — 민트색 니트 · 회색 티 | baby-mint | c g | MD ; pb_agency FN | 환자 보호자 소아 아기 부모 가족 외래 진료 육아 |
+rs_family_gray | 아기와 함께 새집을 보러 온 부부 — 회색 니트 · 회색 티 | baby-gray | c g | rs_apt rs_officetel id_partner ; TL FN HT | 신혼 부부 아기 가족 입주 예정 분양 육아 자녀 |
+rt_family_yellow | 주말 장을 보러 온 아기 가족 — 노란 니트 · 회색 티 | baby-yellow | c g | rt_hyper rt_mall FB ; tp_park rs_apt HT | 가족 아기 주말 장보기 손님 부모 육아 나들이 |
+cu_family_violet | 문화센터를 찾은 아기 가족 — 보라색 니트 · 회색 티 | baby-violet | c g | tp_museum tp_park sf_fitness rg_church ; vn_stadium rt_mall | 가족 아기 부모 문화센터 나들이 이용객 육아 |
+tl_family_camel | 아기와 함께 결합 상담을 온 부부 — 카멜색 니트 · 회색 티 | baby-camel | c g | TL id_partner sv_unmanned ; FN rt_flag rs_apt | 가족 결합 상담 부부 아기 고객 신혼 요금 |
+ma_couple_black | 밤거리를 찾은 커플 — 검은 점퍼 · 회색 티 · 휴대폰 | couple-black | c n g | ad_ooh vn_cinema sv_screen ; RT FB rs_officetel ed_univ | 20대 커플 친구 유동 인구 데이트 관객 2030 |
+sv_couple_pink | 예약하고 온 커플 — 분홍 점퍼 · 남색 티 · 휴대폰 | couple-pink | c n g | sv_beauty sv_screen id_partner ; SV RT FB ed_univ | 커플 예약 고객 손님 2030 신혼 |
+ed_couple_gray | 캠퍼스의 대학생 둘 — 회색 점퍼 · 배낭 · 휴대폰 | couple-gray | c n g | ed_univ ed_academy of_cowork ; fb_cafe rs_officetel pb_transport | 대학생 학생 친구 캠퍼스 청년 2030 수강생 |
+fn_couple_camel | 신혼 대출을 알아보는 커플 — 카멜색 점퍼 · 배낭 · 휴대폰 | couple-camel | c n g | FN TL id_partner ; rs_apt rs_officetel rt_flag | 신혼 커플 예비 부부 대출 상담 고객 2030 |
+rs_visitors_camel | 집들이 온 이웃 둘 — 카멜색 재킷 · 회색 재킷 · 선물 · 과일 바구니 | visitors-camel | c g | rs_apt rs_officetel id_partner ; rs_senior rg_church | 이웃 집들이 입주 방문객 가족 손님 선물 |
+rt_gift_pair | 명절 선물을 산 손님 둘 — 차콜 재킷 · 회색 재킷 · 선물 · 과일 바구니 | visitors-gray | c g | rt_hyper rt_mall rt_small ; TL FB HT | 명절 선물 손님 쇼핑객 세트 가족 장보기 |
+md_visit_sky | 병문안 온 모자 — 하늘색 재킷 · 회색 재킷 · 선물 · 과일 바구니 | visitors-sky | c g | md_tertiary md_hospital md_ltc rs_senior ; MD mi_military | 병문안 보호자 가족 면회 방문객 환자 |
+of_bench_steel | 회의실 앞에서 기다리는 두 사람 — 푸른 회색 티 · 와인색 청재킷 | bench-steel | c p | of_cowork OF mb_studio ; ed_univ SV TL | 대기 회의실 직원 방문객 예약 스타트업 벤치 | noupper
+fb_bench_brown | 자리를 기다리는 손님 둘 — 갈색 티 · 하늘색 청재킷 | bench-brown | c p | FB rt_small ; RT CU HT SV | 대기 손님 자리 줄 웨이팅 커플 점심 벤치 | noupper
+md_bench_teal | 호출을 기다리는 환자와 보호자 — 청록 티 · 남색 청재킷 | bench-teal | c p | MD CIV ; FN SV TL | 대기 환자 보호자 호출 순서 외래 수납 접수 번호표 벤치 | noupper
+cu_family_black | 놀러 온 가족 — 검은 셔츠 · 카멜색 니트 · 팝콘 | cinema-black | c g | tp_park vn_stadium vn_cinema | 가족 관람객 부모 아이 나들이 자녀 이용객 | noupper
+cu_family_teal | 방학에 극장을 찾은 가족 — 청록 셔츠 · 아이보리 니트 · 팝콘 | cinema-teal | c g | vn_cinema tp_park vn_stadium | 가족 관객 아이 방학 부모 극장 자녀 | noupper
+
+## 새 경험 — 시니어 레지던스 · 방송 · 제조처럼 고를 사람이 적던 곳
+rs_son_app | 부모님 안부를 앱으로 보는 아들 — 청록 패딩 · 휴대폰 | cm-teal | n c p | rs_senior md_ltc ; MD HOME CIV | 자녀 보호자 아들 부모님 안부 알림 앱 휴대폰 가족 |
+rs_child_couple | 부모님 댁을 알아보는 자녀 부부 — 청록 점퍼 · 배낭 · 휴대폰 | couple-teal | n c g | rs_senior id_partner ; md_ltc HOME rg_church | 자녀 부부 부모님 입주 상담 예약 가족 보호자 |
+rs_visit_app | 면회를 예약하는 딸 — 청록 청재킷 · 휴대폰 | sf-teal | n c p | rs_senior md_ltc ; MD CIV HOME | 면회 예약 보호자 딸 가족 앱 휴대폰 대기 벤치 |
+rs_kiosk_teal | 키오스크를 쓰는 사람 — 청록 코트 | ks-teal | n c | rs_senior sf_fitness rg_church ; RS MD CU ED CIV | 키오스크 예약 접수 이용자 입주민 회원 방문객 무인 |
+mb_kiosk_violet | 키오스크를 쓰는 사람 — 보라색 코트 | ks-violet | n c | mb_studio tp_museum vn_cinema ; MA CU FN RT SV | 키오스크 방문객 출연자 출입 발권 접수 무인 이용자 |
+mb_app_plum | 출연 순서를 확인하는 사람 — 보라색 패딩 · 휴대폰 | cm-plum | n c p | mb_studio sv_screen ; MA CU FB RT ed_univ | 출연자 방청객 대기 순서 휴대폰 알림 청년 20대 |
+sf_app_teal | 앱으로 강습을 예약하는 회원 — 청록 점퍼 · 휴대폰 | ph-teal | n c g | sf_fitness sv_beauty tp_park ; CU SV HOME ed_academy | 회원 강습 예약 앱 휴대폰 이용권 수강생 고객 |
+fn_app_camel | 앱으로 상담을 예약한 고객 — 카멜색 점퍼 · 휴대폰 | ph-camel | n c g | FN TL id_partner ; CIV RT MD | 고객 앱 예약 상담 비대면 모바일 휴대폰 손님 |
+md_seat_violet | 순서 알림을 기다리는 환자 — 보라색 청재킷 · 휴대폰 | sf-violet | c p n | MD CIV ; FN sv_beauty rs_senior | 환자 대기 순서 알림 호출 외래 보호자 방문객 벤치 |
+
+
+## 두 번째 — 검토에서 뺀 자리(2026-12-28 밤)
+mf_worker_rust | 생산 라인 작업자 — 적갈색 작업복 · 노란 안전모 · 태블릿 | tc-rust | u c e p g@MF | MF | 생산직 작업자 라인 공정 현장 직원 조립 피킹 분류 안전모 | cut=.6
+mf_qc_sky | 품질 검사 담당 — 하늘색 작업복 · 흰 안전모 · 태블릿 | tc-sky | u e z c | MF | 품질 검사 QC 공정 클린룸 데이터 담당 생산관리 안전모 | cut=.6
+rt_dual_couple | 앱으로 장 보는 맞벌이 부부 — 청회색 점퍼 · 배낭 · 휴대폰 | couple-slate | c n g | RT rs_apt rs_officetel FB ; FN TL SV ad_ooh | 맞벌이 부부 퇴근 장보기 손님 앱 커플 직장인 |
+mil_bench | 면회를 기다리는 두 사람 — 카키색 티 · 청록 청재킷 | bench-moss | p c | mi_military ; pb_transport | 면회 대기 방문객 가족 친구 순서 위병소 벤치 | noupper
+mil_visit_seat | 면회 순서를 기다리는 가족 — 올리브색 청재킷 · 휴대폰 | sf-moss | p c n | mi_military ; pb_agency | 면회 대기 순서 방문객 가족 휴대폰 신청 벤치 |
+mil_visit_app | 면회를 앱으로 신청하는 가족 — 올리브색 점퍼 · 휴대폰 | ph-moss | n c g | mi_military ; pb_agency pb_transport | 면회 신청 앱 예약 가족 방문객 모바일 휴대폰 |
+mil_couple | 수료식을 찾은 두 사람 — 올리브색 점퍼 · 배낭 · 휴대폰 | couple-moss | c g n | mi_military ; pb_transport tp_museum | 수료식 면회 가족 친구 방문객 커플 앱 |
+mil_baby | 관사에 사는 군인 가족 — 올리브색 니트 · 회색 티 | baby-moss | c g | mi_military ; rs_apt | 군인 가족 관사 숙소 아기 부부 복지 자녀 |
+mil_carrier | 군수 물자를 나르는 직원 — 올리브색 작업복 · 상자 둘 | cr-olive | u c p s | mi_military ; MF | 군수 보급 물자 운반 창고 직원 상자 납품 입고 | cut=.5
+
+## ───── 2026-12-29 여럿이 함께 있는 장면
+ma_lunch | 점심 나온 직장인 둘 — 남색 재킷 · 베이지 블라우스 · 커피 | lm-navy & lw-beige(g-.03,d.1) | c g | OF FB ad_ooh ; fn_hq mb_studio of_cowork | 직장인 동료 점심 오피스 회사원 유동 임직원 맞벌이 손님 대화 |
+fb_table_pair | 커피를 들고 이야기하는 동료 — 검은 재킷 · 와인색 블라우스 | lm-black & lw-wine(g-.03,d.1) | c g | FB OF ; MA of_cowork | 손님 직장인 점심 모임 카페 대화 회식 동료 |
+of_lounge | 라운지에서 이야기하는 동료 — 갈색 재킷 · 초록 블라우스 | lm-brown & lw-green(g-.03,d.1) | c g u | OF ; FB MA | 직원 라운지 휴게 협업 복지 소통 동료 임직원 |
+ma_walk_pair | 이야기하며 걷는 직장인 둘 — 와인색 재킷 · 검은 블라우스 · 커피 | lm-wine & lw-black(g-.03,d.1) | c u g | ad_ooh mb_studio of_cowork ; OF FB | 유동 인구 직장인 동료 출근 방송 콘텐츠 제작 회의 |
+ed_teacher_talk | 이야기를 나누는 교사 둘 — 청회색 재킷 · 하늘색 블라우스 · 사원증 | lm-slate & lw-sky(g-.03,d.1) | u e g | ED ; pb_agency | 교사 교직원 교수 강사 교무실 선생님 동료 협의 |
+k_plan_pair | 사업을 상의하는 기획 담당 둘 — 회색 재킷 · 흰 블라우스 · 사원증 | lm-gray & lw-white(g-.03,d.1) | k d u | * -mi_military -MD | 기획 전략 사업팀 발주 담당 실무 추진단 예산 심의 본사 |
+z_esg_talk | ESG 과제를 나누는 담당 둘 — 초록 재킷 · 회색 블라우스 · 사원증 | lm-green & lw-gray(g-.03,d.1) | z k o | * -FB -SV -MD -rt_small -mi_military | ESG 환경 에너지 탄소 지속가능 절감 담당 |
+d_design_talk | 공간을 상의하는 설계사 둘 — 카멜 재킷 · 남색 블라우스 · 사원증 | lm-camel & lw-navy(g-.03,d.1) | d k | * -mi_military -MD | 설계사 건축 인테리어 공간 디자이너 심의 시안 |
+o_ops_talk | 운영 회의를 하는 담당 둘 — 검은 재킷 · 하늘색 블라우스 · 사원증 | lm-black & lw-sky(g-.03,d.1) | o e | * -mi_military -MD -FB | 운영 관리 담당 시설 IT 전산 총무 본사 통합 |
+u_office_talk | 실무를 나누는 담당 둘 — 남색 재킷 · 흰 블라우스 · 사원증 | lm-navy & lw-white(g-.03,d.1) | u e | OF FN TL ED CIV MA id_partner ; HT CU | 실무 담당 직원 동료 사용자 업무 사무 상담 |
+k_brand_talk | 마케팅을 상의하는 담당 둘 — 와인색 재킷 · 분홍 블라우스 · 사원증 | lm-wine & lw-pink(g-.03,d.1) | k g u | RT FB MA TL CU HT ; OF RS | 마케팅 브랜드 홍보 기획 광고 콘텐츠 매장 본사 |
+rs_walk_couple | 산책 나온 부부 — 회갈색 재킷 · 분홍 블라우스 · 커피 | gm-taupe & gw-pink(g-.03,d.1) | c g | HOME ; fb_cafe rt_mall tp_park | 부부 입주민 주민 산책 커뮤니티 신혼 이웃 주말 |
+rt_date_pair | 쇼핑 나온 커플 — 고동색 재킷 · 노란 블라우스 · 커피 | gm-mocha & gw-yellow(g-.03,d.1) | c g | rt_mall rt_flag ; FB tp_park vn_cinema ad_ooh | 커플 쇼핑 손님 고객 주말 데이트 백화점 매장 |
+ht_couple_walk | 라운지로 가는 투숙객 부부 — 청회색 재킷 · 살구색 블라우스 · 커피 | gm-bluegray & gw-coral(g-.03,d.1) | c g | HT ; tp_museum rg_church | 투숙객 부부 커플 여행 휴가 라운지 조식 호캉스 |
+fn_guest_pair | 상담을 마치고 나오는 고객 둘 — 차콜 재킷 · 연보라 블라우스 · 커피 | gm-char & gw-lilac(g-.03,d.1) | c g | FN TL ; id_partner pb_agency sv_beauty | 고객 부부 상담 대출 보험 만족 재방문 |
+cu_viewer_couple | 영화 보러 온 커플 — 회색 셔츠 · 분홍 니트 · 팝콘 · 음료 | pc-gray & dr-pink(g-.04,d.1) | c g | vn_cinema vn_stadium tp_park | 커플 관객 관람객 관중 데이트 극장 매점 | cut=.45
+cu_viewer_navy | 경기 보러 온 부부 — 남색 셔츠 · 노란 니트 · 팝콘 · 음료 | pc-navy & dr-yellow(g-.04,d.1) | c g | vn_stadium vn_cinema ; tp_park | 관중 관객 부부 커플 응원 경기 매점 간식 | cut=.45
+fb_mom_kid | 음료를 든 엄마와 아이 — 연보라 니트 · 줄무늬 티 | dr-lilac & boy(g-.03) | c g | FB tp_park vn_cinema ; rt_mall | 가족 엄마 아이 손님 키즈 간식 주말 어린이 | noupper
+fb_mom_kid_sky | 음료를 든 엄마와 아이 — 하늘색 니트 · 줄무늬 티 | dr-sky & boy(g-.03) | c g | FB tp_park vn_cinema ; rt_mall vn_stadium | 가족 엄마 아이 손님 세트 방학 자녀 어린이 | noupper
+rs_mom_kid | 단지 카페에 온 엄마와 아이 — 초록 니트 · 줄무늬 티 · 음료 | dr-green & boy(g-.03) | c g | rs_apt id_partner ; md_clinic rt_mall ed_academy | 엄마 아이 가족 자녀 입주민 주민 어린이 커뮤니티 육아 | noupper
+cu_dad_kid | 팝콘을 든 아빠와 아들 — 파란 셔츠 · 줄무늬 티 | pc-blue & boy(g-.03) | c g | vn_cinema vn_stadium tp_park | 아빠 아들 가족 자녀 아이 관객 관람 방학 어린이 | noupper
+cu_dad_kid_green | 놀이공원에 온 아빠와 아들 — 초록 셔츠 · 줄무늬 티 · 팝콘 | pc-green & boy(g-.03) | c g | tp_park vn_stadium ; vn_cinema | 아빠 아들 가족 자녀 아이 나들이 주말 어린이 이용객 | noupper
+rs_senior_family | 부모님 댁을 찾은 3대 가족 — 희끗한 머리 · 분홍 니트 · 아기 | gf-senior(d.6) & baby-pink(g-.05) | c g n@rs_senior | rs_senior md_ltc ; rs_apt id_partner | 3대 가족 조부모 할머니 손주 어르신 시니어 면회 부모 |
+cu_church_family | 예배에 온 3대 가족 — 검은 재킷 · 베이지 니트 · 아기 | gf-black(d.6) & baby-beige(g-.05) | c g | rg_church ; tp_museum rs_apt | 3대 가족 성도 교인 권사 할머니 아기 부모 신도 |
+rt_family_three | 명절 선물을 고른 3대 가족 — 초록 재킷 · 와인색 니트 · 선물 | gf-green(d.6) & baby-wine(g-.05) | c g | rt_mall rt_hyper ; TL FN | 3대 가족 명절 선물 쇼핑 손님 할머니 아기 부모 주말 |
+fb_family_three | 가족 모임에 온 3대 가족 — 와인색 재킷 · 카멜색 니트 · 선물 | gf-wine(d.6) & baby-camel(g-.05) | c g | FB HT ; id_partner | 3대 가족 모임 생신 외식 손님 할머니 아기 부모 투숙객 |
+md_family_three | 진료를 마친 3대 가족 — 남색 재킷 · 민트색 니트 · 선물 | gf-navy(d.6) & baby-mint(g-.05) | c g | MD ; rs_senior FN pb_agency | 3대 가족 보호자 환자 할머니 아기 부모 면회 퇴원 문병 |
+pb_family_elder | 함께 온 가족 — 중년 · 부부 · 아기 | hq-elder-navy(d.5) & baby-green(g-.09) | c g | CIV MD FN ; RS rg_church | 가족 아버지 부부 아기 민원 보호자 시민 3대 | noupper
+rs_senior_guests | 선물을 들고 찾아온 중년 부부 — 희끗한 머리 · 보라색 재킷 · 선물 | gf-senior-violet(d.2,s1.02) & hq-elder(g-.09) | c g | rs_senior rg_church ; MD id_partner | 부부 어르신 시니어 중장년 면회 방문 입주 성도 |
+of_team3 | 회의하러 가는 팀 셋 — 회색 재킷 · 베이지 블라우스 · 남색 정장 | lm-gray & lw-beige(g-.03,d.3) & wk-navy~(g-.04,d.1) | c u g | OF ; FN MA | 팀 직원 임직원 동료 회의 회의실 직장인 | noupper
+of_after_work | 퇴근길 동료 셋 — 남색 재킷 · 흰 블라우스 · 파란 정장 | lm-navy & lw-white(g-.03,d.3) & wk-blue~(g-.04,d.1) | c g | OF ; FB ad_ooh fn_hq | 직장인 퇴근 회식 동료 임직원 단체 | noupper
+ed_exchange | 교환학생을 맞는 교직원 둘 — 사원증 · 배낭 | lm-black & lw-white(g-.03,d.35) & tt-blue~(g-.03) | n u g | ed_univ ; tp_museum | 교환학생 유학생 외국인 교직원 국제처 상담 | noupper
+ht_host_foreign | 외국인 투숙객과 이야기하는 객실 담당 — 검은 재킷 · 사원증 · 배낭 | lm-black(d.1) & tt-red~(g-.03,z1) | n g u | HT ; tp_museum tp_park | 외국인 투숙객 응대 매니저 다국어 통역 관광객 |
+mf_visit_guide | 공장을 찾은 외국인 방문객과 안내 담당 — 와인색 재킷 · 사원증 · 배낭 | lm-wine(d.1) & tt-beige~(g-.03,z1) | g n | MF ; ed_univ id_partner | 외국인 방문객 견학 안내 담당 협력사 |
+cu_docent_foreign | 외국인 관람객과 이야기하는 해설사 — 와인색 블라우스 · 사원증 · 배낭 | tt-green(s1.01) & lw-wine(g-.02,d.1,s.985) | n g u | tp_museum ; tp_park ed_univ HT | 외국인 관람객 관광객 해설사 도슨트 전시 통역 안내 |
+ma_street_friends | 거리에서 이야기하는 친구 둘 — 초록 셔츠 · 배낭 · 노란 블라우스 | tt-green & gw-yellow(g-.02,d.1,s.985) | c g n | ad_ooh tp_park tp_museum ; pb_transport ed_univ HT vn_stadium | 유동 인구 거리 20대 친구 외국인 관광객 대화 |
+pb_way_foreign | 길을 묻는 외국인과 시민 — 황갈색 재킷 · 흰 셔츠 · 배낭 | gm-tan(d.1) & tt-white~(g-.03,z1) | c n | pb_transport ad_ooh ; tp_park CIV RT | 외국인 관광객 시민 길 안내 승객 유동 인구 통역 |
+ht_foreign_pair | 외국인과 함께 온 친구 — 배낭 · 휴대폰 | tt-blue(d.1,s1.02) & ph-khaki~(g-.05) | c n g | HT tp_park tp_museum pb_transport rt_flag ; ad_ooh | 외국인 친구 여행객 관광객 앱 예약 투숙객 |
+cu_foreign_pair | 전시를 보러 온 외국인과 친구 — 배낭 · 회색 점퍼 | tt-navy(d.1,s1.02) & ph-gray~(g-.05) | c n g | tp_museum tp_park ; HT rt_flag | 외국인 친구 관람객 관광객 전시 예매 앱 |
+rt_shop_foreign | 외국인 손님과 친구 — 배낭 · 휴대폰 | tt-red(d.1,s1.02) & ph-sky~(g-.05) | c g n | rt_flag rt_mall ; HT ad_ooh tp_park | 외국인 관광객 쇼핑 손님 친구 면세 앱 |
+fb_friends_menu | 메뉴를 함께 고르는 친구 둘 — 빨간 블라우스 · 하늘색 점퍼 · 휴대폰 | gw-red~(d.15,s.97) & ph-sky~(g-.05,s1.03) | c n g | FB ; rt_mall ad_ooh | 친구 손님 메뉴 주문 앱 카페 20대 점심 |
+rt_app_friends | 앱 쿠폰을 보여 주는 쇼핑 친구 — 빨간 점퍼 · 푸른 회색 블라우스 | ph-red(s1.03) & gw-steel(g-.05,d.15,s.97) | c n g | RT ; FB SV ad_ooh | 친구 쇼핑 앱 쿠폰 행사 매장 고객 휴대폰 |
+rs_app_pair | 단지 앱을 함께 보는 이웃 둘 — 초록 점퍼 · 민트색 블라우스 | ph-green(s1.03) & gw-mint(g-.05,d.15,s.97) | n c g | RS ; sv_laundry sf_fitness | 이웃 입주민 주민 앱 관리비 커뮤니티 예약 |
+ed_app_staff | 학사 앱을 묻는 학생과 교직원 — 베이지 점퍼 · 분홍 블라우스 · 사원증 | ph-beige(s1.03) & lw-pink(g-.05,d.15,s.97) | n u g | ed_univ ed_academy ; of_cowork | 학생 교직원 앱 출결 상담 조교 행정 |
+of_team_phone | 일정을 함께 보는 동료 둘 — 올리브색 재킷 · 검은 점퍼 · 휴대폰 | lm-olive(d.15) & ph-black~(g-.05) | u c n | OF ; MA ed_univ FN | 직원 동료 일정 회의 앱 협업 예약 스타트업 |
+rs_model_consult | 분양 상담을 받는 예비 부부와 담당자 — 회색 재킷 · 사원증 · 휴대폰 | lm-gray(d.25) & couple-beige(g-.06) | n g u | id_partner rs_apt rs_officetel ; FN TL | 분양 상담 예비 입주 신혼 부부 청약 모델하우스 담당 | nofull
+ht_guide_foreign | 외국인 투숙객에게 길을 알려 주는 직원 — 검은 폴로 · 안내 손짓 · 배낭 | tt-beige & us-black(g-.05,d.2) | n g u | HT ; tp_museum vn_cinema rt_mall | 외국인 투숙객 관광객 안내 직원 컨시어지 벨 응대 길 | noupper
+rt_guide_foreign | 외국인 쇼핑객에게 매장을 알려 주는 직원 — 회색 폴로 · 안내 손짓 · 배낭 | tt-white & us-gray(g-.05,d.2) | n g u | rt_mall rt_hyper rt_flag ; ad_ooh | 외국인 관광객 쇼핑 면세 안내 직원 매장 | noupper
+pb_station_help | 외국인 여행객과 안내 직원 — 하늘색 폴로 · 안내 손짓 · 배낭 | us-sky~(d.2) & tt-navy~(g-.05) | n g u | pb_transport tp_park ; pb_agency | 외국인 승객 관광객 역무원 안내 길 승강장 직원 | noupper
+fb_barista_foreign | 앱으로 주문하는 외국인 손님과 바리스타 — 커피 머신 · 휴대폰 | tt-blue & br-black(g-.03,d.3,z-1) | n c g | fb_cafe ; HT of_cowork | 외국인 손님 바리스타 주문 앱 카페 매장 직원 QR | noupper
+md_nurse_guardian | 보호자에게 검사 일정을 알려 주는 간호사 — 하늘색 간호복 · 태블릿 | gm-gray(d.15) & ns-blue(g-.06) | g n u | MD ; rs_senior | 보호자 환자 간호사 내원객 외래 검사 일정 안내 | nofull
+md_nurse_foreign | 외국인 환자를 돕는 간호사 — 민트 간호복 · 태블릿 · 배낭 | tt-green(d.15) & ns-mint(g-.05) | n g u | md_tertiary md_hospital md_clinic ; sv_beauty | 외국인 환자 간호사 통역 국제 진료 접수 의료 관광 | nofull
+md_nurse_patient | 내원객과 이야기하는 간호사 — 분홍 간호복 · 태블릿 | ns-pink~(s1.03) & gw-navy(g-.05,d.15,s.97) | g u n | MD ; rs_senior | 간호사 환자 내원객 상담 수납 외래 보호자 | nofull
+sv_care_consult | 관리 일정을 상담하는 고객과 관리사 — 베이지 유니폼 · 태블릿 | gm-olive(d.15) & ns-beige(g-.06) | g u c | sv_beauty ; sf_fitness | 고객 관리사 상담 예약 피부 뷰티 단골 | nofull
+ht_kiosk_pair | 셀프 체크인을 함께 하는 투숙객 둘 — 회색 재킷 · 남색 코트 · 키오스크 | gm-gray(d.5) & ks-navy(g-.10) | n c e | HT ; vn_cinema pb_transport | 키오스크 셀프 체크인 무인 투숙객 출장 프런트 대기 | noupper
+of_kiosk_pair | 키오스크로 자리를 고르는 직원 둘 — 카멜 재킷 · 회색 코트 | lm-camel(d.5) & ks-gray(g-.10) | n e c | OF ; ED fn_hq | 키오스크 좌석 예약 출입 방문 등록 직원 무인 | noupper
+pb_kiosk_pair | 무인 발급기를 함께 쓰는 시민 둘 — 황갈색 재킷 · 초록 코트 · 키오스크 | gm-tan(d.5) & ks-green(g-.10) | n c e | pb_agency ; pb_transport MD FN | 키오스크 무인 민원 발급 시민 부부 셀프 | noupper
+sv_unmanned_pair | 무인 매장을 함께 쓰는 손님 둘 — 초록 재킷 · 하늘색 코트 · 키오스크 | gm-forest(d.5) & ks-sky(g-.10) | n c e | SV ; rt_small fb_qsr fb_cafe | 무인 키오스크 셀프 결제 손님 친구 매장 | noupper
+fb_kiosk_friends | 키오스크로 함께 주문하는 손님 둘 — 고동색 재킷 · 흰 코트 | gm-mocha(d.5) & ks-white(g-.10) | n c e | FB RT ; CU SV | 키오스크 셀프 주문 무인 손님 커플 메뉴 결제 | noupper
+ht_kiosk_line | 키오스크 앞에 선 두 사람 — 휴대폰 · 베이지 코트 | cm-navy(d.5) & ks-beige(g-.02) | p c | HT pb_transport CU ; ED FB RT | 키오스크 순서 대기 줄 셀프 무인 발권 | noupper
+ed_kiosk | 증명서 키오스크 이용자 둘 — 흰 패딩 · 와인색 코트 | cm-white(d.5) & ks-wine(g-.02) | p c | ed_univ CIV ; sv_unmanned ed_academy MD | 키오스크 증명서 발급 학생 시민 순서 무인 | noupper
+md_kiosk_line | 무인 수납 차례를 기다리는 사람 — 파란 패딩 · 분홍 코트 · 키오스크 | cm-blue(d.5) & ks-pink(g-.02) | p c | MD FN CIV ; TL | 키오스크 무인 수납 대기 순서 환자 고객 민원인 | noupper
+md_kiosk_pair | 무인 수납기를 함께 쓰는 보호자와 환자 — 밝은 회색 재킷 · 카멜색 코트 · 키오스크 | gm-lightgray(d.5) & ks-camel(g-.10) | n c e | MD ; FN CIV TL | 키오스크 무인 수납 보호자 환자 접수 셀프 부부 | noupper
+rt_kiosk_line | 셀프 계산 차례를 기다리는 손님 — 초록 패딩 · 갈색 코트 | cm-green(d.5) & ks-brown(g-.02) | p c | RT SV ; FB CU | 키오스크 셀프 계산 무인 대기 줄 순서 손님 | noupper
+mf_crew_pair | 같은 조 작업자 둘 — 파란 작업복 · 안전모 · 태블릿 | wr-blue(d.3) & tc-blue(g-.25) | u c e z | MF | 작업자 생산직 교대 조 현장 설비 근로자 안전모 | cut=.6
+mf_shift_line | 교대 시간의 작업자 셋 — 안전모 · 조끼 | wr-char(d.4) & tc-char(g-.25) & ld-yellow~(g-.06,d.3) | p c u | MF | 작업자 교대 근무 현장 반장 안전 생산직 근로자 안전모 | cut=.6
+mil_check | 설비를 점검하는 장병과 간부 — 공구 가방 · 점검표 | tc-mil & ld-mil~(g-.06,d.1) | o u e n | mi_military | 장병 간부 시설 점검 부대 정비 설비 | cut=.6
+ma_field_team | 송출 · 시설 담당 — 안전모 · 조끼 | tc-char & ld-blue~(g-.06,d.1) | o s@MA s@FAC e | MA ; vn_stadium pb_transport CU | 송출 시설 담당 설비 야간 교체 현장 안전모 | cut=.6
+d_site_pair | 현장소장과 시공 기사 — 주황 조끼 · 남색 작업복 · 안전모 | tc-navy & ld-orange~(g-.06,d.1) | d | * | 시공사 현장소장 시공 기사 공사 건설 감리 안전모 | cut=.6
+cu_team_op | 시설 점검 담당 둘 — 남색 조끼 · 회색 작업복 · 안전모 | tc-gray & ld-navy~(g-.06,d.1) | o@FAC e@FAC u@MF | CU MD PB RS ED OF HT rt_mall rt_hyper MF | 시설 점검 설비 담당 관리 운영 전기 청사 안전모 | cut=.6
+pb_fac_team | 청사 · 역사 시설 담당 둘 — 청록 조끼 · 청회색 작업복 · 안전모 | tc-slate & ld-teal~(g-.06,d.1) | o@FAC e@FAC | PB CU ; OF ED MD RS | 청사 역사 시설 관리 전산 설비 점검 담당 안전모 | cut=.6
+z_facility_pair | 시설 효율을 살피는 담당 둘 — 초록 조끼 · 베이지 작업복 · 안전모 | tc-beige & ld-green~(g-.06,d.1) | z@FAC o@FAC | * | ESG 에너지 시설 효율 절감 점검 담당 탄소 안전모 | cut=.6
+rt_goods_in | 상품을 들이는 납품 기사와 담당자 — 초록 작업복 · 상자 · 남색 재킷 | cr-green~ & lm-navy~(g.00,d.1) | u s e | RT ; FB MA CU ED | 납품 입고 검수 담당 본사 직원 상자 물류 재고 | cut=.46
+of_it_in | 새 기기를 받는 총무 담당과 배송 기사 — 상자 둘 · 사원증 | cr-gray~ & lw-navy(g.00,d.1) | u s n | OF ; ED FN pb_agency | 총무 입고 배송 설치 기기 교체 담당 직원 이전 | cut=.46
+rs_parcel | 택배를 받는 입주민 — 파란 작업복 · 상자 · 보라색 블라우스 | cr-blue~ & gw-violet(g.00,d.1) | s c g n | HOME ; ht_stay rt_small | 택배 배송 기사 입주민 주민 설치 상자 이사 | cut=.46
+ed_goods_in | 교실 기기를 들이는 기사와 교사 — 청회색 재킷 · 남색 작업복 · 상자 | lm-slate(d.1) & cr-navy(g.00) | u s n | ED ; pb_agency OF | 교사 교직원 기기 교체 배송 설치 전자칠판 납품 | cut=.46
+mf_goods_in | 납품 온 기사와 구매 담당 — 차콜 작업복 · 상자 · 올리브색 재킷 | lm-olive(d.1) & cr-char(g.00) | u s k@MF | MF ; RT MA | 납품 입고 구매 자재 담당 물류 상자 협력사 | cut=.46
+fn_branch_team | 영업점 직원 둘 — 회색 정장 · 남색 정장 · 태블릿 | hq-gray(d.1) & bk-navy(g-.09) | u e | FN ; CIV TL | 영업점 지점장 행원 은행 직원 창구 | cut=.5
+pb_office_team | 민원실 공무원 둘 — 파란 재킷 · 회색 정장 · 태블릿 | hq-blue(d.1) & bk-gray(g-.09) | u e | CIV ; FN ED MD | 공무원 민원실 창구 담당 과장 주무관 | cut=.5
+ht_front_pair | 총지배인과 프런트 매니저 — 남색 정장 · 버건디 정장 · 태블릿 | hq-navy(d.1) & bk-wine(g-.09) | u k | HT ; vn_cinema rt_flag | 총지배인 프런트 매니저 객실 운영 점장 응대 | cut=.5

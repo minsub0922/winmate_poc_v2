@@ -1,7 +1,8 @@
 // 가치 제안 (VP) 네 장(2026-12-14 에 다시 그린 장) — 레이아웃의 칸 · 칸 모드 · 표준 덱과 샘플의 채움 · 화면용 연출 컷 표.
 //   node --test app/tests/vp-people.mjs   (브라우저 · 서버 · 모델 없음)
 // 사용자 지시: 첫 장은 열 이름 없이 · 상세 장은 [세부 제안 + 제품 · 솔루션 이미지] | BEFORE(흑백 · 연한 글) → AFTER(컬러), 배경 없는 실사 사람(2026-12-10) ·
-//   "before / after 가 단순히 표정만 바뀌는게 아니라 각 워딩에 맞는 상황 연출이 중요해. 표정은 중요하지않아!!!"(2026-12-14)
+//   "before / after 가 단순히 표정만 바뀌는게 아니라 각 워딩에 맞는 상황 연출이 중요해. 표정은 중요하지않아!!!"(2026-12-14) ·
+//   "어색하게 서로 다른 asset 을 합쳐서 표현하는게 있는데 다빼. 하나의 에셋으로만 표현하게해. 그리고 업종별 제품,솔루션 별 더 다양하게 케이스 나눠서 최대한 만들어내봐."(2026-12-28)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -72,26 +73,52 @@ test('그림 주소에 표의 판을 붙인다 — 이름이 같은 채 내용�
   assert.equal(h.digest('hex').slice(0, 8), doc.rev, '그림이 바뀌면 판도 바뀐다');
 });
 
-test('화면용 연출 컷 표 — 컷마다 그림 파일 · 상황 이름, 고르기 규칙과 본보기 문장은 싣지 않는다', () => {
+test('화면용 연출 컷 표 — 한 사람 또는 함께 있는 두 사람, 컷마다 그림 파일 · 상황 이름 · 업종. 고르기 규칙과 본보기 문장은 싣지 않는다', () => {
   const doc = read('app/web/src/domain/templates/vp_people.json');
-  assert.equal(doc.people.length, 145); assert.ok(!('corpus' in doc) && !('never' in doc));
+  assert.ok(doc.people.length >= 380, String(doc.people.length)); for (const k of ['corpus', 'never', 'rules', 'items']) assert.ok(!(k in doc), k);
+  assert.ok(!doc.people.some(([id]) => /^(sc|dv|st|sp|n)-/.test(id)));   // 예전의 나란히 붙인 장면 · 얼굴을 옮긴 역할 · 물건을 세운 장면은 없다
+  const verticals = new Set(V.VP_VERTICALS.map(([id]) => id)); assert.equal(verticals.size, 44);
   for (const p of V.vpPeople()) {
     assert.ok(fs.existsSync(path.join(root, 'app/web/public', p.src)), p.id);
     assert.ok(p.stage.length && p.stage.every((k) => V.VP_STAGES[k]), p.id);
+    assert.ok((!p.vs || (p.vs.size && [...p.vs].every((v) => verticals.has(v)))) && (!p.home || p.home.size), p.id);
     assert.equal(V.vpPersonOf(p.src + '?v=1').id, p.id);
   }
   assert.equal(V.vpPersonOf('/assets/mi/people/upper/barista.webp'), null);
   assert.ok(V.isVpPersonSlot({ kind: 'person', phase: 'before' }) && !V.isVpPersonSlot({ kind: 'person', phase: '' }) && !V.isVpPersonSlot({ kind: 'photo', phase: 'after' }));
-  assert.ok(V.searchVpPeople(V.vpPeople(), '태블릿').length >= 8);
-  assert.ok(V.searchVpPeople(V.vpPeople(), '', 'crowd').every((p) => p.stage.includes('crowd')));
+  assert.ok(V.searchVpPeople(V.vpPeople(), '태블릿').length >= 30);
+  assert.ok(V.searchVpPeople(V.vpPeople(), '', { stage: 'luggage' }).length >= 5 && V.searchVpPeople(V.vpPeople(), '', { stage: 'luggage' }).every((p) => p.stage.includes('luggage')));
   assert.equal(V.searchVpPeople(V.vpPeople(), '없는말없는말').length, 0);
+  // 업종으로 거르면 그 업종에 세울 수 있는 차림만 — 전투복은 군 시설에만, 간호복은 병원에, 가운은 호텔에
+  const inside = (v) => new Set(V.searchVpPeople(V.vpPeople(), '', { vertical: v }).map((p) => p.pose + '|' + p.id));
+  for (const v of verticals) assert.ok(inside(v).size >= 70, v + ' ' + inside(v).size);
+  assert.ok([...inside('mi_military')].some((k) => k.includes('-mil')) && ![...inside('of_hq')].some((k) => k.includes('-mil')));
+  assert.ok([...inside('md_hospital')].some((k) => k.startsWith('ns|')) && ![...inside('fb_cafe')].some((k) => k.startsWith('ns|')));
   assert.equal(V.vpNeedQuote('L_VS_CORE_2', { 14: '붐빌 때도 빠르게 주문하고 싶어요.' }), '“붐빌 때도 빠르게 주문하고 싶어요.”');
   assert.equal(V.vpNeedQuote('L_VS_CORE_2', { 14: '“이미 따옴표가 있는 글”' }), '“이미 따옴표가 있는 글”');
   assert.equal(V.vpNeedQuote('L_VS_NEEDS', { 7: 'x' }), '');
 });
 
+test('업종 × 제품/솔루션 사례 — 모든 업종에 넉넉하고, 문장과 컷은 표에 있으며, 전과 후는 다른 사람이다', () => {
+  const cases = read('app/web/src/domain/templates/vp_cases.json'); const full = read('app/data/vp_people.json');
+  const by = Object.fromEntries(full.people.map((p) => [p.id, p])); const byId = Object.fromEntries(V.vpPeople().map((p) => [p.id, p]));
+  assert.equal(cases.rev, full.rev); assert.ok(cases.rows.length >= 1900, String(cases.rows.length));
+  const n = {};
+  for (const [v, item, , , before, b, after, a] of cases.rows) {
+    n[v] = (n[v] || 0) + 1;
+    assert.ok(cases.items[item] && before && after && before !== after, v + item);
+    assert.ok(by[b] && by[a] && V.vpFits(byId[b], v) && V.vpFits(byId[a], v), `${v} ${b} ${a}`);
+    assert.ok(!by[b].mems.some((m) => by[a].mems.some((x) => x.root === m.root)), `${v} ${item}: 전 · 후가 같은 사람`);
+    assert.ok(!/ {2}/.test(before + after) && before.length <= 27 && after.length <= 27, `${v} ${before} / ${after}`);   // 카드 세 줄 안
+  }
+  assert.equal(Object.keys(n).length, 44); assert.ok(Math.min(...Object.values(n)) >= 12, JSON.stringify(n));
+  // 표준 덱 264줄도 사례다(차례 표시가 있는 줄)
+  assert.equal(cases.rows.filter((r) => r[8]).length, 264);
+});
+
 test('표준 덱 44종 · 샘플 — 상세 장: 요구사항 인용 = 니즈 장의 그 열 목소리 · 사람은 연출 컷이거나 일부러 빈 칸 · 한 벌에 같은 그림은 한 번', () => {
   let decks = 0, people = 0, blank = 0;
+  const body = Object.fromEntries(read('app/data/vp_people.json').people.map((p) => [p.id, p.mems.map((m) => m.root)]));
   for (const [sid, fills] of Object.entries({ ...STD.fills, ...SAMPLES.fills })) {
     const needs = fills.find((x) => x.f === 'L_VS_NEEDS');
     const cores = fills.filter((x) => V.VP_CORE.test(x.f));
@@ -112,6 +139,7 @@ test('표준 덱 44종 · 샘플 — 상세 장: 요구사항 인용 = 니즈 �
       for (const [b, a] of [['2', '3'], ['4', '5']]) if (x.img[b].src && x.img[a].src) assert.notEqual(x.img[b].src, x.img[a].src, `${sid} ${x.f}`);
     }
     assert.equal(new Set(seen).size, seen.length, sid + ': 같은 연출 컷이 두 번');
+    const bodies = seen.flatMap((id) => body[id]); assert.equal(new Set(bodies).size, bodies.length, sid + ': 같은 사람이 두 번(옷만 다른 같은 사람)');
   }
   assert.ok(decks >= 44 + 19, 'decks ' + decks);
   assert.ok(people > 700, `people ${people}`);

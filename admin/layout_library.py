@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api import layout_flows as flows
 from app.api import layout_library as live
+from app.api import mi_layouts
 from .config import ROOT
 from .resources import LayoutImages, layout_preview, resources_for, resource_bytes
 from .composition_layouts import inventory
@@ -426,13 +427,14 @@ def layout_library_router(store, actor, root=ROOT):
         return layout_images.thumbnail(root, store(), src)
 
     @router.get('/{f}/images/{slot}')
-    def image_related(f: str, slot: str, src: str = '', ratio: float = 0, q: str = '', offset: int = 0):
+    def image_related(f: str, slot: str, src: str = '', ratio: float = 0, q: str = '', offset: int = 0, v: str = ''):
         _, meta, html, _ = data(f)
         body = live.person_body(html, slot)
         if body and live.person_phase(html, slot):   # 가치 제안 상세 장의 전 · 후 인물 칸 — 문장의 상황을 보여 주는 연출 컷만(app/data/vp_people.json)
-            return layout_images.related_stagings(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)))
+            return layout_images.related_stagings(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)), v[:40])
         if body:   # 인물 칸 — 사진 라이브러리가 아니라 그 칸 종류(전신 · 상반신)의 인물만(사용자 지시 2026-12-14)
-            return layout_images.related_people(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)))
+            want = next((im.get('want') or '' for im in (((mi_layouts.load().get('layouts') or {}).get(f) or {}).get('imgs') or {}).values() if str(im.get('i')) == slot), '')
+            return layout_images.related_people(root, slot, body, src[:400], ratio if 0.1 < ratio < 10 else 0, q[:80], max(0, min(offset, 5000)), want)
         layouts = inventory(root)[1]
         rep = layouts.get(meta.get('variantOf') or f, {})
         family = [m['f'] for m in rep.get('variants', [])] or [f]

@@ -146,6 +146,18 @@ async def vp_people_pick(request: Request):
     return vp_people.api(body if isinstance(body, dict) else {})
 
 
+@app.post('/api/mi-people')
+async def mi_people_pick(request: Request):
+    """시장 분석 (MI) 장의 인물 칸 — 업종 · 그 칸이 바라는 사람 · 곁의 글에 맞는 연출을 고른다(app/api/mi_people.py).
+    화면에서 한 장을 채울 때와 인물 고르기 화면의 차례에 쓴다(자동 구성은 서버 안에서 같은 모듈을 부른다)."""
+    from . import mi_people
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(status_code=400, detail='JSON 본문이 필요합니다')
+    return mi_people.api(body if isinstance(body, dict) else {})
+
+
 @app.get('/api/layout-library')
 def live_layout_library(response: Response):
     response.headers['Cache-Control'] = 'no-store'

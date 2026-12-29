@@ -21,6 +21,7 @@ from fastapi.responses import Response
 
 from .config import ROOT
 from .image_metadata import composer_fields
+from app.api import mi_people
 from app.api.layout_flows import image_weights
 from app.api.resource_switches import image_refs
 from .resources import IMAGE, PACKED, ResourceLibrary, resource_bytes
@@ -65,10 +66,13 @@ def library(root: Path = ROOT):
 @lru_cache(maxsize=2)
 def _people(path: str, stamp: int):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
+    kinds, groups = data.get('kinds') or {}, data.get('groups') or {}
     out = {}
     for body, name in (data.get('bodies') or {}).items():
-        out[body] = [{'src': p[body]['src'], 'desc': p['role'], 'kind': '인물 · ' + name, 'w': p[body]['w'], 'h': p[body]['h'], 'n': p.get('n') or 1,
-                      '_words': _words(p['role'], ' '.join(p.get('words') or []), p['id'])} for p in data.get('people') or [] if p.get(body)]
+        out[body] = [{'src': p[body]['src'], 'desc': p['role'], 'kind': ' / '.join(kinds.get(k, k) for k in (p.get('kinds') or '')[:2]) or '인물 · ' + name,
+                      'w': p[body]['w'], 'h': p[body]['h'], 'n': p.get('n') or 1, 'kinds': p.get('kinds') or '',
+                      '_words': _words(p['role'], ' '.join(p.get('words') or []), p['id'], ' '.join(kinds.get(k, '') for k in p.get('kinds') or ''),
+                                       ' '.join((groups.get(v) or {}).get('name', '') for v in p.get('main') or []))} for p in data.get('people') or [] if p.get(body) and not p.get('old')]   # old = 저장된 제안서 때문에 남겨 둔 연출(새로 권하지 않는다)
     return out
 
 
@@ -81,8 +85,9 @@ def people(root: Path = ROOT, body: str = 'full') -> list:
         return []
 
 
-def related_people(root: Path, slot: str, body: str, src: str, ratio: float, q: str, offset: int) -> dict:
-    """인물 칸의 관련 이미지 = 같은 종류의 인물만. 칸 비율에 맞는(잘리지 않고 크게 들어가는) 사람이 앞에, 검색은 역할 · 차림 · 찾는 말에서"""
+def related_people(root: Path, slot: str, body: str, src: str, ratio: float, q: str, offset: int, want: str = '') -> dict:
+    """인물 칸의 관련 이미지 = 같은 종류의 인물만. 그 칸이 바라는 사람(want — 명세 mi_layouts.json 의 칸 글자: 발주 · 사용 조직 · 고객 …)과 칸 비율에 맞는(잘리지 않고
+    크게 들어가는) 사람이 앞에, 검색은 역할 · 차림 · 찾는 말 · 업종 · 칸 이름에서"""
     rows = people(root, body)
     query = _words(q)
     cur = next((r for r in rows if r['src'] == src), None)
@@ -100,6 +105,7 @@ def related_people(root: Path, slot: str, body: str, src: str, ratio: float, q: 
                 why.append('칸 비율')
         if cur and row['n'] == cur['n']:
             s += 0.5
+        s += (mi_people.wanted(row['kinds'], want) or 0) if want else 0
         scored.append((s, row, why))
     scored.sort(key=lambda x: -x[0])
     pub = lambda r, why=(): {'src': r['src'], 'desc': r['desc'], 'kind': r['kind'], 'w': r['w'], 'h': r['h'], 'industries': [], 'spaces': [], 'cust': '', 'why': list(why)[:2]}
@@ -110,40 +116,42 @@ def related_people(root: Path, slot: str, body: str, src: str, ratio: float, q: 
             'items': [pub(r, why) for _, r, why in page], 'total': len(scored), 'offset': offset, 'page': PAGE}
 
 
-VP_PEOPLE = 'app/data/vp_people.json'   # 가치 제안 상세 장의 BEFORE · AFTER 연출 컷(app/scripts/vertical_standard/vp_people_import.mjs)
+VP_PEOPLE = 'app/data/vp_people.json'   # 가치 제안 상세 장의 BEFORE · AFTER 연출 컷(app/scripts/vertical_standard/vp_people_import.mjs) — 한 사람 또는 함께 있는 두 사람
 
 
 @lru_cache(maxsize=2)
 def _stagings(path: str, stamp: int):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     stages, roles = data.get('stages') or {}, data.get('roles') or {}
-    return [{'src': p['src'], 'desc': p['name'], 'kind': ' / '.join(stages.get(k, k) for k in p['stage'][:2]), 'w': p['w'], 'h': p['h'], 'n': p.get('n') or 1,
+    rows = [{'src': p['src'], 'desc': p['name'], 'kind': ' / '.join(stages.get(k, k) for k in p['stage'][:2]), 'w': p['w'], 'h': p['h'], 'n': p.get('n') or 1, 'only': p.get('only'), 'inds': p.get('inds') or [],
              '_words': _words(p['name'], ' '.join(stages.get(k, k) for k in p['stage']), ' '.join((roles.get(r) or [''])[0] for r in p['roles']),
                               p.get('outfit') or '', p.get('prop') or '', p.get('act') or '', p['id'])} for p in data.get('people') or []]
+    return rows, data.get('names') or []
 
 
-def related_stagings(root: Path, slot: str, body: str, src: str, ratio: float, q: str, offset: int) -> dict:
+def related_stagings(root: Path, slot: str, body: str, src: str, ratio: float, q: str, offset: int, vertical: str = '') -> dict:
     """가치 제안 상세 장의 전 · 후 인물 칸의 관련 이미지 = 연출 컷만(문장의 상황을 보여 주는 사람 — 표정이 아니라 동작 · 소품 · 차림).
-    검색은 이름 · 상황 · 역할 · 차림 · 소품에서, 칸 비율에 맞는(크게 들어가는) 컷이 앞에"""
+    검색은 이름 · 상황 · 역할 · 차림 · 소품에서. 업종을 고르면 그 업종에 세울 수 있는 차림만, 그 업종에 흔한 차림이 앞에. verticals = 고를 수 있는 업종 [[id, 이름, 묶음]]"""
     p = Path(root) / VP_PEOPLE
     try:
-        rows = _stagings(str(p), p.stat().st_mtime_ns)
+        rows, names = _stagings(str(p), p.stat().st_mtime_ns)
     except FileNotFoundError:
-        rows = []
+        rows, names = [], []
     query = _words(q)
+    vertical = vertical if any(v[0] == vertical for v in names) else ''
     cur = next((r for r in rows if r['src'] == src), None)
     scored = []
     for n, row in enumerate(rows):
-        if row['src'] == src:
+        if row['src'] == src or (vertical and row['only'] and vertical not in row['only']):
             continue
         if query and not all(w in row['_words'] or any(w in x for x in row['_words']) for w in query):
             continue
         fill = min(1.0, ratio / (row['w'] / row['h'])) if ratio and row['w'] and row['h'] else 0
-        scored.append((3 * fill, -n, row, ['칸 비율'] if fill >= 0.9 else []))
+        scored.append((3 * fill + (1 if vertical and ('*' in row['inds'] or vertical in row['inds']) else 0), -n, row, []))
     scored.sort(key=lambda x: (-x[0], -x[1]))
     pub = lambda r, why=(): {'src': r['src'], 'desc': r['desc'], 'kind': r['kind'], 'w': r['w'], 'h': r['h'], 'industries': [], 'spaces': [], 'cust': '', 'why': list(why)[:2]}  # noqa: E731
     page = scored[offset:offset + PAGE]
-    return {'slot': slot, 'person': body, 'staging': True,
+    return {'slot': slot, 'person': body, 'staging': True, 'verticals': names, 'vertical': vertical,
             'current': pub(cur) if cur else ({'src': src, 'desc': Path(src.split('#')[0]).name if src and not src.startswith('data:') else '', 'kind': '', 'w': None, 'h': None,
                                              'industries': [], 'spaces': [], 'cust': '', 'why': []} if src else None),
             'items': [pub(r, why) for _, _, r, why in page], 'total': len(scored), 'offset': offset, 'page': PAGE}

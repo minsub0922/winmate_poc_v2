@@ -106,9 +106,10 @@ class Script:
         return [p for st, p in self.log if st == stage and (f is None or self.sheet_of(p) == f)]
 
 
-def run(fs, write=None, verify=None, final=None, shorten=None, pack=None, **kw):
-    """MI 장 ``fs`` 로 된 파트 하나를 운영 엔진으로 구성한다 → (결과, MI 파트, 가짜 모델)"""
+def run(fs, write=None, verify=None, final=None, shorten=None, pack=None, used=(), **kw):
+    """MI 장 ``fs`` 로 된 파트 하나를 운영 엔진으로 구성한다 → (결과, MI 파트, 가짜 모델) — used: 이 제안서의 다른 파트에 이미 놓인 그림"""
     pr, body = T.mi_request(fs, **kw)
+    body['used_pictures'] = [*(body.get('used_pictures') or []), *used]
     from app.api.poc import market_research as mr
     saved = (mr.available, mr.collect, mr.trend_sheets)
     if pack is not None:
@@ -375,7 +376,14 @@ def picture(x, f, name):
 
 class PictureMatchTest(unittest.TestCase):
     """인물 · 제품 컷은 그 칸 곁의 글이 말하는 사람 · 제품이다 — 이해관계자 이름 · 이용자 유형은 제안서마다 바뀌는데 인물은 늘 업종 견본의 사람이었고,
-    제품 컷은 글과 상관없이 고른 제품의 첫째였다(2026-12-14 검토). 사람은 인물 목록(app/data/mi_people.json)의 역할로, 제품은 고른 제품의 이름 · 분류로 고른다."""
+    제품 컷은 글과 상관없이 고른 제품의 첫째였다(2026-12-14 검토). 사람은 인물 목록(app/data/mi_people.json)에서 업종 · 칸 · 글로(app/api/mi_people.py),
+    제품은 고른 제품의 이름 · 분류로 고른다."""
+
+    def person(self, src):
+        from app.api import mi_people
+        got = mi_people.person_of(src)
+        self.assertTrue(got, src)
+        return mi_people.person(got[0])
 
     def test_a_stakeholder_tile_shows_a_person_of_that_role(self):
         f = next(x['f'] for x in T.MI['sheets']['fb_cafe'] if x['f'].startswith('L_TOC_MI72'))
@@ -385,9 +393,13 @@ class PictureMatchTest(unittest.TestCase):
         self.assertIsNotNone(x, part['notes'])
         self.assertEqual([cell(x, f, n) for n in ('zn0', 'zn1', 'zn2')], ['본사 마케팅팀', '가맹점주', '매장'])
         got = [picture(x, f, n) for n in ('zp0', 'zp1', 'zp2')]
-        self.assertEqual(got[:2], ['/assets/mi/people/upper/hq.webp', '/assets/mi/people/upper/owner.webp'], got)
-        self.assertIn(got[2], ('/assets/mi/people/upper/poster.webp', '/assets/mi/people/upper/barista.webp'), got)
-        self.assertEqual(len(set(got)), 3, '한 장에 같은 사람이 두 번')
+        self.assertTrue(all(g.startswith('/assets/mi/people/upper/') for g in got), got)
+        who = [self.person(g) for g in got]
+        self.assertIn('마케팅', who[0]['words'], who[0]['role'])
+        self.assertTrue({'점주', '가맹점주'} & set(who[1]['words']), who[1]['role'])
+        self.assertIn('매장', who[2]['words'], who[2]['role'])
+        poses = [x_ for p in who for x_ in p['pose']]
+        self.assertEqual(len(set(poses)), len(poses), ('한 장에 같은 자세가 두 번', got))
 
     def test_a_persona_figure_follows_its_type_name(self):
         f = 'L_TOC_MI61'
@@ -398,9 +410,23 @@ class PictureMatchTest(unittest.TestCase):
         self.assertIsNotNone(x, part['notes'])
         got = [picture(x, f, n) for n in ('gp0', 'gp1', 'gp2')]
         self.assertTrue(all(p.startswith('/assets/mi/people/full/') for p in got), got)   # 전신 칸에는 전신 인물
-        self.assertIn(got[0].rsplit('/', 1)[1], ('ht_family.webp', 'cu_family.webp', 'rs_family.webp'), got)
-        self.assertIn(got[1].rsplit('/', 1)[1], ('ma_lunch.webp', 'work.webp', 'of_worker.webp'), got)
-        self.assertIn(got[2].rsplit('/', 1)[1], ('tour.webp', 'ht_traveler.webp', 'ht_couple.webp'), got)
+        for src, word in zip(got, ('가족', '직장인', '여행객')):
+            self.assertIn(word, self.person(src)['words'], got)
+
+    def test_the_people_of_a_deck_are_all_different_and_of_this_industry(self):
+        """시장 분석 한 파트의 인물은 모두 다른 사람 · 이 업종에 서는 연출 — 이미 다른 파트에 놓인 사람(used_pictures)도 다시 쓰지 않는다(2026-12-24)"""
+        from app.api import mi_people
+        fs = [x['f'] for x in T.MI['sheets']['fb_cafe'] if any(im.get('body') for im in MI_SPEC[x['f']]['imgs'].values()) and not x['f'].endswith(('MI11K', 'MI72B'))]
+        seen = {}
+        for _ in range(2):
+            out, part, script = run(fs, free=T.FIGURES, used=list(seen))
+            srcs = [picture(x, x['f'], n) for x in part['layouts'] for n, im in (MI_SPEC.get(x['f']) or {'imgs': {}})['imgs'].items() if im.get('body')]
+            self.assertGreaterEqual(len(srcs), 6)
+            self.assertEqual(len(set(srcs)), len(srcs), srcs)
+            for src in srcs:
+                self.assertTrue(mi_people.industry_fit(self.person(src), 'fb_cafe'), src)
+            self.assertFalse(set(srcs) & set(seen), '다른 파트에 이미 놓인 사람')
+            seen = dict.fromkeys(srcs)
 
     def test_a_product_cut_is_the_selected_product_the_text_speaks_of(self):
         f = 'L_TOC_MI41'   # 고른 제품: 사이니지 QM55C · 시스템에어컨 360

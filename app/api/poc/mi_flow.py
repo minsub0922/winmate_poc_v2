@@ -17,9 +17,9 @@ PI 제품 컷 · HF 인물 전신 · HU 인물 상반신, 숫자 줄(rows: 값 �
             **두 번 돈다** — 쓰기 뒤와 파트의 맨 마지막(파트 검수의 고침 · 최종 점검 뒤). 정한 칸은 닫아(잠금) 뒤 단계가 다시 채우지 못한다.
             마지막에는 칸에 넘치는 글을 낱말 경계에서 줄이고, 쓴 뒤에 장을 세우는 칸이 비었으면 알린다.
   write     A 칸 · 고객 글 칸만 모델이 쓴다 — 칸마다 명세의 역할을 메모로(``notes``), 길이 한도는 실측 용량. 고정(F) · 눈썹(S)은 slot_modes 가 지킨다.
-  pictures  인물 칸은 사진으로 바꾸지 않는다 — 곁의 글이 말하는 사람(이해관계자 · 이용자 유형)에 맞는 인물을 인물 목록의 역할로 코드가 고르고(없으면 업종
-            견본의 사람), 주소는 칸 종류에 맞는 파일(전신 칸 → people/full · 상반신 칸 → people/upper). 제품 컷(PI)은 곁의 글이 말하는 종류의 고른 제품.
-            사례 사진(KI)은 그 칸의 사례 사진.
+  pictures  인물 칸은 사진으로 바꾸지 않는다 — 글이 다 정해진 뒤 파트의 맨 마지막에(``people``) 업종 · 그 칸이 바라는 사람 · 곁의 글(이해관계자 · 이용자 유형 ·
+            말하는 상황)에 맞는 연출을 인물 목록에서 코드가 고른다(``app/api/mi_people.py`` — 업종 44 · 한 사람과 여럿이 함께 있는 장면). 주소는 칸 종류에 맞는 파일(전신 칸 → people/full ·
+            상반신 칸 → people/upper). 제품 컷(PI)은 곁의 글이 말하는 종류의 고른 제품. 사례 사진(KI)은 그 칸의 사례 사진.
   출처 줄   그 장 숫자의 출처(감사 통과 근거의 발행처 · 연도 / 고른 사례 / 고객 요구서) — 코드가 쓴다(X), 마지막 값으로.
 
 한 장의 판단 · 값은 ``sl['mi']`` 에 남는다(흐름 기록 · 시험이 읽는다: cells · cases · emptied · bound · trimmed · repeats · short · unverified · people).
@@ -36,7 +36,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from .. import layout_capacity, mi_layouts
+from .. import layout_capacity, mi_layouts, mi_people
 
 WAIT = 240   # 근거 묶음을 기다리는 최대 시간(초) — 넘으면 근거 없음으로 본다(장을 빼거나 대체 모양)
 _LOCK = threading.RLock()
@@ -1263,102 +1263,48 @@ def _fit(auto, sl: dict, sp: dict, t: dict) -> None:
         q['status'] = 'review'
 
 
-PEOPLE = Path(__file__).resolve().parents[2] / 'data' / 'mi_people.json'   # 인물 누끼 표(build/toc/mi_people.mjs) — 전신 · 상반신은 파일도 칸도 따로
-_PERSON_SRC = re.compile(r'^/assets/mi/people/(?:(full|upper)/|cut-|person-)([a-z0-9_]+)\.webp$')
-
-
-@lru_cache(maxsize=2)
-def _people(stamp: float) -> Dict[str, dict]:
-    try:
-        return {p['id']: p for p in json.loads(PEOPLE.read_text(encoding='utf-8')).get('people') or []}
-    except (OSError, ValueError):
-        return {}
-
-
 def person_src(src: Any, body: str) -> str:
     """인물 칸의 그림 주소를 칸 종류(full 전신 · upper 상반신)에 맞는 같은 사람의 파일로 — 다른 종류의 파일 · 예전 주소(전신 · 상반신이 한 폴더이던 때)가 오면 바로잡는다.
-    인물 자산이 아니거나 그 사람의 그 종류 파일이 없으면 그대로."""
+    인물 자산이 아니거나 이미 그 종류의 파일이면 그대로."""
     s = str((src.get('src') if isinstance(src, dict) else src) or '')
-    m = _PERSON_SRC.match(s)
-    try:
-        row = _people(PEOPLE.stat().st_mtime).get(m.group(2)) if m else None
-    except OSError:
-        row = None
-    return (row.get(body) or row.get('full') or {}).get('src') or s if row else s
-
-
-# 글이 말하는 사람 → 어울리는 인물(앞 줄부터 본다 · 줄 안에서는 앞 인물부터) — 인물 목록(app/data/mi_people.json)의 id
-PERSON_HINTS = [(re.compile(rx), ids) for rx, ids in (
-    (r'가족|아이|부모|키즈', ('ht_family', 'cu_family', 'rs_family')),
-    (r'커플|연인|신혼|데이트', ('ht_couple', 'ma_night', 'rs_family')),
-    (r'출장|비즈니스', ('ht_traveler', 'work')),
-    (r'직장인|회사원|오피스', ('ma_lunch', 'work', 'of_worker')),
-    (r'관광|여행|외국인', ('tour', 'ht_traveler', 'ht_couple')),
-    (r'통근|유동', ('ma_commuter',)),
-    (r'팬|관객|관람', ('cu_fan', 'cu_family')),
-    (r'주민|입주|주부|시니어|어르신', ('home', 'rs_family')),
-    (r'쇼핑|소비자', ('rt_shopper', 'puzzled')),
-    (r'환자|보호자', ('md_visitors',)),
-    (r'투숙|숙박', ('ht_guest', 'ht_traveler', 'ht_couple')),
-    (r'점주|가맹|사장님|자영업|오너', ('owner',)),
-    (r'대표|임원|총지배인|원장|이사|본부장|경영|CEO|의사\s?결정|발주', ('hq', 'supervisor', 'work')),
-    (r'본사|마케팅|기획|영업|구매|재무|총무|전략', ('hq', 'fn_banker', 'of_worker', 'work')),
-    (r'IT|전산|정보|시스템|보안|디지털', ('of_worker', 'pb_tech')),
-    (r'시설|설비|유지\s?보수|엔지니어|기술|안전', ('mf_worker', 'pb_tech', 'mf_lead')),
-    (r'시공|설치|공사|건설|소장', ('mf_lead', 'pb_tech')),
-    (r'간호|의료|의사|병동', ('md_nurse',)),
-    (r'교수|교사|강사|교직|학교', ('ed_prof',)),
-    (r'운영|매니저|관리자|지배인|점장|팀장|책임|총괄', ('supervisor', 'cu_usher', 'owner')),
-    (r'매장|직원|크루|스태프|프런트|안내|창구', ('poster', 'barista', 'cu_usher', 'fn_banker')),
-    (r'배송|물류|택배', ('courier', 'rs_movers')),
-    (r'고객|손님|이용자|방문객', ('puzzled', 'rt_shopper', 'tour')),
-)]
+    got = mi_people.person_of(s)
+    if not got or (got[1] == body and f'/{body}/' in s and not mi_people.deleted(s)):   # 지운 연출의 주소는 대신 보일 연출로(mi_people.person_of)
+        return s
+    p = mi_people.person(got[0])
+    return (p.get(body) or p.get('full') or p['upper'])['src']
 
 
 def _person_id(src: Any) -> str:
-    m = _PERSON_SRC.match(str((src.get('src') if isinstance(src, dict) else src) or ''))
-    return m.group(2) if m else ''
+    return (mi_people.person_of(src) or ('',))[0]
 
 
-def _people_now() -> Dict[str, dict]:
-    try:
-        return _people(PEOPLE.stat().st_mtime)
-    except OSError:
-        return {}
-
-
-def pick_person(label: str, body: str, taken: set) -> str:
-    """글이 말하는 사람에 어울리는 인물(그 칸 종류의 파일이 있고 이 장에서 아직 쓰지 않은 사람) — 못 찾으면 빈 문자열(견본 그대로)"""
-    people, label = _people_now(), _s(label, 60)
-    if not label:
-        return ''
-    free = lambda pid: pid in people and people[pid].get(body) and pid not in taken   # noqa: E731
-    for rx, ids in PERSON_HINTS:
-        if rx.search(label):
-            got = next((pid for pid in ids if free(pid)), None)
-            if got:
-                return got
-    score, pid = max(((sum(1 for w in p.get('words') or [] if w in label), pid) for pid, p in people.items() if free(pid)), default=(0, ''))
-    return pid if score else ''
-
-
-def people_for(sl: dict, sp: dict, samples: Dict[str, str]) -> Dict[str, str]:
-    """이 장의 인물 칸마다 그 칸의 사람 {칸 번호: 인물 id} — 곁의 글(명세 of)이 말하는 사람, 없으면 견본의 사람. 한 장에 같은 사람은 한 번."""
-    t = sl.get('t') or {}
-    text = lambda n: re.sub(r'<[^>]+>', ' ', str((t.get(str(sp['cells'][n]['i'])) or {}).get('html', '') if isinstance(t.get(str(sp['cells'][n]['i'])), dict)   # noqa: E731
-                                                 else t.get(str(sp['cells'][n]['i'])) or '')).strip()
-    slots = [(str(im['i']), im) for im in (sp.get('imgs') or {}).values() if im.get('body')]
-    out = {k: samples.get(k, '') for k, im in slots if not im.get('of')}
-    taken = {v for v in out.values() if v}
-    for k, im in slots:
-        if not im.get('of'):
-            continue
-        got = pick_person(text(im['of']), im['body'], taken) or (samples.get(k, '') if samples.get(k, '') not in taken else '')
-        if not got:   # 견본의 사람을 앞 칸이 가져갔다 — 아직 쓰지 않은, 그 종류의 파일이 있는 사람
-            got = next((pid for pid, p in _people_now().items() if p.get(im['body']) and pid not in taken), samples.get(k, ''))
-        out[k] = got
-        taken.add(got)
-    return out
+def people(ctx: dict, slides: List[dict], auto=None) -> None:
+    """시장 분석 장들의 인물 칸에 놓을 연출을 마지막 글에 맞춰 고른다(사진 단계 뒤 · 파트의 맨 마지막 단계) — 업종 · 그 칸이 바라는 사람(명세 want) ·
+    곁의 글이 말하는 사람과 상황(명세 of · near)으로(app/api/mi_people.py). 한 파트의 장들은 함께 고른다: 같은 사람은 한 번, 한 장에 같은 자세를 두 번 쓰지 않는다.
+    사용자 지시(2026-12-24): "업종별, 그리고 다양한 상황을 커버할 수 있도록 에셋을 다각화해"."""
+    open_ = lambda sl: not sl.get('keep') and not sl.get('fixed')   # noqa: E731
+    sheets = [sl for sl in slides if open_(sl) and isinstance(sl.get('t'), dict) and any(im.get('body') for im in ((spec(sl['f']) or {}).get('imgs') or {}).values())]
+    if not sheets:
+        return
+    rows = []
+    for n, sl in enumerate(sheets):
+        ex = sl.get('ex_img') or {}
+        samples = {str(im['i']): _person_id(ex.get(str(im['i'])) or _baked(auto, sl['f'], im['i'])) for im in spec(sl['f'])['imgs'].values() if im.get('body')}
+        rows.append(mi_people.slots_of(sl['f'], sl['t'], n, samples))
+    # 이 제안서에 이미 놓인 사람 — 다시 쓰지 않는 장(그대로 두는 · 내용 고정 장)의 사람과, 이번에 다시 만들지 않는 파트의 그림(요청이 알려 준다)
+    used = [v for sl in slides if sl not in sheets for v in (sl.get('img') or sl.get('ex_img') or {}).values() if _person_id(v)]
+    used += [src for src in ctx.get('used_pictures') or [] if _person_id(src)]
+    vid = ctx.get('vertical') or ''
+    got = mi_people.assign([s for row in rows for s in row], vid if mi_people.vertical(vid) else ctx.get('ind'), used, ctx.get('who') or '')
+    for sl, row in zip(sheets, rows):
+        img, meta = sl.setdefault('img', {}), sl.setdefault('img_meta', {})
+        for s in row:
+            pid, k = got.get(s['key']), s['key'][1]
+            if not pid:   # 고를 사람이 없다(그 종류의 파일이 모자람) — 견본의 사람 그대로
+                continue
+            img[k] = mi_people.picture(pid, s['body'])
+            meta[k] = {'kind': 'person', 'why': 'mi_people', 'person': pid, 'kept': pid == s['sample']}
+            sl.setdefault('mi', {}).setdefault('people', {})[s['name']] = pid
 
 
 def pick_product(auto, text: str, products: Sequence[str]) -> Optional[str]:
@@ -1377,17 +1323,13 @@ def pick_product(auto, text: str, products: Sequence[str]) -> Optional[str]:
 
 
 def picture_slots(sl: dict, result: List[dict], ctx: Optional[dict] = None, auto=None) -> List[dict]:
-    """그림 칸 — 인물 칸(전신 · 상반신)은 사진으로 바꾸지 않고 인물 자산으로만: 곁의 글이 말하는 사람(이해관계자 · 이용자 유형)에 맞는 인물, 그런 글이 없으면
-    견본의 사람(칸 종류에 맞는 파일로). 제품 컷(PI)은 곁의 글이 말하는 종류의 고른 제품. 사례 사진(KI)은 그 칸의 사례(rp0 → 첫 사례)."""
+    """그림 칸 — 인물 칸(전신 · 상반신)은 사진으로 바꾸지 않는다: 여기서는 견본의 사람 그대로 두고(주소만 칸 종류에 맞는 파일로), 누구를 세울지는 글이 다 정해진 뒤
+    파트의 맨 마지막에 고른다(people). 제품 컷(PI)은 곁의 글이 말하는 종류의 고른 제품. 사례 사진(KI)은 그 칸의 사례(rp0 → 첫 사례)."""
     sp = spec(sl['f'])
     if not sp:
         return result
     by_i = {str(im['i']): (n, im) for n, im in (sp.get('imgs') or {}).items()}
     cases = sl.get('mi_cases') or []
-    samples = {str(slot.get('key')): _person_id((sl.get('ex_img') or {}).get(str(slot.get('key'))) or slot.get('orig') or slot.get('osrc') or _baked(auto, sl['f'], slot.get('key')))
-               for slot in result if (by_i.get(str(slot.get('key')), (None, {}))[1] or {}).get('body')}
-    who = people_for(sl, sp, samples)
-    people = _people_now()
     for slot in result:
         n, im = by_i.get(str(slot.get('key')), (None, None))
         if not im:
@@ -1395,14 +1337,6 @@ def picture_slots(sl: dict, result: List[dict], ctx: Optional[dict] = None, auto
         key = str(slot.get('key'))
         if im.get('body'):   # 인물 칸 — 사진으로 바꾸지 않는다. 주소는 칸 종류(전신 · 상반신)의 인물 파일
             slot['kind'] = 'keep'
-            chosen = who.get(key) or ''
-            if chosen and chosen != samples.get(key) and (people.get(chosen) or {}).get(im['body']):
-                pic = {'src': people[chosen][im['body']]['src'], 'fit': 'contain', 'keep': True}
-                sl.setdefault('ex_img', {})[key] = pic
-                sl.setdefault('img', {})[key] = dict(pic)   # (레이아웃에 구운 그림이던 칸에도 — 그림 단계는 견본의 그림에서 시작한다)
-                slot['orig'], slot['osrc'] = pic, pic['src']
-                sl.setdefault('mi', {}).setdefault('people', {})[n] = chosen
-                continue
             for box in (sl.get('ex_img') or {}, sl.get('img') or {}):
                 cur = box.get(key)
                 want = person_src(cur, im['body']) if cur else ''
@@ -1516,6 +1450,7 @@ def install(auto) -> None:
             # 파트의 마지막 단계(가드 · 파트 검수의 고침 · 최종 점검) 뒤에 숫자 출처 확인을 한 번 더 — 출처 확인이 마지막에 쓰는 단계다
             result = linked(ctx, part, slides)
             after_fill(auto, ctx, part, slides, last=True)
+            people(ctx, slides, auto)
             return result
 
         auto.build_context, auto.compose_part, auto.number_deck, auto.fill_part_text = build_context, compose_part, number_deck, fill_part_text

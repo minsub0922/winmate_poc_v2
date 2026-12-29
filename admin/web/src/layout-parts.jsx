@@ -26,6 +26,7 @@ import { loadCrossSheets } from './cross-route.js';
 import { useSector, withSector, fillPreview, SectorSelect, SectorNote, FlowSets } from './ua-industry.jsx';
 import { imageUrl } from './layout-images.jsx';
 import { useValueIndustry, withValueIndustry, ValueIndustrySelect } from './vp-industry.jsx';
+import { ValueCases } from './vp-cases.jsx';
 import { vpFresh } from '../../../app/web/src/domain/templates/vp_people.js';
 import { PartRail } from './part-rail.jsx';
 import './layout-parts.css';
@@ -360,6 +361,7 @@ function PartCard({ K, p: p0, meta, ready, hover, zoom, choices, onChoice, fills
       x.routed ? <RoutedSheets key={x.fam + i} K={K} p={p} slot={x} total={p.slots.length} load={x.sheetsOf === 'spec' ? loadSpecSheets : x.sheetsOf === 'scenario' ? loadScenarioSheets : x.sheetsOf === 'cross' ? loadCrossSheets : undefined}/> : <Sheet key={x.fam + i} K={K} p={p} slot={x} meta={meta} total={p.slots.length} pics={plan === undefined ? undefined : plan[i] || null} hover={hover} zoom={zoom}/>,
     ])}</ol>
     {sec && <FlowSets part={p}/>}
+    {vp && <ValueCases vertical={vp.id} seen={seen}/>}
     <p className="lpx-tpls"><span>쓰는 구성</span>{p.tpls.map(id => <i key={id}>{tpl(id)}</i>)}</p>
   </section>;
 }
