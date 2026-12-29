@@ -14,9 +14,9 @@ const products=scene.objects.filter(o=>o.assetId.startsWith('product:'));assert.
 assert.equal(products.filter(o=>o.roomId==='custom-lobby').length,2);assert.equal(products.filter(o=>o.roomId==='custom-meeting').length,2);
 assert.deepEqual(validateScene(scene,library).errors,[]);assert.deepEqual(inspectNaturalLayout(scene,library).issues,[]);assert.deepEqual(createSceneFromForm(form,library,{documentId:'sp-input-test'}),scene);
 const roundtrip=studioFormFromScene(scene);assert.deepEqual(roundtrip.rooms.map(r=>r.products),form.rooms.map(r=>r.products));
-const preset=studioFormFromTemplate(library.templates.find(t=>t.id==='cowork-full-standard'),library);assert.equal(preset.rooms.length,6);assert.equal(preset.templateId,'cowork-full-standard');assert.equal(preset.industry,'OF');
+const preset=studioFormFromTemplate(library.templates.find(t=>t.id==='cowork-full-compact'),library);assert.equal(preset.rooms.length,6);assert.equal(preset.templateId,'cowork-full-compact');assert.equal(preset.industry,'OF');
 for(const industry of ['OF','FB','HT']){
-  const template=library.templates.find(t=>t.industry===industry&&t.scope==='full'&&t.variant==='standard'),expected=createScene({templateId:template.id},library),document=studioDocumentFromTemplate(template,library);
+  const template=library.templates.find(t=>t.industry===industry&&t.scope==='full'),expected=createScene({templateId:template.id},library),document=studioDocumentFromTemplate(template,library);
   assert.deepEqual(document.scene.rooms,expected.rooms);assert.deepEqual(document.scene.objects,expected.objects);assert.deepEqual(document.scene.camera,expected.camera);assert.equal(document.scene.assetRevision,expected.assetRevision);
   assert.equal(document.scene.formKey,studioFormKey(document.form));assert.equal(document.scene.formKey,studioFormKey({...studioFormFromScene(document.scene),templateId:template.id}));assert.deepEqual(validateScene(document.scene,library).errors,[]);
 }

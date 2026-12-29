@@ -6,7 +6,7 @@ import {studioFormFromScene} from '../web/src/domain/spatial/studio-form.js';
 
 const app=await openApp('birdseye-home'),{page,api,pass,output,base}=app;
 try{
-  const scene=createScene({templateId:'cowork-full-standard'},library),form=studioFormFromScene(scene);
+  const scene=createScene({templateId:'cowork-full-compact'},library),form=studioFormFromScene(scene);
   const made=[];for(let i=0;i<10;i++)made.push(await api.post('/api/spatial/history',{scene:{...scene,title:'통합 목록 테스트 '+(i+1)},view:'3d',form:{...form,title:'통합 목록 테스트 '+(i+1)}}));
   const historyRequests=[];page.on('request',request=>{const url=new URL(request.url());if(url.pathname==='/api/spatial/history')historyRequests.push(Number(url.searchParams.get('page_size')));});
   await page.goto(base+'/spatial');await page.locator('.be-home .sp-history .be-entry').first().waitFor({timeout:120000});

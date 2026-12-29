@@ -25,13 +25,13 @@ try{
  await context.route(u=>['/api/llm','/api/jobs'].includes(u.pathname),route=>route.request().method()==='POST'?route.fulfill({status:503,json:{detail:'isolated people layout test'}}):route.continue());
  page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  // 업종 템플릿은 시작 팝업에서 업종을 고른 뒤 드롭다운으로 고른다 — 항목의 그림은 3D 조감도다. 2D 평면도는 같은 장면으로 직접 그려 견준다.
- await page.goto(base+'/spatial');const menu=await openIndustryTemplates(page,'ED'),card=menu.locator('[data-template-id="ed-full-standard"]');await card.waitFor();const expected=createScene({templateId:'ed-full-standard'},library),expectedPeople=peopleInScene(expected,assets).length;assert(expectedPeople>20);
+ await page.goto(base+'/spatial');const menu=await openIndustryTemplates(page,'ED'),card=menu.locator('[data-template-id="ed-full-compact"]');await card.waitFor();const expected=createScene({templateId:'ed-full-compact'},library),expectedPeople=peopleInScene(expected,assets).length;assert(expectedPeople>20);
  const svg=planSvg(expected,library,{width:640,height:410,productPins:false,labels:true,dimensions:false});assert.equal((svg.match(/data-person-role=/g)||[]).length,expectedPeople);
- await templatePreviewReady(page,'ed-full-standard');assert((await card.locator('.be-template-thumb').boundingBox()).width>=300,'the birdseye picture is large enough to read');await page.screenshot({path:out+'/template-3d.png'});pass('industry template previews include every attached teacher/student in matching actual 2D and 3D');
- await confirmTemplate(page,'ed-full-standard');/* 고르고 확인하면 바로 스튜디오로 간다 */
+ await templatePreviewReady(page,'ed-full-compact');assert((await card.locator('.be-template-thumb').boundingBox()).width>=300,'the birdseye picture is large enough to read');await page.screenshot({path:out+'/template-3d.png'});pass('industry template previews include every attached teacher/student in matching actual 2D and 3D');
+ await confirmTemplate(page,'ed-full-compact');/* 고르고 확인하면 바로 스튜디오로 간다 */
  const id=page.url().split('/').at(-1),saved=await(await context.request.get(base+'/api/spatial/history/'+id)).json();assert.deepEqual(saved.scene.objects,expected.objects);assert.equal(peopleInScene(saved.scene,assets).length,expectedPeople);
  await page.getByRole('button',{name:'2D 평면도',exact:true}).click();await page.locator('.sp-plan-image svg').waitFor();assert.equal(await page.locator('.sp-plan-image [data-person-role]').count(),expectedPeople);await page.waitForTimeout(900);await page.reload();await page.locator('.sp-plan-image svg').waitFor({timeout:120000});assert.equal(await page.locator('.sp-plan-image [data-person-role]').count(),expectedPeople);pass('using a template saves exact people/furniture links and restores them after reload');
- for(const tid of ['fb-full-standard','md-full-standard','mf-full-standard']){
+ for(const tid of ['fb-full-compact','md-full-compact','mf-full-compact']){
   const scene=createScene({templateId:tid},library),response=await context.request.post(base+'/api/spatial/history',{data:{scene,view:'3d'}});assert.equal(response.status(),201,await response.text());assert.deepEqual((await response.json()).scene.objects,scene.objects);
  }
  const bad=structuredClone(expected);bad.objects.find(o=>o.people?.length).people[0].offset[0]=100;const rejected=await context.request.post(base+'/api/spatial/history',{data:{scene:bad,view:'3d'}});assert.equal(rejected.status(),422);pass('API accepts dining/clinical/industrial occupants and rejects an out-of-bounds body');

@@ -59,12 +59,12 @@ export const uid = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random(
 const SEEDS = [
   {
     id: 'bld-example-mixed', example: true, title: '도심 복합 빌딩', industries: ['RT', 'FB', 'OF'],
-    floors: [['rt-full-standard', 0], ['fb-full-standard', 1], ['of-full-standard', 0], ['of-five', 0], ['of-front4', 0]],
+    floors: [['rt-full-compact', 0], ['fb-full-compact', 1], ['of-full-compact', 0], ['of-five', 0], ['of-front4', 0]],
     camera: { azimuth: 40, elevation: 22, zoom: 1 }, ago: 26 * 3600e3,
   },
   {
     id: 'bld-example-campus', example: true, title: '캠퍼스 복합관', industries: ['FB', 'SV', 'ED'],
-    floors: [['fb-full-standard', 2], ['sv-full-standard', 2], ['ed-full-standard', 0], ['ed-five', 0]],
+    floors: [['fb-full-compact', 2], ['sv-full-compact', 2], ['ed-full-compact', 0], ['ed-five', 0]],
     camera: { azimuth: 40, elevation: 22, zoom: 1 }, ago: 3 * 86400e3,
   },
 ];

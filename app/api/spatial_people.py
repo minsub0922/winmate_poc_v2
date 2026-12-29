@@ -60,21 +60,95 @@ def overlap(a,b,pad=.025):
     return all(a[0][i] < b[1][i]+(-.012 if i == 1 else pad) and a[1][i] > b[0][i]-(-.012 if i == 1 else pad) for i in range(3))
 
 
+MODES = {'seat': 'sit', 'stand': 'stand', 'bed': 'lie', 'ride': 'ride', 'floor': 'floor'}
+BEDS = {'bed', 'hospitalbed', 'sofa'}
+RIDES = {'treadmill', 'fitness-equipment', 'bench'}
+
+
+def union(boxes):
+    return ([min(b[0][i] for b in boxes) for i in range(3)], [max(b[1][i] for b in boxes) for i in range(3)])
+
+
+def band(parts, low, high):
+    """다른 물건의 높이에 걸치는 부분만 모은 몸의 범위 (people-placement-geometry.js bodyBands)."""
+    hit = [b for b in parts if b[1][1] > low+.012 and b[0][1] < high-.012]
+    return union(hit) if hit else None
+
+
+def staged_error(owner, person, host, actor, byid):
+    """버전 2 — 자세 · 사용 제품으로 적은 사람. 규칙은 people-placement-geometry.js 와 같다."""
+    mode, offset, scale = person.get('mode'), person.get('offset'), person.get('scale')
+    if not isinstance(offset, list) or len(offset) != 3 or not all(finite(n) and abs(n) <= 4 for n in offset) or not finite(scale) or not .6 <= scale <= 1.12 or not finite(person.get('rotation')):
+        return '사람 연출 참조·위치가 올바르지 않습니다.'
+    if mode not in MODES or actor['pose'] != MODES[mode]:
+        return '사람 연출의 자세가 올바르지 않습니다.'
+    if mode == 'seat' and host['kind'] not in SEATS and host['kind'] != 'bed':
+        return '착석 연출에는 알맞은 의자가 필요합니다.'
+    if mode == 'bed' and host['kind'] not in BEDS:
+        return '누운 연출에는 침대가 필요합니다.'
+    if mode == 'ride' and host['kind'] not in RIDES:
+        return '운동 연출에는 운동 기구가 필요합니다.'
+    uses = person.get('uses', [])
+    if not isinstance(uses, list) or len(uses) > 8 or not all(isinstance(i, str) for i in uses):
+        return '사람 연출의 사용 제품 참조가 올바르지 않습니다.'
+    wanted = [*uses, *([person['targetId']] if person.get('targetId') else [])]
+    if any(i not in byid or byid[i]['roomId'] != owner['roomId'] for i in wanted):
+        return '사람 연출의 작업 대상을 찾지 못했습니다.'
+    return None
+
+
+def relation(owner, person, other, byid):
+    if other['id'] == owner['id'] or other.get('mount') == 'held' or other.get('supportId') == owner['id']:
+        return 'own'
+    if person.get('targetId') and other.get('supportId') == person['targetId']:
+        return 'own'
+    uses = person.get('uses', [])
+    if other['id'] in uses or owner.get('supportId') == other['id'] or any(byid.get(i, {}).get('supportId') == other['id'] for i in uses):
+        return 'use'
+    if person.get('zone') and person['zone'] == other.get('zone'):
+        return 'use'
+    return None
+
+
 def validate_people(scene, assets):
     objects = scene['objects']
     byid = {o['id']:o for o in objects}
     rooms = {r['id']:r for r in scene['rooms']}
-    groups, actors, foods = [], {}, {}
+    groups, actors, foods, staged = [], {}, {}, {}
+
+    def inside(b, r):
+        if b[0][0]<r['x']+.0599 or b[1][0]>r['x']+r['width']-.0599 or b[0][2]<r['z']+.0599 or b[1][2]>r['z']+r['depth']-.0599 or b[0][1]<-.0051 or b[1][1]>r['height']-.0399:
+            raise ValueError('사람 연출이 공간 경계를 벗어납니다.')
+        if b[1][2]>r['z']+r['depth']-1.15 and b[0][0]<r['x']+r['width']/2+.66 and b[1][0]>r['x']+r['width']/2-.66:
+            raise ValueError('사람 연출이 출입 동선을 막습니다.')
+
     for owner in objects:
         people = owner.get('people', [])
-        if not isinstance(people,list) or len(people)>4:
-            raise ValueError('가구별 사람 연출은 최대 4명입니다.')
+        limit = 6 if isinstance(people,list) and any(isinstance(p,dict) and p.get('version')==2 for p in people) else 4
+        if not isinstance(people,list) or len(people)>limit:
+            raise ValueError(f'가구별 사람 연출은 최대 {limit}명입니다.')
         host = assets[owner['assetId']]
         for index, person in enumerate(people):
             if not isinstance(person,dict):raise ValueError('사람 연출 참조가 올바르지 않습니다.')
             source = assets.get(person.get('sourceAssetId'), {})
             actor = next((a for a in source.get('actors',[]) if a['id']==person.get('actorId')), None)
             offset, scale = person.get('offset'), person.get('scale')
+            if person.get('version')==2:
+                if source.get('assetGroup')!='people' or not actor:raise ValueError('사람 연출 참조·위치가 올바르지 않습니다.')
+                error = staged_error(owner,person,host,actor,byid)
+                if error:raise ValueError(error)
+                key = (source['id'],actor['id'])
+                if key not in staged:
+                    parts = [p for p in source['parts'] if p.get('actorId')==actor['id']]
+                    staged[key] = [(p.get('limb')=='arm',[[v/actor['scale'] for v in yaw([q[i]-actor['anchor'][i] for i in range(3)], -actor['rotation'])] for q in cloud([p])]) for p in parts]
+                turn = -math.radians(person['rotation'])
+                placed = [(arm,bounds(world([[v+offset[i] for i,v in enumerate(yaw([n*scale for n in q], turn))] for q in points],owner))) for arm,points in staged[key]]
+                every = [b for _,b in placed]
+                core = [b for arm,b in placed if not arm] or every
+                b = union(every)
+                inside(b,rooms[owner['roomId']])
+                groups.append(dict(owner=owner,person=person,index=index,bounds=b,food=None,all=every,core=core,body=union(core)))
+                continue
             if source.get('assetGroup')!='people' or not actor or person.get('version')!=1 or person.get('mode') not in ('seat','stand','bed') or not isinstance(offset,list) or len(offset)!=3 or not all(finite(n) and abs(n)<=4 for n in offset) or not finite(scale) or not .7<=scale<=1.12 or not finite(person.get('rotation')):
                 raise ValueError('사람 연출 참조·위치가 올바르지 않습니다.')
             if person['mode']=='seat' and (host['kind'] not in SEATS or actor['pose']!='sit'):
@@ -94,11 +168,7 @@ def validate_people(scene, assets):
                 actors[key] = [[v/actor['scale'] for v in yaw([p[i]-actor['anchor'][i] for i in range(3)], -actor['rotation'])] for p in original]
             local = [[v+offset[i] for i,v in enumerate(yaw([n*scale for n in p], -math.radians(person['rotation'])))] for p in actors[key]]
             b = bounds(world(local,owner))
-            r = rooms[owner['roomId']]
-            if b[0][0]<r['x']+.0599 or b[1][0]>r['x']+r['width']-.0599 or b[0][2]<r['z']+.0599 or b[1][2]>r['z']+r['depth']-.0599 or b[0][1]<-.0051 or b[1][1]>r['height']-.0399:
-                raise ValueError('사람 연출이 공간 경계를 벗어납니다.')
-            if b[1][2]>r['z']+r['depth']-1.15 and b[0][0]<r['x']+r['width']/2+.66 and b[1][0]>r['x']+r['width']/2-.66:
-                raise ValueError('사람 연출이 출입 동선을 막습니다.')
+            inside(b,rooms[owner['roomId']])
             food_bounds = None
             if person.get('meal') is not None:
                 meal = person['meal']
@@ -122,6 +192,9 @@ def validate_people(scene, assets):
             groups.append(dict(owner=owner,person=person,index=index,bounds=b,food=food_bounds))
     for group in groups:
         owner, person, b = group['owner'],group['person'],group['bounds']
+        if person['version']==2:
+            check_staged(group,groups,objects,byid,assets)
+            continue
         for other in objects:
             if other['id']==owner['id'] or other['roomId']!=owner['roomId'] or assets[other['assetId']]['kind']=='rug':continue
             intentional = person['mode']=='seat' and person.get('targetId')==other['id'] and owner.get('facing',{}).get('targetId')==other['id'] and assets[other['assetId']]['kind'] in TABLES
@@ -132,3 +205,35 @@ def validate_people(scene, assets):
         for other in groups:
             if other is group or other['owner']['roomId']!=owner['roomId']:continue
             if overlap(b,other['bounds'],.04):raise ValueError('사람 연출끼리 겹칩니다.')
+
+
+def check_staged(group, groups, objects, byid, assets):
+    owner, person = group['owner'], group['person']
+    related = {}
+    for other in objects:
+        if other['roomId'] != owner['roomId'] or assets[other['assetId']]['kind'] == 'rug':
+            continue
+        link = relation(owner, person, other, byid)
+        related[other['id']] = link
+        box = furniture_bounds(other, assets[other['assetId']])
+        if other['id'] == owner['id']:
+            part = band(group['core'], box[0][1], box[1][1]) if person['mode'] == 'stand' else None
+            if part and overlap(part, box, -.0201):
+                raise ValueError('사람 연출이 제품과 겹칩니다.')
+            continue
+        if link == 'own':
+            continue
+        target = person['mode'] == 'seat' and person.get('targetId') == other['id'] and owner.get('facing', {}).get('targetId') == other['id'] and assets[other['assetId']]['kind'] in TABLES
+        part = None if target else band(group['core'] if link == 'use' else group['all'], box[0][1], box[1][1])
+        if part and overlap(part, box, -.0201 if link == 'use' else .0249):
+            raise ValueError('사람 연출이 가구·제품과 겹칩니다.')
+    for other in groups:
+        if other is group or other['owner']['roomId'] != owner['roomId']:
+            continue
+        same_owner = other['owner']['id'] == owner['id']
+        if not same_owner and related.get(other['owner']['id'], 'own') == 'own':
+            continue
+        near = same_owner or person.get('zone') and person['zone'] == other['person'].get('zone')
+        body = other.get('body', other['bounds'])
+        if overlap(group['body'], body, .0099) if near else overlap(group['bounds'], other['bounds'], .0199):
+            raise ValueError('사람 연출끼리 겹칩니다.')

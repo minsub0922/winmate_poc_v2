@@ -7,7 +7,16 @@ import { DETAIL_ASSETS,DETAIL_RECIPES } from './detail-objects.js';
 import { PEOPLE_RECIPES } from './people-scenes.js';
 import {SPACE_ASSETS,SPACE_RECIPES} from './space-objects.js';
 import {CHARACTER_ASSETS,CHARACTER_RECIPES} from './space-character-objects.js';
+import {STAGING_ASSETS,STAGING_RECIPES} from './space-staging-objects.js';
+import {FURNITURE_MODELS} from './models/index.js';
 export const GEOMETRY_VERSION = 6;
+/**
+ * 실물처럼 다시 지은 모형(models/*.js)이 있으면 그 부품을 쓴다. 모형은 미터로 짓는다.
+ *   크기를 적어 둔 가구(카탈로그)는 그 크기를 그대로 둔다 — 모형이 차지하는 크기와의 작은 차이(±2cm)는 그릴 때 맞춰 늘이므로, 배치와 저장된 조감도의 치수가 달라지지 않는다.
+ *   크기를 부품에서 재는 가구(compositionSpace: 'metres')는 새 부품이 차지하는 만큼으로 다시 잰다.
+ */
+const modelled=asset=>{const id=asset.id.slice(10),model=FURNITURE_MODELS[id];if(!model)return asset;
+  return {...asset,parts:Array.isArray(model)?model:model.parts,recipe:'model-'+id,...(asset.compositionSpace==='metres'?{size:[1,1,1]}:{}),...(Array.isArray(model)?{}:model.extra)};};
 const box = (x,y,z,w,h,d,color='body',extra={}) => ({shape:'box',position:[x,y,z],size:[w,h,d],material:color,...extra});
 const cyl = (x,y,z,r,h,color='metal',extra={}) => ({shape:'cylinder',position:[x,y,z],size:[r,h,r],material:color,...extra});
 const sphere = (x,y,z,r,color='leaf',extra={}) => ({shape:'sphere',position:[x,y,z],size:[r,r,r],material:color,...extra});
@@ -38,7 +47,7 @@ export const RECIPES = {
   water: [box(0,.5,0,1,1,1,'body'),box(0,.73,.51,.8,.32,.06,'black'),box(0,.42,.63,.13,.08,.25,'silver'),box(0,.04,.23,.75,.03,.9,'black')],
   speaker: [box(0,.5,0,1,1,1,'black'),...[[.3,.24],[.75,.15]].map(([y,r])=>cyl(0,y,.51,r,.025,'grille',{rotate:[Math.PI/2,0,0]}))],
   printer: [box(0,.4,0,1,.8,1,'body'),box(0,.88,-.03,.9,.15,.85,'metal'),box(.24,.8,.52,.32,.18,.07,'screen'),box(0,.55,.51,.85,.13,.04,'black')],
-  light: [box(0,.5,0,1,1,1,'body'),box(0,0,0,.92,.02,.92,'light')],
+  light: [box(0,.5,0,1,1,1,'silver'),box(0,0,0,.92,.02,.92,'light'),...[-.235,.235].flatMap(x=>[-.235,.235].map(z=>box(x,1,z,.42,.04,.42,'light')))], // 천장등 — 빛나는 면을 윗면에도(천장을 걷어 낸 그림). 네 칸으로 나눠 빈 판으로 읽히지 않게
   sensor: [box(0,.5,0,1,1,1,'body'),sphere(0,.51,.48,.22,'screen')],
   accessory: [box(0,.5,0,1,1,1,'metal'),box(0,.53,.51,.7,.55,.025,'grille')],
   desk: [box(0,.95,0,1,.1,1,'wood'),...legs(.475)],
@@ -79,6 +88,7 @@ export const RECIPES = {
   ...PEOPLE_RECIPES,
   ...SPACE_RECIPES,
   ...CHARACTER_RECIPES,
+  ...STAGING_RECIPES,
 };
 export const FURNITURE = [
   ['desk','업무 데스크',1.5,.74,.75],['table','회의 테이블',2.8,.75,1.1],['roundtable','카페 원형 테이블',.85,.73,.85],
@@ -92,8 +102,11 @@ export const FURNITURE = [
   ['coffeetable','소파 테이블',1.2,.42,.65],['locker','개인 락커',1.2,1.8,.5],['whiteboard','이동식 보드',1.6,1.8,.4],
   ['conference','대형 회의 테이블',4.4,.75,1.2],['wastebin','분리수거함',.3,.55,.3],['pendant','펜던트 조명',.5,.65,.5],
   ['displaystand','디스플레이 이동식 스탠드',.85,.9,.58],
-].map(([kind,name,w,h,d])=>describeLegacyFurniture({id:`furniture:${kind}`,kind,name,size:[w,h,d],frontAxis:[0,0,1],parts:RECIPES[kind],physical:true,license:'CC0-1.0',dimensionSource:'designed'})).concat(FURNITURE_VARIANTS,DETAIL_ASSETS,SPACE_ASSETS,CHARACTER_ASSETS);
+].map(([kind,name,w,h,d])=>describeLegacyFurniture({id:`furniture:${kind}`,kind,name,size:[w,h,d],frontAxis:[0,0,1],parts:RECIPES[kind],physical:true,license:'CC0-1.0',dimensionSource:'designed'})).concat(FURNITURE_VARIANTS,DETAIL_ASSETS,SPACE_ASSETS,CHARACTER_ASSETS,STAGING_ASSETS).map(modelled);
 
+/** 바깥 바닥 — 길 · 광장 · 야드는 포장, 공원 · 운동장은 잔디 */
+const PAVED=new Set(['plaza','bus-stop','gate-plaza','cafe-terrace','logistics-yard','work-yard','outdoor-stage','rooftop-plant','shop-window','river-site','remote-owner','park-ops','media-pole','stadium-stand','stadium-board','school-route']);
+export const pavedGround=room=>PAVED.has(room.character)&&room.layoutCompositionVersion>=6;
 export const STYLES = {
   warm: {name:'내추럴 우드',floor:'#e6dccb',wood:'#bb9069',fabric:'#b8c2b2',cushion:'#d8c8a8',wall:'#f5f1e8',accent:'#256d67'},
   modern: {name:'모던 오피스',floor:'#e4e8ea',wood:'#cbb89d',fabric:'#526977',cushion:'#d4bd8e',wall:'#f6f8f9',accent:'#245caa'},

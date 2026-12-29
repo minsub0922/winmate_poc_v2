@@ -189,7 +189,7 @@ class Context:
                                   'x': o['x'], 'z': o['z'], 'rotation': o['rotation'], 'elevation': o.get('elevation', 0),
                                   'size': self.assets[o['assetId']]['size'],
                                   **({'onTopOf': o['supportId']} if o.get('supportId') else {}), **({'mount': o['mount']} if o.get('mount') else {}),
-                                  **({'people': len(o['people'])} if o.get('people') else {})} for o in self.scene['objects']]}
+                                  **({'people': len(o['people'])} if o.get('people') else {})} for o in self.scene['objects'] if not o.get('carried')]}
         return {'request': self.prompt, 'references': self.mentions, 'focusedRoomId': self.focus, 'view': self.view, 'scene': scene,
                 'industry': self.industry, 'styles': list(self.styles), 'spaceTypes': [{'kind': kind, 'name': name} for kind, name in SPACE_TYPES],
                 'availableAssets': [{'id': a['id'], 'name': a['name'], 'model': a.get('model'), 'size': a['size'],

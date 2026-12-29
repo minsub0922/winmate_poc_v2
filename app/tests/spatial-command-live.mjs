@@ -17,7 +17,7 @@ const login=await fetch(api+'/api/auth/login',{method:'POST',headers:{'Content-T
 assert.equal(login.status,200,'login');const cookie=login.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
 
 // 주거 장면(거실 · 세탁실 …)에 사람 연출 하나를 놓아 둔다
-let scene=createScene({templateId:'rs-full-standard'},library);
+let scene=createScene({templateId:'rs-full-compact'},library);
 const living=scene.rooms.find(r=>r.name==='거실'),laundry=scene.rooms.find(r=>r.name.includes('세탁')),bedroom=scene.rooms.find(r=>r.name.includes('침실'));
 let person=null;
 for(const asset of library.assets.filter(a=>a.assetGroup==='people'&&a.physical&&a.catalogVisible!==false)){for(const room of [bedroom,scene.rooms[0],scene.rooms[4]]){try{const before=new Set(scene.objects.map(o=>o.id));const next=addAsset(scene,asset.id,room.id,library);person=next.objects.find(o=>!before.has(o.id));scene=next;break;}catch{}}if(person)break;}

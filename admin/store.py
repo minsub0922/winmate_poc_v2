@@ -142,6 +142,17 @@ class Store:
                     if child['id'] not in current_ids:
                         db.execute("UPDATE assets SET status='needs_review' WHERE id=?", (child['id'],))
 
+    def drop_unlisted(self, source, section, keep):
+        """A local library is the whole truth for its section: rows it no longer lists leave the inventory."""
+        keep = set(keep)
+        with self.db(immediate=True) as db:
+            gone = [r for r in db.execute("SELECT rowid,id FROM assets WHERE source_id=? AND substr(external_id,1,?)=?",
+                                          (source, len(section) + 1, section + '/')).fetchall() if r['id'] not in keep]
+            for r in gone:
+                db.execute('DELETE FROM asset_fts WHERE rowid=?', (r['rowid'],))
+                db.execute('DELETE FROM assets WHERE rowid=?', (r['rowid'],))
+        return len(gone)
+
     def assets(self, q='', kind='', source='', status='', offset=0, limit=24):
         clauses, args = [], []
         for k, v in [('kind', kind), ('source_id', source), ('status', status)]:

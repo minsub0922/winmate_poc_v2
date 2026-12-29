@@ -47,7 +47,7 @@ try{
   }
   const beforeFile=path.join(out,'library-before.json');
   if(fs.existsSync(beforeFile)){
-    const legacy=JSON.parse(fs.readFileSync(beforeFile)),legacyScene=createScene({templateId:'cowork-full-standard'},legacy);
+    const legacy=JSON.parse(fs.readFileSync(beforeFile)),legacyScene=createScene({templateId:'cowork-full-compact'},legacy);
     const saved=await context.request.post(base+'/api/spatial/history',{data:{scene:legacyScene,view:'2d'}});assert.equal(saved.status(),201);const record=await saved.json();
     const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));await page.route('**/api/spatial/library',route=>route.fulfill({json:library}));await page.goto(base+'/spatial/'+record.id);
     const update=page.getByRole('button',{name:'제품 형상 업데이트',exact:true});await update.waitFor({timeout:120000});await update.click();await update.waitFor({state:'detached'});

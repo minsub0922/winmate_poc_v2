@@ -12,7 +12,7 @@ try{
  await server.listen();browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1500,height:1100}});
  assert.equal((await context.request.post('http://127.0.0.1:5197/api/auth/login',{data:{username:'admin',password:'spatial-isolated-test-password'}})).status(),200);
  page=await context.newPage();page.on('requestfailed',r=>console.error('REQUEST FAILED '+new URL(r.url()).pathname+' '+r.failure()?.errorText));page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR '+e.message);});page.setDefaultTimeout(20000);
- const fixture=JSON.parse(fs.readFileSync(path.join(root,'app/data/spatial/scenes.json')))['cowork-full-standard'];
+ const fixture=JSON.parse(fs.readFileSync(path.join(root,'app/data/spatial/scenes.json')))['cowork-full-compact'];
  const created=await context.request.post('http://127.0.0.1:5197/api/spatial/history',{data:{scene:fixture,view:'3d'}});assert.equal(created.status(),201);const document=await created.json();
  await page.goto('http://127.0.0.1:5197/spatial/'+document.id);await page.locator('.sp-view[data-ready=true]').waitFor({timeout:30000});
  const studio=page.locator('.sp-workspace');assert.equal(await studio.locator('.sp-product-list,.sp-inspector,.sp-editor-save,.sp-output-bar,.sp-config').count(),0);assert.equal(await studio.locator('.sp-prompt').count(),1);
@@ -42,7 +42,7 @@ try{
  await page.waitForTimeout(3000);/* 저장 버튼은 없다 — 바뀐 장면은 잠시 뒤 자동 저장된다 */await page.reload();await page.locator('.sp-plan-image svg').waitFor();pass('edited scene persists through history save and reload');
  // Exercise the same 3D renderer against an isolated, visible object to make raycasting deterministic.
  const dragInfo=await page.evaluate(async()=>{
-   const {createSpatialRenderer}=await import('/src/domain/spatial/render-three.js');const {createScene}=await import('/src/domain/spatial/scene.js');const lib=await (await fetch('/api/spatial/library')).json();const s=createScene({templateId:'cowork-full-standard'},lib);s.objects=[s.objects.find(o=>o.assetId==='furniture:plant')];
+   const {createSpatialRenderer}=await import('/src/domain/spatial/render-three.js');const {createScene}=await import('/src/domain/spatial/scene.js');const lib=await (await fetch('/api/spatial/library')).json();const s=createScene({templateId:'cowork-full-compact'},lib);s.objects=[s.objects.find(o=>o.assetId==='furniture:plant')];
    const host=document.createElement('div');host.style.cssText='position:fixed;left:20px;top:20px;width:1000px;height:700px;z-index:9999';document.body.appendChild(host);window.dragResults={};window.testRenderer=createSpatialRenderer(host,{onSelect:id=>window.dragResults.selected=id,onMove:(id,patch)=>window.dragResults.move={id,patch}});window.testRenderer.setScene(s,lib);const a=window.testRenderer.anchors();const p=a.objects[s.objects[0].id];return {x:p.x+20,y:p.y+20,object:s.objects[0],camera:window.testRenderer.cameraState()};
  });
  await page.mouse.move(dragInfo.x,dragInfo.y);await page.mouse.down();await page.mouse.move(dragInfo.x+14,dragInfo.y+5,{steps:5});await page.mouse.up();

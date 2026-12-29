@@ -9,6 +9,8 @@ export function spatialAssetName(asset) {
   return name.replace(/\s+(?=[A-Z0-9-]*[A-Z])(?=[A-Z0-9-]*\d)[A-Z][A-Z0-9-]{3,}$/i,'').trim()||asset.name;
 }
 
+/** 받침에 맞춰 을 · 를을 붙인 이름 — "화분을", "업무 데스크를" */
+export const withObject=name=>{const last=String(name).replace(/[\s)\]"'”’]+$/,'').slice(-1),code=last.charCodeAt(0);return name+((code>=0xac00&&code<=0xd7a3?(code-0xac00)%28:/[0136-8LMNRlmnr]/.test(last))?'을':'를');};
 export const spatialAssetLabel=asset=>asset.model&&!asset.name.toLowerCase().includes(asset.model.toLowerCase())?asset.name+' · '+asset.model:asset.name;
 export const spatialDimensionsLabel=size=>size.map(n=>Number((n*1000).toFixed(2))).join(' × ');
 export const isSpatialCatalogAsset=asset=>asset.catalogVisible!==false;

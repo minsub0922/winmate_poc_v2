@@ -18,6 +18,7 @@ assert.deepEqual(byId['product:sg_g000183669'].size,[.912,1.853,.697]);
 assert(library.assets.filter(a=>a.kind==='laptop').length>=60,'SSD in laptop names is not an accessory');
 let parts=0;
 for(const asset of library.assets){
+  if(asset.actorLibrary||asset.usage)continue; // 자세 묶음(사람 여럿을 늘어놓은 부품) · 제품 사용 연출(놓을 때 여러 오브젝트로 풀림)은 한 오브젝트의 치수가 없다
   const bounds=new THREE.Box3();
   for(const part of library.recipes[asset.recipe||asset.kind]||asset.parts){
     const g=spatialPartGeometry(part,asset.size,asset.geometryTransform);g.computeBoundingBox();

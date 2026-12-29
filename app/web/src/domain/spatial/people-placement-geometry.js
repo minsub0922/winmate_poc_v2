@@ -4,7 +4,9 @@ import {transformPeopleParts} from './people-scenes.js';
 // furniture. No second desk, chair or bed is introduced by automatic population.
 // Population policy 2 fills every template room. Stored actor descriptors stay
 // at version 1, so frozen scenes keep exactly their original transforms.
-export const PEOPLE_LAYOUT_VERSION=2;
+// Policy 3 (공간 구성 6) stages people by what they do: descriptor version 2 names the pose, the objects in use
+// and may belong to a product (a person at the washer moves with the washer). See people-staging.js.
+export const PEOPLE_LAYOUT_VERSION=3;
 const normalized=new WeakMap(),mealCache=new WeakMap();
 const mealTypes=new Set(['meal','ricebowl','lunchtray','pasta','salad','breakfast']);
 const rad=n=>n*Math.PI/180;
@@ -30,7 +32,11 @@ function mealParts(source){
  }
  return mealCache.get(source);
 }
+// 집 안에서는 신발을 벗는다 — 쇼룸 · 모델하우스는 집을 본뜬 매장이라 신발을 신는다
+const SHOE='#303937',SOCK='#e2dccf',HOME=/^(home-(?!unit)|studio-apt|dress-bedroom|dining-kitchen)/;
+const unshod=room=>(room?.layoutCompositionVersion||0)>=6&&HOME.test(room.character||'')&&!/쇼룸|모델하우스/.test(room.name||'');
 export function peopleRenderGroups(owner,scene,assets){
+ const socks=owner.people?.length&&unshod(scene.rooms?.find(r=>r.id===owner.roomId));
  return (Array.isArray(owner.people)?owner.people:[]).flatMap((person,index)=>{
   const resolved=peopleSource(person,assets);if(!resolved||!person.offset)return [];
   const {source,actor}=resolved;
@@ -44,7 +50,8 @@ export function peopleRenderGroups(owner,scene,assets){
     tableware=transformPeopleParts(mealParts(food),{x:local[0],y:local[1],z:local[2],angle:-rad(target.rotation-owner.rotation),scale:person.meal.scale});
    }
   }
-  return [{person,actor,index,body,tableware,parts:[...body,...tableware]}];
+  const dressed=socks?body.map(p=>p.material===SHOE?{...p,material:SOCK}:p):body;
+  return [{person,actor,index,body:dressed,tableware,parts:[...dressed,...tableware]}];
  });
 }
 function rotate([x,y,z],[rx=0,ry=0,rz=0]=[]){
@@ -73,6 +80,33 @@ export function furnitureBounds(object,asset){
 }
 const overlap=(a,b,pad=.025)=>a.min.every((v,i)=>v<b.max[i]+(i===1?-.012:pad)&&a.max[i]>b.min[i]-(i===1?-.012:pad));
 const seatKinds=new Set(['chair','taskchair','sofa','bench','stool']);
+const bedKinds=new Set(['bed','hospitalbed','sofa']),rideKinds=new Set(['treadmill','fitness-equipment','bench']);
+export const PERSON_MODES=['seat','stand','bed','ride','floor'];
+const poseOf={seat:'sit',stand:'stand',bed:'lie',ride:'ride',floor:'floor'};
+/** 몸통 · 다리만 — 제품이나 상판 위로 뻗은 팔은 빼고 겹침을 본다 */
+export const bodyCore=parts=>{const core=parts.filter(p=>p.limb!=='arm');return core.length?core:parts;};
+/** 다른 물건의 높이에 걸치는 부분만 모은 몸의 범위 — 숙인 머리나 모자가 낮은 작업대에 닿았다고 보지 않는다 */
+export function bodyBands(parts,owner){
+ const list=parts.map(p=>partsBounds([p],owner));
+ return (y0,y1)=>{let out=null;for(const b of list){if(b.max[1]<=y0+.012||b.min[1]>=y1-.012)continue;if(!out)out={min:[...b.min],max:[...b.max]};else for(const i of [0,1,2]){out.min[i]=Math.min(out.min[i],b.min[i]);out.max[i]=Math.max(out.max[i],b.max[i]);}}return out;};
+}
+// 버전 2: 사람이 쓰는 제품(uses)과 그 받침, 앉거나 누운 가구 위의 물건은 함께 쓰는 것이라 손이 닿아도 된다 — 몸은 겹치지 않아야 한다
+function relationOf(owner,person,other,objects){
+ if(other.id===owner.id||other.mount==='held'||other.supportId===owner.id)return 'own';
+ if(person.targetId&&other.supportId===person.targetId)return 'own'; // 앉은 사람 앞 상판에 차린 것
+ if(person.uses?.includes(other.id)||owner.supportId===other.id)return 'use';
+ if(person.uses?.some(id=>objects.find(o=>o.id===id)?.supportId===other.id))return 'use';
+ if(person.zone&&person.zone===other.zone)return 'use'; // 같은 묶음 — 손은 닿아도 몸은 겹치지 않는다
+ return null;
+}
+function stagedError(owner,person,host,source){
+ if(!PERSON_MODES.includes(person.mode)||source.actor.pose!==poseOf[person.mode])return '사람 연출의 자세가 올바르지 않습니다.';
+ if(person.mode==='seat'&&!seatKinds.has(host.kind)&&host.kind!=='bed')return '착석 연출에는 알맞은 의자가 필요합니다.';
+ if(person.mode==='bed'&&!bedKinds.has(host.kind))return '누운 연출에는 침대가 필요합니다.';
+ if(person.mode==='ride'&&!rideKinds.has(host.kind))return '운동 연출에는 운동 기구가 필요합니다.';
+ if(person.uses!==undefined&&(!Array.isArray(person.uses)||person.uses.length>8||person.uses.some(id=>typeof id!=='string')))return '사람 연출의 사용 제품 참조가 올바르지 않습니다.';
+ return null;
+}
 const targetKinds=new Set(['desk','table','roundtable','coffeetable','conference','reception','counter','island']);
 function allowedTarget(owner,person,other,assets){
  return person.mode==='seat'&&owner.facing?.targetId===other.id&&person.targetId===other.id&&targetKinds.has(assets[other.assetId]?.kind);
@@ -80,9 +114,16 @@ function allowedTarget(owner,person,other,assets){
 export function peopleObjectError(owner,room,objects,assets,{checkOthers=true}={}){
  if(owner.people===undefined)return null;
  const scene={objects},host=assets[owner.assetId];
- if(!Array.isArray(owner.people)||owner.people.length>4)return '가구별 사람 연출은 최대 4명입니다.';
+ const limit=owner.people?.some?.(p=>p.version===2)?6:4;
+ if(!Array.isArray(owner.people)||owner.people.length>limit)return `가구별 사람 연출은 최대 ${limit}명입니다.`;
  for(const person of owner.people){
   const source=peopleSource(person,assets);
+  if(person.version===2){
+   if(!source||!Array.isArray(person.offset)||person.offset.length!==3||![...person.offset,person.rotation,person.scale].every(Number.isFinite)||person.scale<.6||person.scale>1.12||person.offset.some(n=>Math.abs(n)>4))return '사람 연출 참조·위치가 올바르지 않습니다.';
+   const staged=stagedError(owner,person,host,source);if(staged)return staged;
+   if([...(person.uses||[]),person.targetId].filter(Boolean).some(id=>!objects.some(o=>o.id===id&&o.roomId===owner.roomId)))return '사람 연출의 작업 대상을 찾지 못했습니다.';
+   continue;
+  }
   if(!source||person.version!==1||!['seat','stand','bed'].includes(person.mode)||!Array.isArray(person.offset)||person.offset.length!==3||![...person.offset,person.rotation,person.scale].every(Number.isFinite)||person.scale<.7||person.scale>1.12||person.offset.some(n=>Math.abs(n)>4))return '사람 연출 참조·위치가 올바르지 않습니다.';
   if(person.mode==='seat'&&(!seatKinds.has(host.kind)||source.actor.pose!=='sit'))return '착석 연출에는 알맞은 의자가 필요합니다.';
   if(person.mode==='seat'&&(Math.abs(person.offset[0])>host.size[0]/2-.12||Math.abs(person.offset[2])>host.size[2]/2-.1))return '사람을 의자 좌판 안에 배치해 주세요.';
@@ -102,24 +143,47 @@ export function peopleObjectError(owner,room,objects,assets,{checkOthers=true}={
    if(Math.abs(offset[0])+half[0]>ta.size[0]/2-.025||Math.abs(offset[2])+half[2]>ta.size[2]/2-.025||Math.abs(offset[1]-(ta.supportSurfaceHeight||ta.size[1]))>.025)return '식기가 테이블 상판을 벗어납니다.';
   }
   if(!checkOthers)continue;
+  const staged=group.person.version===2,core=staged?partsBounds(bodyCore(group.body),owner):b,bands=staged?{core:bodyBands(bodyCore(group.body),owner),all:bodyBands(group.body,owner)}:null;
+  const hits=(other,own,pad)=>{const f=furnitureBounds(other,assets[other.assetId]),part=bands[own](f.min[1],f.max[1]);return !!part&&overlap(part,f,pad);};
   for(const other of objects){
+   if(other.id===owner.id&&staged&&group.person.mode==='stand'&&host.kind!=='rug'&&hits(other,'core',-.02))return '사람 연출이 제품과 겹칩니다.';
    if(other.id===owner.id||other.roomId!==owner.roomId||assets[other.assetId]?.kind==='rug')continue;
+   if(staged){
+    const relation=relationOf(owner,group.person,other,objects);if(relation==='own')continue;
+    const target=allowedTarget(owner,group.person,other,assets);
+    if(!target&&hits(other,relation==='use'?'core':'all',relation==='use'?-.02:.025))return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
+    // 나란히 앉거나 한 제품을 함께 쓰는 사람은 팔이 스칠 만큼 가까울 수 있다 — 몸통끼리만 본다
+    for(const og of peopleRenderGroups(other,scene,assets)){const near=group.person.zone&&group.person.zone===og.person.zone;if(near?overlap(core,partsBounds(bodyCore(og.body),other),.01):overlap(b,partsBounds(og.body,other),.02))return '사람 연출끼리 겹칩니다.';}
+    continue;
+   }
    if(!allowedTarget(owner,group.person,other,assets)&&overlap(b,furnitureBounds(other,assets[other.assetId])))return `사람 연출이 ${assets[other.assetId].name}과 겹칩니다.`;
    for(const og of peopleRenderGroups(other,scene,assets))if(overlap(b,partsBounds(og.body,other),.04))return '사람 연출끼리 겹칩니다.';
    if(group.tableware.length&&other.id!==group.person.targetId&&overlap(partsBounds(group.tableware,owner),furnitureBounds(other,assets[other.assetId]),.01))return '식기가 다른 오브젝트와 겹칩니다.';
   }
-  for(const other of groups)if(other.index!==group.index&&overlap(b,partsBounds(other.body,owner),.04))return '가구에 앉은 사람 사이가 너무 좁습니다.';
+  for(const other of groups)if(other.index!==group.index&&(staged?overlap(core,partsBounds(bodyCore(other.body),owner),.01):overlap(b,partsBounds(other.body,owner),.04)))return '가구에 앉은 사람 사이가 너무 좁습니다.';
  }
  return null;
 }
 // New products/furniture must also leave already seated or working people clear.
 export function objectBlocksPeople(object,objects,assets){
  const b=furnitureBounds(object,assets[object.assetId]);
- return objects.some(owner=>owner.id!==object.id&&owner.roomId===object.roomId&&owner.people?.length&&peopleRenderGroups(owner,{objects},assets).some(g=>!allowedTarget(owner,g.person,object,assets)&&overlap(b,partsBounds(g.body,owner))));
+ return objects.some(owner=>owner.id!==object.id&&owner.roomId===object.roomId&&owner.people?.length&&peopleRenderGroups(owner,{objects},assets).some(g=>{
+  if(allowedTarget(owner,g.person,object,assets))return false;
+  if(g.person.version!==2)return overlap(b,partsBounds(g.body,owner));
+  const relation=relationOf(owner,g.person,object,objects);if(relation==='own')return false;
+  const part=bodyBands(relation==='use'?bodyCore(g.body):g.body,owner)(b.min[1],b.max[1]);return !!part&&overlap(b,part,relation==='use'?-.02:.025);
+ }));
 }
 export function clearMissingPeopleTargets(scene){
- const ids=new Set(scene.objects.map(o=>o.id));
- for(const object of scene.objects)if(object.people){object.people=object.people.filter(p=>!p.targetId||ids.has(p.targetId));if(!object.people.length)delete object.people;}
+ const rooms=new Map(scene.objects.map(o=>[o.id,o.roomId]));
+ for(const object of scene.objects)if(object.people){
+  // 버전 2 의 사람은 자리에 남고, 없어졌거나 다른 공간으로 옮긴 제품과의 관계만 끊는다
+  object.people=object.people.filter(p=>p.version===2||!p.targetId||rooms.has(p.targetId)).map(p=>{if(p.version!==2)return p;const here=id=>rooms.get(id)===object.roomId,next={...p};if(p.targetId&&!here(p.targetId))delete next.targetId;if(p.uses&&!p.uses.every(here))next.uses=p.uses.filter(here);return next;});
+  if(!object.people.length)delete object.people;
+ }
+ // 사람이 사라지면 손에 들고 있던 기기도 함께 사라진다
+ const held=scene.objects.filter(o=>o.mount==='held'&&!scene.objects.find(host=>host.id===o.supportId)?.people?.some(p=>p.uses?.includes(o.id)));
+ if(held.length)scene.objects=scene.objects.filter(o=>!held.includes(o));
 }
 export function peopleInScene(scene,assets){
  return scene.objects.flatMap(owner=>(owner.people||[]).map(person=>({ownerId:owner.id,roomId:owner.roomId,...person,role:peopleSource(person,assets)?.actor.role,roleId:peopleSource(person,assets)?.actor.roleId})));

@@ -2,9 +2,12 @@
 const colors={doctor:'#f4f6f0',nurse:'#47989b',patient:'#b9d6dd',teacher:'#987057',lecturer:'#536882',student:'#d6a849',office:'#617387',presenter:'#3b526b',barista:'#ab835b',chef:'#f8f5e9',waiter:'#f0ece1',receptionist:'#344c6d',housekeeper:'#729aa8',concierge:'#344c6d',retailer:'#5f856a',shopper:'#d7a265',worker:'#edb83c',inspector:'#dae063',courier:'#59828c',banker:'#334e72',clerk:'#536b80',customer:'#ac967d',guide:'#6e9c8a',security:'#3e536c',cleaner:'#619290',trainer:'#557f86',performer:'#48546a',designer:'#a77862',caregiver:'#ab9bba',librarian:'#856a88',researcher:'#eef1e9',pharmacist:'#eef5e8',dentist:'#d9e9e8',baker:'#f4e8d0',artist:'#bd8061',gardener:'#6f8960',mechanic:'#537387'};
 const skin=['#d8ad8d','#ad775b','#e2bea3','#86593f','#c08b69'];
 const hair=['#3a302b','#242c2d','#746052','#493e3b','#b9b6aa','#644f3f'];
-Object.assign(colors,{technician:'#487985',electrician:'#d3a54a',laundry:'#6d9ca1',coatkeeper:'#8b6e89',coldstore:'#637e99'});
-const label={glasses:'테 안경',goggles:'보호 안경',hardhat:'안전모',toque:'높은 조리 모자',bakerCap:'베이커 모자',cap:'챙 모자',nurseCap:'의료 캡',peakedCap:'제복 모자',bellCap:'벨 캡',beret:'베레모',sunhat:'넓은 챙 작업 모자',headband:'스포츠 헤어밴드',stethoscope:'청진기',mask:'의료 마스크',badge:'명찰',lanyard:'목걸이 명찰',scarf:'접객 스카프',bowtie:'나비넥타이',tie:'넥타이',toolbelt:'공구 벨트',gloves:'작업 장갑',whistle:'호루라기',watch:'손목시계',wristband:'환자 손목 띠',pencil:'귀에 꽂은 연필'};
-export function peopleAppearance(role,{variant=0,pose='stand',glasses,hairstyle}={}){
+Object.assign(colors,{senior:'#8c7b8f',soldier:'#6f7758',technician:'#487985',electrician:'#d3a54a',laundry:'#6d9ca1',coatkeeper:'#8b6e89',coldstore:'#637e99',operator:'#5a7391',crew:'#6f8794',surgeon:'#6aa79b',cleanroom:'#a8c9de',parkcrew:'#d9803f',athlete:'#2f5f9a'});
+const label={glasses:'테 안경',goggles:'보호 안경',hardhat:'안전모',toque:'높은 조리 모자',bakerCap:'베이커 모자',cap:'챙 모자',nurseCap:'의료 캡',peakedCap:'제복 모자',bellCap:'벨 캡',beret:'베레모',sunhat:'넓은 챙 작업 모자',headband:'스포츠 헤어밴드',stethoscope:'청진기',mask:'의료 마스크',badge:'명찰',lanyard:'목걸이 명찰',scarf:'접객 스카프',bowtie:'나비넥타이',tie:'넥타이',toolbelt:'공구 벨트',gloves:'작업 장갑',whistle:'호루라기',watch:'손목시계',wristband:'환자 손목 띠',pencil:'귀에 꽂은 연필',headset:'통화용 헤드셋',hood:'방진 후드',beanie:'방한 비니'};
+// 새 자세(people-figures.js)만 쓰는 넓은 색 — 예전 연출 164종의 모습은 그대로 둔다
+const WIDE=['#d5a94f','#b87663','#6c9299','#927c9f','#9caa7c','#c6a17c','#4f7f9c','#c98a9a','#7a6a58','#5f8f7d','#d28a4e','#8593b8'];
+const BUSINESS=['#617387','#8a6f5c','#4f7f8a','#8d6474','#6d7f5f','#a08c70','#4a5b78','#7f8b95'];
+export function peopleAppearance(role,{variant=0,pose='stand',glasses,hairstyle,palette}={}){
  const n=Math.abs(variant|0),accessories=[];
  let shirt=colors[role]||colors.customer,pants='#354650',style='shirt',hat=null;
  if(['teacher','librarian','designer'].includes(role))style=n%2?'cardigan':'waistcoat';
@@ -16,8 +19,19 @@ export function peopleAppearance(role,{variant=0,pose='stand',glasses,hairstyle}
  if(['mechanic','cleaner'].includes(role))style='coveralls';
  if(['technician','electrician'].includes(role)){style='coveralls';hat='hardhat';accessories.push('goggles','toolbelt','gloves','badge');}
  if(['laundry','coatkeeper'].includes(role)){style='apron';hat=role==='laundry'?'cap':null;accessories.push('lanyard');}
- if(role==='coldstore'){style='jacket';hat='cap';accessories.push('gloves','badge');}
- if(['customer','shopper','student'].includes(role)){shirt=['#d5a94f','#b87663','#6c9299','#927c9f','#9caa7c','#c6a17c'][n%6];style=['cardigan','hoodie','striped-shirt'][n%3];pants=['#455968','#645652','#4c6059'][n%3];}
+ if(role==='coldstore'){style=palette==='wide'?'parka':'jacket';hat=palette==='wide'?'beanie':'cap';accessories.push('gloves','badge');}
+ // 자리에서 일하거나 쉬는 사람은 안전모를 쓰지 않는다 — 관제 요원 · 작업복 차림의 생산직 · 수술 의료진 · 방진복 · 테마파크 직원
+ if(role==='operator')accessories.push('lanyard','headset');
+ if(role==='crew'){style='coveralls';accessories.push('badge');}
+ if(role==='surgeon'){style='surgical';pants=shirt;hat='nurseCap';accessories.push('mask','gloves');}
+ if(role==='cleanroom'){style='cleansuit';pants=shirt;hat='hood';accessories.push('mask','gloves');}
+ if(role==='athlete'){style='striped-shirt';pants='#eceae2';}
+ if(role==='parkcrew'){hat='cap';accessories.push('lanyard');pants='#4a5058';}
+ if(['customer','shopper','student'].includes(role)){shirt=['#d5a94f','#b87663','#6c9299','#927c9f','#9caa7c','#c6a17c'][n%6];style=['cardigan','hoodie','striped-shirt'][n%3];pants=['#455968','#645652','#4c6059'][n%3];
+  if(palette==='wide'){shirt=WIDE[(n*5+(n>>2))%WIDE.length];style=['cardigan','hoodie','striped-shirt','shirt'][(n>>1)%4];pants=['#455968','#645652','#4c6059','#39434c','#7a6f60'][(n*3)%5];}}
+ if(palette==='wide'&&role==='office'){shirt=BUSINESS[(n*3)%BUSINESS.length];style=['jacket','shirt','cardigan','jacket'][(n>>1)%4];pants=['#354650','#4a4440','#3d4a44'][n%3];}
+ if(role==='senior'){shirt=['#8c7b8f','#7f8f74','#a57f66','#6f8596'][n%4];style=['cardigan','waistcoat','shirt'][n%3];pants=['#5d5750','#4a5058'][n%2];}
+ if(role==='soldier'){style='coveralls';hat=n%2&&palette!=='wide'?'cap':null;pants='#5b6249';accessories.push('watch');}
  if(role==='patient'){style='gown';pants=shirt;accessories.push('wristband');}
  if(role==='doctor')accessories.push('stethoscope');
  if(role==='nurse')hat='nurseCap';
@@ -39,8 +53,9 @@ export function peopleAppearance(role,{variant=0,pose='stand',glasses,hairstyle}
  if(['teacher','librarian','designer','clerk','guide','retailer','nurse','caregiver','housekeeper','courier'].includes(role))accessories.push('lanyard');
  if(glasses??(['doctor','teacher','lecturer','librarian','pharmacist','designer','banker'].includes(role)||n%4===1))if(!accessories.includes('goggles'))accessories.push('glasses');
  if(hat)accessories.push(hat);
- const clothing={shirt:'셔츠',cardigan:'가디건',waistcoat:'조끼와 셔츠',jacket:'재킷과 셔츠',scrubs:'스크럽 유니폼',coat:'긴 실험·진료 가운',apron:'포켓 앞치마',vest:'작업·안내 조끼',coveralls:'포켓 작업복',gown:'줄무늬 환자복',hoodie:'후드 상의','striped-shirt':'줄무늬 상의'}[style];
- return {role,variant:n,pose,shirt,pants,skin:skin[n%skin.length],hair:hair[n%hair.length],hairstyle:hairstyle||['short','bob','bun','curly','braid','ponytail'][n%6],style,hat,accessories,accessoryLabels:accessories.map(a=>label[a]),wardrobe:[clothing],cues:[clothing,...accessories.map(a=>label[a])]};
+ const clothing={shirt:'셔츠',cardigan:'가디건',waistcoat:'조끼와 셔츠',jacket:'재킷과 셔츠',scrubs:'스크럽 유니폼',coat:'긴 실험·진료 가운',apron:'포켓 앞치마',vest:'작업·안내 조끼',coveralls:'포켓 작업복',gown:'줄무늬 환자복',hoodie:'후드 상의','striped-shirt':'줄무늬 상의',surgical:'수술 가운',cleansuit:'방진복',parka:'누빔 방한복'}[style];
+ const young=palette==='wide'&&['student','soldier','performer','barista','parkcrew','crew','athlete'].includes(role),dark=hair.filter(c=>c!=='#b9b6aa'); // 학생 · 장병은 흰머리가 없다
+ return {role,variant:n,pose,shirt,pants,skin:skin[n%skin.length],hair:role==='senior'?['#b9b6aa','#d3d0c6','#8f8c84'][n%3]:young?dark[n%dark.length]:hair[n%hair.length],hairstyle:hairstyle||(role==='soldier'?'short':['short','bob','bun','curly','braid','ponytail'][n%6]),style,hat,accessories,accessoryLabels:accessories.map(a=>label[a]),wardrobe:[clothing],cues:[clothing,...accessories.map(a=>label[a])]};
 }
 export function peopleCostumeParts(profile,{B,S,C,segment,head,chest,hip,right}){
  const {role,style,shirt,hair,hairstyle,accessories:acc,hat}=profile,out=[];
@@ -78,6 +93,9 @@ export function peopleCostumeParts(profile,{B,S,C,segment,head,chest,hip,right})
  }
  if(['technician','electrician'].includes(role))for(const yy of [chest-.08,chest+.03])cloth(fine(0,yy,.157,.36,.028,.008,'#f3f0c5'));
  if(role==='coldstore')for(const yy of [-.14,-.04,.06,.16])cloth(fine(0,chest+yy,.151,.32,.012,.012,'#a7b8c6'));
+ if(style==='surgical')cloth(B(0,chest-.19,.128,.34,.62,.022,shirt),B(0,chest+.03,.142,.3,.02,.008,'#4f8c82'),B(0,chest+.2,.115,.16,.05,.03,'#4f8c82'));
+ if(style==='cleansuit')cloth(fine(0,chest-.02,.127,.012,.42,.008,'#c3d0d4'),B(-.09,chest+.07,.126,.07,.05,.01,'#dbe5e8'),B(0,chest+.215,0,.24,.07,.2,shirt));
+ if(style==='parka'){for(const yy of [-.17,-.07,.03,.13])cloth(fine(0,chest+yy,.128,.36,.014,.012,'#4d6780'));cloth(fine(0,chest-.02,.133,.014,.42,.008,'#d9dcd2'),S(0,chest+.21,-.03,.17,.075,.13,'#cfc4ac'));}
  if(style==='gown')for(const yy of [-.13,-.03,.07,.17])cloth(B(0,chest+yy,.122,.33,.012,.009,'#739ca8'));
  if(acc.includes('glasses')||acc.includes('goggles')){
   const goggles=acc.includes('goggles'),m=goggles?'#a6ced0':'#394542',r=goggles?.008:.004;
@@ -102,6 +120,9 @@ export function peopleCostumeParts(profile,{B,S,C,segment,head,chest,hip,right})
  if(hat==='bellCap')add(hat,C(0,head+.12,0,.102,.08,'#344c6d'),C(0,head+.16,0,.104,.013,'#c6aa68'),fine(0,head+.115,.104,.028,.035,.012,'#c6aa68'));
  if(hat==='beret')add(hat,S(-.026,head+.11,0,.13,.046,.108,'#53666b'),C(-.026,head+.16,0,.009,.025,'#53666b'));
  if(hat==='sunhat')add(hat,C(0,head+.09,0,.185,.022,'#bea570'),S(0,head+.13,-.01,.105,.065,.095,'#c5ac79'),C(0,head+.106,0,.108,.023,'#6d7958'));
+ if(hat==='hood')add(hat,S(0,head+.015,-.022,.122,.158,.112,shirt),B(0,head+.115,.05,.17,.05,.07,shirt),B(0,head-.12,.0,.2,.07,.17,shirt));
+ if(hat==='beanie')add(hat,S(0,head+.09,-.005,.107,.08,.1,'#8a4f45'),C(0,head+.062,0,.104,.045,'#a5655a'));
+ if(acc.includes('headset'))add('headset',ring(0,head+.03,0,.108,.118,.009,'#2b3439'),...[-1,1].map(s=>S(s*.1,head,0,.018,.034,.03,'#2b3439')),segment([-.1,head-.02,.02],[-.04,head-.07,.12],.005,'#2b3439'));
  if(hat==='headband')add(hat,C(0,head+.065,0,.099,.035,'#dbcba7'));
  return out;
 }

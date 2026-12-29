@@ -12,7 +12,7 @@ let browser,page;const errors=[],checks=[],pass=s=>{checks.push(s);console.log('
 try{
   await server.listen();browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1560,height:1080}});
   assert.equal((await context.request.post(base+'/api/auth/login',{data:{username:'admin',password:'spatial-isolated-test-password'}})).status(),200);
-  const library=await (await context.request.get(base+'/api/spatial/library')).json(),template=studioDocumentFromTemplate(library.templates.find(t=>t.id==='cowork-full-standard'),library);
+  const library=await (await context.request.get(base+'/api/spatial/library')).json(),template=studioDocumentFromTemplate(library.templates.find(t=>t.id==='cowork-full-compact'),library);
   const created=await context.request.post(base+'/api/spatial/history',{data:{...template,view:'2d'}});assert.equal(created.status(),201);const record=await created.json(),room=record.form.rooms[0],get=async id=>(await context.request.get(base+'/api/spatial/history/'+id)).json();
   page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/spatial');await page.locator('.be-home .sp-history').waitFor({timeout:120000});
   const trigger=page.getByRole('button',{name:'제품 · 가구 오브젝트',exact:true}),drawer=page.locator('.sp-object-drawer'),query=drawer.getByLabel('오브젝트 검색'),family=drawer.getByLabel('오브젝트 제품군');

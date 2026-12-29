@@ -35,7 +35,7 @@ from .runtime_env import ROOT, RUNTIME, env_values, flag, parse_int
 
 log = logging.getLogger('winmate.spatial.previews')
 WORKER = ROOT / 'app' / 'scripts' / 'spatial_render_worker.mjs'
-VARIANT = 'w960'
+VARIANT = 'w960g'
 WIDTH, HEIGHT, QUALITY = 960, 615, 86
 IMMUTABLE = 'public, max-age=31536000, immutable'
 PRIVATE_IMMUTABLE = 'private, max-age=31536000, immutable'

@@ -1,4 +1,4 @@
-import {addAsset,sceneHash} from './scene.js';
+import {addAsset,addedObject,sceneHash} from './scene.js';
 import {validateStudioForm} from './studio-form.js';
 
 // Validate the whole selection before committing either the input or the scene.
@@ -16,8 +16,8 @@ export function addStudioSelection(form,scene,library,assetIds,roomId,{supportId
   let nextScene=scene;
   if(scene?.rooms.some(room=>room.id===roomId)){
     for(const asset of [...selected].sort((a,b)=>Number(a.placement?.mode==='surface')-Number(b.placement?.mode==='surface'))){
-      const before=new Set(nextScene.objects.map(o=>o.id));nextScene=addAsset(nextScene,asset.id,roomId,library,{supportId});
-      if(!asset.productId){const object=nextScene.objects.find(o=>!before.has(o.id)&&o.assetId===asset.id);if(object)object.studioFurniture=true;}
+      nextScene=addAsset(nextScene,asset.id,roomId,library,{supportId});
+      if(!asset.productId){const object=addedObject(nextScene);if(object)object.studioFurniture=true;}
     }
     nextScene.contentHash=sceneHash(nextScene);
   }

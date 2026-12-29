@@ -291,8 +291,7 @@ class Browser:
             tid = ref if section == 'templates' else lib.case_templates.get(ref) if section == 'cases' else None
             if tid in lib.scenes:
                 edit = (edits or {}).get(tid, {})
-                row.update(studio=tid, kind='birdseye', title=edit.get('title') or row['title'],
-                           variant={'compact': '소형', 'standard': '기본형', 'spacious': '대형'}.get(p.get('variant'), ''))
+                row.update(studio=tid, kind='birdseye', title=edit.get('title') or row['title'])
                 src = '/api/spatial/templates/' + quote(tid, safe='') + '/preview.webp?managed=1&rev=' + lib.library['sourceHash'] + '&v=' + str(edit.get('revision', 0))
                 row['thumb'] = {'type': 'image', 'src': src, 'direct': True, 'key': src, 'template': tid}
         return row

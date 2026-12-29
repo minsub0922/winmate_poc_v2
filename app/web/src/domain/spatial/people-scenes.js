@@ -29,10 +29,10 @@ function segment(from,to,r,material){
 }
 const cues={doctor:['흰 진료복','청진기','명찰'],nurse:['스크럽 유니폼','의료 캡','기록지'],patient:['환자복','손목 띠'],teacher:['수업 자료','수업·지도 동작'],lecturer:['강연 자료','강연대·설명 동작'],student:['교재·필기구','학생용 책상·착석'],office:['업무복','문서·데스크'],presenter:['재킷','발표 자료·손짓'],barista:['앞치마','컵·서빙대'],chef:['높은 조리 모자','조리복·볼'],waiter:['앞치마','서빙 트레이'],receptionist:['정장형 유니폼','명찰·리셉션'],housekeeper:['작업 앞치마','리넨 카트'],concierge:['접객 재킷','수하물 카트'],retailer:['매장 앞치마','명찰·진열대'],shopper:['쇼핑 바구니','상품·상담 동작'],worker:['안전모','반사 조끼·작업대'],inspector:['안전모','기록판·작업대'],courier:['작업복','상자·운반 카트'],banker:['정장·넥타이','창구·상담 서류'],clerk:['명찰','민원 서류·창구'],customer:['서류','상담·대기 좌석'],guide:['안내 조끼·명찰','지도·비전원 안내대'],security:['제복형 모자','안내 차단봉'],cleaner:['작업복','밀대·청소 카트'],trainer:['운동복','매트·운동 동작'],performer:['공연복','악보대·지휘봉'],designer:['샘플 보드','상담 테이블'],caregiver:['케어 유니폼','보행 보조·휠체어']};
 const roleNames={doctor:'의사',nurse:'간호사',patient:'환자',teacher:'선생님',lecturer:'강연자',student:'학생',office:'사무직 직원',presenter:'발표자',barista:'바리스타',chef:'조리사',waiter:'서빙 직원',receptionist:'호텔 리셉션 직원',housekeeper:'객실 정비 직원',concierge:'호텔 컨시어지',retailer:'매장 직원',shopper:'쇼핑 고객',worker:'현장 작업자',inspector:'검사 담당자',courier:'물류 직원',banker:'금융 상담사',clerk:'민원 담당자',customer:'이용 고객',guide:'안내 직원',security:'안전 안내 직원',cleaner:'환경 정비 직원',trainer:'운동 지도자',performer:'공연 진행자',designer:'공간 디자이너',caregiver:'돌봄 담당자'};
-Object.assign(cues,{librarian:['도서관 업무 조끼','안경·목걸이 명찰','도서'],researcher:['흰 실험 가운','보호 안경·장갑','비전원 실험 도구'],pharmacist:['녹색 표식 가운','안경·약품 보관 선반'],dentist:['치과 스크럽','의료 마스크','진료 도구'],baker:['베이커 모자','포켓 앞치마','빵·반죽'],artist:['베레모','물감 앞치마','붓·팔레트'],gardener:['넓은 챙 작업 모자','작업 장갑','화분·수공구'],mechanic:['작업복','보호 안경·공구 벨트','수공구']});
-Object.assign(roleNames,{librarian:'사서',researcher:'연구원',pharmacist:'약사',dentist:'치과 의료진',baker:'제빵사',artist:'미술 강사',gardener:'정원 관리사',mechanic:'정비사'});
-Object.assign(roleNames,{technician:'공조·설비 점검 기사',electrician:'전기·미디어 설비 기사',laundry:'세탁 관리 직원',coatkeeper:'의류 보관 직원',coldstore:'저온 보관 담당자'});
-Object.assign(cues,{technician:['안전모','보호 안경·반사띠 작업복','공구 벨트·수공구'],electrician:['안전모','반사띠 작업복·장갑','설비 점검 기록'],laundry:['앞치마·작업 모자','리넨·세탁 정리 동작'],coatkeeper:['접객 앞치마·명찰','옷걸이·외투 정리'],coldstore:['두꺼운 누빔 재킷','작업 모자·장갑','보관 물품 점검']});
+Object.assign(cues,{athlete:['팀 유니폼','운동화'],librarian:['도서관 업무 조끼','안경·목걸이 명찰','도서'],researcher:['흰 실험 가운','보호 안경·장갑','비전원 실험 도구'],pharmacist:['녹색 표식 가운','안경·약품 보관 선반'],dentist:['치과 스크럽','의료 마스크','진료 도구'],baker:['베이커 모자','포켓 앞치마','빵·반죽'],artist:['베레모','물감 앞치마','붓·팔레트'],gardener:['넓은 챙 작업 모자','작업 장갑','화분·수공구'],mechanic:['작업복','보호 안경·공구 벨트','수공구']});
+Object.assign(roleNames,{athlete:'선수',librarian:'사서',researcher:'연구원',pharmacist:'약사',dentist:'치과 의료진',baker:'제빵사',artist:'미술 강사',gardener:'정원 관리사',mechanic:'정비사'});
+Object.assign(roleNames,{senior:'어르신',soldier:'군 장병',technician:'공조·설비 점검 기사',electrician:'전기·미디어 설비 기사',laundry:'세탁 관리 직원',coatkeeper:'의류 보관 직원',coldstore:'저온 보관 담당자',operator:'통합 관제 요원',crew:'생산직 직원',surgeon:'수술 의료진',cleanroom:'클린룸 작업자',parkcrew:'파크 운영 직원'});
+Object.assign(cues,{soldier:['군 작업복','전투모·시계'],technician:['안전모','보호 안경·반사띠 작업복','공구 벨트·수공구'],electrician:['안전모','반사띠 작업복·장갑','설비 점검 기록'],laundry:['앞치마·작업 모자','리넨·세탁 정리 동작'],coatkeeper:['접객 앞치마·명찰','옷걸이·외투 정리'],coldstore:['두꺼운 누빔 재킷','작업 모자·장갑','보관 물품 점검'],operator:['근무 셔츠','목걸이 명찰·헤드셋','관제 화면 감시'],crew:['작업복','명찰','휴식·교육·식사'],surgeon:['수술 가운','수술 모자·마스크·장갑','수술 집도·보조'],cleanroom:['방진복·후드','마스크·장갑','청정 공정 작업'],parkcrew:['주황색 근무 셔츠','챙 모자·목걸이 명찰','입장 안내·현장 점검']});
 function actor(role,options={}){
   const {pose='stand',action='rest',variant=0,scale=1,x=0,z=0,y=0,angle=0,tilt=0}=options;
   const appearance=peopleAppearance(role,options),{shirt,skin,pants,hair}=appearance;
@@ -399,3 +399,5 @@ export const PEOPLE_SCENES=data;
 export const PEOPLE_RECIPES=Object.fromEntries(data.map(asset=>[asset.recipe,asset.parts]));
 export const PEOPLE_CATEGORIES=[...new Set(data.map(asset=>asset.category))];
 export {transform as transformPeopleParts};
+export const peopleRoleName=role=>roleNames[role]||role;
+export const peopleRoleCues=role=>[...(cues[role]||[])];

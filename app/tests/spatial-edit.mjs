@@ -4,7 +4,7 @@ import {createScene,moveObject,validateScene} from '../web/src/domain/spatial/sc
 import {studioFormFromScene} from '../web/src/domain/spatial/studio-form.js';
 import {applySpatialEdit,spatialMoveGroup,mergeSpatialEditForm} from '../web/src/domain/spatial/edit.js';
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url)));
-const scene=createScene({templateId:'cowork-full-standard'},library),original=structuredClone(scene);
+const scene=createScene({templateId:'cowork-full-compact'},library),original=structuredClone(scene);
 const plant=scene.objects.find(o=>o.assetId==='furniture:plant');
 let patch;
 for(const dx of [.1,-.1,.2,-.2]){try{moveObject(scene,plant.id,{x:plant.x+dx},library);patch={x:plant.x+dx};break;}catch{}}

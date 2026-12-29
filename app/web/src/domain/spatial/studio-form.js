@@ -1,4 +1,4 @@
-import { addAsset,createScene,roomKind,fingerprint,sceneHash } from './scene.js';
+import { addAsset,addedObject,createScene,roomKind,fingerprint,sceneHash } from './scene.js';
 import { STYLES } from './geometry.js';
 import {roomGridColumns,TEMPLATE_ROOM} from './template-composition.js';
 import {populateScenePeople} from './people-layout.js';
@@ -12,7 +12,7 @@ export function newStudioRoom(name=''){
 export const studioFormKey=form=>fingerprint(form);
 export function roomDimensions(room){
   const capacity=room.capacity===''||room.capacity==null?0:Number(room.capacity);
-  let width=room.kind==='office'||room.kind==='study'?TEMPLATE_ROOM.width:7.2,depth=room.kind==='office'||room.kind==='study'?TEMPLATE_ROOM.depth:6.3;
+  let {width,depth}=TEMPLATE_ROOM; // 공간 크기는 하나다
   if(capacity&&['office','study','classroom'].includes(room.kind)){
     const cols=Math.max(1,Math.ceil(Math.sqrt(capacity*2.25/1.85))),rows=Math.ceil(capacity/cols);
     width=Math.max(width,cols*1.85+1.55);depth=Math.max(depth,rows*2.25+1.15);
@@ -86,8 +86,8 @@ export function createSceneFromForm(form,library,{documentId='draft'}={}){
   const furniture=form.rooms.flatMap(room=>(room.furniture||[]).map(item=>({...item,roomId:room.id}))),byId=Object.fromEntries(library.assets.map(a=>[a.id,a]));
   furniture.sort((a,b)=>Number(byId[a.assetId].placement?.mode==='surface')-Number(byId[b.assetId].placement?.mode==='surface'));
   for(const item of furniture)for(let i=0;i<Number(item.quantity);i++){
-    const before=new Set(scene.objects.map(o=>o.id));scene=addAsset(scene,item.assetId,item.roomId,library);
-    const object=scene.objects.find(o=>!before.has(o.id)&&o.assetId===item.assetId);if(object)object.studioFurniture=true;
+    scene=addAsset(scene,item.assetId,item.roomId,library);
+    const object=addedObject(scene);if(object)object.studioFurniture=true;
   }
   populateScenePeople(scene,library);scene.formKey=studioFormKey(form);scene.contentHash=sceneHash(scene);return scene;
 }
@@ -95,7 +95,7 @@ export function studioFormFromScene(scene){
   return {version:1,title:scene.title,industry:scene.industry,style:scene.style,templateId:scene.source?.type==='reference-reconstruction'?scene.templateId:null,
     rooms:scene.rooms.map(r=>{
       const quantities=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.assetId.startsWith('product:')))quantities.set(object.assetId.slice(8),(quantities.get(object.assetId.slice(8))||0)+1);
-      const furniture=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.studioFurniture))furniture.set(object.assetId,(furniture.get(object.assetId)||0)+1);
+      const furniture=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.studioFurniture)){const id=object.usageId||object.assetId;furniture.set(id,(furniture.get(id)||0)+1);}
       return {id:r.id,name:r.name,kind:r.kind,kindEdited:true,...(r.equipmentPolicyVersion?{spaceProfile:r.spaceProfile,equipmentPolicyVersion:r.equipmentPolicyVersion,...(r.layoutCompositionVersion?{layoutCompositionVersion:r.layoutCompositionVersion}:{}),...(r.includedSpaces?{includedSpaces:structuredClone(r.includedSpaces)}:{})}:r.layoutCompositionVersion?{layoutCompositionVersion:r.layoutCompositionVersion}:{}),...(r.customPurpose!=null?{customPurpose:r.customPurpose}:{}),...(STYLES[r.style]?{style:r.style}:{}),...(r.cell?{cell:{row:r.cell.row,col:r.cell.col}}:{}),width:r.width,depth:r.depth,capacity:r.capacity||'',products:[...quantities].map(([productId,quantity])=>({productId,quantity})),...(furniture.size?{furniture:[...furniture].map(([assetId,quantity])=>({assetId,quantity}))}:{})};
     })};
 }

@@ -7,7 +7,7 @@ import {swapRooms,setRoomStyle,roomStyle,addRoom,removeRoom} from '../web/src/do
 import {planSvg} from '../web/src/domain/spatial/plan-svg.js';
 
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url)));
-const scene=createScene({templateId:'cowork-full-standard'},library),form=studioFormFromScene(scene),options={documentId:'room-arrange-test'};
+const scene=createScene({templateId:'cowork-full-compact'},library),form=studioFormFromScene(scene),options={documentId:'room-arrange-test'};
 const ok=s=>assert.deepEqual(validateScene(s,library).errors,[]);
 const relative=(s,roomId)=>{const room=s.rooms.find(r=>r.id===roomId);return s.objects.filter(o=>o.roomId===roomId).map(o=>[o.id,o.assetId,Math.round((o.x-room.x)*1000),Math.round((o.z-room.z)*1000),o.rotation].join('|')).sort();};
 assert(scene.rooms.length>=3);

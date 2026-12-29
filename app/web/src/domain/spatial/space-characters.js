@@ -3,6 +3,7 @@
 // share one profile, so a café counter, a hotel front desk and a hospital admissions desk used to look
 // alike. A character reads the space name and industry and gives each of them its own furniture plan,
 // extra furnishings, props and people. Rooms older than composition 5 keep their layout.
+import {namedCharacter} from './space-names.js';
 import {detailSurfaceHeight,detailSupportError} from './detail-placement.js';
 export const SPACE_CHARACTER_VERSION=5;
 
@@ -171,8 +172,38 @@ const RULES=[
  ['shipping-dock',null,['warehouse'],['warehouse'],/./],
 ];
 const resolved=new Map();
+// 구성 6 부터는 모든 공간에 성격이 있다 — 이름 규칙에 걸리지 않으면 용도(프로필), 그다음 종류로 정한다.
+const BY_PROFILE={classroom:'classroom',digitalclass:'digital-class',computerlab:'computer-lab',library:'library',dorm:'dorm',study:'study-room',focus:'focus-room',homestudy:'home-study',coldstore:'cold-storage',garment:'garment-care',
+ consultation:'consult-room',meeting:'meeting-room',office:'open-office',kitchen:'home-kitchen',homebedroom:'home-bedroom',bedroom:'home-bedroom',clinic:'clinic',living:'home-living',laundry:'coin-laundry',warehouse:'shipping-dock',production:'assembly-line',laboratory:'lab',
+ mechanical:'plant-room',retail:'fashion-store',fitness:'spa-fitness',nursing:'nursing-station',operations:'control-room',administration:'admin-office',bank:'bank-teller',ward:'ward-room',selfservice:'kiosk-zone',waiting:'transit-hall',entry:'home-entry',kids:'kids-zone'};
+const BY_KIND={reception:'office-lobby',office:'open-office',meeting:'meeting-room',lounge:'office-lounge',dining:'cafe-hall',kitchen:'home-kitchen',classroom:'classroom',study:'study-room',bedroom:'home-bedroom',medical:'ward-room',retail:'fashion-store',warehouse:'shipping-dock',utility:'plant-room',theatre:'auditorium',fitness:'spa-fitness',outdoor:'plaza'};
+// 이름도 용도도 넓을 때는 업종이 가른다 — 호텔의 침실은 객실이고, 집의 다용도실은 기계실이 아니다
+const BY_INDUSTRY={HT:{bedroom:'hotel-room',dining:'restaurant',lounge:'vip-lounge',kitchen:'commercial-kitchen',utility:'linen-room'},ED:{bedroom:'dorm',dining:'canteen',lounge:'study-lounge'},MI:{bedroom:'barracks',dining:'canteen'},MD:{bedroom:'ward-room',lounge:'clinic-wait',dining:'canteen'},FB:{dining:'restaurant',kitchen:'commercial-kitchen',outdoor:'cafe-terrace'},RS:{lounge:'home-living',utility:'home-laundry'},ID:{lounge:'home-living',utility:'home-laundry'},FN:{lounge:'bank-wait',reception:'bank-hall'},MF:{dining:'canteen'},PB:{dining:'canteen'},OF:{dining:'canteen'}};
+const PLAIN={private:/프라이빗 ?오피스|1인 ?오피스/};
+// 구성 6 에서 이름보다 업종이 더 정확한 곳 — 집의 세탁실은 업소용 리넨실이 아니다
+// 구성 6 에서 이름이 뜻하는 것까지 갖추게 하는 규칙 — 같은 용도라도 이름이 다르면 다른 방이다(업종 '*' 는 어디서나)
+const STAGED_RULES=[['home-laundry','RS',/^세탁실|다용도실|^세탁 공간/],['restaurant','FB',/^홀 테이블|식당|고깃집|구이/],
+ ['lecture-hall','ED',/대형 강의실/],['station-office','PB',/역무실/],
+ ['shop-window','FB RT SV',/쇼윈도|홍보면/],['mart-entrance','RT',/입구.*프로모션/],['convenience-hall','RT PB',/^매장 홀|상업시설/],['cold-display','RT',/냉장 쇼케이스/],
+ ['bank-branch','FN',/영업점 입구|지점 로비/],['flagship-lobby','RT',/정문.*로비/],['docent-desk','TP',/도슨트/],
+ ['unmanned-cafe','FB',/무인 운영/],['laundry-pay','SV',/무인 결제/],['ticket-hall','PB',/매표|발권/],['unmanned-entry','SV',/^입구|출입/],
+ ['platform','PB',/승강장/],['office-cafe','FN OF',/사내 카페|라운지.*카페/],
+ ['show-hall','TP VN',/쇼·공연장|공연장$/],['home-unit','RS',/실외기실/],['river-site','PB',/하천|재난/],['remote-owner','SV',/점주/],['park-ops','TP',/현장 운영/],['media-pole','AD',/미디어폴/]];
+function stagedCharacter(room,industry){
+ if(PLAIN.private.test(room.name||''))return 'private-office';
+ if(room.kind==='utility'&&/세탁/.test(room.name||''))return 'coin-laundry';
+ return BY_PROFILE[room.spaceProfile]||BY_INDUSTRY[industry]?.[room.kind]||BY_KIND[room.kind]||'office-lounge';
+}
 export function spaceCharacter(room,industry){
  if(!(room?.layoutCompositionVersion>=SPACE_CHARACTER_VERSION))return null;
+ if(room.layoutCompositionVersion>=6){
+  const staged=STAGED_RULES.find(([,ind,name])=>(ind==='*'||ind.split(' ').includes(industry))&&name.test(room.name||''))?.[0];if(staged)return staged;
+  // 템플릿의 공간은 용도(프로필)까지 정해져 있다. 이름만 있는 공간은 이름을 먼저 읽는다(space-names.js)
+  return (room.spaceProfile?ruleCharacter(room,industry):namedCharacter(room.name,industry)||ruleCharacter(room,industry))||stagedCharacter(room,industry);
+ }
+ return ruleCharacter(room,industry);
+}
+function ruleCharacter(room,industry){
  const key=[industry,room.kind,room.spaceProfile,room.name].join('|');
  if(!resolved.has(key))resolved.set(key,RULES.find(([,industries,kinds,profiles,name])=>(!industries||industries.split(' ').includes(industry))&&(!kinds||kinds.includes(room.kind))&&(!profiles||profiles.includes(room.spaceProfile))&&name.test(room.name||''))?.[0]||null);
  return resolved.get(key);
@@ -530,7 +561,7 @@ const C={
   people:{fill:false,stand:[['worker',['carry','inspect'],'roller-conveyor','customer'],['courier',['push','carry'],'pallet-jack','front'],['inspector',['inspect','present'],'roll-cage','customer']]}},
 };
 export const SPACE_CHARACTERS=Object.keys(C);
-export const characterDefinition=room=>room?.character&&C[room.character]||null;
+export const characterDefinition=room=>room?.character&&room.layoutCompositionVersion<6&&C[room.character]||null;
 
 /** Furniture plan in normalized room coordinates, or null to keep the profile's plan. */
 // An entry is [kind,x,z,rotation] or [kind,[[x,z,rotation],…]] — the first spot that fits is used.
@@ -557,9 +588,7 @@ export const characterCapacity=room=>characterDefinition(room)?.capacity;
  * A room added by name, without a template: it gets the current composition when a character applies to that name,
  * and keeps the earlier generic layout otherwise.
  */
-export function namedRoomComposition(name,kind,industry){
- return spaceCharacter({name,kind,layoutCompositionVersion:SPACE_CHARACTER_VERSION},industry)?{layoutCompositionVersion:SPACE_CHARACTER_VERSION}:{};
-}
+export function namedRoomComposition(){return {layoutCompositionVersion:6};}
 export const characterPeople=room=>characterDefinition(room)?.people||null;
 
 /** Props placed after the products, so they never take a product's place. */

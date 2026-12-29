@@ -11,7 +11,7 @@ class SpatialEditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library=SpatialLibrary();app=FastAPI();app.state.spatial_library=cls.library;app.include_router(build_router());cls.client=TestClient(app)
-        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-standard'])
+        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-compact'])
     def call(self,plan,**overrides):
         provider=SimpleNamespace(generate_json=lambda **kwargs:SimpleNamespace(data=plan,model='test-provider'))
         with patch('app.api.poc.provider.get_provider',return_value=(provider,'')):

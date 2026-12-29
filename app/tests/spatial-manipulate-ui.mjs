@@ -1,15 +1,20 @@
 // 공간 스튜디오 — 선택한 오브젝트를 말풍선 버튼과 단축키로 회전 · 복제 · 이동 · 삭제한다.
 import assert from 'node:assert/strict';
 import {openApp,library} from './fixtures/birdseye/harness.mjs';
-import {createScene} from '../web/src/domain/spatial/scene.js';
+import {createScene,moveObject} from '../web/src/domain/spatial/scene.js';
 import {studioFormFromScene} from '../web/src/domain/spatial/studio-form.js';
 
 const app=await openApp('spatial-manipulate'),{page,api,pass,output,base}=app;
 try{
-  const scene=createScene({templateId:'cowork-full-standard'},library);
+  // 옮기고 돌릴 여유가 있는 자리에 놓인 수목 하나 — 템플릿의 배치가 바뀌어도 같은 검사를 한다
+  let scene=createScene({templateId:'cowork-full-compact'},library),plant=null;
+  const plants=scene.objects.filter(o=>o.assetId==='furniture:plant'),room=id=>scene.rooms.find(r=>r.id===id);
+  search:for(const o of plants)for(let z=1;z<room(o.roomId).depth-1;z+=.25)for(let x=1.2;x<room(o.roomId).width-1;x+=.25){
+    const at=(dx,dz,rotation=o.rotation)=>moveObject(scene,o.id,{x:room(o.roomId).x+x+dx,z:room(o.roomId).z+z+dz,rotation},library);
+    try{at(.05,0);at(-.45,0);at(-.45,.05);at(0,0,90);at(0,0,105);at(.6,0);scene=at(0,0);plant=scene.objects.find(p=>p.id===o.id);break search;}catch{}
+  }
+  assert(plant,'a plant with room around it');
   const record=await api.post('/api/spatial/history',{scene,view:'2d',form:studioFormFromScene(scene)});
-  // 벽에서 떨어져 있어 돌리고 옮길 여유가 있는 수목(라운지 오른쪽 아래)
-  const plants=scene.objects.filter(o=>o.assetId==='furniture:plant'),plant=plants.find(o=>o.roomId===scene.rooms[3].id)||plants[0];
   await page.goto(base+'/spatial/'+record.id);await page.locator('.sp-view[data-ready=true]').waitFor({timeout:120000});
   const count=()=>page.locator('.sp-plan-image [data-object-id]').count();
   const readout=async()=>{const text=await page.locator('.sp-object-popover .sp-object-coordinates').textContent();const m=text.match(/X ([\d.-]+)m · Z ([\d.-]+)m · 높이 [\d.]+m · 회전 (-?\d+)°/);return {x:Number(m[1]),z:Number(m[2]),rotation:Number(m[3])};};
@@ -66,7 +71,8 @@ try{
   pass('Backspace on a focused tag chip removes the tag, never the selected object');
 
   // 벽에 막힌 방향으로는 가지 않고 알려 준다
-  const edge=plants.find(o=>o.id!==plant.id)||plant;await select(edge.id);const e0=await readout();
+  const underLabel=o=>{const r=scene.rooms.find(r=>r.id===o.roomId);return o.x-r.x<1&&o.z-r.z<1;}; // 방 이름표가 놓이는 왼쪽 위 모서리
+  const edge=plants.find(o=>o.id!==plant.id&&!underLabel(o))||plant;await select(edge.id);const e0=await readout();
   for(let i=0;i<40;i++)await page.keyboard.press('Shift+ArrowLeft');
   await settle();const e1=await readout();assert(e1.x<=e0.x);assert(e1.x>=0);
   await page.getByText('그 방향으로는 더 옮길 자리가 없어요.').first().waitFor();

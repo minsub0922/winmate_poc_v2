@@ -8,7 +8,7 @@ import {STYLES} from '../web/src/domain/spatial/geometry.js';
 
 const app=await openApp('birdseye-studio-layout',{viewport:{width:1440,height:900}}),{page,api,pass,output,base,errors}=app;
 try{
-  const scene=createScene({templateId:'cowork-full-standard'},library),form=studioFormFromScene(scene);
+  const scene=createScene({templateId:'cowork-full-compact'},library),form=studioFormFromScene(scene);
   const record=await api.post('/api/spatial/history',{scene,view:'3d',form});
   await page.goto(base+'/spatial/'+record.id);await page.locator('.sp-view[data-ready=true]').waitFor({timeout:120000});
   await page.locator('[data-room-label]').first().waitFor();

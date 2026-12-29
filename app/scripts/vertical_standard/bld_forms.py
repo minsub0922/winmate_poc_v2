@@ -1,8 +1,8 @@
 """표준 건물 조감도 — verticals with more than 6 spaces.
 
 Every space of the vertical appears exactly once, spread over 2-4 floors. Each
-space is one 8 x 6.8 m cell (the module's standard room); a floor is a grid of
-cells (3x1 = 24x7 m bar floor, 2x1, 3x2 = 24x15 m, 2x2).
+space is one 6.8 x 5.78 m cell (the one room size of the spatial library); a floor
+is a grid of cells (3x1 = 21x6 m bar floor, 2x1, 3x2 = 21x13 m, 2x2).
 """
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +10,7 @@ sys.path.insert(0, HERE)
 import bird_forms as BF
 from paths import OUT
 
-CELL_W, CELL_D, GAP_X, GAP_Z = 8.0, 6.8, .22, 1.8
+CELL_W, CELL_D, GAP_X, GAP_Z = 6.8, 5.78, .22, 1.8  # template-composition.js TEMPLATE_ROOM · templateDimensions
 
 KIND = {
     '아트리움·중앙 광장': 'lounge', '계산대·셀프계산': 'reception', '연회장·컨벤션': 'theatre', '레스토랑·바': 'dining',
@@ -18,7 +18,7 @@ KIND = {
     '세미나실·강당': 'theatre', '의국·연구실': 'office', '신선식품·냉장 진열': 'retail',
 }
 # vid -> (facade variant, [(floor sign, cols, rows, cells)]) — floors from the ground up. cells: space numbers
-# (1-based) row by row from the back row, None = open floor. Every room is one 8 x 6.8 m cell; upper floors are
+# (1-based) row by row from the back row, None = open floor. Every room is one 6.8 x 5.78 m cell; upper floors are
 # never larger than the floor below (3x2 → 3x1 → 2x1, 3x2 → 2x2).
 PLAN = {
     'rt_mall': (2, [('아트리움 · 안내', 3, 1, [2, 4, 1]), ('매장 · 푸드코트', 3, 1, [3, 5, 6]), ('관제 · 기계실', 2, 1, [7, 8])]),

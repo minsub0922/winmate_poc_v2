@@ -14,8 +14,8 @@ export function loadSpatialLibrary(revision){
     // The API can outlive a library rebuild. Resolve the published immutable
     // revision so a refreshed page uses the new template dimensions immediately.
     const response=await fetchResource('/assets/spatial-current.json',{cache:'no-store'}).catch(()=>null);
-    const current=response?.ok?await response.json().catch(()=>null):null;
-    return current?.sourceHash&&/^[a-f0-9]{8}$/.test(current.sourceHash)?loadSpatialLibrary(current.sourceHash):requestJson('/api/spatial/library');
+    const current=response?.ok?await response.json().catch(()=>null):null,revision=current?.sourceHash2||current?.sourceHash; // sourceHash 는 예전 화면용(마지막 호환 버전), 지금 화면은 sourceHash2
+    return revision&&/^[a-f0-9]{8}$/.test(revision)?loadSpatialLibrary(revision):requestJson('/api/spatial/library');
   })().catch(error=>{libraryPromise=null;throw error;}));
 }
 export const SPATIAL_HISTORY_PAGE_SIZE=8;

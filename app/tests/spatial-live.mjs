@@ -9,7 +9,7 @@ const library=await (await fetch(base+'/api/spatial/library',{headers})).json();
 const prompt='공유오피스 전체맵을 만들어줘. 입구 로비, 업무 공간 30석, 미팅룸 8석, 라운지 카페, 관리자 공간을 포함해. 업무 공간에는 모니터를 놓고 미팅룸에는 삼성 Flip을 놓아줘. 모던 우드 스타일이고 동선을 충분히 확보해줘.';
 let result,scene,feedback,previousPlan,calls=0;
 for(let i=0;i<2;i++){
-  const response=await fetch(base+'/api/spatial/plan',{method:'POST',headers,body:JSON.stringify({industry:'OF',templateId:'cowork-full-standard',prompt,feedback,previousPlan})});
+  const response=await fetch(base+'/api/spatial/plan',{method:'POST',headers,body:JSON.stringify({industry:'OF',templateId:'cowork-full-compact',prompt,feedback,previousPlan})});
   result=await response.json();assert(response.ok,JSON.stringify(result));calls++;
   try{scene=createScene({...result.plan,provenance:{kind:'llm',model:result.model,prompt}},library);break;}
   catch(error){if(i)throw error;feedback=error.message;previousPlan=result.plan;}

@@ -6,7 +6,7 @@ import {studioFormFromScene} from '../web/src/domain/spatial/studio-form.js';
 
 const app=await openApp('building-compose'),{page,api,pass,output,base}=app;
 try{
-  const scene=createScene({templateId:'cowork-full-standard'},library),stamp=Date.now().toString(36),mine='층으로 쓸 조감도 '+stamp;
+  const scene=createScene({templateId:'cowork-full-compact'},library),stamp=Date.now().toString(36),mine='층으로 쓸 조감도 '+stamp;
   const record=await api.post('/api/spatial/history',{scene:{...scene,title:mine},view:'3d',form:{...studioFormFromScene(scene),title:mine}});
   const home=async()=>{await page.goto(base+'/spatial');await page.locator('.be-home .sp-history').waitFor({timeout:120000});};
   const start=async()=>{await home();await page.getByRole('button',{name:/조감도 스튜디오 시작/}).click();const dialog=page.getByRole('dialog',{name:'조감도 스튜디오 시작'});await dialog.getByRole('tab',{name:/건물/}).click();return dialog;};

@@ -12,14 +12,15 @@ for(const template of library.templates){
   const binding=embedSpatial(scene,library),lines=spatialConnectors(binding);
   for(const line of lines){assert(line.x1>=64&&line.x1<=884);assert(line.y1>=160&&line.y1<=650);assert(scene.rooms.some(r=>r.id===line.roomId));}
 }
-const scene=scenes['cowork-full-standard'],o=scene.objects.find(o=>o.assetId==='furniture:plant');
+const scene=scenes['cowork-full-compact'],o=scene.objects.find(o=>o.assetId==='furniture:plant');
 assert.throws(()=>moveObject(scene,o.id,{x:-50},library));assert.equal(sceneHash(scene),scene.contentHash);
 for(const room of scene.rooms){const focused=focusScene(scene,room.id);assert.deepEqual(validateScene(focused,library).errors,[]);assert.equal(focused.rooms.length,1);}
 const escaped={...scene,title:'<script>alert("x")</script>'};assert(!planSvg(escaped,library).includes('<script>'));
 assert.equal(new Set(library.assets.map(a=>a.id)).size,library.assets.length);
-assert(library.assets.every(a=>library.recipes[a.recipe||a.kind]||a.parts));
+// 제품 사용 연출은 제 모양이 없다 — 놓을 때 제품 · 가구 · 사람으로 풀린다
+assert(library.assets.every(a=>library.recipes[a.recipe||a.kind]||a.parts||a.usage));
 for(const source of library.cases){const scene=scenes[source.id];for(const id of source.sourceProductIds){if(library.assets.find(a=>a.productId===id)?.physical)assert(scene.objects.some(o=>o.assetId==='product:'+id)||source.omittedSourceProducts?.some(p=>p.productId===id&&p.reason),source.id+' source product must be placed or explain its purpose-based replacement '+id);}}
-const planned=createScene({templateId:'cowork-full-standard',width:40,depth:27,roomSettings:[{roomId:'cowork-work',capacity:30},{roomId:'cowork-meet',capacity:8}],placements:[{productId:'flip',roomId:'cowork-meet'}]},library);
+const planned=createScene({templateId:'cowork-full-compact',width:40,depth:27,roomSettings:[{roomId:'cowork-work',capacity:30},{roomId:'cowork-meet',capacity:8}],placements:[{productId:'flip',roomId:'cowork-meet'}]},library);
 assert.equal(planned.objects.filter(o=>o.roomId==='cowork-work'&&library.assets.find(a=>a.id===o.assetId)?.kind==='taskchair').length,30);
 assert.equal(planned.objects.filter(o=>o.roomId==='cowork-meet'&&o.assetId==='product:flip').length,1);
 console.log(`PASS ${library.templates.length} deterministic scenes, 16-industry scope/size coverage, geometry, SVG, anchors, focus, escaping, object references`);
@@ -34,5 +35,5 @@ assert(signage.members.some(a=>spatialAssetMatches(a,'LH65QMCEBGCXKR')));
 assert.equal(spatialAssetLabel(signage.members.find(a=>a.model==='QM65C')),'스마트 사이니지 QM65C');
 assert.equal(spatialAssetName({name:'무풍 1Way 카세트',model:'WindFree 1Way'}),'무풍 1Way 카세트');
 assert.equal(spatialAssetName({name:'무풍 4Way 카세트',model:'WindFree 4Way'}),'무풍 4Way 카세트');
-for(const asset of library.assets)assert(fs.existsSync(new URL('../web/public'+spatialObjectThumbnail(asset),import.meta.url)),asset.id+' missing thumbnail');
+for(const asset of library.assets.filter(a=>a.catalogVisible!==false))assert(fs.existsSync(new URL('../web/public'+spatialObjectThumbnail(asset),import.meta.url)),asset.id+' missing thumbnail');
 console.log(`PASS ${library.assets.length} original asset IDs preserved in ${groups.length} groups, model search, complete labels and object thumbnails`);

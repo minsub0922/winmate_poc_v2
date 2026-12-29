@@ -5,16 +5,17 @@ import {createScene} from '../web/src/domain/spatial/scene.js';
 import {mentionOptions,filterMentionOptions,MENTION_GROUPS} from '../web/src/domain/spatial/mention-options.js';
 
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url)));
-const scene=createScene({templateId:'cowork-full-standard'},library);
+const scene=createScene({templateId:'cowork-full-compact'},library);
 const options=mentionOptions(scene,library);
 const by=(kind,id)=>options.find(o=>o.kind===kind&&o.id===id);
 
 assert.deepEqual(MENTION_GROUPS,['공간','제품','오브젝트']);
 for(const room of scene.rooms){const option=by('room',room.id);assert(option,room.name);assert.equal(option.group,'공간');assert.equal(option.label,room.name);}
 assert.equal(options.filter(o=>o.kind==='space').length,16);assert.equal(by('space','meeting').label,'회의실');assert.equal(by('space','meeting').group,'공간');
-const placed=scene.objects[0],placedOption=by('object',placed.id);
-assert.equal(placedOption.group,'오브젝트');assert.equal(placedOption.roomId,placed.roomId);assert.match(placedOption.label,/ · .+ #1$/);
-assert.equal(options.filter(o=>o.kind==='object').length,scene.objects.length);
+const placed=scene.objects.find(o=>o.assetId.startsWith('furniture:')&&!o.carried),placedOption=by('object',placed.id);
+assert.equal(placedOption.group,'오브젝트');assert.equal(placedOption.roomId,placed.roomId);assert(placedOption.label.endsWith(` #${scene.objects.indexOf(placed)+1}`));
+// 사람이 든 이름 없는 휴대폰 · 태블릿은 사람의 일부라 목록에 없다
+assert(scene.objects.some(o=>o.carried));assert.equal(options.filter(o=>o.kind==='object').length,scene.objects.filter(o=>!o.carried).length);
 // 배치된 것도 종류를 따른다 — 삼성 제품은 「제품」, 가구 · 사람 연출은 「오브젝트」. 묶음 안에서는 배치된 것이 새로 추가할 것보다 먼저다.
 const productAssets=new Set(library.assets.filter(a=>a.productId).map(a=>a.id));
 assert(options.filter(o=>o.kind==='object').every(o=>o.group===(productAssets.has(o.asset.id)?'제품':'오브젝트')));

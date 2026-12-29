@@ -11,7 +11,7 @@ import pytest
 
 from app.api.image_cache import CacheConfig, MemoryCache
 from app.api.spatial import SpatialLibrary, SpatialStore, build_router as spatial_router
-from app.api.spatial_previews import (RendererConfig, RendererProcess, RendererUnavailable, SpatialPreviews, WORKER,
+from app.api.spatial_previews import (RendererConfig, RendererProcess, RendererUnavailable, SpatialPreviews, VARIANT, WORKER,
                                       build_router, scene_digest)
 
 WEBP = b'RIFF\x1a\x00\x00\x00WEBPVP8 fake-preview'
@@ -58,7 +58,7 @@ def service(library, tmp_path, renderer=None, cache=None, **config):
     return SpatialPreviews(library, cache or MemoryCache(CacheConfig()), RendererConfig(directory=tmp_path / 'previews', **config), renderer or FakeRenderer())
 
 
-def template(library, identifier='cowork-full-standard'):
+def template(library, identifier='cowork-full-compact'):
     return library.scenes[identifier]
 
 
@@ -143,23 +143,23 @@ def make_app(library, tmp_path, renderer=None):
 def test_template_endpoint_is_immutable_with_revision_and_supports_etag(library, tmp_path):
     client = TestClient(make_app(library, tmp_path))
     revision = library.library['sourceHash']
-    response = client.get(f'/api/spatial/templates/cowork-full-standard/preview.webp?rev={revision}')
+    response = client.get(f'/api/spatial/templates/cowork-full-compact/preview.webp?rev={revision}')
     assert response.status_code == 200 and response.headers['content-type'] == 'image/webp'
     assert response.headers['cache-control'] == 'public, max-age=31536000, immutable'
-    again = client.get(f'/api/spatial/templates/cowork-full-standard/preview.webp?rev={revision}', headers={'If-None-Match': response.headers['etag']})
+    again = client.get(f'/api/spatial/templates/cowork-full-compact/preview.webp?rev={revision}', headers={'If-None-Match': response.headers['etag']})
     assert again.status_code == 304
-    assert client.get('/api/spatial/templates/cowork-full-standard/preview.webp').headers['cache-control'] == 'public, max-age=300'
-    assert client.get('/api/spatial/templates/cowork-full-standard/preview.webp?rev=deadbeef').status_code == 404
+    assert client.get('/api/spatial/templates/cowork-full-compact/preview.webp').headers['cache-control'] == 'public, max-age=300'
+    assert client.get('/api/spatial/templates/cowork-full-compact/preview.webp?rev=deadbeef').status_code == 404
     assert client.get('/api/spatial/templates/not-a-template/preview.webp').status_code == 404
 
 
 def test_template_scene_cache_is_bound_to_the_asset_revision(library, tmp_path):
     client = TestClient(make_app(library, tmp_path))
     revision = library.library['sourceHash']
-    url = '/api/spatial/templates/cowork-full-standard'
+    url = '/api/spatial/templates/cowork-full-compact'
     response = client.get(f'{url}?rev={revision}')
     assert response.status_code == 200
-    assert response.json()['scene'] == library.scenes['cowork-full-standard']
+    assert response.json()['scene'] == library.scenes['cowork-full-compact']
     assert response.json()['scene']['assetRevision'] == revision
     assert response.headers['cache-control'] == 'private, max-age=31536000, immutable'
     assert client.get(url).headers['cache-control'] == 'private, max-age=60'
@@ -170,7 +170,7 @@ def test_template_scene_cache_is_bound_to_the_asset_revision(library, tmp_path):
 def test_confirmed_template_edit_survives_reopen_and_asset_upgrade(library, tmp_path):
     app = make_app(library, tmp_path)
     client, store = TestClient(app), app.state.spatial_store
-    tid = 'cowork-full-standard'
+    tid = 'cowork-full-compact'
     path = '/api/spatial/templates/' + tid
     source = library.scenes[tid]
     initial = client.get(path + '/preview.webp?managed=1')
@@ -234,7 +234,7 @@ def test_history_endpoint_is_private_and_uses_saved_scene(library, tmp_path):
 
 def test_unavailable_renderer_returns_503_for_client_fallback(library, tmp_path):
     client = TestClient(make_app(library, tmp_path, FakeRenderer(fail=True)))
-    response = client.get('/api/spatial/templates/cowork-full-standard/preview.webp')
+    response = client.get('/api/spatial/templates/cowork-full-compact/preview.webp')
     assert response.status_code == 503 and response.json()['detail']['code'] == 'renderer_unavailable'
     status = client.get('/api/spatial/previews/status').json()
     assert status['previews']['unavailable'] == 1 and status['cache']['kind'] == 'memory'
@@ -290,7 +290,7 @@ def test_compute_and_snapshot_require_login(library, tmp_path):
     app.state.auth = SimpleNamespace(config=SimpleNamespace(enabled=True, cookie_name='test'), read_token=lambda _: None)
     client = TestClient(app)
     assert client.post('/api/spatial/snapshot', json={'scene': template(library)}).status_code == 401
-    assert client.post('/api/spatial/compute', json={'kind': 'template', 'templateId': 'cowork-full-standard'}).status_code == 401
+    assert client.post('/api/spatial/compute', json={'kind': 'template', 'templateId': 'cowork-full-compact'}).status_code == 401
     assert client.post('/api/spatial/building-snapshot', json={}).status_code == 401
 
 
@@ -355,7 +355,7 @@ def test_real_worker_renders_webp_and_survives_restart(library, tmp_path):
         try:
             data, digest = await previews.image(template(library))
             assert data[:4] == b'RIFF' and data[8:12] == b'WEBP' and 5_000 < len(data) < 400_000
-            built = await process.compute(library.library['sourceHash'], {'kind': 'template', 'templateId': 'cowork-full-standard'})
+            built = await process.compute(library.library['sourceHash'], {'kind': 'template', 'templateId': 'cowork-full-compact'})
             library.validate(built['scene'])
             assert built['scene']['assetRevision'] == library.library['sourceHash'] and built['form']['rooms']
             blank = await process.compute(library.library['sourceHash'], {'kind': 'command', 'state': {'scene': None, 'form': {**built['form'], 'rooms': []}},
@@ -378,4 +378,4 @@ def test_real_worker_renders_webp_and_survives_restart(library, tmp_path):
         finally:
             await previews.stop()
     digest = asyncio.run(run())
-    assert (tmp_path / 'previews' / library.library['sourceHash'] / f'{digest}-w960.webp').is_file()
+    assert (tmp_path / 'previews' / library.library['sourceHash'] / f'{digest}-{VARIANT}.webp').is_file()

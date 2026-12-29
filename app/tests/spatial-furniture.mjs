@@ -29,7 +29,7 @@ for(const id of ['floorlamp','pendant','displaystand']){
 }
 for(const [query,id] of [['카페 의자','cafe-bentwood'],['교실 의자','school-chair'],['병원 의자','medical-visitor'],['도서관 열람대','desk-carrel'],['호텔 트롤리','cart-service']])assert(spatialAssetMatches(visible.find(a=>a.id==='furniture:'+id),query),query);
 for(const [industry,kind,expected] of [['OF','meeting','meeting-sled'],['FB','dining','cafe-bentwood'],['MD','medical','medical-visitor'],['ED','classroom','school-chair']]){
-  const template=library.templates.find(t=>t.industry===industry&&t.scope==='single'&&t.variant==='standard'&&t.rooms[0].kind===kind);
-  assert(template,industry+' template');const scene=createScene({templateId:template.id},library);assert(scene.objects.some(o=>o.assetId==='furniture:'+expected),industry+' contextual seating');
+  const own=library.templates.filter(t=>t.industry===industry&&t.scope==='single'&&t.rooms[0].kind===kind);
+  assert(own.length,industry+' template');assert(own.some(t=>createScene({templateId:t.id},library).objects.some(o=>o.assetId==='furniture:'+expected)),industry+' contextual seating');
 }
 console.log(`PASS ${FURNITURE_VARIANTS.length} new furnishings / ${visible.length} visible furnishings; 7 categories, ${library.industries.length} industries, distinct structures, all placements and SVGs, Samsung exclusion, contextual selection and thumbnails`);

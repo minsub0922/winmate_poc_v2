@@ -48,12 +48,21 @@ class SpatialLibrary:
         self.examples = json.loads((self.directory / 'examples.json').read_text())
         self.assets = {a['id']:a for a in self.library['assets']}
         self.templates = {t['id']:t for t in self.library['templates']}
+        # 공간 크기는 하나다. 얼려 둔 예전 라이브러리는 표준 크기를 대표로 쓴다(template-composition.js mainVariant).
+        self.variant = self.library.get('templateDefaults', {}).get('variant') or 'standard'
         standard = {}
         for t in self.templates.values():
-            if t.get('variant') == 'standard':
+            if t.get('variant') == self.variant:
                 standard.setdefault(((t.get('source') or {}).get('layoutId'), t.get('scope')), t['id'])
         self.case_templates = {c['id']: standard.get((c.get('layoutId'), c.get('scope'))) for c in self.library.get('cases', [])}
         self.revisions = {self.library['sourceHash']:self.library}
+
+    def template_id(self, identifier):
+        """예전 크기별 템플릿 id(-standard · -spacious)는 지금 하나뿐인 크기의 id로 읽는다 — 저장된 입력 · 주소가 그대로 열린다."""
+        if not isinstance(identifier, str) or identifier in self.scenes:
+            return identifier
+        current = re.sub(r'-(compact|standard|spacious)$', '-' + self.variant, identifier)
+        return current if current in self.scenes else identifier
 
     def revision(self,identifier):
         if not identifier:return self.library
@@ -115,9 +124,10 @@ class SpatialLibrary:
             ew,ed=abs(w*math.cos(angle))+abs(d*math.sin(angle)),abs(d*math.cos(angle))+abs(w*math.sin(angle))
             b=dict(x=o['x']-ew/2,z=o['z']-ed/2,w=ew,d=ed,y=o['elevation'],h=h)
             bounds[o['id']]=b
+            if any(o.get(k) is not None and (not finite(o[k]) or o.get('mount')!='held') for k in ('tilt','roll')):raise ValueError(asset['name']+': 기울기는 손에 든 기기에만 쓸 수 있습니다.')
             if b['x']<room['x']-.01 or b['z']<room['z']-.01 or b['x']+ew>room['x']+room['width']+.01 or b['z']+ed>room['z']+room['depth']+.01 or b['y']<0 or b['y']+h>room['height']+.01:
                 raise ValueError(asset['name']+': 공간 경계를 벗어납니다.')
-            if asset['kind']!='rug' and b['y']<2 and b['z']+ed>room['z']+room['depth']-1.15 and b['x']<room['x']+room['width']/2+.66 and b['x']+ew>room['x']+room['width']/2-.66:
+            if asset['kind']!='rug' and o.get('mount')!='held' and b['y']<2 and b['z']+ed>room['z']+room['depth']-1.15 and b['x']<room['x']+room['width']/2+.66 and b['x']+ew>room['x']+room['width']/2-.66:
                 raise ValueError(asset['name']+': 출입문 동선을 막습니다.')
         byid = {o['id']:o for o in objects}
         for o in objects:
@@ -126,12 +136,18 @@ class SpatialLibrary:
             if o.get('supportId') and (o['supportId'] not in byid or byid[o['supportId']]['roomId']!=o['roomId']):
                 raise ValueError('받침 가구를 찾지 못했습니다.')
             if assets[o['assetId']]['kind']=='rug':continue
-            a=bounds[o['id']]
+            if o.get('mount')=='held':
+                # 손에 든 기기는 드는 사람과 함께 있어야 한다. 겹침은 사람과 함께 본다(spatial_people.py)
+                if not any(o['id'] in (p.get('uses') or []) for p in (byid.get(o.get('supportId')) or {}).get('people',[]) if isinstance(p,dict)):raise ValueError(assets[o['assetId']]['name']+': 들고 있는 사람을 찾지 못했습니다.')
+                continue
+            a=bounds[o['id']];staged=(room_map[o['roomId']].get('layoutCompositionVersion') or 0)>=6
             for other in objects:
-                if other['id']==o['id'] or other['roomId']!=o['roomId'] or other['id']==o.get('supportId') or other.get('supportId')==o['id'] or assets[other['assetId']]['kind']=='rug':continue
+                if other['id']==o['id'] or other['roomId']!=o['roomId'] or other['id']==o.get('supportId') or other.get('supportId')==o['id'] or other.get('mount')=='held' or assets[other['assetId']]['kind']=='rug':continue
                 b=bounds[other['id']]
                 small=assets[o['assetId']].get('placement',{}).get('mode')=='surface' or assets[other['assetId']].get('placement',{}).get('mode')=='surface'
-                pad=.012 if small else .06;epsilon=.001 if small else .02
+                # 구성 6: 같은 묶음(zone)끼리는 맞닿아도 된다
+                together=staged and o.get('zone') and o.get('zone')==other.get('zone')
+                pad=-.004 if together else .012 if small else .06;epsilon=.001 if small else .02
                 if a['x']<b['x']+b['w']+pad and a['x']+a['w']+pad>b['x'] and a['z']<b['z']+b['d']+pad and a['z']+a['d']+pad>b['z'] and a['y']<b['y']+b['h']-epsilon and a['y']+a['h']>b['y']+epsilon:
                     raise ValueError(assets[o['assetId']]['name']+': 가구·제품과 겹칩니다.')
         validate_people(scene,assets)
@@ -210,6 +226,7 @@ class SpatialStore:
             return {r['id']: dict(r) for r in db.execute('SELECT id,title,assets,revision FROM template_edits ORDER BY revision')}
 
     def template(self, identifier):
+        identifier = self.library.template_id(identifier)
         scene = self.library.scenes.get(identifier)
         if scene is None:
             raise HTTPException(404, '공간 템플릿을 찾지 못했습니다.')
@@ -222,6 +239,7 @@ class SpatialStore:
     def save_template(self, identifier, body):
         if body.get('confirmed') is not True:
             raise HTTPException(422, '조감도 변경 사항을 확인한 뒤 저장해 주세요.')
+        identifier = self.library.template_id(identifier)
         original = self.library.scenes.get(identifier)
         if original is None:
             raise HTTPException(404, '공간 템플릿을 찾지 못했습니다.')
@@ -272,7 +290,7 @@ class SpatialStore:
         rows=db.execute(query,args).fetchall()
         for row in rows:
             form=json.loads(row['form']);template_id=form.get('templateId')
-            original=self.library.scenes.get(template_id) if isinstance(template_id,str) else None
+            original=self.library.scenes.get(self.library.template_id(template_id)) if isinstance(template_id,str) else None
             if original is None:continue
             scene=copy.deepcopy(original)
             db.execute("UPDATE scenes SET scene=?,status='ready',scene_form_key=NULL WHERE owner=? AND id=? AND scene='null'",(json.dumps(scene,ensure_ascii=False,allow_nan=False),owner,row['id']))
@@ -343,7 +361,7 @@ class SpatialStore:
         except ValueError as exc:raise HTTPException(422,str(exc)) from exc
         identifier='sp-'+secrets.token_hex(12);now=int(time.time()*1000);view=body.get('view','3d')
         if view not in ('2d','3d'):raise HTTPException(422,'보기 모드가 올바르지 않습니다.')
-        tid=form.get('templateId')
+        tid=self.library.template_id(form.get('templateId'))
         original=self.template(tid)['scene'] if tid in self.library.scenes else None
         scene=copy.deepcopy(original) if original is not None else None
         with self.connect() as db:
@@ -394,7 +412,7 @@ def build_router():
 
     @router.get('/templates/{identifier}')
     def template(identifier:str,request:Request,response:Response,rev:str='',managed:bool=False):
-        library=request.app.state.spatial_library
+        library=request.app.state.spatial_library;identifier=library.template_id(identifier)
         if managed or not rev:
             record=request.app.state.spatial_store.template(identifier)
             if rev and rev not in (library.library['sourceHash'], record['scene']['assetRevision']):
@@ -484,7 +502,8 @@ def build_router():
         def relevance(a):
             text=' '.join([a['name'],a.get('model',''),a.get('description',''),a.get('category',''),*a.get('spaces',[]),*a.get('keywords',[]),*a.get('variants',[])]).lower()
             return (10000 if a['id'] in mentioned else 0)+(100 if a.get('model') and a['model'].lower() in prompt.lower() else 0)+sum(5 for t in terms if len(t)>1 and t in text)+(2 if scene['industry'] in a.get('industries',[]) else 0)
-        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId')]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId')),key=relevance,reverse=True)[:180]
+        people_words=re.search(r'사람|인물|고객|직원|사용|연출|눕|누워|앉',prompt)
+        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId') and (not a.get('usage') or people_words or a['id'] in mentioned)]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId')),key=relevance,reverse=True)[:180]
         patch={'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in ('x','z','elevation','rotation')}}
         schema={'type':'OBJECT','properties':{'explanation':{'type':'STRING'},'operations':{'type':'ARRAY','items':{'type':'OBJECT','properties':{
             # Large identifier enums make Gemini reject the schema with HTTP 400.
@@ -521,14 +540,15 @@ def build_router():
         lib=request.app.state.spatial_library
         if industry not in {i['code'] for i in lib.library['industries']}:raise HTTPException(422,'등록된 업종을 선택해 주세요.')
         # Vertical-taxonomy maps join as full zone maps only (their single spaces are the zone rooms).
-        choices=[t for t in lib.library['templates'] if t['industry']==industry and t['variant']=='standard' and not t['id'].startswith('case-') and (not t.get('vertical') or t['scope']=='full')]
+        choices=[t for t in lib.library['templates'] if t['industry']==industry and t['variant']==lib.variant and not t['id'].startswith('case-') and (not t.get('vertical') or t['scope']=='full')]
         candidates=[a for a in lib.library['assets'] if a.get('productId') and a['physical']]
         terms=prompt.lower().split()
         def relevance(a):
             text=(a['name']+' '+a['model']).lower()
             return (100 if a['model'].lower() in prompt.lower() else 0)+sum(3 for t in terms if len(t)>1 and t in text)+(2 if industry in a.get('industries',[]) else 0)+(8 if not a['productId'].startswith(('sg_','ec_')) else 0)
         products=[{'id':a['productId'],'name':a['name'],'model':a['model'],'size':a['size']} for a in sorted(candidates,key=relevance,reverse=True)[:160]]
-        furniture=[{'assetId':a['id'],'name':a['name'],'size':a['size'],'category':a.get('category'),'spaces':a.get('spaces',[]),'description':a.get('description',''),**({'composition':a['composition'],'roles':a.get('roles',[])} if a.get('assetGroup')=='people' else {})} for a in lib.library['assets'] if not a.get('productId') and a.get('physical') and a.get('catalogVisible') is not False]
+        people_words=re.search(r'사람|인물|고객|직원|사용|연출|눕|누워|앉',prompt)
+        furniture=[{'assetId':a['id'],'name':a['name']} if a.get('usage') else {'assetId':a['id'],'name':a['name'],'size':a['size'],'category':a.get('category'),'spaces':a.get('spaces',[]),'description':a.get('description',''),**({'composition':a['composition'],'roles':a.get('roles',[])} if a.get('assetGroup')=='people' else {})} for a in lib.library['assets'] if not a.get('productId') and a.get('physical') and a.get('catalogVisible') is not False and (not a.get('usage') or people_words)]
         schema={'type':'OBJECT','properties':{
             'title':{'type':'STRING'},'templateId':{'type':'STRING','enum':[t['id'] for t in choices]},
             'style':{'type':'STRING','enum':list(STYLES)},'width':{'type':'NUMBER'},'depth':{'type':'NUMBER'},'explanation':{'type':'STRING'},

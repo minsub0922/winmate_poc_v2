@@ -20,7 +20,7 @@ let browser;
 try{
  let ready=false;for(let i=0;i<100;i++){if(api.exitCode!=null)throw Error(apiLog);try{if((await fetch('http://127.0.0.1:'+apiPort+'/api/health')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,150));}assert(ready);await server.listen();
  const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password:'spatial-isolated-test-password'})});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];
- const library=JSON.parse(fs.readFileSync(path.join(root,'app/data/spatial/library.json'))),scene=createScene({templateId:'fb-full-standard'},library),form=studioFormFromScene(scene),body=JSON.stringify({scene,form,view:'3d'});
+ const library=JSON.parse(fs.readFileSync(path.join(root,'app/data/spatial/library.json'))),scene=createScene({templateId:'fb-full-compact'},library),form=studioFormFromScene(scene),body=JSON.stringify({scene,form,view:'3d'});
  const headers={Cookie:cookie,'Content-Type':'application/json',Referer:base+'/spatial','Sec-Fetch-Site':'same-origin'};
  const response=await fetch(base+'/api/spatial/history',{method:'POST',headers,body}),record=await response.json();
  if(before){assert.equal(response.status,403);assert.equal(record.code,'csrf_rejected');checks.push('Reproduced: authenticated same-origin template save with Referer but no Origin returns CSRF 403');}
@@ -46,7 +46,7 @@ try{
    });
    const page=await context.newPage(),errors=[];page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));await page.goto(base+'/spatial');await openIndustryTemplates(page,'FB');
    const savedResponse=page.waitForResponse(r=>r.url().endsWith('/api/spatial/history')&&r.request().method()==='POST');
-   await confirmTemplate(page,'fb-full-standard');   // 드롭다운에서 고르고 「이 템플릿으로 시작하시겠습니까?」에 답하면 바로 스튜디오(3D)로 간다
+   await confirmTemplate(page,'fb-full-compact');   // 드롭다운에서 고르고 「이 템플릿으로 시작하시겠습니까?」에 답하면 바로 스튜디오(3D)로 간다
    const saved=await savedResponse;assert.equal(saved.status(),201,await saved.text());await page.getByRole('button',{name:'2D 평면도',exact:true}).click();await page.locator('.sp-plan-image svg').waitFor({timeout:120000});assert.equal(await page.locator('.sp-plan-image [data-room-id]').count(),6);
    assert(observed.some(r=>r.origin===undefined&&r.referer===base+'/spatial'),'actual browser request entered proxy without Origin');
    await page.waitForTimeout(900);await page.reload();await page.locator('.sp-plan-image svg').waitFor({timeout:120000});assert.equal(await page.locator('.sp-plan-image [data-room-id]').count(),6);assert.deepEqual(errors,[]);await page.screenshot({path:path.join(out,'studio-open.png')});checks.push('Actual template confirmation opens and reloads its six-room studio after Origin is removed at the browser request boundary');

@@ -1,3 +1,4 @@
+import {withObject} from './catalog.js';
 const round=n=>Math.round(n*10000)/10000+0;
 const surfaceKind=asset=>asset.supportSurface||asset.kind;
 export function detailSurfaceHeight(asset,support,supportAsset){
@@ -29,7 +30,7 @@ export function placeDetailAsset(scene,room,asset,assets,index,canPlace,{support
       }
     }
     const chosen=candidates.find(o=>o.elevation+asset.size[1]<=room.height-.02&&canPlace(o,room,scene.objects,assets));
-    if(!chosen)throw new Error(`${room.name}: ${asset.name}을 올릴 상판이 없거나 여유 공간이 부족해요. 알맞은 테이블·가구를 먼저 배치해 주세요.`);
+    if(!chosen)throw new Error(`${room.name}: ${withObject(asset.name)} 올릴 상판이 없거나 여유 공간이 부족해요. 알맞은 테이블·가구를 먼저 배치해 주세요.`);
     scene.objects.push(chosen);return;
   }
   if(asset.placement.mode==='floor-overlay'){
@@ -46,6 +47,6 @@ export function placeDetailAsset(scene,room,asset,assets,index,canPlace,{support
   }
   for(const fz of [.18,.4,.65,.82])for(const fx of [.85,.14,.64,.36,.5])candidates.push({...base,x:round(room.x+room.width*fx),z:round(room.z+room.depth*fz),mount:'floor'});
   const chosen=candidates.find(o=>canPlace(o,room,scene.objects,assets));
-  if(!chosen)throw new Error(`${room.name}: ${asset.name}을 놓을 바닥 여유 공간이 부족해요.`);
+  if(!chosen)throw new Error(`${room.name}: ${withObject(asset.name)} 놓을 바닥 여유 공간이 부족해요.`);
   scene.objects.push(chosen);
 }

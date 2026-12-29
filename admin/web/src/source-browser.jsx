@@ -245,7 +245,7 @@ export function SourceBrowser({ id }) {
               {i.off && <span className="sb-off-tag">꺼짐</span>}
             </div>
             <div className="sb-meta"><strong title={i.title}>{i.title}</strong>
-              <span className="sb-sub" title={i.ref}>{kindName(i.kind)}{i.variant && ' · ' + i.variant}{i.model && i.model !== i.title ? ' · ' + i.model : ''}</span>
+              <span className="sb-sub" title={i.ref}>{kindName(i.kind)}{i.model && i.model !== i.title ? ' · ' + i.model : ''}</span>
               <OriginChip origin={i.origin} openPdf={setPdf}/></div>
           </article>)}<span ref={sentinel} className="sb-sentinel" aria-hidden="true"/></div>}
         {b.loading && items.length > 0 && <div className="sb-more"><span className="loader"/></div>}

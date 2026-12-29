@@ -17,7 +17,7 @@ class SpatialCommandLlmTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library=SpatialLibrary();app=FastAPI();app.state.spatial_library=cls.library;app.include_router(build_router());cls.client=TestClient(app)
-        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-standard'])
+        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-compact'])
         cls.oid=cls.scene['objects'][0]['id'];cls.room=cls.scene['rooms'][0]['id'];cls.other=cls.scene['rooms'][1]['id']
     def setUp(self):
         if set_decision_override:set_decision_override(None)  # these tests exercise the LLM branch only
@@ -170,7 +170,8 @@ class SpatialCommandLlmTests(unittest.TestCase):
         payload=json.loads(self.captured['user'])
         self.assertEqual(payload['request'],'세탁기를 3개 추가해');self.assertEqual(payload['references'],mentions);self.assertEqual(payload['focusedRoomId'],self.room)
         self.assertEqual(len(payload['spaceTypes']),16);self.assertEqual(len(payload['scene']['rooms']),len(self.scene['rooms']))
-        self.assertEqual(len(payload['scene']['objects']),len(self.scene['objects']))
+        # 사람이 든 이름 없는 소지품은 모델에게 보이지 않는다
+        self.assertEqual(len(payload['scene']['objects']),len([o for o in self.scene['objects'] if not o.get('carried')]))
         first=payload['scene']['objects'][0]
         for key in ['id','assetId','name','roomId','x','z','rotation']:self.assertIn(key,first)
         ids=[a['id'] for a in payload['availableAssets']]
@@ -220,7 +221,7 @@ class SpatialCommandDecisionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.library=SpatialLibrary();app=FastAPI();app.state.spatial_library=cls.library;app.include_router(build_router());cls.client=TestClient(app)
-        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-standard'])
+        cls.scene=copy.deepcopy(cls.library.scenes['cowork-full-compact'])
         cls.oid=cls.scene['objects'][0]['id'];cls.second=cls.scene['objects'][5]['id'];cls.room=cls.scene['rooms'][0]['id'];cls.other=cls.scene['rooms'][1]['id']
         cls.home=next(o['roomId'] for o in cls.scene['objects'] if o['id']==cls.oid)
     def tearDown(self):

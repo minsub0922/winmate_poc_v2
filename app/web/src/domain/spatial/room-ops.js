@@ -43,7 +43,7 @@ function transplant(fresh,previous,library){
       const copy={...o,...(renamed.has(o.id)?{id:renamed.get(o.id)}:{})};
       if(renamed.has(copy.supportId))copy.supportId=renamed.get(copy.supportId);
       if(renamed.has(copy.facing?.targetId))copy.facing={...copy.facing,targetId:renamed.get(copy.facing.targetId)};
-      if(copy.people?.some(p=>renamed.has(p.targetId)))copy.people=copy.people.map(p=>renamed.has(p.targetId)?{...p,targetId:renamed.get(p.targetId)}:p);
+      if(copy.people?.some(p=>renamed.has(p.targetId)||p.uses?.some(id=>renamed.has(id))))copy.people=copy.people.map(p=>({...p,...(renamed.has(p.targetId)?{targetId:renamed.get(p.targetId)}:{}),...(p.uses?{uses:p.uses.map(id=>renamed.get(id)||id)}:{})}));
       return copy;
     });
     if(validateScene(candidate,library).errors.length)relaid.push(room.id);else scene=candidate;

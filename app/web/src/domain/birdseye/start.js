@@ -1,5 +1,5 @@
 // 조감도 스튜디오 시작 입력 — 업종 + 공간 목록(필수)으로 스튜디오를 연다. 순수 함수만 둔다(실행은 services/birdseye-start.js).
-//   recommendedSpaces  업종의 추천 공간 = 그 업종의 공간 템플릿(공간 하나짜리 표준 템플릿). 이름이 같은 것은 하나로.
+//   recommendedSpaces  업종의 추천 공간 = 그 업종의 공간 템플릿(공간 하나짜리 템플릿). 이름이 같은 것은 하나로.
 //   searchSpaces       입력창 위 실시간 자동완성 — 한글은 조합 중인 음절 · 초성으로도 찾는다.
 //   startRooms         공간 이름 → 스튜디오 입력의 공간. 추천 공간과 이름이 같으면 그 템플릿의 용도 · 구성을 따른다.
 //   assignProducts     제안서에서 고른 제품 → 공간. 공간 템플릿에 이미 있는 제품은 그 공간(과 수량)이 먼저다.
@@ -8,6 +8,7 @@ import {roomKind} from '../spatial/scene.js';
 import {newStudioRoom} from '../spatial/studio-form.js';
 import {namedRoomComposition} from '../spatial/space-characters.js';
 import {verticalTitle,spatialTemplateCatalog} from '../spatial/template-catalog.js';
+import {mainVariant} from '../spatial/template-composition.js';
 
 /** 시작할 때 넣을 수 있는 공간 수 */
 export const MAX_START_SPACES=12;
@@ -19,9 +20,9 @@ export const spaceKey=name=>String(name||'').toLocaleLowerCase().replace(/[\s·/
 /** 업종의 추천 공간 [{ name, kind, group, templateId, width, depth, room, compositionVersion, productIds }] — 대표 공간 먼저, 이어서 버티컬 순서 */
 export function recommendedSpaces(library,industry){
   if(!library||!industry)return [];
-  const verticals=new Map((library.verticals||[]).map(v=>[v.id,v])),seen=new Set(),out=[];
+  const verticals=new Map((library.verticals||[]).map(v=>[v.id,v])),main=mainVariant(library),seen=new Set(),out=[];
   for(const template of library.templates){
-    if(template.industry!==industry||template.scope!=='single'||template.variant!=='standard'||template.id.startsWith('case-')||template.rooms.length!==1)continue;
+    if(template.industry!==industry||template.scope!=='single'||template.variant!==main||template.id.startsWith('case-')||template.rooms.length!==1)continue;
     const room=template.rooms[0],name=String(room.name||'').trim(),key=spaceKey(name);
     if(!key||seen.has(key))continue;seen.add(key);
     const vertical=template.vertical&&verticals.get(template.vertical);
@@ -66,10 +67,10 @@ export function searchSpaces(spaces,query,taken=[],limit=8){
   return free.map((space,index)=>({space,index,rank:rankOf(space.name)})).filter(entry=>entry.rank>=0).sort((a,b)=>a.rank-b.rank||a.index-b.index).slice(0,limit).map(entry=>entry.space);
 }
 
-/** 그 업종에서 시작할 수 있는 조감도 템플릿 — 표준 크기의 전체 맵(대표 맵 · 버티컬 구역 맵 · 사례 맵, 같은 배치는 하나로) */
+/** 그 업종에서 시작할 수 있는 조감도 템플릿 — 전체 맵(대표 맵 · 버티컬 구역 맵 · 사례 맵, 같은 배치는 하나로) */
 export function industryTemplates(library,industry){
   if(!library||!industry)return [];
-  return spatialTemplateCatalog(library,{industry,scope:'full',variant:'standard'});
+  return spatialTemplateCatalog(library,{industry,scope:'full',variant:mainVariant(library)});
 }
 
 /** 공간 이름을 목록에 더한다 — 빈 이름 · 같은 이름 · 한도 초과는 이유(error)와 함께 그대로 돌려준다 */
@@ -95,8 +96,8 @@ export function startRooms(names,recommended,{kinds={},industry=''}={}){
     if(!spec){const typed=kinds[name]?{...room,kind:kinds[name],kindEdited:true}:room;return {room:{...typed,...namedRoomComposition(name,typed.kind,industry)},spec:null};}
     const policy=spec.room.equipmentPolicyVersion?{spaceProfile:spec.room.spaceProfile,equipmentPolicyVersion:spec.room.equipmentPolicyVersion,
       ...(spec.compositionVersion>=3?{layoutCompositionVersion:spec.compositionVersion}:{}),...(spec.room.includedSpaces?{includedSpaces:structuredClone(spec.room.includedSpaces)}:{})}:{};
-    // 템플릿이 정한 좌석 수(임원실 1석 · 대회의실 12석 …)도 따른다
-    return {room:{...room,kind:spec.kind,kindEdited:true,width:spec.width,depth:spec.depth,...(Number.isInteger(spec.room.capacity)?{capacity:spec.room.capacity}:{}),...policy},spec};
+    // 템플릿이 정한 좌석 수(임원실 1석 · 대회의실 12석 …)도 따른다. 구성 6 은 공간 성격이 좌석을 정하므로 비워 둔다(자동)
+    return {room:{...room,kind:spec.kind,kindEdited:true,width:spec.width,depth:spec.depth,...(Number.isInteger(spec.room.capacity)&&!(spec.compositionVersion>=6)?{capacity:spec.room.capacity}:{}),...policy},spec};
   });
 }
 

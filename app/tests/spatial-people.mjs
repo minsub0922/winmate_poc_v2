@@ -6,8 +6,8 @@ import {planSvg} from '../web/src/domain/spatial/plan-svg.js';
 import {spatialAssetMatches,spatialAssetInFamily,groupSpatialAssets,spatialObjectThumbnail} from '../web/src/domain/spatial/catalog.js';
 import {addStudioSelection} from '../web/src/domain/spatial/studio-selection.js';
 import {studioFormFromScene,validateStudioForm,createSceneFromForm} from '../web/src/domain/spatial/studio-form.js';
-const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),people=library.assets.filter(a=>a.assetGroup==='people');
-assert.equal(people.length,library.counts.people);assert(people.length>=60);assert.equal(new Set(people.map(a=>a.id)).size,people.length);assert.equal(new Set(people.map(a=>JSON.stringify(a.parts))).size,people.length);
+const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),people=library.assets.filter(a=>a.assetGroup==='people'&&!a.usage&&!a.actorLibrary),usages=library.assets.filter(a=>a.usage);
+assert.equal(people.length+usages.length,library.counts.people);assert(people.length>=60);assert.equal(new Set(people.map(a=>a.id)).size,people.length);assert.equal(new Set(people.map(a=>JSON.stringify(a.parts))).size,people.length);
 const blank=createScene({templateId:'cowork-cowork-work-standard',width:18,depth:18},library);blank.objects=[];const room=blank.rooms[0].id;
 for(const a of people){
  assert.equal(a.kind,'people-scene');assert(!a.productId&&!a.powered&&a.id.startsWith('people:'));assert(a.size.every(Number.isFinite)&&a.size[0]>.5&&a.size[1]>1&&a.size[1]<2.3&&a.size[2]>.4,a.name+' physical envelope');
@@ -27,7 +27,7 @@ assert(new Set(people.filter(a=>a.actors.some(p=>p.roleId==='teacher')).map(a=>a
 assert(new Set(people.filter(a=>a.actors.some(p=>p.roleId==='student')).flatMap(a=>a.actors.filter(p=>p.roleId==='student').map(p=>p.action))).size>=4);
 const board=people.filter(a=>spatialAssetMatches(a,'교사 칠판'));assert(board.length>=3&&board.every(a=>a.composition.objects.includes('board')),'board search includes only teachers with an actual board');
 for(const [id,q]of [['doctor-consult','병원 의사 환자'],['student-raise','앉은 학생 손들기'],['teacher-desk-explain','교탁 선생님'],['worker-bench','현장 안전모'],['housekeeping-cart','호텔 리넨']])assert(spatialAssetMatches(people.find(a=>a.id==='people:'+id),q),q);
-assert.equal(library.assets.filter(a=>spatialAssetInFamily(a,'people')).length,people.length);assert.equal(library.assets.filter(a=>spatialAssetInFamily(a,'furniture')&&a.catalogVisible!==false).length,library.counts.furniture);assert.equal(groupSpatialAssets(people).length,people.length);
+assert.equal(library.assets.filter(a=>spatialAssetInFamily(a,'people')&&a.catalogVisible!==false).length,people.length+usages.length);assert.equal(library.assets.filter(a=>spatialAssetInFamily(a,'furniture')&&a.catalogVisible!==false).length,library.counts.furniture);assert.equal(groupSpatialAssets(people).length,people.length);
 // Clothing must be visible geometry, searchable, and varied independently of role.
 const actors=people.flatMap(a=>a.actors);assert(people.length>=140);assert(new Set(actors.map(a=>a.appearance.skin)).size>=5);assert(new Set(actors.map(a=>a.hairstyle)).size>=6);
 for(const role of ['librarian','researcher','pharmacist','dentist','baker','artist','gardener','mechanic'])assert(actors.some(a=>a.roleId===role),role+' coverage');

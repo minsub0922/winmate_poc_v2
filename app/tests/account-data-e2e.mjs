@@ -99,7 +99,7 @@ try {
       r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('b', { keyPath: 'id' }); d.createObjectStore('thumb'); d.createObjectStore('meta'); };
       r.onerror = () => reject(r.error);
       r.onsuccess = () => { const tx = r.result.transaction('b', 'readwrite'); tx.objectStore('b').put({ id: buildingId, title: buildingTitle, industries: ['OF'],
-        floors: [{ key: buildingId + '-f0', tpl: 'of-full-standard', fv: 0 }], view: { mode: 'exterior' }, camera: { azimuth: 40, elevation: 22, zoom: 1 }, createdAt: Date.now(), updatedAt: Date.now() });
+        floors: [{ key: buildingId + '-f0', tpl: 'of-full-compact', fv: 0 }], view: { mode: 'exterior' }, camera: { azimuth: 40, elevation: 22, zoom: 1 }, createdAt: Date.now(), updatedAt: Date.now() });
         tx.oncomplete = () => { r.result.close(); resolve(); }; tx.onerror = () => reject(tx.error); }; });
   }, { buildingId, buildingTitle });
   const openBuildings = async page => {

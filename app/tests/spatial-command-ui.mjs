@@ -7,7 +7,7 @@ import {studioFormFromScene,emptyStudioForm,newStudioRoom} from '../web/src/doma
 
 const app=await openApp('spatial-command'),{page,api,pass,output,base}=app;
 try{
-  const scene=createScene({templateId:'cowork-full-standard'},library),form=studioFormFromScene(scene);
+  const scene=createScene({templateId:'cowork-full-compact'},library),form=studioFormFromScene(scene);
   // 저장된 입력 폼이 장면에서 뽑은 것과 조금 다른 기록(예전 스튜디오가 저장한 모양) — 열기만 해서는 다시 저장하면 안 된다
   const record=await api.post('/api/spatial/history',{scene,view:'2d',form:{...form,rooms:form.rooms.map(({kindEdited,...room})=>room)}});
   const plant=scene.objects.find(o=>o.assetId==='furniture:plant'),home=scene.rooms.find(r=>r.id===plant.roomId),other=scene.rooms.find(r=>r.id!==plant.roomId);
@@ -39,7 +39,7 @@ try{
 
   // "@거실 에 @사람 2명 복사해" 꼴 — 공간 태그 + 오브젝트 태그 → copy 2
   next=body=>{const room=body.mentions.find(m=>m.kind==='room'),object=body.mentions.find(m=>m.kind==='object');return [{type:'copy',objectId:object.id,quantity:2,roomId:room.id}];};
-  await tag(other.name.slice(0,2),'room',other.name);await editor.pressSequentially(' 에 ');await tag('수목','object');await editor.pressSequentially(' 2개 복사해');
+  await tag(other.name.slice(0,2),'room',other.name);await editor.pressSequentially(' 에 ');await tag('수목','object',home.name);await editor.pressSequentially(' 2개 복사해');
   await Promise.all([page.waitForResponse(r=>r.url().includes('/api/spatial/command')),editor.press('Enter')]);
   await page.waitForFunction(n=>document.querySelectorAll('.sp-plan-image [data-object-id]').length===n,before+2);
   const sent=calls.at(-1);
@@ -58,7 +58,7 @@ try{
   // "@소파 오른쪽으로 옮겨" 꼴 — 방향 이동은 화면 기준(평면도 = 오른쪽 +X)
   const target=page.locator(`.sp-plan-image [data-object-id="${plant.id}"]`).first(),x0=(await target.boundingBox()).x;
   next=body=>[{type:'move',objectId:body.mentions.find(m=>m.kind==='object').id,direction:'right',distance:.3}];
-  await editor.click();await tag('수목','object');await editor.pressSequentially(' 오른쪽으로 옮겨');
+  await editor.click();await tag('수목','object',home.name);await editor.pressSequentially(' 오른쪽으로 옮겨');
   await Promise.all([page.waitForResponse(r=>r.url().includes('/api/spatial/command')),editor.press('Enter')]);
   await page.waitForFunction(([id,x])=>{const node=document.querySelector(`.sp-plan-image [data-object-id="${id}"]`);return node&&node.getBoundingClientRect().x>x+2;},[plant.id,x0]);
   pass('a direction command moves the tagged object on screen');

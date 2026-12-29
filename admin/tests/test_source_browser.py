@@ -160,6 +160,12 @@ def test_existing_inventory_receives_new_spatial_and_building_presets(tmp_path):
     row = store.one("SELECT title,payload FROM assets WHERE external_id='templates/shared'")
     assert row['title'] == '갱신' and json.loads(row['payload'])['admin_tags'] == '검토'
     assert store.one("SELECT title FROM assets WHERE external_id='templates/new'")
+    # 라이브러리에서 빠진 템플릿(크기만 다른 예전 것)은 목록에서도 사라지고, 건물 목록은 그대로다
+    source.write_text(json.dumps({'sourceHash': 'abcd3456', 'templates': [{'id': 'new', 'name': '추가'}]}))
+    sync_spatial_assets(store, root)
+    assert not store.one("SELECT title FROM assets WHERE external_id='templates/shared'")
+    assert not store.one("SELECT id FROM asset_fts WHERE id='spatial:templates/shared'")
+    assert store.one("SELECT title FROM assets WHERE external_id='buildings/tower'")
 
 
 def test_catalog_viewer_links_become_catalog_pages():

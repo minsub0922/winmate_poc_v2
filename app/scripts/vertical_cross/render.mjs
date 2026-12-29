@@ -275,4 +275,5 @@ try {
       console.log('site', s.id, s.verticals.join(' + '));
     }
   }
-} finally { await browser?.close(); await server.close(); }
+} finally { await Promise.race([browser?.close(), new Promise(r => setTimeout(r, 5000))]); await server.close(); }
+process.exit(process.exitCode || 0); // 설치된 Chrome 이 늦게 닫혀도 여기서 끝난다

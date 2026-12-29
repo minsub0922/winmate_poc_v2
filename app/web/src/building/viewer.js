@@ -1,7 +1,7 @@
 // 내보낸 HTML의 3D 건물 보기 — 건물 스튜디오 「HTML 추출」로 만든 파일이 이 화면을 연다(편집 없이 보기만)
 // 파일 = 이 모듈 전체(three.js 포함 — 앱 페이지의 #wm-bld-js 그대로) + 그 건물에 쓴 공간 조감도 데이터만 + 아래 CSS · 시작 스크립트.
 // 인터넷 없이도 열린다(글꼴만 Google Fonts — 없으면 시스템 글꼴).
-import { data } from './data.js';
+import { data, floorId, posesOf } from './data.js';
 import { Stage, shapeOf } from './render.js';
 import { kitOf } from './facade.js';
 import { h, icon } from './dom.js';
@@ -66,7 +66,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 // 그 건물에 쓴 템플릿 · 자산 · 레시피만 (자산 번호는 새로 매김, 지붕 실외기 자산은 늘 포함)
 export function dataSubset(floors) {
   const R = data().raw;
-  const ids = [...new Set(floors.map((f) => (typeof f === 'string' ? f : f.tpl)).filter(Boolean))];
+  const ids = [...new Set(floors.map((f) => floorId(typeof f === 'string' ? f : f.tpl)).filter(Boolean))];
   const tpls = ids.map((id) => R.tpl.find((t) => t.id === id)).filter(Boolean);
   const used = new Set();
   for (const t of tpls) for (const o of t.objs) used.add(o[0]);
@@ -78,7 +78,7 @@ export function dataSubset(floors) {
   const recipes = {};
   for (const a of assets) if (a && a.r && R.recipes[a.r]) recipes[a.r] = R.recipes[a.r];
   return {
-    v: R.v, src: R.src, styles: R.styles, ind: R.ind, recipes, assets,
+    v: R.v, src: R.src, styles: R.styles, ind: R.ind, recipes, assets, poses: posesOf(R, tpls),
     tpl: tpls.map((t) => ({ ...t, objs: t.objs.map((o) => [remap.get(o[0]), ...o.slice(1)]) })),
   };
 }

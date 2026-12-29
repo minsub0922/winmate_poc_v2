@@ -1,7 +1,13 @@
 // Presentation templates keep real object dimensions while reducing empty floor.
 // 5 (2026-11-16): each space gets its own character — furniture plan, props and people by space name and industry.
-export const TEMPLATE_COMPOSITION_VERSION=5;
-export const TEMPLATE_ROOM={width:8,depth:6.8,referenceWidth:10.5,referenceDepth:9};
+// 6 (2026-12-23): 의미 묶음 단위 배치 · 제품 사용 연출(space-compose.js · space-plans.js). 크기는 예전 소형 하나로 통일한다.
+export const TEMPLATE_COMPOSITION_VERSION=6;
+export const TEMPLATE_VARIANT='compact';
+export const TEMPLATE_ROOM={width:6.8,depth:5.78};
+/** 라이브러리가 대표로 쓰는 크기 — 지금은 하나뿐이고, 얼려 둔 예전 라이브러리는 표준이다 */
+export const mainVariant=library=>library?.templateDefaults?.variant||'standard';
+/** 예전 표준 · 확장 크기 템플릿 id → 지금 하나뿐인 크기의 id. 저장된 입력 · 주소가 예전 id 를 가리켜도 같은 공간이 열린다. */
+export const currentTemplateId=id=>typeof id==='string'?id.replace(/-(standard|spacious)$/,'-'+TEMPLATE_VARIANT):id;
 export const DEFAULT_TEMPLATE_ROOMS=6;
 export function roomGridColumns(count){
  if(count<=3)return Math.max(1,count);
@@ -24,7 +30,9 @@ export function sixRoomOverview(rooms,industry){
   a.includedSpaces=[...sourceSpaces(a),...sourceSpaces(b)];a.productIds=[...new Set([...(a.productIds||[]),...(b.productIds||[])])];
   if(a.equipment&&b.equipment){
     // A merged room only inherits equipment compatible with the retained use.
-    const compatible=a.kind==='utility'&&b.kind==='utility'?b.equipment:
+    // 기계실에 세탁기 · 에어드레서가, 세탁실에 실외기가 들어가지 않게 — 설비실은 설비실하고만 합친다
+    const mechanical=r=>r.spaceProfile==='mechanical';
+    const compatible=a.kind==='utility'&&b.kind==='utility'&&mechanical(a)===mechanical(b)?b.equipment:
       a.spaceProfile==='ward'&&b.spaceProfile==='nursing'?b.equipment.filter(e=>e.quantity==='workstations'):
       ['study','library'].includes(a.spaceProfile)&&b.spaceProfile==='administration'?b.equipment.filter(e=>e.productId==='sg_g000181555'):[];
     a.equipment=[...a.equipment,...compatible.filter(e=>!a.equipment.some(p=>p.productId===e.productId))];

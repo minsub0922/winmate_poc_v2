@@ -2,7 +2,7 @@
 export {
   WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, MeshStandardMaterial, LineBasicMaterial, LineDashedMaterial,
   BufferGeometry, BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, TorusGeometry,
-  ExtrudeGeometry, PlaneGeometry, Shape, Vector2, Vector3, Matrix3, Matrix4, Euler, Color, CanvasTexture,
+  ExtrudeGeometry, PlaneGeometry, Shape, Path, Vector2, Vector3, Matrix3, Matrix4, Euler, Color, CanvasTexture,
   MeshBasicMaterial, HemisphereLight, DirectionalLight, ShadowMaterial, Raycaster, Box3, Line, LineSegments, EdgesGeometry,
   SRGBColorSpace, RepeatWrapping, ACESFilmicToneMapping, PCFShadowMap,
 } from 'three';

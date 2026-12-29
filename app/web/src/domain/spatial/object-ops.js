@@ -1,6 +1,7 @@
 // 오브젝트 조작 — 복제 · 회전 · 방향 이동 · 공간 간 이동. 명령(command-apply.js)과 마우스 · 키보드 조작이 함께 쓴다.
 // 모든 함수는 입력 장면을 바꾸지 않고, 결과가 장면 검증(validateScene)을 통과할 때만 새 장면을 돌려준다.
-import {addAsset,moveObject,objectBounds,round,sceneHash,validateScene} from './scene.js';
+import {addAsset,addedObject,moveObject,objectBounds,round,sceneHash,validateScene} from './scene.js';
+import {withObject} from './catalog.js';
 import {spatialMoveGroup} from './edit.js';
 import {clearMissingPeopleTargets} from './people-placement-geometry.js';
 
@@ -42,7 +43,7 @@ function placeGroup(scene,others,members,anchor,room,near,library,{skipNear=fals
   const left=Math.min(...boxes.map(b=>b.x))-anchor.x,right=Math.max(...boxes.map(b=>b.x+b.w))-anchor.x,top=Math.min(...boxes.map(b=>b.z))-anchor.z,bottom=Math.max(...boxes.map(b=>b.z+b.d))-anchor.z;
   const x0=room.x+WALL-left,x1=room.x+room.width-WALL-right,z0=room.z+WALL-top,z1=room.z+room.depth-WALL-bottom;
   const name=assets[anchor.assetId]?.name||'오브젝트';
-  if(x1<x0||z1<z0)throw new Error(`${room.name}: ${name}을 놓기에는 공간이 좁아요.`);
+  if(x1<x0||z1<z0)throw new Error(`${room.name}: ${withObject(name)} 놓기에는 공간이 좁아요.`);
   const spots=[];
   if(!skipNear&&near.x>=x0&&near.x<=x1&&near.z>=z0&&near.z<=z1)spots.push([near.x,near.z]);
   for(let x=x0;x<=x1+1e-9;x+=GRID)for(let z=z0;z<=z1+1e-9;z+=GRID)spots.push([round(x),round(z)]);
@@ -73,22 +74,22 @@ function placeGroup(scene,others,members,anchor,room,near,library,{skipNear=fals
     if(!errors.length)return next;
     reason=errors[0];
   }
-  throw new Error(`${room.name}: ${name}을 놓을 여유 공간이 부족해요.`+(reason?` (${reason})`:''));
+  throw new Error(`${room.name}: ${withObject(name)} 놓을 여유 공간이 부족해요.`+(reason?` (${reason})`:''));
 }
 
 /** 오브젝트와 그 위에 얹힌 것 · 함께 움직이는 것 · 딸린 사람을 복제해 roomId(없으면 원본 공간)의 빈 자리에 놓는다. */
 export function copyObject(scene,objectId,roomId,library){
   const source=findObject(scene,objectId,'복제할 오브젝트를 찾지 못했습니다.'),room=findRoom(scene,roomId||source.roomId);
   if(!floorStanding(source)){
-    const before=new Set(scene.objects.map(o=>o.id));
     const next=addAsset(scene,source.assetId,room.id,library);
-    const added=next.objects.find(o=>!before.has(o.id)&&o.assetId===source.assetId);
+    const added=addedObject(next);
     if(!added)throw new Error('새 오브젝트를 배치하지 못했습니다.');
     if(source.studioFurniture)added.studioFurniture=true;
     return {scene:finish(next,scene),objectId:added.id};
   }
   const group=spatialMoveGroup(scene,objectId),taken=new Set(scene.objects.map(o=>o.id)),renamed=new Map();
   for(const o of scene.objects)if(group.has(o.id))renamed.set(o.id,freshId(taken,o.id));
+  const zoneOf=zone=>zone+'·'+renamed.get(objectId);
   const members=scene.objects.filter(o=>group.has(o.id)).map(o=>{
     const copy={...structuredClone(o),id:renamed.get(o.id)};
     if(copy.supportId)copy.supportId=renamed.get(copy.supportId);
@@ -97,7 +98,13 @@ export function copyObject(scene,objectId,roomId,library){
       if(renamed.has(copy.facing.targetId))copy.facing.targetId=renamed.get(copy.facing.targetId);
       else copy.facing={manual:true};
     }else if(copy.facing?.automatic)copy.facing={manual:true};
-    if(copy.people)for(const person of copy.people)if(person.targetId&&renamed.has(person.targetId))person.targetId=renamed.get(person.targetId);
+    // 복제본은 따로 쓰는 묶음이다 — 원본과 붙여 놓지 않는다
+    if(copy.zone)copy.zone=zoneOf(copy.zone);
+    if(copy.people)for(const person of copy.people){
+      if(person.targetId&&renamed.has(person.targetId))person.targetId=renamed.get(person.targetId);
+      if(person.uses)person.uses=person.uses.map(id=>renamed.get(id)).filter(Boolean);
+      if(person.zone)person.zone=zoneOf(person.zone);
+    }
     return copy;
   });
   const anchor=members.find(o=>o.id===renamed.get(objectId)),sameRoom=room.id===source.roomId;
@@ -149,9 +156,8 @@ export function moveObjectToRoom(scene,objectId,roomId,library){
   const others=base.objects.filter(o=>!group.has(o.id));
   for(const o of others)if(group.has(o.facing?.targetId)&&!group.has(o.id))delete o.facing;
   if(!floorStanding(source)){
-    const before=new Set(others.map(o=>o.id));
     const next=addAsset({...base,objects:others},source.assetId,room.id,library);
-    const added=next.objects.find(o=>!before.has(o.id)&&o.assetId===source.assetId);
+    const added=addedObject(next);
     if(!added)throw new Error('새 공간에 배치하지 못했습니다.');
     added.id=objectId;if(source.studioFurniture)added.studioFurniture=true;
     clearMissingPeopleTargets(next);

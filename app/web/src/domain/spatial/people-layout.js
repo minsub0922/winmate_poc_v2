@@ -1,6 +1,8 @@
 import {peopleObjectError,peopleRenderGroups,partsBounds,furnitureBounds,peopleInScene,PEOPLE_LAYOUT_VERSION} from './people-placement-geometry.js';
 import {faceRotation} from './natural-layout.js';
 import {characterPeople} from './space-characters.js';
+import {isStaged} from './space-compose.js';
+import {stageRoom} from './people-staging.js';
 
 const hash=s=>[...s].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);
 // +0 stores a signed zero as 0, so a regenerated scene equals its saved JSON.
@@ -176,13 +178,15 @@ function populateCharacter(scene,room,plan,type,library,assets){
   place:for(const attempt of [...new Set([side,'customer','visible-side','side','front'])])for(const host of hosts)if(standAt(scene,room,host,role,actions,library,assets,{side:attempt,seed:String(index)}))break place;
  }
 }
-export function populateScenePeople(scene,library){
- if(![1,PEOPLE_LAYOUT_VERSION].includes(library.peopleLayoutVersion))return scene;
+// misses(배열)를 주면 놓지 못한 가구 · 사람을 적는다 — 템플릿 점검용
+export function populateScenePeople(scene,library,{misses}={}){
+ if(![1,2,PEOPLE_LAYOUT_VERSION].includes(library.peopleLayoutVersion))return scene;
  const allRooms=library.peopleLayoutVersion>=2;
  const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
  // Population is idempotent; explicit compound vignettes retain their own actors.
  for(const room of scene.rooms){
-  if(scene.objects.some(o=>o.roomId===room.id&&(o.people?.length||assets[o.assetId].assetGroup==='people')))continue;
+  if(scene.objects.some(o=>o.roomId===room.id&&(o.people?.length||assets[o.assetId].assetGroup==='people'))){delete room.staging;continue;}
+  if(isStaged(room)&&room.staging){stageRoom(scene,room,library,assets,{misses});continue;}
   const type=context(room,scene.industry,allRooms);if(!type)continue;
   const special=allRooms&&characterPeople(room);
   if(special){populateCharacter(scene,room,special,type,library,assets);continue;}
@@ -225,6 +229,7 @@ export function populateScenePeople(scene,library){
   else if(type==='outdoor'&&!scene.objects.some(o=>o.roomId===room.id&&o.people?.length))addStaff('guide',['present','inspect'],['bench'],{side:'side'});
  }
  if(allRooms)for(const room of scene.rooms){
+  if(isStaged(room))continue;
   ensureRoomPeople(scene,room,library,assets);
   const included=room.includedSpaces||[];
   if(room.spaceProfile!=='laundry'&&included.some(s=>s.spaceProfile==='laundry'))ensureRoomPeople(scene,room,library,assets,'laundry');

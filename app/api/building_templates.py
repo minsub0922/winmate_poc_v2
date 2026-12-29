@@ -1,8 +1,18 @@
 """Shared building presets, in the same SQLite store as managed spatial scenes."""
 import json
 import math
+import re
 
 from fastapi import HTTPException
+
+
+def floor_id(identifier):
+    """크기가 셋이던 때의 층 id → 지금 하나뿐인 층 (web/src/building/data.js floorId 와 같은 규칙)."""
+    if not isinstance(identifier, str):
+        return identifier
+    identifier = re.sub(r'-full-(standard|spacious)$', '-full-compact', identifier)
+    identifier = re.sub(r'^(\w+-front4|mx-neighborhood)-sp$', r'\1', identifier)
+    return re.sub(r'^(mx-retail-dining)-c$', r'\1', identifier)
 
 
 class BuildingTemplates:
@@ -40,7 +50,7 @@ class BuildingTemplates:
         clean, keys = [], set()
         for f in floors:
             shell = f.get('shell') or {}
-            key, tpl, fv = f.get('key'), f.get('tpl'), f.get('fv', 0)
+            key, tpl, fv = f.get('key'), floor_id(f.get('tpl')), f.get('fv', 0)
             name = f.get('name', '')
             if not isinstance(key, str) or not 1 <= len(key) <= 100 or key in keys or (tpl is not None and tpl not in self.floors):
                 raise ValueError('등록된 층 템플릿과 고유한 층 ID가 필요합니다.')

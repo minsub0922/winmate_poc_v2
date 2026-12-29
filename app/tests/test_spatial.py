@@ -26,8 +26,41 @@ class SpatialTests(unittest.TestCase):
         self.assertEqual(actual,{p['id'] for p in cat['products']+db['products']})
         for ind in cat['industries']:
             for scope in ('single','full'):
-                for variant in ('compact','standard','spacious'):
-                    self.assertTrue(any(t['industry']==ind['code'] and t['scope']==scope and t['variant']==variant for t in self.library.templates.values()))
+                own=[t for t in self.library.templates.values() if t['industry']==ind['code'] and t['scope']==scope]
+                self.assertTrue(own);self.assertEqual({t['variant'] for t in own},{'compact'})  # 공간 크기는 하나다
+
+    def test_old_size_ids_open_the_one_size(self):
+        """소 · 중 · 대로 나뉘던 템플릿 id 는 지금 하나뿐인 크기로 열린다 — 저장된 입력 · 주소 · 관리자 편집."""
+        lib=self.library
+        self.assertEqual(lib.variant,'compact')
+        for old,now in [('fb-full-standard','fb-full-compact'),('ht-hero-spacious','ht-hero-compact'),('v-ht_l_s2-standard','v-ht_l_s2-compact'),('fb-full-compact','fb-full-compact'),('nowhere-standard','nowhere-standard'),(None,None)]:
+            self.assertEqual(lib.template_id(old),now)
+        with tempfile.TemporaryDirectory() as tmp:
+            store=SpatialStore(Path(tmp)/'history.sqlite',lib)
+            self.assertEqual(store.template('ht-hero-standard')['id'],'ht-hero-compact')
+            form={'version':1,'title':'객실','industry':'HT','style':'premium','templateId':'ht-hero-standard','rooms':[]}
+            self.assertEqual(store.create_draft('designer',{'form':form})['scene'],lib.scenes['ht-hero-compact'])
+
+    def test_staged_people_follow_the_same_rules_as_the_browser(self):
+        """객실 · 침대에 누워 휴대폰을 보는 사람 — 자세 · 사용 제품 · 손에 든 기기의 규칙(spatial_people.py = people-placement-geometry.js)."""
+        source=self.library.scenes['ht-hero-compact'];self.library.validate(source)
+        def owner(scene,act):return next(o for o in scene['objects'] if any(p['act']==act for p in o.get('people',[])))
+        bed=owner(source,'lie-phone');self.assertEqual(self.library.assets[bed['assetId']]['kind'],'bed')
+        phone=next(o for o in source['objects'] if o['id'] in bed['people'][0]['uses'] and o.get('mount')=='held');self.assertEqual(phone['supportId'],bed['id'])
+        def broken(change,message):
+            scene=copy.deepcopy(source);change(scene)
+            with self.assertRaisesRegex(ValueError,message):self.library.validate(scene)
+        def person(scene):return owner(scene,'lie-phone')['people'][0]
+        broken(lambda s:person(s).update(mode='seat'),'자세')
+        broken(lambda s:person(s).update(mode='fly'),'자세')
+        broken(lambda s:person(s)['uses'].append('nothing'),'작업 대상')
+        broken(lambda s:person(s).update(uses='all'),'사용 제품|들고 있는 사람')
+        broken(lambda s:person(s).update(scale=2),'참조·위치')
+        broken(lambda s:person(s)['offset'].__setitem__(0,-3.5),'공간 경계|겹칩니다')
+        broken(lambda s:person(s).update(uses=[]),'들고 있는 사람')
+        broken(lambda s:next(o for o in s['objects'] if o['assetId']=='furniture:tv-console').update(tilt=20),'기울기')
+        crowd=copy.deepcopy(source);host=owner(crowd,'lie-phone');host['people']=host['people']*7
+        with self.assertRaisesRegex(ValueError,'최대 6명'):self.library.validate(crowd)
 
     def test_admin_seed_is_account_scoped_and_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -74,9 +107,9 @@ class SpatialTests(unittest.TestCase):
     def test_template_draft_has_its_existing_scene_and_ready_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             store=SpatialStore(Path(tmp)/'history.sqlite',self.library)
-            form={'version':1,'title':'공유오피스 검토','industry':'OF','style':'modern','templateId':'cowork-full-standard','rooms':[]}
+            form={'version':1,'title':'공유오피스 검토','industry':'OF','style':'modern','templateId':'cowork-full-compact','rooms':[]}
             document=store.create_draft('designer',{'form':form,'view':'2d'})
-            expected=self.library.scenes['cowork-full-standard']
+            expected=self.library.scenes['cowork-full-compact']
             self.assertEqual(document['status'],'ready');self.assertEqual(document['scene'],expected);self.assertEqual(document['form'],form)
             listed=store.list('designer')[0];self.assertEqual(listed['status'],'ready');self.assertEqual(listed['preview'],expected)
             self.assertEqual(listed['rooms'],len(expected['rooms']));self.assertGreater(listed['products'],0)
@@ -96,16 +129,16 @@ class SpatialTests(unittest.TestCase):
     def test_legacy_template_history_recovers_without_losing_inputs_or_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             store=SpatialStore(Path(tmp)/'history.sqlite',self.library)
-            form={'version':1,'title':'사용자가 수정한 이름','industry':'OF','style':'warm','templateId':'cowork-full-standard','rooms':[{'id':'new-room','name':'추가할 공간','kind':'meeting','products':[]}]}
+            form={'version':1,'title':'사용자가 수정한 이름','industry':'OF','style':'warm','templateId':'cowork-full-compact','rooms':[{'id':'new-room','name':'추가할 공간','kind':'meeting','products':[]}]}
             document=store.create_draft('designer',{'form':form,'view':'3d'})
             with store.connect() as db:db.execute("UPDATE scenes SET scene='null',status='draft' WHERE owner='designer' AND id=?",(document['id'],))
             self.assertEqual(store.list('other'),[])
             with store.connect() as db:self.assertEqual(db.execute('SELECT scene FROM scenes WHERE id=?',(document['id'],)).fetchone()['scene'],'null')
-            listed=store.list('designer')[0];reopened=store.get('designer',document['id']);expected=self.library.scenes['cowork-full-standard']
+            listed=store.list('designer')[0];reopened=store.get('designer',document['id']);expected=self.library.scenes['cowork-full-compact']
             self.assertEqual(listed['status'],'ready');self.assertEqual(listed['preview'],expected);self.assertEqual(reopened['scene'],expected);self.assertEqual(reopened['form'],form)
             for key in ('id','revision','created_at','updated_at'):self.assertEqual(reopened[key],document[key])
             changed=copy.deepcopy(expected);changed['camera']['zoom']=2
-            with patch.dict(self.library.scenes,{'cowork-full-standard':changed}):self.assertEqual(store.get('designer',document['id'])['scene'],expected)
+            with patch.dict(self.library.scenes,{'cowork-full-compact':changed}):self.assertEqual(store.get('designer',document['id'])['scene'],expected)
 
     def test_existing_history_scene_is_preserved_even_with_stale_draft_status(self):
         with tempfile.TemporaryDirectory() as tmp:

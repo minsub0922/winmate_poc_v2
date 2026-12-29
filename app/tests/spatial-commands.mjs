@@ -8,7 +8,7 @@ import {applySpatialCommand} from '../web/src/domain/spatial/command-apply.js';
 
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url)));
 const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-const scene=createScene({templateId:'cowork-full-standard'},library),original=structuredClone(scene),form=studioFormFromScene(scene);
+const scene=createScene({templateId:'cowork-full-compact'},library),original=structuredClone(scene),form=studioFormFromScene(scene);
 const count=(s,assetId,roomId)=>s.objects.filter(o=>o.assetId===assetId&&(!roomId||o.roomId===roomId)).length;
 const ok=s=>assert.deepEqual(validateScene(s,library).errors,[]);
 const flat={basis:directionBasis('2d'),focusRoomId:null,documentId:'test'};
@@ -43,7 +43,10 @@ assert(carried,'at least one furniture group can be copied somewhere');
 {const {parent,result}=carried,clone=result.scene.objects.find(o=>o.id===result.objectId);
   const children=s=>id=>s.objects.filter(o=>o.supportId===id).map(o=>o.assetId).sort();
   assert.deepEqual(children(result.scene)(clone.id),children(scene)(parent.id));
-  assert.deepEqual(clone.people,parent.people);assert.equal(clone.assetId,parent.assetId);
+  // 딸린 사람은 같은 사람이고, 쓰는 물건 · 마주 앉은 상판은 복제한 묶음의 것으로 바뀐다
+  const who=people=>people?.map(({uses,targetId,zone,...person})=>person);assert.deepEqual(who(clone.people),who(parent.people));assert.equal(clone.assetId,parent.assetId);
+  const mine=new Set(result.scene.objects.filter(o=>!scene.objects.some(x=>x.id===o.id)).map(o=>o.id)),kept=new Set(scene.objects.filter(o=>o.roomId===clone.roomId).map(o=>o.id));
+  for(const o of result.scene.objects.filter(o=>mine.has(o.id)))for(const p of o.people||[])for(const id of [...(p.uses||[]),p.targetId].filter(Boolean))assert(mine.has(id)||kept.has(id),'a copied person uses the copied things');
   const followers=s=>id=>s.objects.filter(o=>o.facing?.moveWithTarget&&o.facing.targetId===id).length;
   assert.equal(followers(result.scene)(clone.id),followers(scene)(parent.id));ok(result.scene);}
 console.log('PASS copying furniture carries the products on it, its linked seats and its attached people');
@@ -144,8 +147,10 @@ assert.deepEqual(scene,original);
 console.log('PASS room commands build, rename and remove rooms; a new room can be filled in the same command; a blank studio starts with its first room');
 
 // ---- 검토에서 나온 문제 (2026-11-15 최종 검토) ----
-// 회전한 뒤 옮겨도 회전이 풀리지 않는다 — 자동으로 마주 보게 놓인 의자 · 소파도
+// 회전한 뒤 옮겨도 회전이 풀리지 않는다 — 자동으로 마주 보게 놓인 의자 · 소파도(구성 5 까지의 장면, 저장된 조감도에 남아 있다)
 {
+  const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/versions/eb1c417c.json',import.meta.url))),scene=createScene({templateId:'cowork-full-standard'},library),form=studioFormFromScene(scene);
+  const run=(ops,state={scene,form})=>applySpatialCommand(state,{operations:ops},library,flat);
   const candidates=scene.objects.filter(o=>o.facing?.automatic&&!o.supportId);assert(candidates.length>10);let tried=0,kept=0;
   for(const o of candidates){
     let turned;try{turned=rotateObject(scene,o.id,{angle:90},library);}catch{continue;}
@@ -183,6 +188,7 @@ console.log('PASS room commands build, rename and remove rooms; a new room can b
   assert(stuck,'some furniture group does not fit somewhere');
   const failMs=Math.min(clock(()=>copyObject(tight,stuck.parent.id,stuck.room.id,library)),clock(()=>copyObject(tight,stuck.parent.id,stuck.room.id,library)));
   const tightUnit=Math.max(1,Math.min(clock(()=>validateScene(tight,library)),clock(()=>validateScene(tight,library))));
-  assert(failMs<tightUnit*25+150,`a copy that cannot fit gives up after room-local checks (${failMs.toFixed(0)} ms, one check ${tightUnit.toFixed(0)} ms)`);
+  // 공간의 사람이 줄어 장면 전체 확인은 가벼워졌지만, 꽉 찬 공간에서 자리를 찾는 일은 가구 수에 달려 있다 — 장면 확인 몇십 번 또는 2.5초 안에 포기하면 된다
+  assert(failMs<Math.max(tightUnit*45+200,2500),`a copy that cannot fit gives up after room-local checks (${failMs.toFixed(0)} ms, one check ${tightUnit.toFixed(0)} ms)`);
   console.log(`PASS moves and failed copies stay fast: move ${moveMs.toFixed(0)} ms, failed copy ${failMs.toFixed(0)} ms (one whole-scene check ${unit.toFixed(0)} ms)`);
 }

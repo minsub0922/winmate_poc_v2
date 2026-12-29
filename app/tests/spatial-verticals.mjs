@@ -9,7 +9,7 @@ const read=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url)));
 const library=read('../data/spatial/library.json'),scenes=read('../data/spatial/scenes.json');
 const taxonomy=read('../data/vertical_space_product.json'),solutions=read('../data/vertical_space_solution.json'),layouts=read('../data/spatial/vertical-layouts.json');
 const assets=Object.fromEntries(library.assets.map(a=>[a.id,a])),byId=new Map(library.templates.map(t=>[t.id,t]));
-const scale={compact:.85,standard:1,spacious:1.25},close=(a,b)=>Math.abs(a-b)<.0001;
+const SIZE='compact',close=(a,b)=>Math.abs(a-b)<.0001;
 const statuses={placed:0,linked:0,logical:0,omitted:0};
 
 for(const group of Object.keys(taxonomy.meta.groups))assert(library.industries.some(i=>i.code===group),group+' taxonomy group is a template industry');
@@ -24,12 +24,12 @@ for(const source of taxonomy.verticals){
   assert.deepEqual(vertical.spaces.map(s=>s.id),source.spaces.map(s=>s.id),source.id+' spaces in taxonomy order');
   const zoned=vertical.zones.flatMap(z=>z.spaces);
   assert.deepEqual([...zoned].sort(),source.spaces.map(s=>s.id).sort(),source.id+' zones cover each space exactly once');
-  for(const zone of vertical.zones)for(const variant of Object.keys(scale)){
-    const template=byId.get(`v-${source.id}-${zone.key}-${variant}`),scene=scenes[template?.id];
-    assert(template&&scene,source.id+' '+zone.key+' '+variant+' full map');
+  for(const zone of vertical.zones){
+    const template=byId.get(`v-${source.id}-${zone.key}-${SIZE}`),scene=scenes[template?.id];
+    assert(template&&scene,source.id+' '+zone.key+' full map');
     assert.equal(template.scope,'full');assert.equal(template.vertical,source.id);assert.equal(template.industry,source.group);
     assert.deepEqual(scene.rooms.map(r=>r.id),zone.spaces,template.id+' rooms follow the zone');
-    assert(scene.rooms.every(r=>close(r.width,TEMPLATE_ROOM.width*scale[variant])&&close(r.depth,TEMPLATE_ROOM.depth*scale[variant])),template.id+' standard room size');
+    assert(scene.rooms.every(r=>close(r.width,TEMPLATE_ROOM.width)&&close(r.depth,TEMPLATE_ROOM.depth)),template.id+' room size');
   }
   for(const space of source.spaces){
     const record=vertical.spaces.find(s=>s.id===space.id);
@@ -37,11 +37,9 @@ for(const source of taxonomy.verticals){
     assert.deepEqual(record.categories,space.products,space.id+' keeps every product category');
     assert.deepEqual(record.coverage.map(c=>c.category),space.products,space.id+' decision per category');
     assert.deepEqual(record.solutions.map(s=>s.id),solutionSpaces.get(space.id)||[],space.id+' solution matches');
-    for(const variant of Object.keys(scale)){
-      const template=byId.get(`v-${space.id}-${variant}`);assert(template,space.id+' '+variant+' single map');
-      assert.equal(template.scope,'single');assert.deepEqual(template.rooms.map(r=>r.key),[space.id]);
-    }
-    const single=scenes[`v-${space.id}-standard`],zone=vertical.zones.find(z=>z.spaces.includes(space.id)),full=scenes[`v-${source.id}-${zone.key}-standard`];
+    const alone=byId.get(`v-${space.id}-${SIZE}`);assert(alone,space.id+' single map');
+    assert.equal(alone.scope,'single');assert.deepEqual(alone.rooms.map(r=>r.key),[space.id]);
+    const single=scenes[`v-${space.id}-${SIZE}`],zone=vertical.zones.find(z=>z.spaces.includes(space.id)),full=scenes[`v-${source.id}-${zone.key}-${SIZE}`];
     for(const decision of record.coverage){
       statuses[decision.status]++;
       assert(decision.reason,space.id+' '+decision.category+' reason');
@@ -54,7 +52,7 @@ for(const source of taxonomy.verticals){
   }
   const listed=spatialTemplateCatalog(library,{vertical:source.id,scope:'all'});
   assert.equal(listed.length,vertical.zones.length+source.spaces.length,source.id+' vertical filter lists every zone and space');
-  assert(listed.every(t=>t.vertical===source.id&&t.variant==='standard'));
+  assert(listed.every(t=>t.vertical===source.id&&t.variant===SIZE));
   assert(spatialTemplateCatalog(library,{vertical:source.id,scope:'single',variant:'compact'}).every(t=>t.variant==='compact'&&t.scope==='single'));
 }
 // Software and catalogue-only items are recorded, never drawn as objects; only one LED was held back by the one-screen classroom rule.
@@ -65,5 +63,6 @@ const best=spatialTemplateCatalog(library,{vertical:'best',scope:'all'});assert(
 const titleOf=id=>verticalTitle(library.verticals.find(v=>v.id===id));
 assert.equal(titleOf('md_tertiary'),'상급종합병원 (대형)');assert.equal(titleOf('mi_military'),'군 부대');assert.equal(titleOf('ht_large'),'대형 호텔 · IR');assert.equal(titleOf('rt_hyper'),'대형마트 · SSM');
 assert.equal(new Set(library.verticals.map(v=>verticalTitle(v))).size,library.verticals.length,'vertical titles stay distinct');
-const scene=createScene({templateId:'v-md_tertiary-ward-standard'},library);assert.deepEqual(validateScene(scene,library).errors,[]);assert.deepEqual(scene,scenes['v-md_tertiary-ward-standard'],'deterministic vertical scene');
+const scene=createScene({templateId:'v-md_tertiary-ward-compact'},library);assert.deepEqual(validateScene(scene,library).errors,[]);assert.deepEqual(scene,scenes['v-md_tertiary-ward-compact'],'deterministic vertical scene');
+assert.deepEqual(createScene({templateId:'v-md_tertiary-ward-standard'},library).objects,scene.objects,'an old size id opens the same space');
 console.log(`PASS ${library.verticals.length} verticals · ${library.counts.verticalSpaces} spaces · ${library.counts.verticalTemplates} vertical maps · categories ${JSON.stringify(statuses)}`);

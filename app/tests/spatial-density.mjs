@@ -18,16 +18,16 @@ for(const t of library.templates){
 }
 assert.equal(JSON.stringify(library.assets.map(a=>[a.id,a.size])),sizes,'room composition never scales product/furniture/people assets');
 for(const industry of scenario){
- const t=library.templates.find(t=>t.industry===industry.code&&t.scope==='full'&&t.variant==='standard'&&!t.id.startsWith('case-'));
+ const t=library.templates.find(t=>t.industry===industry.code&&t.scope==='full'&&!t.id.startsWith('case-'));
  const scene=scenes[t.id];assert.equal(scene.rooms.length,6);assert.equal(new Set(scene.rooms.map(r=>r.x)).size,3);assert.equal(new Set(scene.rooms.map(r=>r.z)).size,2);
  for(const r of scene.rooms){assert(Math.abs(r.width-TEMPLATE_ROOM.width)<.0001);assert(Math.abs(r.depth-TEMPLATE_ROOM.depth)<.0001);}
  const source=sources.find(s=>s.code===industry.code),originalKeys=new Set(source.rooms.map(r=>r.key)),covered=new Set(t.rooms.flatMap(r=>r.includedSpaces?.map(s=>s.key)||[r.key]));assert.deepEqual(covered,originalKeys,industry.code+' original room functions remain traceable');
  for(const r of source.rooms){const traced=t.rooms.flatMap(r=>r.includedSpaces||[r]).find(s=>s.key===r.key);for(const id of inferProducts(r.productsText,library.assets))assert(traced.sourceProductIds.includes(id),industry.code+' original product reference preserved '+id);}
 }
-const cowork=library.templates.find(t=>t.id==='cowork-full-standard'),document=studioDocumentFromTemplate(cowork,library);assert.equal(document.form.rooms.length,6);assert.equal(new Set(document.scene.rooms.map(r=>r.z)).size,2);assert.deepEqual(validateScene(createSceneFromForm(document.form,library),library).errors,[]);
+const cowork=library.templates.find(t=>t.id==='cowork-full-compact'),document=studioDocumentFromTemplate(cowork,library);assert.equal(document.form.rooms.length,6);assert.equal(new Set(document.scene.rooms.map(r=>r.z)).size,2);assert.deepEqual(validateScene(createSceneFromForm(document.form,library),library).errors,[]);
 for(const n of [2,4,6]){const packed=packStudioRooms(Array.from({length:n},()=>({kind:'lounge',width:7.2,depth:6.3})));assert.equal(new Set(packed.rectangles.map(r=>r.x)).size,roomGridColumns(n));assert.equal(packed.rectangles.length,n);}
 const subset=createScene({templateId:cowork.id,roomKeys:cowork.rooms.slice(0,2).map(r=>r.key)},library);assert(subset.rooms.every(r=>Math.abs(r.width-TEMPLATE_ROOM.width)<.0001&&Math.abs(r.depth-TEMPLATE_ROOM.depth)<.0001),'room selection retains the same actual size');
-const legacy={...cowork,id:'legacy-five',rooms:cowork.rooms.slice(0,5),width:31.94,depth:19.8};delete legacy.compositionVersion;delete legacy.roomReference;
+const legacy={...cowork,id:'legacy-five',variant:'standard',rooms:cowork.rooms.slice(0,5),width:31.94,depth:19.8};delete legacy.compositionVersion;delete legacy.roomReference;
 const old=createScene({templateId:legacy.id},{...library,templates:[legacy]});assert.equal(old.rooms.length,5);assert(old.rooms.every(r=>Math.abs(r.width-10.5)<.0001&&Math.abs(r.depth-9)<.0001),'archived templates keep original dimensions and count');
 assert(spatialTemplateCatalog(library,{scope:'single'}).every(t=>t.rooms.length===1),'individual spaces remain an explicit filter');
 const counts={};for(const t of library.templates)counts[t.rooms.length]=(counts[t.rooms.length]||0)+1;

@@ -1,6 +1,7 @@
-import { addAsset,moveObject,sceneHash,validateScene } from './scene.js';
+import { addAsset,addedObject,moveObject,sceneHash,validateScene } from './scene.js';
 import { STYLES } from './geometry.js';
 import {clearMissingPeopleTargets} from './people-placement-geometry.js';
+import {heldBy} from './object-state.js';
 
 // Apply a whole instruction to a private copy. A failed operation never changes the editor.
 export function applySpatialEdit(scene,plan,library){
@@ -10,9 +11,8 @@ export function applySpatialEdit(scene,plan,library){
     if(op.type==='add'){
       if(!Number.isInteger(op.quantity)||op.quantity<1||op.quantity>30)throw new Error('추가 수량은 1~30개여야 합니다.');
       for(let i=0;i<op.quantity;i++){
-        const before=new Set(next.objects.map(o=>o.id));
         next=addAsset(next,op.assetId,op.roomId,library);
-        const added=next.objects.find(o=>!before.has(o.id)&&o.assetId===op.assetId);
+        const added=addedObject(next);
         if(!added)throw new Error('새 오브젝트를 배치하지 못했습니다.');
         if(op.patch&&Object.keys(op.patch).length)next=moveObject(next,added.id,checkedPatch(op.patch),library);
       }
@@ -39,7 +39,7 @@ function checkedPatch(patch){
 }
 
 export function spatialMoveGroup(scene,id){
-  const ids=new Set([id]);let count;
+  const ids=new Set([heldBy(scene,id)?.id||id]);let count;
   do{count=ids.size;for(const o of scene.objects)if(ids.has(o.supportId)||o.facing?.moveWithTarget&&ids.has(o.facing.targetId))ids.add(o.id);}while(count!==ids.size);
   return ids;
 }
@@ -47,7 +47,7 @@ export function spatialMoveGroup(scene,id){
 // Keep the structured input in step with direct map edits, preserving ungenerated input changes.
 export function mergeSpatialEditForm(form,before,after,library){
   const products=new Map(library.assets.filter(a=>a.productId).map(a=>[a.id,a.productId]));
-  const count=(scene,room,furniture=false)=>{const counts=new Map();for(const o of scene.objects)if(o.roomId===room&&(furniture?o.studioFurniture&&!products.has(o.assetId):products.has(o.assetId))){const id=furniture?o.assetId:products.get(o.assetId);counts.set(id,(counts.get(id)||0)+1);}return counts;};
+  const count=(scene,room,furniture=false)=>{const counts=new Map();for(const o of scene.objects)if(o.roomId===room&&(furniture?o.studioFurniture&&(o.usageId||!products.has(o.assetId)):products.has(o.assetId))){const id=furniture?o.usageId||o.assetId:products.get(o.assetId);counts.set(id,(counts.get(id)||0)+1);}return counts;};
   let changed=before.style!==after.style;
   const rooms=form.rooms.map(room=>{
     const previous=count(before,room.id),next=count(after,room.id),deltas=[...new Set([...previous.keys(),...next.keys()])].map(id=>[id,(next.get(id)||0)-(previous.get(id)||0)]).filter(([,delta])=>delta);

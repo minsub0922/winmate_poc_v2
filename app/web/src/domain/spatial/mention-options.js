@@ -14,7 +14,7 @@ export function mentionOptions(scene,library,{roomId}={}){
   for(const room of rooms)options.push({kind:'room',id:room.id,group:'공간',label:room.name,hint:'장면의 공간',roomId:room.id});
   for(const [kind,name] of SPACE_TYPES)options.push({kind:'space',id:kind,group:'공간',label:name,hint:'새 공간 추가'});
   for(const [index,object] of (scene?.objects||[]).entries()){
-    const asset=assets[object.assetId];if(!asset)continue;
+    const asset=assets[object.assetId];if(!asset||object.carried)continue; // 사람이 든 이름 없는 소지품은 고를 것이 아니다
     const place=`${rooms.find(r=>r.id===object.roomId)?.name||'공간'} #${index+1}`,people=object.people?.length||0;
     options.push({kind:'object',id:object.id,group:asset.productId?'제품':'오브젝트',asset,roomId:object.roomId,label:`${spatialAssetLabel(asset)} · ${place}`,hint:people?`${place} · 사람 ${people}명`:place,people});
   }

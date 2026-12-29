@@ -15,6 +15,7 @@ import { getBootstrap } from '../api/bootstrap.js';
 import { getProposal, update, uid, onProposalChange, putImage } from '../repositories/proposals.js';
 import { loadSpatialLibrary, saveSpatialHistory, getSpatialHistory, captureSpatial, computeSpatial } from './spatial.js';
 import { roomKind, sceneHash } from '../domain/spatial/scene.js';
+import { namedRoomComposition } from '../domain/spatial/space-characters.js';
 import { separateSites, siteRoomId } from '../domain/proposals/site-concepts.js';
 import { embedSpatial } from '../domain/spatial/slide-binding.js';
 import {
@@ -327,7 +328,7 @@ export function birdseyeForm(p, library, { allowEmpty = false } = {}) {
   const rooms = g.groups.map((s, i) => ({
     id: siteRoomId(s.id, i), sourceSpaceId: s.id,
     name: String(s.name).slice(0, 100), kind: sites && industry === 'FB' ? 'dining' : SPACE_KINDS.includes(s.kind) ? s.kind : roomKind(s.name),
-    width: '', depth: '', capacity: '',
+    width: '', depth: '', capacity: '', ...namedRoomComposition(),
     products: s.products.filter((id) => { const a = assets.get(id); if (a && a.physical) { placed.add(id); return true; } skipped.add(id); return false; }).map((productId) => ({ productId, quantity: 1 })),
   }));
   if (!placed.size && !allowEmpty) throw new Error('조감도에 놓을 수 있는 제품이 없어요. 하드웨어 제품을 공간에 배치해 주세요.');

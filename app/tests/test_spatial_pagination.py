@@ -40,7 +40,7 @@ class SpatialPaginationTests(unittest.TestCase):
         self.assertEqual(result,{'items':[],'total':0,'page':1,'page_size':8,'total_pages':0})
     def test_migration_materializes_only_the_visible_page(self):
         import json
-        form={**self.form,'templateId':'cowork-full-standard'}
+        form={**self.form,'templateId':'cowork-full-compact'}
         with self.store.connect() as db:
             for identifier,updated in [('legacy-new',2),('legacy-old',1)]:
                 db.execute("INSERT INTO scenes(owner,id,title,scene,view,revision,created_at,updated_at,form,status) VALUES (?,?,?,'null','2d',1,0,?,?,'draft')",('designer',identifier,'템플릿 초안',updated,json.dumps(form)))

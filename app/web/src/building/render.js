@@ -6,7 +6,7 @@
 // 크기가 다른 층은 가장 큰 층 가운데에 맞춰 쌓고, 위층이 작으면 드러난 지붕에 테라스(유리 난간)를 깐다.
 import {
   WebGLRenderer, Scene, OrthographicCamera, Group, Mesh, LineBasicMaterial, LineDashedMaterial,
-  BufferGeometry, BoxGeometry, SphereGeometry, PlaneGeometry, Vector2, Vector3, Matrix4, Color,
+  BufferGeometry, BoxGeometry, SphereGeometry, CylinderGeometry, PlaneGeometry, Vector2, Vector3, Matrix4, Euler, Color,
   HemisphereLight, DirectionalLight, ShadowMaterial, Raycaster, Line, LineSegments, EdgesGeometry,
   MeshBasicMaterial, SRGBColorSpace, ACESFilmicToneMapping, PCFShadowMap, OrbitControls,
 } from './lib3.js';
@@ -14,7 +14,8 @@ import { data, tplOf, thumbnailData } from './data.js';
 import { colorOf, keyOf, cachedPart, partPos, Collector, meshesOf } from './mesh.js';
 import { buildFacade, buildRoof, buildSite, buildTerrace, setFont, kitOf, signOfInd, SLAB } from './facade.js';
 
-// 화면 사진(displayFaces)이 있는 제품 — 원본은 사진을 붙이고, 여기서는 켜진 화면 질감으로 대신한다
+// 화면 사진(displayFaces)이 있는 제품 — 원본은 사진을 붙이고, 여기서는 켜진 화면 질감으로 대신한다.
+// 층 기록의 자산에 켜진 화면 표시(f)가 있으면 그것을 따르고, 이 목록은 표시가 없던 예전 기록을 위한 것이다
 const FACE_PRODUCTS = new Set(['product:qm43c', 'product:oh55a', 'product:qm55c', 'product:sg_g000184177', 'product:qm65c', 'product:hoteltv', 'product:led_indoor', 'product:led_outdoor', 'product:flip']);
 export const PITCH_STACK = 4.0;   // 외관 보기 층고 (바닥판 포함)
 export const PITCH_SPREAD = 8.6;  // 펼쳐 보기 층 간격
@@ -28,63 +29,98 @@ function addBox(col, style, x, y, z, w, h, d, mat) {
   _part.makeTranslation(x, y, z);
   col.add(keyOf(mat), g, _part, colorOf(mat, style));
 }
+// 바닥판 — 윗면이 y=0. 방 바닥은 그 위에 턱 없이 깔린다
+const slab = (col, style, w, d) => addBox(col, style, w / 2, -0.225, d / 2, w + 0.7, 0.45, d + 0.7, 'body');
+const finish = (col, style, x, z, w, d, mat) => addBox(col, style, x + w / 2, 0, z + d / 2, w, 0.006, d, mat);
+
+// 자세 표(data.poses)의 줄인 몸 — 모양은 자세마다 한 번만 만든다
+const poseGeo = new WeakMap();
+function poseParts(pose) {
+  let list = poseGeo.get(pose);
+  if (!list) {
+    list = pose.map(([kind, x, y, z, a, b, c, rx, ry, rz, color]) => {
+      const g = kind === 0 ? new BoxGeometry(a, b, c) : kind === 1 ? new SphereGeometry(1, 10, 7).scale(a, b, c) : new CylinderGeometry(a, a, b, 7);
+      if (rx || ry || rz) g.applyMatrix4(new Matrix4().makeRotationFromEuler(new Euler(rx, ry, rz)));
+      return { g: g.translate(x, y, z), color };
+    });
+    poseGeo.set(pose, list);
+  }
+  return list;
+}
+function addPerson(col, p, poses) {
+  const [x, y, z, h, , shirt, pants, skin, hair, , key, ax, ay, az, rot, scale] = p, pose = key && poses && poses[key];
+  if (pose) { // 앉기 · 눕기 · 걷기까지 그 자세 그대로
+    _obj.makeRotationY(-(rot || 0) * Math.PI / 180).scale(_v.set(scale, scale, scale)).setPosition(ax, ay, az);
+    for (const part of poseParts(pose)) col.add('vc', part.g, _obj, [shirt, pants, skin, hair, '#303937'][part.color]);
+    return;
+  }
+  // 예전 기록 — 같은 위치 · 키 · 옷 색의 단순한 인물
+  const r = Math.max(0.075, Math.min(0.115, h * 0.08));
+  const legH = h * 0.42, torsoH = Math.max(0.2, h - legH - r * 2.05);
+  const box = (w, hh, d, cy, c) => { _part.makeTranslation(x, cy, z); col.add('vc', new BoxGeometry(w, hh, d), _part, c); };
+  box(0.26, legH, 0.22, y + legH / 2, pants);
+  box(0.36, torsoH, 0.24, y + legH + torsoH / 2, shirt);
+  _part.makeTranslation(x, y + h - r, z);
+  col.add('vc', new SphereGeometry(r, 10, 8), _part, skin);
+  _part.makeScale(1.06, 0.62, 1.06).setPosition(x, y + h - r * 0.62, z);
+  col.add('vc', new SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), _part, hair);
+}
+
+const WALL = 2.4, LOW = 1.15, T = 0.1; // 벽 높이 — 바깥 벽 · 다른 공간을 가리는 안쪽 벽(render-three 와 같은 규칙)
 export function buildFloor(tplId, { people = true } = {}) {
   const D = data();
   const t = tplOf(tplId);
   if (!t) throw new Error('공간 조감도를 찾지 못했어요: ' + tplId);
   const style = D.styles[t.style] || D.styles.warm;
   const col = new Collector();
-  // 바닥판 (로컬 렌더러와 같은 0.42m 판)
-  addBox(col, style, t.w / 2, -0.24, t.d / 2, t.w + 0.7, 0.42, t.d + 0.7, 'body');
-  // 공간 껍데기: 바닥 · 뒷벽 · 옆벽 · 낮은 벽 · 문 · 창
+  slab(col, style, t.w, t.d);
+  // 공간 껍데기: 바닥(바닥판과 한 평면) · 뒷벽 · 왼쪽 벽 · 창. 앞 · 오른쪽의 낮은 턱과 문턱은 없다
   for (const r of t.rooms) {
-    const [, , , x, z, w, d, outdoor] = r;
-    addBox(col, style, x + w / 2, -0.015, z + d / 2, w, 0.07, d, outdoor ? '#aebf9d' : 'floor');
+    const [, , , x, z, w, d, outdoor, , wall = 'wall', floor, dado, dadoHeight] = r;
+    finish(col, style, x, z, w, d, floor || (outdoor ? outdoor === 2 ? '#c9c8c1' : '#aebf9d' : 'floor'));
     if (outdoor) continue;
-    const he = x + w / 2;
-    addBox(col, style, he, 1.15 / 2, z, w, 1.15, 0.15, 'wall');
-    addBox(col, style, x, 1.15 / 2, z + d / 2, 0.15, 1.15, d, 'wall');
-    addBox(col, style, x + w, 0.16, z + d / 2, 0.14, 0.32, d, 'wall');
-    for (const s of [-1, 1]) addBox(col, style, he + s * (w + 1.2) / 4, 0.14, z + d, (w - 1.2) / 2, 0.28, 0.15, 'wall');
-    for (const f of [0.3, 0.74]) {
-      const gx = x + w * f;
-      addBox(col, style, gx, 1.05, z - 0.015, w * 0.25, 0.65, 0.055, 'window');
-      addBox(col, style, gx, 0.73, z - 0.035, w * 0.25, 0.035, 0.1, 'metal');
+    const beside = t.rooms.some((o) => o !== r && !o[7] && Math.abs(o[3] + o[5] - x) < 0.6 && o[4] < z + d && o[4] + o[6] > z);
+    const behind = t.rooms.some((o) => o !== r && o[4] + o[6] <= z + 0.01 && o[3] < x + w && o[3] + o[5] > x);
+    const back = behind ? LOW : WALL, left = beside ? LOW : WALL;
+    addBox(col, style, x + w / 2 - T / 2, back / 2, z - T / 2, w + T, back, T, wall || 'wall');
+    // 벽 아랫단(징두리) — 공간별 인테리어. 벽 안쪽 면에 얇게 붙는다
+    if (dado) {
+      const hb = Math.min(dadoHeight, back - 0.1), hl = Math.min(dadoHeight, left - 0.1);
+      addBox(col, style, x + w / 2, hb / 2, z + 0.006, w, hb, 0.012, dado);
+      addBox(col, style, x + 0.006, hl / 2, z + d / 2, 0.012, hl, d, dado);
     }
-    addBox(col, style, he, 0.025, z + d, 1.2, 0.025, 0.16, 'wood');
+    // 낮은 벽에 건 화면은 그 자리만 벽을 올려 받친다 — 공중에 뜨지 않는다
+    if (behind) for (const o of t.objs) {
+      const a = D.assets[o[0]], s = a && a.s;
+      if (!s || o[5] !== t.rooms.indexOf(r) || o[6] || o[3] < 0.5 || (o[4] || 0) % 360 || o[2] - s[2] / 2 > z + 0.12 || o[3] + s[1] <= LOW) continue;
+      const top = o[3] + s[1] + 0.08;
+      addBox(col, style, o[1], (LOW + top) / 2, z - T / 2, s[0] + 0.24, top - LOW, T, wall || 'wall');
+    }
+    addBox(col, style, x - T / 2, left / 2, z + d / 2, T, left, d, wall || 'wall');
   }
   // 가구 · 제품
   for (const o of t.objs) {
-    const [ai, x, z, elev, rot, , ceil] = o;
+    const [ai, x, z, elev, rot, , ceil, tilt, roll] = o;
     const a = D.assets[ai];
     if (!a) continue;
     const parts = (a.r && D.recipes[a.r]) || a.p || [];
-    _obj.makeRotationY(-(rot || 0) * Math.PI / 180).setPosition(x, elev, z);
+    // 손에 든 기기만 기울기가 있다
+    if (tilt || roll) _obj.makeRotationFromEuler(new Euler((tilt || 0) * Math.PI / 180, -(rot || 0) * Math.PI / 180, (roll || 0) * Math.PI / 180, 'YXZ')).setPosition(x, elev, z);
+    else _obj.makeRotationY(-(rot || 0) * Math.PI / 180).setPosition(x, elev, z);
     parts.forEach((p, pi) => {
       const g = cachedPart(a, p, pi);
       const pp = partPos(p, a);
-      _part.makeTranslation(pp[0], pp[1], pp[2]).premultiply(_obj);
       let mat = p.material;
-      if (a.pid && (mat === 'screen' || mat === 'screenOff')) mat = FACE_PRODUCTS.has(a.id) ? 'screen' : 'screenOff';
+      if (a.pid && (mat === 'screen' || mat === 'screenOff')) mat = a.f === 2 ? 'screenWall' : a.f || FACE_PRODUCTS.has(a.id) ? 'screen' : 'screenOff';
       else if (a.pid && mat === 'body' && a.bc) mat = a.bc;
+      // 켜진 화면은 몸체 앞면과 거의 같은 자리라 건물 크기에서는 두 면이 겹쳐 얼룩진다 — 5mm 앞으로 뗀다
+      const lift = a.pid && (mat === 'screen' || mat === 'screenWall') ? 0.005 : 0;
+      _part.makeTranslation(pp[0], pp[1], pp[2] + lift).premultiply(_obj);
       col.add((ceil ? 'ceil:' : '') + keyOf(mat), g, _part, colorOf(mat, style));
     });
   }
-  // 사람 — 원본의 사람 부품(층당 600여 개) 대신 같은 위치 · 키 · 옷 색의 단순한 인물로
-  if (people) {
-    for (const p of t.ppl) {
-      const [x, y, z, h, , shirt, pants, skin, hair] = p;
-      const r = Math.max(0.075, Math.min(0.115, h * 0.08));
-      const legH = h * 0.42, torsoH = Math.max(0.2, h - legH - r * 2.05);
-      const box = (w, hh, d, cy, c) => { _part.makeTranslation(x, cy, z); col.add('vc', new BoxGeometry(w, hh, d), _part, c); };
-      box(0.26, legH, 0.22, y + legH / 2, pants);
-      box(0.36, torsoH, 0.24, y + legH + torsoH / 2, shirt);
-      _part.makeTranslation(x, y + h - r, z);
-      col.add('vc', new SphereGeometry(r, 10, 8), _part, skin);
-      _part.makeScale(1.06, 0.62, 1.06).setPosition(x, y + h - r * 0.62, z);
-      col.add('vc', new SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), _part, hair);
-    }
-  }
+  // 사람 — 옷 · 소품을 뺀 줄인 몸(층당 부품 수를 낮춤)
+  if (people) for (const p of t.ppl) addPerson(col, p, D.poses);
   const group = new Group();
   const materials = [];
   meshesOf(col, style, group, materials);
@@ -97,8 +133,8 @@ export function buildEmptyFloor(w, d) {
   const D = data();
   const style = D.styles.warm || Object.values(D.styles)[0];
   const col = new Collector();
-  addBox(col, style, w / 2, -0.24, d / 2, w + 0.7, 0.42, d + 0.7, 'body');
-  addBox(col, style, w / 2, -0.015, d / 2, w, 0.07, d, 'floor');
+  slab(col, style, w, d);
+  finish(col, style, 0, 0, w, d, 'floor');
   // 약 8m 간격 기둥 — 빈 층도 구조가 보이게
   const nx = Math.max(1, Math.round((w - 1.2) / 8)), nz = Math.max(1, Math.round((d - 1.2) / 8));
   for (let i = 0; i <= nx; i++) for (let k = 0; k <= nz; k++) {
@@ -447,9 +483,9 @@ export class Stage {
       content.position.set(ox, 0, oz);
       content.userData.floor = i;
       // 바닥판 윤곽선
-      const eg = new EdgesGeometry(new BoxGeometry(tpl.w + 0.7, 0.42, tpl.d + 0.7));
+      const eg = new EdgesGeometry(new BoxGeometry(tpl.w + 0.7, 0.45, tpl.d + 0.7));
       const edges = new LineSegments(eg, new LineBasicMaterial({ color: this.theme.line, transparent: true }));
-      edges.position.set(tpl.w / 2, -0.24, tpl.d / 2);
+      edges.position.set(tpl.w / 2, -0.225, tpl.d / 2);
       edges.raycast = () => {}; // 윤곽선은 누르기 검사에서 뺀다(선은 1m 안팎까지 맞은 것으로 쳐서 외벽 · 간판 클릭을 가로챔)
       content.add(edges);
       let sides = null, kit = null, terrace = null, faMats = null;

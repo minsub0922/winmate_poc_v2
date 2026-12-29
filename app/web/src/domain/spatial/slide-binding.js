@@ -1,11 +1,19 @@
 import { planSvg,svgData } from './plan-svg.js';
 import { planAnchors } from './scene.js';
-import { STYLES } from './geometry.js';
+import { STYLES,pavedGround } from './geometry.js';
 import {peopleRenderGroups} from './people-placement-geometry.js';
 import {spatialPartFootprint} from './part-plan.js';
+import {stateParts} from './object-state.js';
+
+// 자세 묶음(actorLibrary)에는 직종마다 한 사람씩 들어 있다 — 장면에 나오는 사람만 담는다
+const usedActors=(asset,scene)=>{
+  if(!asset.actorLibrary)return asset;
+  const used=new Set(scene.objects.flatMap(o=>(o.people||[]).filter(p=>p.sourceAssetId===asset.id).map(p=>p.actorId)));
+  return {...asset,actors:asset.actors.filter(a=>used.has(a.id)),parts:asset.parts.filter(p=>used.has(p.actorId))};
+};
 
 export function embedSpatial(scene,library,{view='2d',snapshot,roomIds}={}){
-  const ids=new Set(scene.objects.flatMap(o=>[o.assetId,...(o.people||[]).flatMap(p=>[p.sourceAssetId,p.meal?.sourceAssetId].filter(Boolean))])),assets=library.assets.filter(a=>ids.has(a.id)),kinds=new Set(assets.map(a=>a.recipe||a.kind));
+  const ids=new Set(scene.objects.flatMap(o=>[o.assetId,...(o.people||[]).flatMap(p=>[p.sourceAssetId,p.meal?.sourceAssetId].filter(Boolean))])),assets=library.assets.filter(a=>ids.has(a.id)).map(a=>usedActors(a,scene)),kinds=new Set(assets.map(a=>a.recipe||a.kind));
   return {version:1,nativePlanVersion:scene.rooms.some(r=>r.layoutCompositionVersion>=4)?2:1,scene:structuredClone(scene),view,library:{version:library.version,geometryVersion:library.geometryVersion,peopleLayoutVersion:library.peopleLayoutVersion,sourceHash:library.sourceHash,assets,recipes:Object.fromEntries(Object.entries(library.recipes).filter(([k])=>kinds.has(k)))},
     ...(snapshot?{image:snapshot.image,anchors:snapshot.anchors,camera:snapshot.camera}:{}),roomIds:roomIds||scene.rooms.slice(0,6).map(r=>r.id)};
 }
@@ -67,7 +75,7 @@ export function addNativePlan(slide,binding,stage,shapeType){
     slide.addShape(shapeType.custGeom||'custGeom',{...box(x,z,w,d),points:[...points.map(p=>({x:(p[0]-x)*scale*px,y:(p[1]-z)*scale*px})),{close:true}],fill:{color:color.replace('#',''),...(object.mount==='ceiling'?{transparency:35}:{})},line:{color:'788B83',width},objectName:name});
   };
   for(const room of scene.rooms){
-    slide.addShape(shapeType.rect,{...box(room.x,room.z,room.width,room.depth),fill:{color:room.outdoor?'DCE4D2':colors[STYLES[room.style]?room.style:scene.style]},line:{color:'647877',width:1.5},objectName:'space:'+room.id});
+    slide.addShape(shapeType.rect,{...box(room.x,room.z,room.width,room.depth),fill:{color:room.outdoor?pavedGround(room)?'DFDFDA':'DCE4D2':colors[STYLES[room.style]?room.style:scene.style]},line:{color:'647877',width:1.5},objectName:'space:'+room.id});
     slide.addText(room.name,{...box(room.x+.16,room.z+.18,room.width-.32,.45),fontSize:8,fontFace:'Noto Sans KR',bold:true,color:'254B48',margin:0,objectName:'room-label:'+room.id});
     slide.addShape(shapeType.rect,{...box(room.x+room.width/2-.6,room.z+room.depth-.04,1.2,.08),fill:{color:colors[scene.style]},line:{transparency:100}});
   }
@@ -82,6 +90,7 @@ export function addNativePlan(slide,binding,stage,shapeType){
       const pw=p.size[0]*w*(circular?2:1),pd=Math.max(.012,p.size[2]*d*(circular?2:1)),color=(materials[p.material]||p.material).replace('#','');
       slide.addShape(circular?shapeType.ellipse:shapeType.rect,{...box(cx-pw/2,cz-pd/2,pw,pd),rotate:o.rotation||0,fill:{color},line:{color:'788B83',width:.2},objectName:o.id+':part-'+index});
     }
-    for(const occupant of peopleRenderGroups(o,scene,assets))for(const [index,p]of [...occupant.parts].sort((a,b)=>a.position[1]-b.position[1]).entries())polygon(p,{size:[1,1,1]},o,`${o.id}:occupant-${occupant.index}-${occupant.actor.roleId}:part-${index}`,.15);
+    for(const [index,p]of stateParts(o,asset).entries())polygon(p,{size:[1,1,1]},o,o.id+':state-'+index);
+    for(const occupant of peopleRenderGroups(o,scene,assets))for(const [index,p]of occupant.parts.filter(p=>Math.max(...p.size)>.03).sort((a,b)=>a.position[1]-b.position[1]).entries())polygon(p,{size:[1,1,1]},o,`${o.id}:occupant-${occupant.index}-${occupant.actor.roleId}:part-${index}`,.15);
   }
 }

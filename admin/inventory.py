@@ -22,7 +22,7 @@ def spatial_assets(library):
         if isinstance(values, dict):
             values = [dict(v, id=k) for k, v in values.items() if isinstance(v, dict)]
         for item in values:
-            if isinstance(item, dict):
+            if isinstance(item, dict) and not item.get('actorLibrary'):  # 자세 부품 묶음 — 고를 수 있는 오브젝트가 아니다
                 ref = section + '/' + (item.get('id') or digest(item)[:16])
                 yield {'id': 'spatial:' + ref, 'external_id': ref, 'source_id': 'spatial', 'kind': 'spatial',
                        'title': item.get('name') or item.get('title') or ref, 'payload': item, 'content': dump(item),
@@ -36,17 +36,27 @@ def building_assets(catalog):
                'title': p['title'], 'payload': p, 'content': dump(p), 'path': 'app/data/spatial/building-presets.json', 'url': ''}
 
 
+def drop_spatial(store, assets):
+    """Forget what the spatial catalogs no longer list (e.g. templates that only differed in size)."""
+    for section in {a['external_id'].split('/')[0] for a in assets}:
+        store.drop_unlisted('spatial', section, [a['id'] for a in assets if a['external_id'].startswith(section + '/')])
+
+
 def sync_spatial_assets(store, root=ROOT):
     if store.source('spatial').get('refreshed_at'):
         return
     library = read(root / 'app/data/spatial/library.json')
     revision = library.get('sourceHash')
     if revision and revision != store.setting('spatial_library_revision'):
-        store.upsert_assets(spatial_assets(library))
+        assets = list(spatial_assets(library))
+        store.upsert_assets(assets)
+        drop_spatial(store, assets)
         store.set_setting('spatial_library_revision', revision)
     catalog = read(root / 'app/data/spatial/building-presets.json')
     if catalog.get('version') and catalog['version'] != store.setting('building_library_revision'):
-        store.upsert_assets(building_assets(catalog))
+        assets = list(building_assets(catalog))
+        store.upsert_assets(assets)
+        drop_spatial(store, assets)
         store.set_setting('building_library_revision', catalog['version'])
 
 
@@ -173,6 +183,8 @@ def index_repository(store, root=ROOT, progress=lambda *a: None):
                 'extension': file.suffix, 'timestamp_note': '파일 수정 시각이며 원본 수집 시각이 아닙니다.'}, rel, content=rel)
     protected = {r['id'] for r in store.rows('SELECT id FROM sources WHERE refreshed_at IS NOT NULL')}
     store.upsert_assets([a for a in assets if a['source_id'] not in protected])
+    if 'spatial' not in protected:
+        drop_spatial(store, [a for a in assets if a['source_id'] == 'spatial' and a['kind'] == 'spatial'])
     composer_images = sync_composer_images(store, root)
     if 'spatial' not in protected and spatial.get('sourceHash'):
         store.set_setting('spatial_library_revision', spatial['sourceHash'])

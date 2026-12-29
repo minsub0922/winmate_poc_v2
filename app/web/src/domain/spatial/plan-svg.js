@@ -1,7 +1,8 @@
-import { STYLES } from './geometry.js';
+import { STYLES,pavedGround } from './geometry.js';
 import { planAnchors } from './scene.js';
 import { spatialPartFootprint } from './part-plan.js';
 import {peopleRenderGroups} from './people-placement-geometry.js';
+import {stateParts} from './object-state.js';
 
 export const escapeXml = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export const svgData = svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -17,7 +18,7 @@ export function planSvg(scene,library,{width=1280,height=820,selected,highlighte
   out+=rect(ox-4,oy-4,scene.width*k+8,scene.depth*k+8,'#eef0f4','#d3d8e0',1.5);
   for(const [ri,r] of scene.rooms.entries()){
     const [x,y]=xy(r.x,r.z),w=r.width*k,d=r.depth*k,door=Math.min(1.15*k,w*.3),cx=x+w/2;
-    out+=`<g data-room-id="${escapeXml(r.id)}">${rect(x,y,w,d,r.outdoor?'#dce4d2':`url(#${floorId(r)})`,'#596170',2.4)}`;
+    out+=`<g data-room-id="${escapeXml(r.id)}">${rect(x,y,w,d,r.outdoor?pavedGround(r)?'#dfdfda':'#dce4d2':`url(#${floorId(r)})`,'#596170',2.4)}`;
     out+=`<path d="M${n(cx-door/2)} ${n(y+d)}h${n(door)}" stroke="${styleOf(r).floor}" stroke-width="5"/><path d="M${n(cx-door/2)} ${n(y+d)}v${n(-door)}a${n(door)} ${n(door)} 0 0 1 ${n(door)} ${n(door)}" fill="none" stroke="#6e7686" stroke-width=".8"/>`;
     out+=`<path d="M${n(x+w*.16)} ${n(y)}h${n(w*.32)}M${n(x+w*.63)} ${n(y)}h${n(w*.22)}" stroke="#b7d9e2" stroke-width="4"/>`;
     if(labels)out+=`<rect x="${n(x+7)}" y="${n(y+7)}" width="${n(Math.min(w-14,Math.max(80,r.name.length*10.5+28)))}" height="25" rx="5" fill="#ffffff" opacity=".95"/><text x="${n(x+15)}" y="${n(y+24)}" font-family="'Noto Sans KR',sans-serif" font-size="12" font-weight="700" fill="#121417">${String(ri+1).padStart(2,'0')} ${escapeXml(r.name)}</text>`;
@@ -36,11 +37,12 @@ export function planSvg(scene,library,{width=1280,height=820,selected,highlighte
     const sorted=[...parts].sort((a,b)=>a.position[1]-b.position[1]);
     for(const p of sorted){
       const [px,py,pz]=p.position,[pw,ph,pd]=p.size,color=p.material==='body'&&asset.appearance?.bodyColor?asset.appearance.bodyColor:colors[p.material]||p.material==='paper'&&'#e8e5db'||p.material;
-      if((library.geometryVersion||1)>=2)out+=`<polygon points="${spatialPartFootprint(p,asset).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(color)}" stroke="#8a909d" stroke-width=".4"/>`;
+      if((library.geometryVersion||1)>=2)out+=`<polygon points="${spatialPartFootprint(p,asset).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(color)}"${p.finish==='glass'||p.material==='glass'||p.material==='window'?' fill-opacity=".4"':''} stroke="#8a909d" stroke-width=".4"/>`; // 유리는 밑이 비쳐 보인다
       else if(p.shape==='sphere')out+=`<ellipse cx="${n(px*W)}" cy="${n(pz*D)}" rx="${n(pw*W)}" ry="${n(pd*D)}" fill="${color}" stroke="#8a909d" stroke-width=".4"/>`;
       else if(p.shape==='cylinder'&&!p.rotate)out+=`<ellipse cx="${n(px*W)}" cy="${n(pz*D)}" rx="${n(pw*W)}" ry="${n(pd*D)}" fill="${color}" stroke="#8a909d" stroke-width=".5"/>`;
       else if(p.shape==='box')out+=rect((px-pw/2)*W,(pz-pd/2)*D,pw*W,Math.max(.7,pd*D),color,'#8a909d',.4);
     }
+    for(const p of stateParts(o,asset))out+=`<polygon points="${spatialPartFootprint(p,{size:[1,1,1]}).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(colors[p.material]||p.material)}" stroke="#8a909d" stroke-width=".3"/>`;
     for(const occupant of peopleRenderGroups(o,scene,assets)){
       out+=`<g data-person-role="${escapeXml(occupant.actor.role)}" data-person-source="${escapeXml(occupant.person.sourceAssetId)}"><title>${escapeXml(occupant.actor.role)}</title>`;
       for(const p of [...occupant.parts].sort((a,b)=>a.position[1]-b.position[1]))out+=`<polygon points="${spatialPartFootprint(p,{size:[1,1,1]}).map(([x,z])=>n(x*k)+','+n(z*k)).join(' ')}" fill="${escapeXml(colors[p.material]||p.material)}" stroke="#8a909d" stroke-width=".3"/>`;

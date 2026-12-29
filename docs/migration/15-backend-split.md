@@ -46,7 +46,7 @@ API: `GET /api/account-data/<컬렉션>`(목록 · revision) · `POST …/<컬�
 - 렌더러: Node 워커 1개 + headless Chromium 페이지 N개(`WINMATE_SPATIAL_RENDER_CONCURRENCY`). 편집기와 같은 `render-three.js`를
   esbuild로 묶어 실행하므로 형상 · 조명 · 카메라가 같다. 라이브러리 JSON · 정적 자산은 디스크에서 요청 가로채기로 제공(포트 · 세션 불필요).
   Chromium은 Playwright 고정판 → 설치된 Chrome 순(`WINMATE_SPATIAL_RENDER_CHROME`로 지정 가능). 워커가 죽으면 다음 요청에서 재시작.
-- 순서: Redis(L1) → 파일 `app/data/runtime/spatial-previews/<라이브러리 rev>/<장면 digest>-w960.webp`(L2) → 렌더. 같은 키는
+- 순서: Redis(L1) → 파일 `app/data/runtime/spatial-previews/<라이브러리 rev>/<장면 digest>-w960f.webp`(L2) → 렌더. 같은 키는
   동시에 한 번만 렌더(single flight). 사용자 요청이 항상 사전 렌더보다 먼저다.
 - 키는 서버가 계산한 정규화 장면 JSON의 SHA-256 — 클라이언트 `contentHash`를 믿지 않아 다른 내용이 같은 캐시를 쓰지 못한다.
 - URL: 템플릿 `GET /api/spatial/templates/<id>/preview.webp?rev=<라이브러리 rev>`(비로그인 열람 허용, `public, immutable`),

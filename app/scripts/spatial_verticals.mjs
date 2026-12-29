@@ -6,10 +6,10 @@
 import {createScene} from '../web/src/domain/spatial/scene.js';
 import {peopleInScene} from '../web/src/domain/spatial/people-placement-geometry.js';
 import {SPACE_EQUIPMENT_VERSION,SPACE_PROFILES,WORK_MONITOR,STUDENT_TABLET} from '../web/src/domain/spatial/space-equipment.js';
-import {TEMPLATE_COMPOSITION_VERSION,TEMPLATE_ROOM,templateDimensions} from '../web/src/domain/spatial/template-composition.js';
+import {TEMPLATE_COMPOSITION_VERSION,TEMPLATE_ROOM,TEMPLATE_VARIANT,templateDimensions} from '../web/src/domain/spatial/template-composition.js';
 
 export const VERTICAL_TEMPLATE_PREFIX='v-';
-const VARIANTS=['compact','standard','spacious'];
+const VARIANTS=[TEMPLATE_VARIANT]; // 공간 크기는 하나다
 // Profiles whose desks always carry one work screen each (also asserted by the spatial tests).
 const WORKSTATIONS=new Set(['office','operations','administration','bank','nursing','computerlab','laboratory']);
 const LEARNING=new Set(['classroom','digitalclass','homestudy']);
@@ -40,7 +40,8 @@ const PRODUCTS={
   sac_ehs:c=>c.plant?placed('ehs','히트펌프 보일러 바닥난방 · 급탕'):linked('히트펌프 보일러는 기계실·실외기실에 설치'),
   sac_vent:()=>placed('erv','전열교환 환기 · 실내 공기질'),
   sac_ctr:c=>c.plant?placed('dvmchiller','중앙공조 열원 (DVM 칠러)'):placed('sg_g000182551','중앙공조 실내기 냉난방'),
-  sac_cold:c=>c.plant||c.cold?placed('sg_g000182050','콜드체인 콘덴싱 유닛 · 저온 유지'):linked('콘덴싱 유닛은 후방·옥외에 설치해 냉장 진열·저장과 연결'),
+  sac_cold:c=>c.plant||c.categories.size===1?placed( // 매장 · 창고 안에 실외기를 두지 않는다 — 그 공간의 유일한 제품일 때만 칸막이 친 설비 자리에
+    'sg_g000182050','콜드체인 콘덴싱 유닛 · 저온 유지'):linked('콘덴싱 유닛은 후방·옥외에 설치해 냉장 진열·저장과 연결'),
   ref_home:c=>placed(SMALL_FRIDGE.has(c.profile)?'sg_g000181263':'sg_g000183669','냉장 보관'),
   ref_comm:()=>placed('sg_g000179612','업소용 냉장 · 냉동 보관'),
   ref_bi:()=>placed('bi_fridge','빌트인 냉장 보관'),
@@ -111,6 +112,8 @@ function requirements(profile,categories){
   return out;
 }
 
+/** 화면에 보이는 공간 이름 — 분류 데이터의 내부 메모("건조기 설치 불가 업소 확인 필요")는 떼고 쓴다 */
+export const spaceTitle=name=>name.replace(/\s*\([^)]*(설치 불가|확인 필요)[^)]*\)/,'').trim();
 export function verticalRoom(space,config,assets){
   const profile=config.profile,base=SPACE_PROFILES[profile];
   if(!base)throw new Error('Unknown space profile '+profile+' for '+space.id);
@@ -131,7 +134,7 @@ export function verticalRoom(space,config,assets){
     if(classroom&&assets['product:'+pick.productId].kind==='display'){coverage.set(category,{status:'omitted',productId:pick.productId,reason:'교실 화면은 전자칠판 1대로 통일'});continue;}
     add(category,{productId:pick.productId,reason:pick.reason,quantity:1});
   }
-  return {room:{key:space.id,spaceId:space.id,name:space.name,kind:base.kind,purpose:'',productsText:space.products.map(id=>CATEGORY_SHORT[id]||id).join(' · '),
+  return {room:{key:space.id,spaceId:space.id,name:spaceTitle(space.name),kind:base.kind,purpose:'',productsText:space.products.map(id=>CATEGORY_SHORT[id]||id).join(' · '),
     spaceProfile:profile,equipmentPolicyVersion:SPACE_EQUIPMENT_VERSION,...(config.capacity??base.capacity?{capacity:config.capacity??base.capacity}:{}),
     sourceProductIds:[],equipment,productIds:equipment.map(e=>e.productId)},
     coverage:space.products.map(category=>({category,...coverage.get(category)})),required:new Set(required.map(r=>r.item.productId))};
@@ -140,7 +143,7 @@ export function verticalRoom(space,config,assets){
 const template=(id,name,industry,vertical,scope,variant,rooms,style,source)=>({id,name,industry,vertical,scope,variant,rooms,...templateDimensions(rooms.length),
   compositionVersion:TEMPLATE_COMPOSITION_VERSION,roomReference:TEMPLATE_ROOM,style,source});
 
-// Drop a non-required product only when the room cannot hold it in every size variant.
+// Drop a non-required product only when the room cannot hold it.
 function fitRoom(entry,industry,style,library,assets){
   const omitted=[];
   for(let attempt=0;attempt<12;attempt++){
@@ -178,7 +181,7 @@ export function buildVerticalTemplates({taxonomy,solutions,layouts,library,style
       const entry=verticalRoom(space,config,assets);
       fitRoom(entry,industry,style,library,assets);
       rooms.set(space.id,entry.room);
-      spaces.push({id:space.id,name:space.name,profile:config.profile,categories:space.products,coverage:entry.coverage,
+      spaces.push({id:space.id,name:spaceTitle(space.name),profile:config.profile,categories:space.products,coverage:entry.coverage,
         solutions:(solutionBySpace.get(space.id)||[]).map(s=>({id:s.solution,name:s.solution_name,scenario:s.scenario}))});
     }
     const source=extra=>({type:'vertical-taxonomy',verticalId:vertical.id,taxonomyVersion:taxonomy.meta.version,...extra,note:'삼성 B2B 버티컬 · 공간 · 제품군 분류 기반 개념 구성 · 실측 도면 아님'});
@@ -187,7 +190,7 @@ export function buildVerticalTemplates({taxonomy,solutions,layouts,library,style
       for(const variant of VARIANTS)templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${vertical.id}-${zone.key}-${variant}`,name,industry,vertical.id,'full',variant,zone.spaces.map(id=>structuredClone(rooms.get(id))),style,source({zone:zone.key})));
     }
     for(const space of vertical.spaces)for(const variant of VARIANTS)
-      templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${space.id}-${variant}`,`${layout.label} · ${space.name}`,industry,vertical.id,'single',variant,[structuredClone(rooms.get(space.id))],style,source({spaceId:space.id})));
+      templates.push(template(`${VERTICAL_TEMPLATE_PREFIX}${space.id}-${variant}`,`${layout.label} · ${spaceTitle(space.name)}`,industry,vertical.id,'single',variant,[structuredClone(rooms.get(space.id))],style,source({spaceId:space.id})));
     verticals.push({id:vertical.id,name:vertical.name,label:layout.label,group:industry,sizeSegment:vertical.size_segment,sizeCriteria:vertical.size_criteria,size:layout.size,
       zones:layout.zones.map(z=>({key:z.key,name:z.name,spaces:z.spaces})),spaces});
   }

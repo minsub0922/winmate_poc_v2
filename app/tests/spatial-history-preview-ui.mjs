@@ -15,7 +15,7 @@ let browser,page;const errors=[],checks=[],pass=s=>{checks.push(s);console.log('
 try{
  await server.listen();browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1560,height:1080}});
  assert.equal((await context.request.post(base+'/api/auth/login',{data:{username:'admin',password:'spatial-isolated-test-password'}})).status(),200);
- const library=await(await context.request.get(base+'/api/spatial/library')).json(),scene=createScene({templateId:'cowork-full-standard'},library);scene.title='내 조감도 미리보기';scene.contentHash=sceneHash(scene);
+ const library=await(await context.request.get(base+'/api/spatial/library')).json(),scene=createScene({templateId:'cowork-full-compact'},library);scene.title='내 조감도 미리보기';scene.contentHash=sceneHash(scene);
  const savedResponse=await context.request.post(base+'/api/spatial/history',{data:{scene,view:'2d'}});assert.equal(savedResponse.status(),201);const saved=await savedResponse.json();
  const draftResponse=await context.request.post(base+'/api/spatial/drafts',{data:{form:emptyStudioForm(),view:'3d'}});assert.equal(draftResponse.status(),201);const draft=await draftResponse.json();
  const items=(await(await context.request.get(base+'/api/spatial/history')).json()).items,personal=items.find(i=>i.id===saved.id),empty=items.find(i=>i.id===draft.id);

@@ -5,6 +5,7 @@ import { repairNaturalLayout } from './scene.js';
 import { addRoom, removeRoom, swapRooms, moveRoom, setRoomStyle } from './room-ops.js';
 import { addStudioSelection } from './studio-selection.js';
 import { bakeSceneFloor } from '../building/floor-bake.js';
+import { currentTemplateId } from './template-composition.js';
 
 export function buildStartScene(form, library, documentId) {
   try { return { scene: createSceneFromForm(form, library, { documentId }), form, dropped: [] }; } catch (error) {
@@ -26,7 +27,7 @@ export function computeSpatial(input, library) {
   if (kind === 'form') return { scene: createSceneFromForm(form, library, { documentId }), form };
   if (kind === 'start') return buildStartScene(form, library, documentId);
   if (kind === 'template') {
-    const template = library.templates.find(t => t.id === input.templateId);
+    const template = library.templates.find(t => t.id === input.templateId) || library.templates.find(t => t.id === currentTemplateId(input.templateId));
     if (!template) throw new Error('공간 템플릿을 찾지 못했습니다.');
     return studioDocumentFromTemplate(template, library);
   }

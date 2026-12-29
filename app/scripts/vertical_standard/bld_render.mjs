@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Render the 표준 건물 조감도 images (spread floors) with the building module's own Stage,
 // pin every space with its vertical space number and label each floor.
-// usage: node app/scripts/vertical_standard/bld_render.mjs [vid...]   (OUT=… to write elsewhere)
+// usage: node app/scripts/vertical_standard/bld_render.mjs [vid...]   (OUT=… to write elsewhere · CHROME=<실행 파일>)
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -37,9 +37,9 @@ const server = await createServer({root: WEB, configFile: WEB + '/vite.config.js
 let browser;
 try {
   await server.listen();
-  browser = await chromium.launch({headless: true, args: ['--enable-unsafe-swiftshader']});
+  browser = await chromium.launch({headless: true, ...(process.env.CHROME ? {executablePath: process.env.CHROME} : {}), args: ['--enable-unsafe-swiftshader']});
   const page = await browser.newPage({viewport: {width: W, height: H}});
-  await page.goto('http://127.0.0.1:' + port + '/favicon.ico');
+  await page.goto('http://127.0.0.1:' + port + '/src/building/dom.js');
   await page.evaluate(b64 => {
     const el = document.createElement('script'); el.id = 'wm-bld-data'; el.type = 'text/plain'; el.setAttribute('data-enc', 'gzip-base64'); el.textContent = b64; document.head.appendChild(el);
   }, b64);
@@ -105,5 +105,6 @@ try {
   }
 } finally {
   fs.writeFileSync(TABLE, JSON.stringify(Object.fromEntries(Object.entries(table).sort(([a], [b]) => a.localeCompare(b)))) + '\n');
-  await browser?.close(); await server.close();
+  await Promise.race([browser?.close(), new Promise(r => setTimeout(r, 5000))]); await server.close();
 }
+process.exit(process.exitCode || 0); // 설치된 Chrome 이 늦게 닫혀도 여기서 끝난다

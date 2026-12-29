@@ -9,7 +9,7 @@ import { h, icon, SVG } from './dom.js';
 import { exportDoc } from './viewer.js';
 
 const MAX_FLOORS = 30; // 한 건물에 쌓을 수 있는 층 수
-const CACHE_V = 'r6';  // 고르기 창 썸네일 그림 판 — 외관 · 데이터가 바뀌면 올린다(IndexedDB 썸네일 캐시 키). r4: 템플릿은 빈 층으로 · r5: 빈 층은 간판 없음 · r6: 버티컬 층 94 · 새 업종 외벽(SF · RG · MB · MI)
+const CACHE_V = 'r7';  // 고르기 창 썸네일 그림 판 — 외관 · 데이터가 바뀌면 올린다(IndexedDB 썸네일 캐시 키). r4: 템플릿은 빈 층으로 · r5: 빈 층은 간판 없음 · r6: 버티컬 층 94 · 새 업종 외벽(SF · RG · MB · MI) · r7: 공간 크기 하나 · 평평한 바닥 · 제품을 쓰는 사람
 
 // ---------- 작은 도구 ----------
 const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
@@ -65,7 +65,7 @@ function defaultSign(f) {
 // 건물 템플릿을 빈 층으로 — 모양(층마다 크기) · 외벽만
 const presetShells = (p) => p.floors.map((f) => { const t = tplOf(f.tpl); return { tpl: null, fv: f.fv || 0, ind: t.ind, w: t.w, d: t.d }; });
 // 보기 — exterior 외관(기본) · spread 펼쳐 보기. 예전 저장본(view.spread)은 외관으로 연다
-const THUMB_V = 4; // 썸네일 판 — 3: 외벽 변형 · 크기가 다른 층 셋백 · 4: 층 간판 = 넣은 공간(빈 층은 없음) · 층 이름
+const THUMB_V = 5; // 썸네일 판 — 3: 외벽 변형 · 크기가 다른 층 셋백 · 4: 층 간판 = 넣은 공간(빈 층은 없음) · 층 이름 · 5: 층 내부가 바뀜(공간 구성 6)
 const modeOf = (b) => (b && b.view && b.view.mode === 'spread' ? 'spread' : 'exterior');
 function buildingThumb(b) {
   return thumbnail({ floors: items(b.floors), spread: modeOf(b) === 'spread' ? 1 : 0, title: b.title });

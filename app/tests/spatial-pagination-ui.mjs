@@ -15,7 +15,7 @@ try{
  await server.listen();browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});const context=await browser.newContext({viewport:{width:1560,height:1080}});
  assert.equal((await context.request.post(base+'/api/auth/login',{data:{username:'admin',password:'spatial-isolated-test-password'}})).status(),200);
  const getPage=async page=>(await context.request.get(base+'/api/spatial/history?page='+page+'&page_size=8')).json();
- const library=await(await context.request.get(base+'/api/spatial/library')).json(),scene=createScene({templateId:'cowork-full-standard'},library);
+ const library=await(await context.request.get(base+'/api/spatial/library')).json(),scene=createScene({templateId:'cowork-full-compact'},library);
  // This test owns a separate DB; fill it with real generated scenes, not placeholder cards.
  const initial=(await getPage(1)).total;
  if(initial<25)for(let i=initial;i<28;i++){const copy={...scene,title:'페이지 검증 '+(i+1)};copy.contentHash=sceneHash(copy);assert.equal((await context.request.post(base+'/api/spatial/history',{data:{scene:copy,view:'2d'}})).status(),201);}

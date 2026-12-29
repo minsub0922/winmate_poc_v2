@@ -26,6 +26,13 @@ export function bindNaturalRelations(scene,assets,{refresh=false}={}){
     if(object.facing?.manual)continue; // 사용자가 직접 돌린 방향(domain/spatial/object-ops.js) — 다시 묶거나 돌리지 않는다
     if(!refresh&&object.facing?.targetId&&scene.objects.some(o=>o.id===object.facing.targetId&&o.roomId===object.roomId))continue;
     let target,activity,carry=false,alignment;
+    // 구성 6 은 설계가 좌석의 방향을 정한다. 사용자가 더한 의자만 손 닿는 테이블에 묶는다.
+    if(room.layoutCompositionVersion>=6){
+      if(object.facing||!seats.has(asset.kind))continue;
+      const target=nearest(object,scene.objects,asset.kind==='sofa'?['coffeetable','roundtable','table']:['roundtable','table','conference','desk','reception','counter','island'],assets);
+      if(target&&targetGap(object,target,assets)<=.45)object.facing={activity:['desk','reception'].includes(assets[target.assetId].kind)?'work':'dine',targetId:target.id,automatic:true,moveWithTarget:true};
+      continue;
+    }
     if(seats.has(asset.kind)){
       // A character states how its seats relate: 'fixed' keeps the planned direction, 'near' faces the nearest table · desk · counter.
       const seating=room.character?characterSeating(room):null;
@@ -95,9 +102,11 @@ export function inspectNaturalLayout(scene,library){
   const issues=[];let checked=0;
   for(const object of copy.objects){
     const a=assets[object.assetId],room=copy.rooms.find(r=>r.id===object.roomId),target=facingTarget(object,copy);
-    if(!a||!room||!target||!object.facing)continue;checked++;
-    const v=frontVector(object,a),len=distance(object,target);if(len<.02)continue;
-    const dot=(v.x*(target.x-object.x)+v.z*(target.z-object.z))/len;
+    if(!a||!room||!target||!object.facing||object.facing.activity==='array')continue;checked++;
+    // 긴 테이블 · 넓은 화면은 가운데가 아니라 가장 가까운 곳을 본다
+    const panels=target.assetId?copy.objects.filter(o=>o.id===target.id||o.facing?.activity==='array'&&o.facing.targetId===target.id).map(o=>bounds(o,assets[o.assetId])):[],x0=Math.min(...panels.map(b=>b.x)),z0=Math.min(...panels.map(b=>b.z)),wide=panels.length?{x:x0,z:z0,w:Math.max(...panels.map(b=>b.x+b.w))-x0,d:Math.max(...panels.map(b=>b.z+b.d))-z0}:null,near=wide?{x:Math.max(wide.x,Math.min(object.x,wide.x+wide.w)),z:Math.max(wide.z,Math.min(object.z,wide.z+wide.d))}:target,at=distance(object,near)<.02?target:near;
+    const v=frontVector(object,a),len=distance(object,at);if(len<.02)continue;
+    const dot=(v.x*(at.x-object.x)+v.z*(at.z-object.z))/len;
     if(dot<.64)issues.push({code:'facing-away',objectId:object.id,targetId:object.facing.targetId,roomId:room.id,severity:'error',message:`${room.name}: ${a.name}이 ${object.facing.activity==='screen'?'사용자':'사용 대상'}을 등지고 있어요.`});
     const physicalTarget=copy.objects.find(o=>o.id===object.facing.targetId);
     if(physicalTarget&&['work','dine','collaborate','conversation'].includes(object.facing.activity)){

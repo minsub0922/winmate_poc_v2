@@ -1,4 +1,5 @@
 import { fingerprint } from './scene.js';
+import {mainVariant} from './template-composition.js';
 
 const variantBase=id=>id.replace(/-(compact|standard|spacious)$/,'');
 const normalize=(value,extent)=>Math.round(value/extent*1000)/1000;
@@ -20,7 +21,7 @@ export function spatialTemplateIdentity(scene){
 }
 
 export function buildSpatialTemplateCatalog(library,scenes){
-  const rank=template=>(template.variant==='standard'?0:template.variant==='compact'?100:200)+(template.id.startsWith('case-')?20:0)+(template.scope==='full'?0:10);
+  const main=mainVariant(library),rank=template=>(template.variant===main?0:100)+(template.id.startsWith('case-')?20:0)+(template.scope==='full'?0:10);
   const groups=new Map(library.industries.map(industry=>[industry.code,[]]));
   for(const template of [...library.templates].sort((a,b)=>rank(a)-rank(b))){
     const scene=scenes[template.id];
@@ -52,13 +53,13 @@ export function verticalTitle(vertical){
 // vertical: 'all' · 'best' (best-scenario and case templates) · a taxonomy vertical ID.
 export function spatialTemplateCatalog(library,{industry='all',scope=library?.templateDefaults?.scope||'all',variant='all',query='',vertical='all'}={}){
   if(!library)return [];
-  const byId=new Map(library.templates.map(template=>[template.id,template]));
+  const byId=new Map(library.templates.map(template=>[template.id,template])),main=mainVariant(library);
   const search=query.trim().toLowerCase();
   const verticalText=template=>{const v=template.vertical&&library.verticals?.find(item=>item.id===template.vertical);return v?[v.name,v.label,v.sizeSegment]:[];};
   if(vertical!=='all'&&vertical!=='best'){
     // A chosen vertical lists each of its zone and space maps, including product
     // configurations that another vertical shares in the de-duplicated browse index.
-    return library.templates.filter(template=>template.vertical===vertical&&(variant==='all'?template.variant==='standard':template.variant===variant)&&(industry==='all'||template.industry===industry)&&(scope==='all'||template.scope===scope)).flatMap(template=>{
+    return library.templates.filter(template=>template.vertical===vertical&&(variant==='all'?template.variant===main:template.variant===variant)&&(industry==='all'||template.industry===industry)&&(scope==='all'||template.scope===scope)).flatMap(template=>{
       const industryName=library.industries.find(item=>item.code===template.industry)?.name||'';
       if(search&&![industryName,template.name,template.id,...verticalText(template),...template.rooms.map(r=>r.name)].join(' ').toLowerCase().includes(search))return [];
       const base=variantBase(template.id),variants=Object.fromEntries(['compact','standard','spacious'].filter(v=>byId.has(base+'-'+v)).map(v=>[v,base+'-'+v]));
@@ -67,10 +68,10 @@ export function spatialTemplateCatalog(library,{industry='all',scope=library?.te
   }
   // Older archived libraries retain their original IDs; only canonical standard
   // templates are listed when no generated browse catalog is available.
-  const catalog=library.templateCatalog||library.templates.filter(template=>template.variant==='standard'&&!template.id.startsWith('case-')).map(template=>({id:template.id,variants:{standard:template.id},aliases:[template.id]}));
+  const catalog=library.templateCatalog||library.templates.filter(template=>template.variant===main&&!template.id.startsWith('case-')).map(template=>({id:template.id,variants:{[main]:template.id},aliases:[template.id]}));
   // The browse index hides placements identical to another card; a search still finds those vertical spaces.
   const listed=new Set(catalog.flatMap(entry=>entry.aliases));
-  const hidden=search&&vertical!=='best'?library.templates.filter(t=>t.vertical&&!listed.has(t.id)&&(variant==='all'?t.variant==='standard':t.variant===variant)&&(industry==='all'||t.industry===industry)&&(scope==='all'||t.scope===scope)).map(t=>({id:t.id,variants:{[t.variant]:t.id},aliases:[t.id]})):[];
+  const hidden=search&&vertical!=='best'?library.templates.filter(t=>t.vertical&&!listed.has(t.id)&&(variant==='all'?t.variant===main:t.variant===variant)&&(industry==='all'||t.industry===industry)&&(scope==='all'||t.scope===scope)).map(t=>({id:t.id,variants:{[t.variant]:t.id},aliases:[t.id]})):[];
   return [...catalog,...hidden].flatMap(entry=>{
     const template=byId.get(variant==='all'?entry.id:entry.variants[variant]);
     if(!template||industry!=='all'&&template.industry!==industry||scope!=='all'&&template.scope!==scope||vertical==='best'&&template.vertical)return [];

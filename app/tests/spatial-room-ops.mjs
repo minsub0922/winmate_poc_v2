@@ -7,14 +7,15 @@ import {nudgeObject} from '../web/src/domain/spatial/object-ops.js';
 import {addRoom,removeRoom,updateRoom} from '../web/src/domain/spatial/room-ops.js';
 
 const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url)));
-const template=createScene({templateId:'cowork-full-standard'},library);
+const template=createScene({templateId:'cowork-full-compact'},library);
 // 사람이 손으로 옮긴 배치가 있는 장면 — 공간을 더해도 그 자리가 남아야 한다
 let scene=template,edited=null;
 for(const o of template.objects.filter(o=>!o.supportId)){try{scene=nudgeObject(template,o.id,[.3,0],library).scene;edited=o.id;break;}catch{}}
 assert(edited);
 const form=studioFormFromScene(scene),original=structuredClone(scene),options={documentId:'room-ops-test'};
 const ok=s=>assert.deepEqual(validateScene(s,library).errors,[]);
-const relative=(s,roomId)=>{const room=s.rooms.find(r=>r.id===roomId);return s.objects.filter(o=>o.roomId===roomId).map(o=>[o.id,o.assetId,Math.round((o.x-room.x)*1000),Math.round((o.z-room.z)*1000),o.rotation,o.elevation,o.supportId||'',JSON.stringify(o.people||null)].join('|')).sort();};
+// 방 안의 자리 — 방을 옮기며 생기는 반올림(1mm)은 같은 자리로 본다
+const relative=(s,roomId)=>{const room=s.rooms.find(r=>r.id===roomId);return s.objects.filter(o=>o.roomId===roomId).map(o=>[o.id,o.assetId,Math.round((o.x-room.x)*1000+.25),Math.round((o.z-room.z)*1000+.25),o.rotation,o.elevation,o.supportId||'',JSON.stringify(o.people||null)].join('|')).sort();};
 
 const added=addRoom({scene,form},{kind:'meeting'},library,options);
 assert.equal(added.scene.rooms.length,scene.rooms.length+1);assert.equal(added.form.rooms.length,scene.rooms.length+1);

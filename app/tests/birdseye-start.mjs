@@ -39,14 +39,14 @@ assert(searchSpaces(office,'호').some(s=>s.name==='회의실 · 협업'),'the f
 // 자음만 치면 초성으로 찾는다
 assert.deepEqual(searchSpaces(office,'ㅎㅇㅅ').map(s=>s.name),found);assert(searchSpaces(office,'ㄹㅂ').every(s=>s.name.includes('로비')));
 
-// 업종 템플릿 — 그 업종의 표준 크기 전체 맵만. 업종마다 하나 이상 있다
+// 업종 템플릿 — 그 업종의 전체 맵만(공간 크기는 하나다). 업종마다 하나 이상 있다
 for(const industry of library.industries){
   const templates=industryTemplates(library,industry.code);
   assert(templates.length>0,industry.name+' has a template');
-  assert(templates.every(t=>t.industry===industry.code&&t.scope==='full'&&t.variant==='standard'&&t.rooms.length>1));
+  assert(templates.every(t=>t.industry===industry.code&&t.scope==='full'&&t.variant==='compact'&&t.rooms.length>1));
   assert.equal(new Set(templates.map(t=>t.id)).size,templates.length);
 }
-assert.equal(industryTemplates(library,'OF')[0].id,'of-full-standard','the industry’s own overview comes first');assert.deepEqual(industryTemplates(library,''),[]);
+assert.equal(industryTemplates(library,'OF')[0].id,'of-full-compact','the industry’s own overview comes first');assert.deepEqual(industryTemplates(library,''),[]);
 
 // 버블 — 빈 이름 · 같은 이름 · 한도
 assert.deepEqual(addSpaceName([],'  회의실  '),{names:['회의실'],error:''});

@@ -3,6 +3,7 @@ import React,{forwardRef,useEffect,useLayoutEffect,useImperativeHandle,useMemo,u
 import { planSvg } from '../domain/spatial/plan-svg.js';
 import { planAnchors } from '../domain/spatial/scene.js';
 import { spatialMoveGroup } from '../domain/spatial/edit.js';
+import { pickedId } from '../domain/spatial/object-state.js';
 import { roomDropSlots } from '../domain/spatial/room-arrangement.js';
 import { loadSpatialRenderer } from '../services/spatial-renderer.js';
 import { captureSpatial } from '../services/spatial.js';
@@ -29,7 +30,7 @@ export const SpatialView=forwardRef(function SpatialView({scene,library,view='3d
     let active=true;setReady(false);
     loadSpatialRenderer().then(({createSpatialRenderer})=>{
       if(!active)return;
-      engine.current=createSpatialRenderer(host.current,{onSelect:id=>callbacks.current.onSelect?.(id),onMove:(id,patch)=>callbacks.current.onMove?.(id,patch),onDrag:setDragging,onCameraEdit:onCameraEdit?()=>callbacks.current.onCameraEdit?.():undefined,onChange:()=>{if(active)setAnchors(engine.current?.anchors());},onError:e=>setError(e.message)});
+      engine.current=createSpatialRenderer(host.current,{onSelect:id=>callbacks.current.onSelect?.(id),onMove:(id,patch)=>callbacks.current.onMove?.(id,patch),onDrag:setDragging,onCameraEdit:onCameraEdit?()=>callbacks.current.onCameraEdit?.():undefined,onChange:()=>{if(active)setAnchors(engine.current?.anchors());},onError:e=>setError(e.message),onRestore:()=>{if(active)setError('');}});
       engine.current.setScene(scene,library,{selectedId:selected});engine.current.setEditable(!callbacks.current.disabled);engine.current.setPointerMode?.(callbacks.current.pointerMode);sceneKey.current=key;setAnchors(engine.current.anchors());
       engine.current.setHighlighted(callbacks.current.highlighted);
       return engine.current.ready().then(()=>{if(active)setReady(true);});
@@ -70,7 +71,7 @@ export const SpatialView=forwardRef(function SpatialView({scene,library,view='3d
     if(host.current.hasPointerCapture(event.pointerId))host.current.releasePointerCapture(event.pointerId);
     if(cancel){if(d.moved)onSelect?.(null);return;}
     if(d.dx||d.dz)onMove?.(d.id,{x:Math.round((d.object.x+d.dx)*20)/20,z:Math.round((d.object.z+d.dz)*20)/20});
-    onSelect?.(d.moved?null:d.id);
+    onSelect?.(d.moved?null:pickedId(scene,d.id));
   };
   const object=scene.objects.find(o=>o.id===selected),point=view==='3d'?anchors?.objects?.[selected]:object?{x:ox+(projection.origin[0]+object.x*projection.scale)*scale,y:oy+(projection.origin[1]+object.z*projection.scale)*scale}:null;
   // 공간 이름표 위치(뷰 픽셀) — 3D는 렌더러가 투영한 공간 중심(이름표 가운데), 2D는 공간 왼쪽 위 모서리(이름표 왼쪽 위 — 가구를 가리지 않게).

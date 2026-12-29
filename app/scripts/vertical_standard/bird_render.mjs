@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Render 공간 조감도 for standard vertical decks from studio forms (same engine as the editor),
-// then pin each space with its legend number.
+// Render 공간 조감도 for standard vertical decks from studio forms — the same composer, room size and renderer as the
+// space templates (studio_scene.mjs) — then pin each space with its legend number.
 // usage: node app/scripts/vertical_standard/bird_render.mjs [vid...]   (forms: output/vertical-standard/bird_forms.json ← bird_forms.py)
-//        FORMS=… OUT=… to override; SKIP_DONE=1 keeps images already rendered
+//        FORMS=… OUT=… to override; SKIP_DONE=1 keeps images already rendered; CHROME=<실행 파일>
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {studioScene} from './studio_scene.mjs';
+import {TEMPLATE_ROOM, templateDimensions} from '../../web/src/domain/spatial/template-composition.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const WEB = ROOT + '/app/web', WORK = ROOT + '/output/vertical-standard', ASSETS = WEB + '/public/assets/vertical-std';
 const {createServer} = await import(WEB + '/node_modules/vite/dist/node/index.js');
@@ -36,51 +38,22 @@ let browser;
 const report = {};
 try {
   await server.listen();
-  browser = await chromium.launch({headless: true, args: ['--enable-unsafe-swiftshader']});
+  browser = await chromium.launch({headless: true, ...(process.env.CHROME ? {executablePath: process.env.CHROME} : {}), args: ['--enable-unsafe-swiftshader']});
   const page = await browser.newPage({viewport: {width: W, height: H}});
-  await page.goto('http://127.0.0.1:' + port + '/favicon.ico');
+  await page.goto('http://127.0.0.1:' + port + '/src/building/dom.js');
   await page.evaluate(lib => { window.__lib = lib; }, library);
   for (const [vid, form] of Object.entries(forms)) {
     if (only.length && !only.includes(vid)) continue;
     if (!only.length && fs.existsSync(path.join(outDir, vid + '.webp')) && process.env.SKIP_DONE) continue;
     const t0 = Date.now();
     try {
-    const res = await page.evaluate(async ({form, W, H}) => {
-      const {createScene, sceneHash} = await import('/src/domain/spatial/scene.js');
-      const {populateScenePeople} = await import('/src/domain/spatial/people-layout.js');
+    // 공간은 조감도 템플릿과 같은 격자 · 크기로 놓는다. 마지막 줄이 비면 남은 폭을 나눠 채운다(카메라 앞에 빈칸이 없게)
+    const n = form.rooms.length, rows = n <= 3 ? [n] : n === 4 ? [2, 2] : [3, n - 3], {width, depth} = templateDimensions(n), geo = [];
+    rows.forEach((k, row) => { const w = (width - (k - 1) * .22) / k; for (let c = 0; c < k; c++) geo.push({x: c * (w + .22), z: row * (TEMPLATE_ROOM.depth + 1.8), width: w, depth: TEMPLATE_ROOM.depth}); });
+    const {scene, dropped} = studioScene({id: 'studio-vstd', title: form.title, vertical: vid, industry: form.industry, style: form.style, width, depth, rooms: form.rooms.map((r, i) => ({...r, geometry: geo[i]}))}, library);
+    const res = await page.evaluate(async ({scene, dropped, W, H}) => {
       const {createSpatialRenderer} = await import('/src/domain/spatial/render-three.js');
       const library = window.__lib;
-      // rows of rooms filling one rectangle: no empty cell in front of the camera
-      const n = form.rooms.length, rows = n <= 3 ? [n] : n === 4 ? [2, 2] : [3, n - 3];
-      const cell = 7.6, gapX = .22, gapZ = 1.8, rd = n <= 3 ? 7.2 : 6.8;
-      const TW = n === 4 ? 18.62 : Math.max(...rows) * cell + (Math.max(...rows) - 1) * gapX;
-      const geo = []; let z = 0;
-      for (const k of rows) { const w = (TW - (k - 1) * gapX) / k; for (let c = 0; c < k; c++) geo.push({x: c * (w + gapX), z, width: w, depth: rd}); z += rd + gapZ; }
-      const TD = z - gapZ;
-      const template = {id: 'studio-vstd', name: form.title, industry: form.industry, scope: 'full', variant: 'standard', custom: true, style: form.style, width: TW, depth: TD,
-        rooms: form.rooms.map((r, i) => ({key: r.id, name: r.name, kind: r.kind, purpose: '', geometry: geo[i], productIds: r.products.map(p => p.productId)})),
-        source: {type: 'studio-input', documentId: 'vstd', templateId: null}};
-      // a product that does not fit its room is dropped (the error names the room and the product), then retried
-      const names = Object.fromEntries(library.assets.filter(a => a.productId).map(a => [a.productId, a.name]));
-      const rooms = form.rooms.map(r => ({...r, products: [...r.products]})), dropped = [];
-      let scene;
-      for (let attempt = 0; attempt < 12 && !scene; attempt++) {
-        try {
-          template.rooms.forEach((t, i) => { t.productIds = rooms[i].products.map(p => p.productId); });
-          scene = createScene({templateId: template.id, style: form.style, variant: 'standard', populatePeople: false, roomSettings: [],
-            placements: rooms.flatMap(r => r.products.map(p => ({roomId: r.id, productId: p.productId, quantity: p.quantity, placementMode: 'auto'}))),
-            provenance: {kind: 'structured-input'}}, {...library, templates: [...library.templates, template]});
-        } catch (e) {
-          const msg = String(e.message || e), room = rooms.find(r => msg.startsWith(r.name + ':'));
-          const p = room && [...room.products].reverse().find(p => names[p.productId] && msg.includes(names[p.productId]));
-          if (!room) throw e;
-            if (!p) { const q = room.products[room.products.length - 1]; if (!q) throw e; room.products.pop(); dropped.push(room.name + ' - ' + q.productId); continue; }
-          if (p.quantity > 1) p.quantity = 1; else room.products.splice(room.products.indexOf(p), 1);
-          dropped.push(room.name + ' - ' + names[p.productId]);
-        }
-      }
-      if (!scene) throw new Error('placement failed');
-      populateScenePeople(scene, library); scene.contentHash = sceneHash(scene);
       const host = document.createElement('div'); host.style.cssText = `width:${W}px;height:${H}px`; document.body.appendChild(host);
       const renderer = createSpatialRenderer(host, {pixelRatio: 1, transparentBackground: true});
       try {
@@ -90,7 +63,7 @@ try {
         for (const o of scene.objects) if (o.assetId.startsWith('product:')) counts[o.roomId] = (counts[o.roomId] || 0) + 1;
         return {dropped, scene, image: shot.image, rooms: scene.rooms.map(r => ({id: r.id, name: r.name, kind: r.kind, anchor: shot.anchors.rooms[r.id], products: counts[r.id] || 0})), size: [scene.width, scene.depth]};
       } finally { renderer.dispose(); host.remove(); }
-    }, {form, W, H});
+    }, {scene, dropped, W, H});
     // trim the transparent margin, fit the plan into the slot with a small pad, then pin each space
     const raw = Buffer.from(res.image.split(',')[1], 'base64');
     const {data: trimmed, info} = await sharp(raw).trim({threshold: 1}).toBuffer({resolveWithObject: true});
@@ -110,5 +83,6 @@ try {
 } finally {
   fs.writeFileSync(path.join(WORK, 'bird-report.json'), JSON.stringify(report, null, 1));
   fs.writeFileSync(TABLE, JSON.stringify(Object.fromEntries(Object.entries(table).sort(([a], [b]) => a.localeCompare(b)))) + '\n');
-  await browser?.close(); await server.close();
+  await Promise.race([browser?.close(), new Promise(r => setTimeout(r, 5000))]); await server.close();
 }
+process.exit(process.exitCode || 0); // 설치된 Chrome 이 늦게 닫혀도 여기서 끝난다

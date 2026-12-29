@@ -2,11 +2,11 @@
 // 로컬 공간 조감도 렌더러(render-three)의 재질 · 질감 · 부품 형상 규칙을 그대로 옮긴 것
 import {
   Mesh, MeshStandardMaterial, MeshBasicMaterial, BufferGeometry, BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry,
-  TorusGeometry, ExtrudeGeometry, Shape, Vector2, Vector3, Matrix3, Matrix4, Euler, Color, CanvasTexture,
+  TorusGeometry, ExtrudeGeometry, Shape, Path, Vector2, Vector3, Matrix3, Matrix4, Euler, Color, CanvasTexture,
   SRGBColorSpace, RepeatWrapping,
 } from './lib3.js';
 
-export const BASE = { body: '#f5f5f1', black: '#172b34', metal: '#606c72', silver: '#b3bfc5', screen: '#ffffff', screenOff: '#090c10', paper: '#e8e5db', leaf: '#4e7958', grille: '#b2b7b2', linen: '#f9f5eb', stone: '#dfdacd', rug: '#bdbeb1', pot: '#c9bda7', cardboard: '#b19474', glass: '#748c91', light: '#fff8d4', window: '#91bec7' };
+export const BASE = { body: '#f5f5f1', black: '#172b34', metal: '#606c72', silver: '#b3bfc5', screen: '#ffffff', screenWall: '#2c76a8', screenOff: '#090c10', paper: '#e8e5db', leaf: '#4e7958', grille: '#b2b7b2', linen: '#f9f5eb', stone: '#dfdacd', rug: '#bdbeb1', pot: '#c9bda7', cardboard: '#b19474', glass: '#748c91', light: '#fff8d4', window: '#91bec7' };
 const TEXTURED = new Set(['wood', 'floor', 'grille', 'fabric', 'screen']);
 
 export const colorOf = (name, style) => ({ wood: style.wood, fabric: style.fabric, cushion: style.cushion, floor: style.floor, wall: style.wall, ...BASE })[name] || name;
@@ -66,7 +66,18 @@ export function partGeometry(p, size, gt) {
   } else if (p.shape === 'lathe') g = new LatheGeometry(p.profile.map(([x, y]) => new Vector2(x, y)), 20).scale(...p.size);
   else if (p.shape === 'torus') g = new TorusGeometry(0.8, 0.2, 8, 24).scale(...p.size);
   else if (p.shape === 'sphere') g = new SphereGeometry(1, 12, 8).scale(...p.size);
-  else if (p.shape === 'cylinder') g = new CylinderGeometry(1, 1, 1, 16).scale(...p.size);
+  else if (p.shape === 'cylinder') {
+    const sides = p.sides || 16, flat = p.sides ? 1 / Math.cos(Math.PI / sides) : 1;
+    g = new CylinderGeometry((p.top ?? 1) * flat, flat, 1, sides, 1, false, sides === 4 ? Math.PI / 4 : 0).scale(...p.size);
+  } else if (p.shape === 'tube') g = tubeGeometry(p);
+  else if (p.shape === 'extrude') {
+    // 옆모습(또는 평면 모양)을 밀어 낸 것 — 건물 화면에서는 모서리 굴림 없이
+    const outline = new Shape(p.profile.map(([u, v]) => new Vector2(u, v)));
+    for (const hole of p.holes || []) outline.holes.push(new Path(hole.map(([u, v]) => new Vector2(u, v))));
+    g = new ExtrudeGeometry(outline, { depth: p.depth, bevelEnabled: false, steps: 1, curveSegments: 4 });
+    g.translate(0, 0, -p.depth / 2);
+    if (p.axis === 'y') g.rotateX(Math.PI / 2); else if ((p.axis || 'x') === 'x') g.rotateY(-Math.PI / 2);
+  }
   else if (p.shape === 'curvedPanel') {
     const [sx, sy, sz] = p.size, a = p.curve || 0.12, pts = [];
     const f = (h) => (p.arc ? (p.arc.radius - Math.sqrt(Math.max(0, p.arc.radius ** 2 - (h * p.arc.width) ** 2))) / p.arc.depth : a * (1 - 4 * h * h));
@@ -77,6 +88,26 @@ export function partGeometry(p, size, gt) {
   } else g = new BoxGeometry(...p.size);
   if (p.rotate) g.applyMatrix4(_m4.makeRotationFromEuler(new Euler(...p.rotate)));
   return g.scale(...size.map((v, i) => v * gs(i)));
+}
+/** 굽은 관 — 건물 화면에서는 꺾이는 점을 곧게 이은 네모 막대로 그린다 */
+function tubeGeometry(p) {
+  const r = p.radius || 0.012, path = p.closed ? [...p.path, p.path[0]] : p.path, pos = [], up = new Vector3(0, 1, 0), dir = new Vector3(), mid = new Vector3(), q = new Matrix4();
+  for (let i = 0; i < path.length - 1; i++) {
+    dir.set(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1], path[i + 1][2] - path[i][2]);
+    const len = dir.length(); if (len < 1e-5) continue;
+    mid.set((path[i][0] + path[i + 1][0]) / 2, (path[i][1] + path[i + 1][1]) / 2, (path[i][2] + path[i + 1][2]) / 2);
+    const seg = new BoxGeometry(r * 1.8, len + r, r * 1.8), axis = new Vector3().crossVectors(up, dir.normalize()), s = axis.length();
+    if (s > 1e-6) seg.applyMatrix4(q.makeRotationAxis(axis.multiplyScalar(1 / s), Math.atan2(s, up.dot(dir))));
+    seg.translate(mid.x, mid.y, mid.z);
+    const flat = seg.toNonIndexed(); pos.push(flat); seg.dispose();
+  }
+  if (!pos.length) return new BoxGeometry(r * 2, r * 2, r * 2);
+  const count = pos.reduce((n, g) => n + g.attributes.position.count, 0), P = new Float32Array(count * 3), N = new Float32Array(count * 3), U = new Float32Array(count * 2);
+  let o = 0;
+  for (const g of pos) { P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; g.dispose(); }
+  const out = new BufferGeometry();
+  out.setAttribute('position', new BufferAttribute(P, 3)); out.setAttribute('normal', new BufferAttribute(N, 3)); out.setAttribute('uv', new BufferAttribute(U, 2));
+  return out;
 }
 export function cachedPart(a, p, pi) {
   let parts = geoCache.get(a);

@@ -9,7 +9,7 @@ import {studioFormFromScene} from '../web/src/domain/spatial/studio-form.js';
 const app=await openApp('spatial-command-live'),{page,api,pass,output,base}=app;
 try{
   const assets=Object.fromEntries(library.assets.map(a=>[a.id,a]));
-  let scene=createScene({templateId:'rs-full-standard'},library);
+  let scene=createScene({templateId:'rs-full-compact'},library);
   const living=scene.rooms.find(r=>r.name==='거실'),laundry=scene.rooms.find(r=>r.name.includes('세탁')),bedroom=scene.rooms.find(r=>r.name.includes('침실'));
   let person=null;
   for(const asset of library.assets.filter(a=>a.assetGroup==='people'&&a.physical&&a.catalogVisible!==false)){try{const before=new Set(scene.objects.map(o=>o.id));const next=addAsset(scene,asset.id,bedroom.id,library);person=next.objects.find(o=>!before.has(o.id));scene=next;break;}catch{}}

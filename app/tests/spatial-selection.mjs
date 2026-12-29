@@ -4,7 +4,7 @@ import {addStudioSelection} from '../web/src/domain/spatial/studio-selection.js'
 import {studioDocumentFromTemplate,createSceneFromForm,studioFormFromScene,emptyStudioForm} from '../web/src/domain/spatial/studio-form.js';
 import {mergeSpatialEditForm} from '../web/src/domain/spatial/edit.js';
 import {validateScene} from '../web/src/domain/spatial/scene.js';
-const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),{scene,form}=studioDocumentFromTemplate(library.templates.find(t=>t.id==='cowork-full-standard'),library),roomId=form.rooms[0].id,original=structuredClone({form,scene});
+const library=JSON.parse(fs.readFileSync(new URL('../data/spatial/library.json',import.meta.url))),{scene,form}=studioDocumentFromTemplate(library.templates.find(t=>t.id==='cowork-full-compact'),library),roomId=form.rooms[0].id,original=structuredClone({form,scene});
 const selection=['product:qm65c','furniture:cafe-bentwood'],result=addStudioSelection(form,scene,library,selection,roomId);
 for(const id of selection)assert.equal(result.scene.objects.filter(o=>o.assetId===id&&o.roomId===roomId).length,scene.objects.filter(o=>o.assetId===id&&o.roomId===roomId).length+1);
 assert.equal(result.form.rooms[0].products.find(p=>p.productId==='qm65c').quantity,1);assert.deepEqual(result.form.rooms[0].furniture,[{assetId:'furniture:cafe-bentwood',quantity:1}]);assert(result.scene.objects.some(o=>o.assetId==='furniture:cafe-bentwood'&&o.studioFurniture));assert.deepEqual(validateScene(result.scene,library).errors,[]);
