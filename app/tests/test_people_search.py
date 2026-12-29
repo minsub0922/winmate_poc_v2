@@ -149,6 +149,17 @@ def test_a_job_with_a_uniform_gets_the_uniform(vid, name, tag):
         assert tag in got['_tags'], (vid, name, got['name'])
 
 
+def test_a_doctor_in_training_is_young():
+    """「전공의」 자리에 희끗한 병원장이 서던 것 — 의사 줄을 둘로 나눠 나이만 다르게 읽는다"""
+    for name in ('전공의', '레지던트', '수련의'):
+        role = S.role_of(name, 'md_tertiary')
+        assert role and (role['name'], role['age']) == ('의사', '청년'), (name, role)
+        for seed in range(12):
+            got = S.picture('mi/' + M.rank({'body': 'full', 'want': 'cu', 'box': [108, 196], 'text': name, 'near': '', 'key': name}, 'md_tertiary', str(seed))[0][1])
+            assert {'옷:흰 가운', '나이:청년'} <= got['_tags'], (name, seed, got['name'])
+    assert not S.role_of('교수', 'md_tertiary')['age'] and not S.role_of('주치의')['age']
+
+
 def test_a_grave_name_never_gets_a_beaming_family_and_a_named_thing_is_not_another_thing():
     for vid, name in (('md_hospital', '간병하는 가족'), ('md_tertiary', '암 환자'), ('md_tertiary', '중환자 보호자')):
         for seed in range(4):
