@@ -71,6 +71,11 @@ export function productFamily(asset){
 function resolve(a){
  const kind=a.kind,recipe=a.recipeFamily||a.recipe||'',text=[a.name,a.category].join(' ');
  if(kind==='display'){
+  // 여러 장을 이어 붙이는 제품군(videowall · led · outled)은 타일형 제품이다 — 지금 판의 자산은 판정(a.tile — app/data/spatial/tile-displays.json)으로 정한다.
+  //   그 아래의 이름 규칙(옥외 LED · 비디오월 · LED)은 판정이 실리기 전의 판(versions/<판>.json)으로 그리는 저장본을 위한 것이다: 그 판의 낱장 자산은
+  //   이 이름으로 제품군이 정해졌고, 장면도 그렇게 놓였다(바꾸면 예전 저장본의 화면 내용 · 사람 연출 명령이 달라진다).
+  //   지금 판에서 이름 규칙으로 이 세 제품군에 드는 타일 아닌 제품이 생기면 app/tests/spatial-tile-displays.mjs 가 막는다
+  if(a.tile)return a.tile.kind;
   if(/전자칠판|Flip/i.test(text))return 'board';
   if(/시네마|Onyx/i.test(text))return 'cinema';
   if(/옥외|실외/.test(text))return /LED/i.test(text)?'outled':'outsign';
@@ -78,7 +83,8 @@ function resolve(a){
   if(/이페이퍼|e[- ]?paper/i.test(text))return 'epaper';
   if(/스페이셜/.test(text))return 'spatial';
   if(/비디오월/.test(text))return 'videowall';
-  if(/The Wall|\bLED\b/i.test(text)&&!/QLED|OLED|비즈니스TV/i.test(text)||/LED 사이니지/.test(text))return a.size[0]>2.2?'ledwall':'led';
+  // Mini LED TV 의 LED 는 백라이트다 — 완성된 TV 한 대(예전에는 이름 때문에 led 여서 설계가 TV 를 이어 붙일 수 있었다)
+  if(/The Wall|\bLED\b/i.test(text)&&!/QLED|OLED|비즈니스TV|Mini ?LED/i.test(text)||/LED 사이니지/.test(text))return a.size[0]>2.2?'ledwall':'led';
   if(/TV|QLED|OLED|HD \(|MICRO RGB/i.test(text))return 'tv';
   return 'signage';
  }

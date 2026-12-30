@@ -63,11 +63,13 @@ export async function prepareSpatialAppearance(assets,root){
     if(a.displaySpec){
       a.appearance.facade=null;
       const panel=a.displaySpec,context=source===staticImage?.file?staticImage.desc:labels[gallery.indexOf(source)]||labels[0]||'';
-      let photo=await rectifyDisplayPhoto(read(source),{aspect:panel.panelSize[0]/panel.panelSize[1],folder,label:context,source,reviewedQuad:a.displayPhotoQuad});
+      // 타일을 이어 붙인 오브젝트(a.tile)의 제품 사진은 낱장 한 대의 것이다 — 낱장의 비율로 펴고, 넓은 면에는 가운데를 잘라 띄운다(photoShape)
+      const unit=a.tile?a.tile.unit:panel.panelSize,unitAspect=unit[0]/unit[1];
+      let photo=await rectifyDisplayPhoto(read(source),{aspect:unitAspect,folder,label:context,source,reviewedQuad:a.displayPhotoQuad});
       if(!photo.image&&panel.imageEvidence){
         const other=panel.imageEvidence,indices=other.gallery.map((_,i)=>i).sort((i,j)=>Number(/정면|front/i.test(other.labels?.[j]||''))-Number(/정면|front/i.test(other.labels?.[i]||'')));
         for(const i of indices){if(!read(other.gallery[i])||/후면|뒷면|rear|back/i.test(other.labels?.[i]||''))continue;
-          const candidate=await rectifyDisplayPhoto(read(other.gallery[i]),{aspect:panel.panelSize[0]/panel.panelSize[1],folder,label:other.labels?.[i]||'',source:other.gallery[i]});
+          const candidate=await rectifyDisplayPhoto(read(other.gallery[i]),{aspect:unitAspect,folder,label:other.labels?.[i]||'',source:other.gallery[i]});
           if(candidate.image){photo={...candidate,componentEvidence:other.productId};break;}
         }
       }
@@ -75,16 +77,16 @@ export async function prepareSpatialAppearance(assets,root){
       if(photo.image){
         const [pw,ph]=panel.panelSize,[left,top,right,bottom]=panel.bezel;
         const input=path.join(root,'app/web/public'+photo.image),meta=await sharp(input).metadata();
-        const crop={left:Math.round(left/pw*meta.width),top:Math.round(top/ph*meta.height),width:meta.width-Math.round(left/pw*meta.width)-Math.round(right/pw*meta.width),height:meta.height-Math.round(top/ph*meta.height)-Math.round(bottom/ph*meta.height)};
+        const [uw,uh]=unit,crop={left:Math.round(left/uw*meta.width),top:Math.round(top/uh*meta.height),width:meta.width-Math.round(left/uw*meta.width)-Math.round(right/uw*meta.width),height:meta.height-Math.round(top/uh*meta.height)-Math.round(bottom/uh*meta.height)};
         if(left+top+right+bottom>0){
           const key=crypto.createHash('sha256').update(photo.image+JSON.stringify(crop)).digest('hex').slice(0,20),file=key+'-active.webp';
           if(!fs.existsSync(path.join(folder,file)))await sharp(input).extract(crop).webp({quality:94}).toFile(path.join(folder,file));
           photo.fullPanelImage=photo.image;photo.image='/assets/spatial-references/'+file;photo.activeCrop=crop;
         }
-        a.appearance.displayFaces.push({image:photo.image,face:'front',role:'active-display',size:[pw-left-right,ph-top-bottom],position:[(left-right)/2,panel.panelCenter[1]+(bottom-top)/2,panel.frontZ+.000001],curvatureRadius:panel.curvatureRadius});
+        a.appearance.displayFaces.push({image:photo.image,face:'front',role:'active-display',size:[pw-left-right,ph-top-bottom],position:[(left-right)/2,panel.panelCenter[1]+(bottom-top)/2,panel.frontZ+.000001],curvatureRadius:panel.curvatureRadius,...(a.tile?{photoShape:Math.round((pw-left-right)/(ph-top-bottom)/((uw-left-right)/(uh-top-bottom))*1e4)/1e4}:{})});
       }
       const backIndex=labels.findIndex(label=>/후면|뒷면|rear|back/i.test(label)&&!/포트|확대|부분|페어|정면과/i.test(label));
-      if(backIndex>=0&&read(gallery[backIndex])){
+      if(!a.tile&&backIndex>=0&&read(gallery[backIndex])){ // 이어 붙인 면의 뒤에는 낱장 한 대의 뒷모습을 늘려 붙이지 않는다
         const back=await rectifyDisplayPhoto(read(gallery[backIndex]),{aspect:panel.panelSize[0]/panel.panelSize[1],folder,label:labels[backIndex],source:gallery[backIndex]});
         if(back.image)a.appearance.displayFaces.push({image:back.image,face:'back',role:panel.sides===2?'display':'rear-casing',size:panel.panelSize.slice(0,2),position:[0,panel.panelCenter[1],panel.panelCenter[2]-panel.panelSize[2]/2-.000001],curvatureRadius:panel.curvatureRadius,bendSign:-1});
       }

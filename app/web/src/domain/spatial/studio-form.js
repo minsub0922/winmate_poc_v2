@@ -1,3 +1,4 @@
+import {productIdOf} from './tile-forms.js';
 import { addAsset,addedObject,createScene,roomKind,fingerprint,sceneHash } from './scene.js';
 import { STYLES } from './geometry.js';
 import {roomGridColumns,TEMPLATE_ROOM} from './template-composition.js';
@@ -30,7 +31,7 @@ export function validateStudioForm(form,library,{complete=false}={}){
   if(!STYLES[form.style])errors.push('공간 스타일을 선택해 주세요.');
   if(!Array.isArray(form.rooms)||form.rooms.length>30)return [...errors,'공간은 최대 30개까지 입력할 수 있어요.'];
   if(complete&&!form.rooms.length)errors.push('공간을 한 개 이상 추가해 주세요.');
-  const ids=new Set(),assets=Object.fromEntries(library.assets.filter(a=>a.productId).map(a=>[a.productId,a]));
+  const ids=new Set(),assets=Object.fromEntries(library.assets.filter(a=>a.productId&&!a.formOf).map(a=>[a.productId,a]));
   const furniture=Object.fromEntries(library.assets.filter(a=>!a.productId).map(a=>[a.id,a]));
   for(const [index,r] of form.rooms.entries()){
     if(!r||typeof r.id!=='string'||ids.has(r.id)){errors.push('공간 ID가 올바르지 않습니다.');continue;}ids.add(r.id);
@@ -94,7 +95,7 @@ export function createSceneFromForm(form,library,{documentId='draft'}={}){
 export function studioFormFromScene(scene){
   return {version:1,title:scene.title,industry:scene.industry,style:scene.style,templateId:scene.source?.type==='reference-reconstruction'?scene.templateId:null,
     rooms:scene.rooms.map(r=>{
-      const quantities=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.assetId.startsWith('product:')))quantities.set(object.assetId.slice(8),(quantities.get(object.assetId.slice(8))||0)+1);
+      const quantities=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.assetId.startsWith('product:')))quantities.set(productIdOf(object.assetId),(quantities.get(productIdOf(object.assetId))||0)+1);
       const furniture=new Map();for(const object of scene.objects.filter(o=>o.roomId===r.id&&o.studioFurniture)){const id=object.usageId||object.assetId;furniture.set(id,(furniture.get(id)||0)+1);}
       return {id:r.id,name:r.name,kind:r.kind,kindEdited:true,...(r.equipmentPolicyVersion?{spaceProfile:r.spaceProfile,equipmentPolicyVersion:r.equipmentPolicyVersion,...(r.layoutCompositionVersion?{layoutCompositionVersion:r.layoutCompositionVersion}:{}),...(r.includedSpaces?{includedSpaces:structuredClone(r.includedSpaces)}:{})}:r.layoutCompositionVersion?{layoutCompositionVersion:r.layoutCompositionVersion}:{}),...(r.customPurpose!=null?{customPurpose:r.customPurpose}:{}),...(STYLES[r.style]?{style:r.style}:{}),...(r.cell?{cell:{row:r.cell.row,col:r.cell.col}}:{}),width:r.width,depth:r.depth,capacity:r.capacity||'',products:[...quantities].map(([productId,quantity])=>({productId,quantity})),...(furniture.size?{furniture:[...furniture].map(([assetId,quantity])=>({assetId,quantity}))}:{})};
     })};

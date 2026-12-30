@@ -2,6 +2,7 @@ import { allProposals, getProposal, update, putImage } from "../repositories/pro
 import { embedSpatial } from "../domain/spatial/slide-binding.js";
 import { layoutBirdseyeHistory } from "../domain/spatial/proposal-context.js";
 import { sceneHash } from "../domain/spatial/scene.js";
+import { baseAssetId } from "../domain/spatial/tile-forms.js";
 import { studioFormFromScene } from "../domain/spatial/studio-form.js";
 import { getSpatialHistory, loadSpatialLibrary, captureSpatial, saveSpatialHistory } from "./spatial.js";
 import { SPATIAL_PREVIEW_RENDER_VERSION } from "./spatial-renderer.js";
@@ -36,7 +37,7 @@ export async function syncSpatialHistory(record, { library, snapshot } = {}) {
       if (!editable(getProposal(p.id) || p)) continue;
       update(p.id, (d) => {
         const be = d.spacePlan?.birdseye;
-        if (be?.historyId === id) Object.assign(be, { title: scene.title, rooms: scene.rooms.length, products: new Set(scene.objects.filter((o) => o.assetId.startsWith("product:")).map((o) => o.assetId)).size, image: snapshot?.preview || snapshot?.image || be.image, renderVersion: snapshot?.renderVersion, contentHash: scene.contentHash, at: record.updated_at || Date.now() });
+        if (be?.historyId === id) Object.assign(be, { title: scene.title, rooms: scene.rooms.length, products: new Set(scene.objects.filter((o) => o.assetId.startsWith("product:")).map((o) => baseAssetId(o.assetId))).size, image: snapshot?.preview || snapshot?.image || be.image, renderVersion: snapshot?.renderVersion, contentHash: scene.contentHash, at: record.updated_at || Date.now() });
         for (const x of layouts(d)) {
           if (!linkedScene(d, x, id)) continue;
           const images = linkedImages(x, id), binding = x.ov?.spatial;

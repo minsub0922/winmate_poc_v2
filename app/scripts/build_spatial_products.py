@@ -5,6 +5,7 @@ Read only the current catalog/projection. No image generation or remote modellin
 Unknown dimensions stay explicitly estimated; software/services are logical objects.
 """
 from pathlib import Path
+import copy
 import hashlib
 import json
 import re
@@ -255,6 +256,41 @@ def assemble_display(asset):
     asset['recipe']='assembledDisplay-'+hashlib.sha256(json.dumps([asset['parts'],asset['size']],sort_keys=True).encode()).hexdigest()[:10]
 
 
+def join_tiles(asset, tiles):
+    """타일형 제품의 크기를 낱장에서 이어 붙인 한 면(기본 형태)으로 바꾼다. 낱장의 크기와 근거는 asset['tile'] 에 남긴다."""
+    spec=tiles['products'].get(asset['productId'])
+    if not spec: return
+    if spec.get('unit'):
+        asset['size']=list(spec['unit']);asset['dimensionSource']=spec['unitSource'];asset['dimensionEvidence']=spec['unitEvidence']
+    unit=list(asset['size']);forms=tiles['forms'][spec['forms']];cols,rows=forms['default']
+    asset['tile']=dict(kind=spec['kind'],cols=cols,rows=rows,form=f'{cols}x{rows}',unit=unit,unitScope=asset['dimensionScope'],seam=spec['seam'],
+                       drawnSeam=max(spec['seam'],tiles['drawnSeam'][spec['kind']]),grids=forms['grids']+([forms['row']] if forms.get('row') else []),strip=forms.get('row'),evidence=spec['why'])
+    asset['size']=[round(unit[0]*cols,4),round(unit[1]*rows,4),unit[2]]
+    asset['dimensionScope']=f'tiled-{cols}x{rows}'
+    # 바깥 테두리는 낱장의 베젤 그대로다. LED 캐비닛은 테두리가 없다
+    if spec['kind']!='videowall': asset['displayBezel']=[0,0,0,0];asset['displayBezelSource']='module-layout-assumption'
+    elif spec.get('bezel'): asset['displayBezel']=spec['bezel'];asset['displayBezelSource']='catalog-spec'
+
+
+def tile_forms(asset, detail, products):
+    """타일형 제품의 형태마다 오브젝트를 하나씩 만든다 — 기본 형태가 product:<id>(asset)이고, 여기서 돌려주는 나머지는 product:<id>~<가로>x<세로>.
+    같은 제품(productId)이고 크기 · 부품 · 화면 자리만 다르다. 형태를 자산으로 두어야 크기를 읽는 코드(배치 · 겹침 검사 · 서버 검증 · 사람 연출)가 그대로 맞는다."""
+    tile=asset['tile'];unit=tile['unit'];grids=tile.pop('grids');strip=tile.pop('strip');made=[]
+    tile['forms']={f'{c}x{r}':asset['id'] if f'{c}x{r}'==tile['form'] else f"{asset['id']}~{c}x{r}" for c,r in grids}
+    for cols,rows in grids:
+        key=f'{cols}x{rows}';other=copy.deepcopy(asset)
+        other['tile']={**tile,'cols':cols,'rows':rows,'form':key,**({'strip':True} if [cols,rows]==strip else {})}  # strip: 벽 위쪽에 한 줄로 거는 형태
+        other['size']=[round(unit[0]*cols,4),round(unit[1]*rows,4),unit[2]]
+        other['dimensionScope']=f'tiled-{cols}x{rows}'
+        other['recipe']=asset['recipeFamily']
+        configure_display(other,detail,dimensions,products)
+        if key==tile['form']:
+            assert other['parts']==asset['parts'] and other['recipe']==asset['recipe'], asset['productId']
+            continue
+        other['id']=tile['forms'][key];other['formOf']=asset['id'];made.append(other)
+    return made
+
+
 def main():
     catalog = json.loads((DATA / 'catalog.json').read_text())
     dbjson = json.loads((DATA / 'products_db.json').read_text())
@@ -262,6 +298,8 @@ def main():
     db = sqlite3.connect(f"file:{DATA / 'runtime/winmate_products.sqlite'}?mode=ro", uri=True)
     details = {r[0]:json.loads(r[1]) for r in db.execute('SELECT id,payload FROM wm_ui_detail')}
     overrides = json.loads((DATA / 'spatial/product-evidence.json').read_text())
+    # 타일형 사이니지(LED 캐비닛 · 비디오월 패널) — 낱장이 아니라 이어 붙인 한 면으로 만든다. 판정과 근거는 tile-displays.json
+    tiles = json.loads((DATA / 'spatial/tile-displays.json').read_text())
     assets = []
     for p in products:
         kind = kind_of(p)
@@ -294,6 +332,7 @@ def main():
         donor=measured.get(model_key(a['model']))
         if a['dimensionSource']=='estimated' and donor and donor['kind']==a['kind']:
             for key in ('size','dimensionEvidence','specSources','specModel'): a[key]=donor[key]
+            if donor.get('tile'): a['size']=list(donor['tile']['unit'])  # 타일형 제품은 이미 이어 붙인 크기다 — 빌리는 것은 낱장의 크기
             a['dimensionSource']='catalog-spec';a['dimensionScope']='identical-model-reference';a['dimensionProductId']=donor['productId']
             p=next(p for p in products if p['id']==a['productId']);a['recipe']=recipe_of(p,a['kind'],a['size'])
         if a['productId'] in overrides:
@@ -302,6 +341,7 @@ def main():
             a['dimensionSource']='catalog-spec';a['specSources']=[dict(url=evidence['url'],kind='official-spatial-review',checkedAt=evidence['checkedAt'])]
             for key in ('specModel','displayOrientation','canonicalSize','displayBezel','displayBezelSource','displayPanelSize','displayCurvature','displayPhotoQuad','name'):
                 if key in evidence:a[key]=evidence[key]
+        join_tiles(a, tiles)
         if a['kind'] in ('display','monitor'): assemble_display(a)
         if a['kind']=='kiosk': a['specColor']='#e4e5e3'
         if a['physical']:
@@ -323,10 +363,16 @@ def main():
         elif source.get('dssKind') not in (None,'device'):
             # 솔루션 · 서비스 · 구독으로 판정된 행(proddb/build/dss/classify.py — 수집한 뒤 LLM) — 공간에 놓는 제품이 아니다
             a['catalogVisible']=False;a['dssKind']=source['dssKind']
+    # 타일형 제품의 다른 형태 — 제품 목록 뒤에 붙인다(제품 id 로 찾으면 늘 기본 형태가 먼저 나온다)
+    assets += [form for a in list(assets) if a.get('tile') for form in tile_forms(a,details.get(a['productId'],{}),products)]
     result = dict(version=1, catalogSha256=hashlib.sha256((DATA/'products_db.json').read_bytes()).hexdigest(), assets=assets)
     target = DATA / 'spatial/product-objects.json'
     target.write_text(json.dumps(result, ensure_ascii=False, separators=(',',':'))+'\n')
-    print(json.dumps(dict(products=len(assets), measured=sum(a['dimensionSource']=='catalog-spec' for a in assets),logical=sum(not a['physical'] for a in assets))))
+    own=[a for a in assets if not a.get('formOf')]
+    # 타일 판정이 없는 디스플레이 — 낱장 한 대짜리로 만들어진다. 원 제품을 보고 tile-displays.json 에 적어야 한다(시험 spatial-tile-displays 가 막는다)
+    judged=set(tiles['products'])|set(tiles['single'])|set(tiles['others']['ids'])
+    unjudged=[a['productId'] for a in own if a['kind']=='display' and a['productId'] not in judged]
+    print(json.dumps(dict(products=len(own), measured=sum(a['dimensionSource']=='catalog-spec' for a in own),logical=sum(not a['physical'] for a in own),tileForms=len(assets)-len(own),**({'tileUnjudged':unjudged} if unjudged else {})),ensure_ascii=False))
 
 
 if __name__ == '__main__':

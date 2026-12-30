@@ -1,3 +1,4 @@
+import {baseAssetId} from '../web/src/domain/spatial/tile-forms.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createScene,validateScene,moveObject,sceneHash,focusScene} from '../web/src/domain/spatial/scene.js';
@@ -19,7 +20,7 @@ const escaped={...scene,title:'<script>alert("x")</script>'};assert(!planSvg(esc
 assert.equal(new Set(library.assets.map(a=>a.id)).size,library.assets.length);
 // 제품 사용 연출은 제 모양이 없다 — 놓을 때 제품 · 가구 · 사람으로 풀린다
 assert(library.assets.every(a=>library.recipes[a.recipe||a.kind]||a.parts||a.usage));
-for(const source of library.cases){const scene=scenes[source.id];for(const id of source.sourceProductIds){if(library.assets.find(a=>a.productId===id)?.physical)assert(scene.objects.some(o=>o.assetId==='product:'+id)||source.omittedSourceProducts?.some(p=>p.productId===id&&p.reason),source.id+' source product must be placed or explain its purpose-based replacement '+id);}}
+for(const source of library.cases){const scene=scenes[source.id];for(const id of source.sourceProductIds){if(library.assets.find(a=>a.productId===id)?.physical)assert(scene.objects.some(o=>baseAssetId(o.assetId)==='product:'+id)||source.omittedSourceProducts?.some(p=>p.productId===id&&p.reason),source.id+' source product must be placed or explain its purpose-based replacement '+id);}}
 const planned=createScene({templateId:'cowork-full-compact',width:40,depth:27,roomSettings:[{roomId:'cowork-work',capacity:30},{roomId:'cowork-meet',capacity:8}],placements:[{productId:'flip',roomId:'cowork-meet'}]},library);
 assert.equal(planned.objects.filter(o=>o.roomId==='cowork-work'&&library.assets.find(a=>a.id===o.assetId)?.kind==='taskchair').length,30);
 assert.equal(planned.objects.filter(o=>o.roomId==='cowork-meet'&&o.assetId==='product:flip').length,1);

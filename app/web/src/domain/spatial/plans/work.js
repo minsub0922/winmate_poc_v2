@@ -30,7 +30,7 @@ function control(r,{role='operator',rows=2,cols=3,wallCols=3,wallRows=2,lead='st
  const {w}=r;r.zone('screens');
  const f=['videowall','led'].find(f=>r.has(f)),sign=f&&r.entryOf('signage'),sw=sign?sign.asset.size[0]:0;let wall=null;
  // 왼쪽 끝은 화면을 가리키며 말하는 사람의 자리로 비워 둔다
- if(f){const a=r.entryOf(f).asset.size,c=Math.min(wallCols,Math.floor((w-sw-1.7)/a[0]));wall=r.tile([f],'back',1.15+c*a[0]/2,c,wallRows,{y:1.62});if(sign)r.wall(['signage'],'back',1.15+c*a[0]+.3+sw/2,{y:1.62});r.wall(['led'],'left',2.4,{y:1.6});}
+ if(f){const a=r.unit(f),c=Math.min(wallCols,Math.floor((w-sw-1.7)/a[0]));wall=r.tile([f],'back',1.15+c*a[0]/2,c,wallRows,{y:1.62});if(sign)r.wall(['signage'],'back',(wall?r.span(wall).to:1.15+c*a[0])+.3+sw/2,{y:1.62});r.wall(['led'],'left',2.4,{y:1.6});}
  else wall=videoWall(r,w/2+.2,{cols:wallCols,rows:wallRows});
  const sets=workDesks(r,{seats:rows*cols,cols,desk:'desk-console',z0:1.3,pitch:2.15,x0:1.35,gapX:.004}),use=deskDevices(r,sets);void use;
  const order=[1,3,5,0,2,4].filter(i=>sets[i]);for(const [n,i]of order.slice(0,poses.length).entries())worker(r,sets[i],poses[n],role);
@@ -243,7 +243,9 @@ export const WORK_PLANS={
  // ── 회의 ──
  'meeting-room':r=>{meeting(r,{poses:['sit-laptop','sit-listen','sit-raise','sit-talk'],n:3,s:3,e:1});r.zone('plant');r.f('plant',.45,.5);r.zone('side');r.f('cabinet-office-low',.24,3.4,270,{quiet:true});},
  boardroom:r=>{
-  const {w,d}=r;r.zone('screens');const led=r.tile(['led'],'back',w/2-.6,3,3,{y:1.55}),board=r.wall(['board'],'left',2.9,{y:1.45});r.wall(['videowall'],'back',w-.85,{y:1.55});
+  const {w,d}=r;r.zone('screens');const led=r.tile(['led'],'back',w/2-.6,4,3,{y:1.55}),side=!!led&&r.has('videowall'),board=r.wall(['board'],'left',side?1.9:2.9,{y:1.45});
+  // 비디오월은 2 × 2 한 면(2.43 m) — LED 가 주 화면이면 왼쪽 벽 앞쪽에(전자칠판은 안쪽으로 당긴다), LED 가 없으면 뒷벽에
+  if(side)r.wall(['videowall'],'left',4.4,{y:1.55});else r.wall(['videowall'],'back',w-1.45,{y:1.55});
   r.zone('table');const want=r.capacity||10,t=r.table('conference',w/2,3.2,'meeting-sled',{n:Math.ceil((want-2)/2),s:Math.floor((want-2)/2),e:1,west:1,pitch:4.2/Math.ceil((want-2)/2),activity:'collaborate'});
   for(const [i,c]of t.chairs.entries())if(i%2===0)r.prop('cup-water',t.table,Math.max(-2,Math.min(2,r.local(c).x-w/2)),r.local(c).z<3.2?-.38:.38);
   // 화면을 마주 보는 쪽부터 앉힌다 — 듣는 사람이 발표자를 등지지 않게

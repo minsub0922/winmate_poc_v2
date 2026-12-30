@@ -1,3 +1,4 @@
+import { baseAssetId, productIdOf } from '../domain/spatial/tile-forms.js';
 import { retrieveRoomTemplates } from "./spatial-template-search.js";
 import { reqText } from './search.js';
 // 공간 구성 — Storyboard 제품 · 솔루션 · 서비스 아래 '공간 구성' 버튼(선택 기능)의 AI 추론 · 저장 · 조감도 생성.
@@ -338,7 +339,7 @@ export function birdseyeForm(p, library, { allowEmpty = false, templateMatches =
     const plan = normalizedAutoPlan(p);
   const g = planGroups(plan, p.ctx.products);
   if (!g?.groups.length) throw new Error("먼저 공간 구성을 완료해 주세요.");
-  const assets = new Map(library.assets.filter((a) => a.productId).map((a) => [a.productId, a]));
+  const assets = new Map(library.assets.filter((a) => a.productId && !a.formOf).map((a) => [a.productId, a]));
   const skipped = /* @__PURE__ */ new Set();
   const industry = sceneIndustry(plan.vertical && plan.vertical.group, p.ind, library);
   const sites = separateSites(plan);
@@ -401,7 +402,7 @@ export async function copyHistorySpacePlan(source, pid) {
     const index = await loadSpaceData().catch(() => null);
     const v = index?.verticals.find((item) => item.group === (source.ind || original.industry));
     const spaces = withColors(original.rooms.map((room) => ({ id: room.id, name: room.name, kind: roomKind(room.name), note: '',
-      products: [...new Set(original.objects.filter((object) => object.roomId === room.id && object.assetId.startsWith('product:')).map((object) => object.assetId.slice(8)))],
+      products: [...new Set(original.objects.filter((object) => object.roomId === room.id && object.assetId.startsWith('product:')).map((object) => productIdOf(object.assetId)))],
     })));
     next = { v: 1, vertical: v ? { id: v.id, name: v.name, group: v.group } : null, title: original.title, summary: '', spaces, at: Date.now() };
   }
@@ -409,7 +410,7 @@ export async function copyHistorySpacePlan(source, pid) {
     const scene = { ...original, source: { ...original.source, documentId: "sb-" + pid } };
     scene.contentHash = sceneHash(scene);
     const copied = await saveSpatialHistory(scene, record?.view || binding?.view || "3d", null, record?.form ? { form: record.form } : {});
-    next.birdseye = { status: "done", at: Date.now(), by: me(), historyId: copied.id, title: scene.title, rooms: scene.rooms.length, products: ready2?.products ?? new Set(scene.objects.filter((object) => object.assetId.startsWith("product:")).map((object) => object.assetId)).size, skipped: ready2?.skipped || [], image: ready2?.image || binding?.image || null, renderVersion: ready2?.image ? ready2.renderVersion : binding?.renderVersion, sig: ready2?.sig || planSig(next, source.ctx?.products || []) };
+    next.birdseye = { status: "done", at: Date.now(), by: me(), historyId: copied.id, title: scene.title, rooms: scene.rooms.length, products: ready2?.products ?? new Set(scene.objects.filter((object) => object.assetId.startsWith("product:")).map((object) => baseAssetId(object.assetId))).size, skipped: ready2?.skipped || [], image: ready2?.image || binding?.image || null, renderVersion: ready2?.image ? ready2.renderVersion : binding?.renderVersion, sig: ready2?.sig || planSig(next, source.ctx?.products || []) };
     return { plan: next, unavailable: false };
   } catch (error) {
     console.warn("이전 조감도를 복사하지 못했어요", error);

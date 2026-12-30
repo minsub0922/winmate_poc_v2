@@ -1,3 +1,4 @@
+import {productIdOf} from '../domain/spatial/tile-forms.js';
 import {fetchResource} from '../api/client.js';
 import {myList,myPersistent,myMeta,newF,saveTemplates,storeImage,imgUrl,dropImages} from '../repositories/templates.js';
 import {spatialLayoutHtml,spatialLayoutStructure} from '../domain/spatial/my-layout.js';
@@ -29,7 +30,7 @@ export async function saveSpatialMyLayout(layout,{historyId,templateId}={}){
   const imageId=await storeImage(layout.image);
   try{
     const meta=myMeta({f,name:layout.title+' · 조감도',p:'scenario',when:'공간별 제품 배치와 설명을 조감도 위에서 연결할 때',kind:'spatial',from:'L_SPATIAL_'+layout.view.toUpperCase(),title:layout.title,text:[layout.title,...layout.nodes.map(node=>node.text)].join(' '),nT:layout.nodes.length+2,nI:1,pf:Math.round(layout.imageBox.w*layout.imageBox.h/(1280*720)*100)/100,at:sameStructure?previous.my.at:0});
-    meta.g='내 조감도 레이아웃';meta.p2='products';meta.ind=layout.sourceScene?.industry||null;meta.req=['spaces','products','images'];meta.ik=['aerial'];meta.ih=[layout.view.toUpperCase()+' 조감도'];meta.prods=[...new Set((layout.sourceScene?.objects||[]).filter(o=>o.assetId.startsWith('product:')).map(o=>o.assetId.slice(8)))];meta.pc=meta.prods.length;
+    meta.g='내 조감도 레이아웃';meta.p2='products';meta.ind=layout.sourceScene?.industry||null;meta.req=['spaces','products','images'];meta.ik=['aerial'];meta.ih=[layout.view.toUpperCase()+' 조감도'];meta.prods=[...new Set((layout.sourceScene?.objects||[]).filter(o=>o.assetId.startsWith('product:')).map(o=>productIdOf(o.assetId)))];meta.pc=meta.prods.length;
     const {image,...snapshot}=structuredClone(layout);meta.my={...meta.my,spatialHistoryId:historyId,spatialImageId:imageId,spatialLayout:snapshot,spatialStructure:structure};
     const [saved]=await saveTemplates([{meta,html:spatialLayoutHtml(layout,'wmimg:'+imageId)}]);
     if(sameStructure&&previous.my.spatialImageId)await dropImages([previous.my.spatialImageId]).catch(()=>{});

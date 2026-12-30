@@ -3,7 +3,8 @@
 //   설계는 공간 성격마다 space-plans.js 가 정한다. 여기는 놓는 도구(벽 줄 · 벽걸이 · 상판 · 좌석)와 남은 제품의 자리 찾기,
 //   사람 연출 예약(room.staging → people-staging.js)을 맡는다. 좌표는 방의 뒤 왼쪽 모서리에서 잰 미터.
 import {familyMount,productFamily} from './product-families.js';
-import {withObject} from './catalog.js';
+import {tileForm,tileFormKeys,tileShape,tileSmallest} from './tile-forms.js';
+import {withObject,spatialFormLabel} from './catalog.js';
 import {TEMPLATE_ROOM} from './template-composition.js';
 import {WALL} from './room-shell.js';
 import {SIGHT,pictured,pictureArea,pictureOverlap,nearness} from './picture-plane.js';
@@ -23,8 +24,11 @@ export const wallSide=(o,a,room)=>{const b=box(o,a);return b.z0-room.z<.2?'back'
 
 /** 제품 묶음 — 넣을 제품을 제품군으로 꺼내 쓴다. quantity 가 'workstations' 처럼 글자면 자리마다 하나씩(each). */
 export function productPool(entries,assets){
- const list=entries.map(e=>{const asset=assets['product:'+e.productId];if(!asset?.physical)throw new Error('필수 제품을 찾을 수 없습니다: '+e.productId);
-  return {asset,family:productFamily(asset),each:typeof e.quantity==='string',left:typeof e.quantity==='string'?Infinity:Number(e.quantity??1),placed:0,reason:e.reason};});
+ // form: 타일형 제품의 형태를 정해서 놓을 때(오브젝트 목록에서 3×2 를 골라 더함) — 그 형태의 자산 id
+ const list=entries.map(e=>{const asset=assets[e.form]?.productId===e.productId?assets[e.form]:assets['product:'+e.productId];if(!asset?.physical)throw new Error('필수 제품을 찾을 수 없습니다: '+e.productId);
+  // 타일형 제품은 오브젝트 하나가 이어 붙인 한 면이다 — 수량(숫자)이 몇이든 한 면으로 센다. 두 면을 거는 설계는 atLeast 로 스스로 늘린다(몰입 체험관 · 랜드마크 외벽)
+  const count=typeof e.quantity==='string'?Infinity:Number(e.quantity??1);
+  return {asset,family:productFamily(asset),each:typeof e.quantity==='string',left:asset.tile?Math.min(count,1):count,placed:0,reason:e.reason,...(asset.formOf?{formed:true}:{})};});
  return list;
 }
 
@@ -71,10 +75,15 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
  const has=(...families)=>pool.some(e=>families.includes(e.family)&&e.left>0);
  const count=family=>pool.filter(e=>e.family===family).reduce((n,e)=>n+(Number.isFinite(e.left)?e.left:0),0);
  const entryOf=families=>{for(const family of [].concat(families)){const e=pool.find(e=>e.family===family&&e.left>0);if(e)return e;}return null;};
+ /** 화면 한 장의 크기 — 타일형 제품은 낱장(설계가 몇 장을 이을지 셈할 때 쓴다), 다른 제품은 제품 크기. 자산의 크기(asset.size)는 타일형이면 이어 붙인 기본 형태다 */
+ const unit=families=>{const e=entryOf(families);return e?e.asset.tile?.unit||e.asset.size:null;};
  const spend=e=>{e.left-=1;e.placed+=1;return e.asset;};
  /** 같은 제품이 여러 대여야 어울리는 공간(코인 세탁실의 세탁기 · 무인 매장의 키오스크) — n 대가 되게 채운다 */
  const atLeast=(family,n)=>{const e=pool.find(e=>e.family===family&&e.left>0);if(e&&Number.isFinite(e.left)){const all=pool.filter(x=>x.family===family).reduce((m,x)=>m+x.left,0);if(all<n)e.left+=n-all;}return !!e;};
  const productObject=(e,x,z,rotation,elevation,mount,o={})=>({id:'',assetId:e.asset.id,roomId:room.id,x:round(room.x+x),z:round(room.z+z),rotation:norm(round(rotation)),elevation:round(elevation),mount,zone:o.zone||zone,...(e.reason?{placementReason:e.reason}:{}),...(o.supportId?{supportId:o.supportId}:{}),...(o.state?{state:o.state}:{})});
+ /** 타일형 제품을 다른 형태로 놓을 때 — 같은 제품(수량 · 놓은 수는 함께 센다)이고 자산만 그 형태의 것이다(product:<id>~3x2) */
+ const formed=(e,key)=>{const asset=e.asset.tile&&tileForm(assets,e.asset,key);return !asset||asset===e.asset?e:{get left(){return e.left;},set left(n){e.left=n;},get placed(){return e.placed;},set placed(n){e.placed=n;},asset,family:e.family,each:e.each,reason:e.reason,formed:true};};
+ const area=e=>e.asset.size[0]*e.asset.size[1];
  const commit=(e,object)=>{object.id=fresh(`${room.id}-p`,()=>`${np++}-${e.asset.productId}`);spend(e);return push(object);};
  /** 바닥 제품 — 준 자리에 맞지 않으면 alt, 그래도 없으면 비워 두고 남은 제품 자리 찾기(rest)로 넘긴다 */
  function p(families,x,z,rotation=0,o={}){
@@ -99,7 +108,7 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
  /** 벽에 화면을 한 줄로 — from~to 사이에 고르게 나눈다(제품군 순서대로) */
  function row(families,side,from,to,o={}){
   if(tight){const end=(side!=='left'?w:d)-.05;to=Math.min(to,end);from=Math.max(.05,Math.min(from,to-1.3));}
-  const list=[].concat(families).flatMap(family=>pool.filter(e=>e.family===family).flatMap(e=>Array.from({length:Math.min(Number.isFinite(e.left)?e.left:1,6)},()=>e))).slice(0,o.max??5);
+  const list=[].concat(families).flatMap(family=>pool.filter(e=>e.family===family).flatMap(e=>Array.from({length:Math.min(Number.isFinite(e.left)?e.left:1,e.asset.tile?1:6)},()=>formAt(e,o)))).slice(0,o.max??5);
   // 벽에 다 들어가지 않으면 앞의 것부터 걸고, 나머지는 다른 벽을 찾는다(rest)
   while(list.length>1&&list.reduce((n,e)=>n+e.asset.size[0],0)+.1*(list.length-1)>to-from+.02)list.pop();
   if(list.length&&list[0].asset.size[0]>to-from+.4)return [];
@@ -107,18 +116,36 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   let at=(from+to)/2-(width+space*(list.length-1))/2;
   return list.map(e=>{const c=at+e.asset.size[0]/2;at+=e.asset.size[0]+space;return hang(e,side,c,o);}).filter(Boolean);
  }
+ /** 타일형 제품을 가운데 높이 y 에 걸 때 고르는 형태 — 기본 형태는 낱장 하나보다 훨씬 높다. 벽 위(WALL.height)로 솟지 않게 내려 걸어도
+  *  바라던 자리보다 많이(0.45 m 넘게) 내려가야 하면 그 높이에 들어가는 형태로 바꾼다(카운터 바로 위의 메뉴 화면은 한 줄짜리) */
+ const TOP=WALL.height-.04;
+ const formAt=(e,o={})=>{
+  if(!e.asset.tile||e.formed||o.e!==undefined)return e;
+  const y=o.y??1.52,low=y-e.asset.tile.unit[1]/2-.45,ok=asset=>TOP-asset.size[1]>=low-1e-6;
+  if(ok(e.asset))return e;const key=tileFormKeys(assets,e.asset).reverse().find(key=>ok(tileForm(assets,e.asset,key)));return key?formed(e,key):e;
+ };
  function hang(e,side,at,o={}){
+  e=formAt(e,o);
   if(tight&&at+e.asset.size[0]/2>(side!=='left'?w:d)-.05)at=Math.max(e.asset.size[0]/2+.05,Math.min(at*(side!=='left'?sx:sz),(side!=='left'?w:d)-e.asset.size[0]/2-.05));
-  const [,h,dep]=e.asset.size,elevation=Math.max(.05,Math.min(o.e??(o.y??1.52)-h/2,room.height-h-.08)),back=side!=='left',off=dep/2+(o.gap??.012);
+  const [,h,dep]=e.asset.size,elevation=Math.max(.05,Math.min(o.e??(o.y??1.52)-h/2,(e.asset.tile&&o.e===undefined?Math.max(TOP,h+.05):room.height-.08)-h)),back=side!=='left',off=dep/2+(o.gap??.012);
   const object=productObject(e,back?at:off,back?off:at,back?0:270,elevation,'wall',o);
-  return fits(object)?commit(e,object):o.quiet?null:miss('wall',e.asset.name,at,0); // quiet: 여러 자리를 차례로 찾아보는 중
+  if(fits(object))return commit(e,object);
+  // 타일형 제품의 기본 형태가 그 자리에 안 들어가면 더 작은 형태로
+  if(e.asset.tile&&!o.sized)for(const key of tileFormKeys(assets,e.asset).reverse()){const smaller=formed(e,key);if(area(smaller)<area(e)-1e-6){const placed=hang(smaller,side,at,{...o,quiet:true,sized:true});if(placed)return placed;}}
+  return o.quiet?null:miss('wall',e.asset.name,at,0); // quiet: 여러 자리를 차례로 찾아보는 중
  }
  /** 화면 배열 — 비디오월 · LED 는 낱장이 아니라 이어 붙인 한 면이다. 남은 수량보다 많이 필요하면 같은 제품을 이어 놓는다 */
  function tile(families,side,at,cols,rows,o={}){
-  const e=entryOf(families);if(!e)return null;
-  // 수량을 정해 준 화면(2대 이상)은 그 수만큼만 — 줄 수를 맞춰 다시 짠다
-  const want=Number.isFinite(e.left)&&e.left>1?Math.min(e.left,cols*rows):cols*rows;if(want<cols*rows){while(rows>1&&(want%rows||want/rows>cols))rows--;cols=Math.ceil(want/rows);}
-  const [pw,ph,dep]=e.asset.size,back=side!=='left';while(rows>1&&ph*rows>room.height-.35)rows--;while(cols>1&&pw*cols>(back?w:d)-.2)cols--;
+  let e=entryOf(families);if(!e)return null;
+  const back=side!=='left';
+  if(e.asset.tile){
+   // 타일형 제품은 오브젝트가 이미 이어 붙인 한 면이다 — 바라는 낱장 수에 가장 가까운 형태를 고르고, 더 넓으면 같은 형태를 이어 놓는다(4 × 2 = 2 × 2 둘)
+   const shape=tileShape(assets,e.asset,cols,rows,{maxWidth:(back?w:d)-.2,maxHeight:room.height-.35});e=formed(e,o.form||shape.form);if(!o.form){cols=shape.cols;rows=shape.rows;}
+  }else{
+   // 수량을 정해 준 화면(2대 이상)은 그 수만큼만 — 줄 수를 맞춰 다시 짠다
+   const want=Number.isFinite(e.left)&&e.left>1?Math.min(e.left,cols*rows):cols*rows;if(want<cols*rows){while(rows>1&&(want%rows||want/rows>cols))rows--;cols=Math.ceil(want/rows);}
+  }
+  const [pw,ph,dep]=e.asset.size;while(rows>1&&ph*rows>room.height-.35)rows--;while(cols>1&&pw*cols>(back?w:d)-.2)cols--;
   const bottom=Math.max(.05,Math.min(o.e??(o.y??1.5)-ph*rows/2,room.height-ph*rows-.06)),out=[];
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
    const a=at+(c-(cols-1)/2)*pw,object=productObject(e,back?a:dep/2+(o.gap??.012),back?dep/2+(o.gap??.012):a,back?0:270,bottom+(rows-1-r)*ph,'wall',o);
@@ -129,10 +156,12 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   return out[0]||null;
  }
  /** 기둥 · 외벽에 단 화면 — 받침 앞면에 cols × rows 로 이어 붙인다. dz 는 받침 가운데에서 잰 앞면, e 는 바닥에서 화면 아래까지 */
- function mountOn(host,families,{cols=1,rows=1,dx=0,dz,e=1}={}){
-  const entry=entryOf(families);if(!entry||!host)return null;
+ function mountOn(host,families,{cols=1,rows=1,dx=0,dz,e=1,form}={}){
+  let entry=entryOf(families);if(!entry||!host)return null;
+  // 타일형 제품 — 받침에 맞춰 짠 낱장 수를 넘지 않는 형태와 덩어리 수로(가운데에 놓이니 모자라면 양옆이 조금 남는다). form 을 주면 그 형태를 cols × rows 덩어리
+  if(entry.asset.tile){if(form)entry=formed(entry,form);else{const shape=tileShape(assets,entry.asset,cols,rows,{within:true});entry=formed(entry,shape.form);cols=shape.cols;rows=shape.rows;}}
   const [pw,ph,dep]=entry.asset.size,t=rad(host.rotation||0),h=local(host),front=(dz??assetOf(host).size[2]/2)+dep/2+.006,out=[];
-  if(Number.isFinite(entry.left)&&entry.left>1&&entry.left<cols*rows){const want=entry.left;while(rows>1&&(want%rows||want/rows>cols))rows--;cols=Math.min(cols,Math.ceil(want/rows));}
+  if(!entry.asset.tile&&Number.isFinite(entry.left)&&entry.left>1&&entry.left<cols*rows){const want=entry.left;while(rows>1&&(want%rows||want/rows>cols))rows--;cols=Math.min(cols,Math.ceil(want/rows));}
   for(let row=0;row<rows;row++)for(let c=0;c<cols;c++){
    const lx=dx+(c-(cols-1)/2)*pw,object=productObject(entry,h.x+lx*Math.cos(t)-front*Math.sin(t),h.z+lx*Math.sin(t)+front*Math.cos(t),host.rotation||0,e+(rows-1-row)*ph,'wall',{zone:host.zone,supportId:host.id});
    if(!fits(object)){miss('mount',entry.asset.name,h.x,h.z);continue;}
@@ -143,9 +172,10 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
  }
  /** 실외 화면 — 두 기둥에 눈높이로 단다 */
  function post(families,x,z,rotation=0,o={}){
-  if(!entryOf(families))return null;
-  const size=entryOf(families).asset.size,wide=size[0]>1.7,host=f(wide?'facade-wall':'screen-post',x,z,rotation,o);if(!host)return null;
-  const shown=mountOn(host,families,wide?{dz:.13,e:Math.max(.1,Math.min(1.6-size[1]/2,2.7-size[1]))}:{dz:-.01,e:Math.max(.9,1.55-size[1]/2)});
+  const entry=entryOf(families);if(!entry)return null;
+  // 기둥에는 타일형 제품의 가장 작은 면을 단다(한 줄 띠는 넓이는 작아도 폭이 가장 넓다). 형태를 골라 더한 것(formed)은 그 형태 그대로 — 기둥보다 넓으면 외벽 판에
+  const form=entry.asset.tile?entry.formed?entry.asset.tile.form:tileSmallest(assets,entry.asset):undefined,size=(form?tileForm(assets,entry.asset,form):entry.asset).size,wide=size[0]>1.7,host=f(wide?'facade-wall':'screen-post',x,z,rotation,o);if(!host)return null;
+  const shown=mountOn(host,families,{...(wide?{dz:.13,e:Math.max(.1,Math.min(1.6-size[1]/2,2.7-size[1]))}:{dz:-.01,e:Math.max(.9,1.55-size[1]/2)}),form});
   if(!shown)scene.objects.splice(scene.objects.indexOf(host),1);return shown;
  }
  /** 줄 맞춘 좌석 — 모두 rotation 쪽을 본다(기본: 뒷벽). xs · zs 는 자리의 가운데 */
@@ -261,6 +291,8 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
  /** 다른 묶음과의 여유 — 실제 거리에서 필요한 거리를 뺀 값(음수면 너무 붙는다) */
  function slack(b,own,side){let min=2;for(const other of [...occupied(),...reserved()])if(other.zone!==own)min=Math.min(min,planGap(b,other.b)-(side&&side===other.side?SPACING.wall:SPACING.object));for(const body of standing())if(body.zone!==own)min=Math.min(min,planGap(b,body.b)-SPACING.person);return min;}
  const hung=()=>inRoom().filter(o=>o.mount==='wall').map(o=>({o,b:box(o,assetOf(o)),side:Math.abs((o.rotation||0)-270)<1?'left':'back'}));
+ /** 놓인 화면이 벽을 따라 차지한 구간 — 이어 놓은 덩어리(배열)는 전체를 잰다. 자산의 크기로 셈하면 타일형 제품의 형태(form)를 놓친다 */
+ const span=o=>{const left=Math.abs((o.rotation||0)-270)<1,list=inRoom().filter(x=>x.id===o.id||x.facing?.activity==='array'&&x.facing.targetId===o.id).map(x=>box(x,assetOf(x))),from=Math.min(...list.map(b=>left?b.z0-room.z:b.x0-room.x)),to=Math.max(...list.map(b=>left?b.z1-room.z:b.x1-room.x));return {from,to,width:to-from,center:(from+to)/2};};
  /** 벽을 따라 빈 자리 — 높은 제품이 벽걸이 화면을 가리지 않는 곳만 */
  function wallSpots(asset,sides=['back','left','right']){
   const [aw,ah,ad]=asset.size,out=[],screens=hung();
@@ -286,28 +318,61 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
   if(spots[0]&&(spots[0].gap>=0||!keep&&!makeRoom(true)))return commit(e,spots[0].object);
   if(spots[0]&&!keep)return placeOnFloor(e,{sides,own});
   let best=spots[0]||null;
-  for(let z=d-e.asset.size[2]/2-.1;z>e.asset.size[2]/2;z-=.2)for(let x=e.asset.size[0]/2+.05;x<w-e.asset.size[0]/2;x+=.2){const object=productObject(e,x,z,0,0,'floor',{zone:label});if(!fits(object))continue;const gap=slack(box(object,e.asset),label);if(!best||gap>best.gap+.01)best={object,gap};}
+  // 이어 붙인 화면은 여유가 비슷하면 뒤쪽 자리로 — 앞쪽에 서면 방을 가린다
+  const tiled=!!e.asset.tile;
+  for(let z=d-e.asset.size[2]/2-.1;z>e.asset.size[2]/2;z-=.2)for(let x=e.asset.size[0]/2+.05;x<w-e.asset.size[0]/2;x+=.2){const object=productObject(e,x,z,0,0,'floor',{zone:label});if(!fits(object))continue;const gap=slack(box(object,e.asset),label);if(!best||gap>best.gap+.01||tiled&&gap>best.gap-.01&&z<best.z)best={object,gap,z};}
   if(best)return commit(e,best.object);
   throw new Error(`${room.name}: ${withObject(e.asset.name)} 놓을 여유 공간이 부족해요.`);
  }
  function placeOnWall(e){
   if(room.outdoor){ // 벽이 없는 곳 — 기둥에 단다
    for(const [x,z]of [[1.2,.6],[w-1.2,.6],[w/2,.6],[1.1,2.6],[w-1.1,2.6],[1.1,4.6],[w-1.1,4.6]]){const object=post([e.family],x,z,0,{quiet:true,zone:'p:'+e.family});if(object)return object;}
+   // 기둥에 달기에는 넓은 이어 붙인 화면 — 행사장의 LED 화면처럼 세워 둔다. 앞이 보이게 뒤 · 왼쪽 가장자리부터
+   if(e.asset.tile){const tries=e.formed?[e]:[e,...tileFormKeys(assets,e.asset).reverse().map(key=>formed(e,key)).filter(x=>x!==e&&area(x)<area(e)-1e-6)];
+    return standUpright(e,tries);}
    return placeOnFloor(e);
   }
-  if(e.family==='outled'){const at=[[1.2,'left'],[2.6,'left'],[3.6,'left'],[1.3,'back'],[w-1.3,'back'],[w/2,'back']].find(([c,side])=>!hung().some(s=>s.side===side&&Math.abs((side==='back'?s.o.x-room.x:s.o.z-room.z)-c)<(side==='back'?s.b.x1-s.b.x0:s.b.z1-s.b.z0)/2+1.1)&&!occupied().some(o=>o.side===side&&o.a.size[1]>.8&&(side==='back'?o.b.x0-room.x<c+1.1&&o.b.x1-room.x>c-1.1:o.b.z0-room.z<c+1.1&&o.b.z1-room.z>c-1.1)));if(at){const panel=tile(['outled'],at[1],at[0],3,1,{y:1.5});if(panel)return panel;}}
-  const [aw,ah,ad]=e.asset.size,tall=occupied().filter(o=>o.a.size[1]>1.25),screens=hung(),spots=[];
-  const elevation=e.family==='hood'?1.62:e.family==='controller'?1.35:Math.max(.05,Math.min(1.52-ah/2,room.height-ah-.08));
-  for(const side of ['back','left'])for(let c=aw/2+.12;c<=(side==='back'?w:d-1.1)-aw/2-.1;c+=.1){
-   const object=productObject(e,side==='back'?c:ad/2+.012,side==='back'?ad/2+.012:c,side==='back'?0:270,elevation,'wall',{zone:'p:'+e.family}),b=box(object,e.asset);
-   if(!fits(object)||tall.some(o=>o.side===side&&(side==='back'?planGap({...b,z0:0,z1:9},{...o.b,z0:0,z1:9}):planGap({...b,x0:0,x1:9},{...o.b,x0:0,x1:9}))<.05))continue;
-   const gap=Math.min(...screens.filter(s=>s.side===side).map(s=>planGap(b,s.b)),2);
-   if(gap<.12)continue;
-   spots.push({object,cost:(side==='left'?.8:0)+Math.abs(gap-.45)*.4+Math.abs(c-(side==='back'?w:d)/2)*.1});
+  if(e.family==='outled'&&!e.formed){const at=[[1.2,'left'],[2.6,'left'],[3.6,'left'],[1.3,'back'],[w-1.3,'back'],[w/2,'back']].find(([c,side])=>!hung().some(s=>s.side===side&&Math.abs((side==='back'?s.o.x-room.x:s.o.z-room.z)-c)<(side==='back'?s.b.x1-s.b.x0:s.b.z1-s.b.z0)/2+1.1)&&!occupied().some(o=>o.side===side&&o.a.size[1]>.8&&(side==='back'?o.b.x0-room.x<c+1.1&&o.b.x1-room.x>c-1.1:o.b.z0-room.z<c+1.1&&o.b.z1-room.z>c-1.1)));if(at){const panel=tile(['outled'],at[1],at[0],3,1,{y:1.5});if(panel)return panel;}}
+  // 타일형 제품은 기본 형태부터, 벽에 안 들어가면 더 작은 형태로 — 가구를 치워 가며 큰 면을 걸지 않는다
+  const tries=e.asset.tile&&!e.formed?[e,...tileFormKeys(assets,e.asset).reverse().map(key=>formed(e,key)).filter(x=>x!==e&&area(x)<area(e)-1e-6)]:[e];
+  for(const tried of tries){const placed=onWall(tried);if(placed)return placed;}
+  if(!e.asset.tile)return placeOnFloor(e);
+  // 걸 벽이 없으면 세워 둔다(제품을 빼지는 않는다) — 이어 붙인 화면은 앞이 보이게 뒤 · 왼쪽 벽 앞에, 기본 형태가 안 들어가면 더 작은 형태로
+  return standUpright(e,tries);
+ }
+ /** 이어 붙인 화면을 세워 둔다 — 뒤 · 왼쪽 벽 앞에(앞이 보이게), 큰 형태부터. 한 줄 띠는 세우지 않는다(바닥에 놓인 띠는 화면 구실을 못 한다) */
+ function standUpright(e,tries){
+  const upright=tries.filter(t=>!t.asset.tile.strip);
+  for(const tried of upright){const spot=wallSpots(tried.asset,['back','left']).map(s=>productObject(tried,s.x,s.z,s.r,0,'floor',{zone:'p:'+e.family})).find(fits);if(spot)return commit(tried,spot);}
+  return standAnywhere(e,upright);
+ }
+ /** 이어 붙인 화면을 걸 벽도, 앞이 보이게 세울 자리도 없을 때.
+  *  형태를 골라 더한 것(formed)은 그 형태가 들어갈 자리가 없다고 알린다 — 보는 쪽에 등을 돌려 세우거나 다른 형태로 바꿔 놓지 않는다.
+  *  그 밖에는(구성 · 예전 저장본 올리기) 제품을 빼지 않도록 가장 작은 면을 빈 곳에 앞(보는 쪽)을 보게 세운다 — 오른쪽 벽 앞에는 세우지 않는다(등이 보인다) */
+ function standAnywhere(e,tries){
+  if(e.formed||!tries.length)throw new Error(`${room.name}: ${withObject(e.asset.name+(e.asset.formOf?' '+spatialFormLabel(e.asset):''))} 놓을 여유 공간이 부족해요.`); // 고른 형태를 함께 적는다(「비디오월 VM55B 4×3을 …」)
+  return placeOnFloor(tries.at(-1),{sides:['back','left']});
+ }
+ function onWall(e){
+  const [aw,ah,ad]=e.asset.size,screens=hung(),spots=[];
+  // 이어 붙인 면은 낱장보다 훨씬 높다 — 가운데를 1.52 m 에 두면 아래가 벽 앞의 의자 · 낮은 장(0.9 m 안팎)에 걸린다. 아래를 0.95 m 로 올리되 벽 위로 솟지 않게
+  const usual=e.family==='hood'?1.62:e.family==='controller'?1.35:e.asset.tile?Math.max(.05,Math.min(Math.max(1.52-ah/2,.95),TOP-ah)):Math.max(.05,Math.min(1.52-ah/2,room.height-ah-.08));
+  // 타일형 화면이 벽 앞의 것(책상 위 모니터 · 카운터 · 낮은 장)에 걸리면 그 위로 올려 건다 — 방 높이 안에서, 가장 덜 올린 높이로. 벽은 화면 높이까지 그려진다(room-shell.js)
+  const heights=[usual];if(e.asset.tile)for(let y=usual+.1;y<=room.height-ah-.12+1e-6;y+=.1)heights.push(Math.round(y*100)/100);
+  for(const elevation of heights){
+   const tall=occupied().filter(o=>o.a.size[1]>(e.asset.tile?Math.max(1.25,elevation-.05):1.25)); // 올려 건 화면은 그 아래까지 오는 가구에 가리지 않는다
+   for(const side of ['back','left'])for(let c=aw/2+.12;c<=(side==='back'?w:d-1.1)-aw/2-.1;c+=.1){
+    const object=productObject(e,side==='back'?c:ad/2+.012,side==='back'?ad/2+.012:c,side==='back'?0:270,elevation,'wall',{zone:'p:'+e.family}),b=box(object,e.asset);
+    if(!fits(object)||tall.some(o=>o.side===side&&(side==='back'?planGap({...b,z0:0,z1:9},{...o.b,z0:0,z1:9}):planGap({...b,x0:0,x1:9},{...o.b,x0:0,x1:9}))<.05))continue;
+    const gap=Math.min(...screens.filter(s=>s.side===side).map(s=>planGap(b,s.b)),2);
+    if(gap<.12)continue;
+    spots.push({object,cost:(side==='left'?.8:0)+Math.abs(gap-.45)*.4+Math.abs(c-(side==='back'?w:d)/2)*.1});
+   }
+   if(spots.length)break;
   }
   spots.sort((a,b)=>a.cost-b.cost);if(spots[0])return commit(e,spots[0].object);
-  for(let c=aw/2+.1;c<w-aw/2;c+=.1){const object=productObject(e,c,ad/2+.012,0,elevation,'wall',{zone:'p:'+e.family});if(fits(object))return commit(e,object);}
-  return placeOnFloor(e);
+  for(const elevation of heights)for(let c=aw/2+.1;c<w-aw/2;c+=.1){const object=productObject(e,c,ad/2+.012,0,elevation,'wall',{zone:'p:'+e.family});if(fits(object))return commit(e,object);}
+  return null;
  }
  // 상판 제품의 받침 — 제품보다 넓은 것 가운데 가장 작은 것. 주방 제품은 작업대, 나머지는 수납장 · 책상
  const STANDS={kitchen:['worktop-60','worktop-90','worktop-120','worktop-180','table-packing'],other:['table-side','cabinet-office-low','worktop-60','desk-compact','worktop-120','table-packing']};
@@ -370,16 +435,18 @@ export function createComposer({scene,room,assets,pool,fits,capacity=0,hint=0,mi
  /** 설계가 자리를 정하지 않은 제품을 제품군에 맞는 곳에 놓는다. 천장 제품은 맨 나중 — 다른 것이 다 놓인 뒤라야 스피커나 키 큰 제품과 겹쳐 보이지 않는 벽 위를 고를 수 있다 */
  function rest(){
   for(const e of pool)while(e.left>0&&(!e.each||!e.placed)){
+   // 타일형은 설계가 건 면이 그 방의 화면이다 — 수량(예전 저장본에 남은 낱장 수 6 · 12 …)만큼 더 걸지 않는다. 설계에 자리가 없을 때만 한 면을 건다
+   if(e.asset.tile&&e.placed){e.left=0;break;}
    const mount=e.family==='speaker'&&e.asset.size[1]<.9?'surface':familyMount(e.asset); // 스피커는 바닥이 아니라 스탠드 위에
    if(mount==='ceiling')break;
-   if(ARRAYS.has(e.family)&&!e.each&&e.left>1&&placeArray(e))continue;
+   if(ARRAYS.has(e.family)&&!e.asset.tile&&!e.each&&e.left>1&&placeArray(e))continue; // 타일형 제품은 오브젝트가 이미 이어 붙인 한 면이다
    try{if(mount==='floor')placeOnFloor(e);else if(mount==='wall')placeOnWall(e);else placeOnTop(e);}catch(error){if(!makeRoom())throw error;continue;}
    if(e.each)break;
   }
   ceiling();
   for(const e of pool)while(e.left>0&&(!e.each||!e.placed)&&familyMount(e.asset)==='ceiling')placeOnCeiling(e);
  }
- const api={w,d,room,capacity,hint,atLeast,industry:scene.industry,scene,assets,staging,served:[],zone:setZone,f,pin,p,on,wall,row,tile,line,ceiling,mountOn,post,seats,prop,table,desk,screen,face,watch,sit,bed,front,stand,ride,floor,act,has,count,rest,placeOnFloor,placeOnWall,placeOnTop,entryOf,local,top,inRoom,box:o=>box(o,assetOf(o)),size:name=>furniture(name)?.size,
+ const api={w,d,room,capacity,hint,atLeast,industry:scene.industry,scene,assets,staging,served:[],zone:setZone,f,pin,p,on,wall,row,tile,line,ceiling,mountOn,post,unit,span,seats,prop,table,desk,screen,face,watch,sit,bed,front,stand,ride,floor,act,has,count,rest,placeOnFloor,placeOnWall,placeOnTop,entryOf,local,top,inRoom,box:o=>box(o,assetOf(o)),size:name=>furniture(name)?.size,
   door:{x0:w/2-DOOR.half,x1:w/2+DOOR.half,z:d-DOOR.depth}};
  return api;
 }

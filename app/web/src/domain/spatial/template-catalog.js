@@ -1,3 +1,4 @@
+import {productIdOf} from './tile-forms.js';
 import { fingerprint } from './scene.js';
 import {mainVariant} from './template-composition.js';
 
@@ -17,7 +18,7 @@ export function spatialTemplateIdentity(scene){
       normalize(object.elevation||0,room.height),((object.rotation||0)%360+360)%360,
     ]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))),
   }));
-  return {products:fingerprint(products),layout:fingerprint(layout),productIds:Object.keys(products).map(id=>id.slice(8)).sort()};
+  return {products:fingerprint(products),layout:fingerprint(layout),productIds:[...new Set(Object.keys(products).map(productIdOf))].sort()};
 }
 
 export function buildSpatialTemplateCatalog(library,scenes){

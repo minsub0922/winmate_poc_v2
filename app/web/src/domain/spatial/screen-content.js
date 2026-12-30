@@ -353,14 +353,19 @@ function record(c,W,H,r,variant){
  for(const [m,b]of [['#d9574a',.26],['#2f77b5',.37]]){c.strokeStyle=m;c.lineWidth=H*.009;c.beginPath();for(let k=0;k<=12;k++){const x=W*(.32+k*.052),y=H*(b+(r()-.5)*.09);k?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
  for(let k=0;k<5;k++){const y=H*(.54+k*.085);c.fillStyle=k%2?'#ffffff':'#e9f0f2';c.fillRect(W*.29,y,W*.68,H*.078);c.fillStyle='#4a5b66';rr(c,W*.31,y+H*.028,W*(.12+r()*.1),H*.022,H*.01);c.fillStyle='#9fb0b9';rr(c,W*.6,y+H*.028,W*.1,H*.022,H*.01);c.fillStyle=k===2?'#e0a63f':'#5fb37a';rr(c,W*.86,y+H*.02,W*.08,H*.036,H*.018);}
 }
-const DRAW={...PICTURES,call,ultrasound,endoscopy,record,game,xray,radar,timeline,cad,lesson,poster,food,tactic,exercise,scan,brand,price,guide,cameras,photo,monitor:(c,W,H,r,v,wall)=>wall?monitorWall(c,W,H,r):monitorGrid(c,W,H,r,v),slides,menu,departures,movie,vitals,status,queue,notice,score,advert};
+/** 카메라를 지켜보는 방 — 이어 붙인 화면도 지도 · 지표가 아니라 낱장마다 카메라 격자를 띄운다(CCTV 관제센터 · 통합경비실) */
+const FEED_WALLS=new Set(['city-cctv','guard-office']);
+export const feedWall=character=>FEED_WALLS.has(character);
+function monitorFeeds(c,W,H,r,variant,[cols,rows]){for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){c.save();c.translate(i*W/cols,j*H/rows);c.beginPath();c.rect(0,0,W/cols,H/rows);c.clip();monitorGrid(c,W/cols,H/rows,r,variant+i+j*3);c.restore();}}
+const DRAW={...PICTURES,call,ultrasound,endoscopy,record,game,xray,radar,timeline,cad,lesson,poster,food,tactic,exercise,scan,brand,price,guide,cameras,photo,monitor:(c,W,H,r,v,wall,tiles)=>wall&&tiles?monitorFeeds(c,W,H,r,v,tiles):wall?monitorWall(c,W,H,r):monitorGrid(c,W,H,r,v),slides,menu,departures,movie,vitals,status,queue,notice,score,advert};
 /**
  * 화면 그림 한 장(캔버스). 브라우저에서만 쓴다.
  * @param aspect 가로 ÷ 세로   @param variant 같은 공간의 화면끼리 다르게   @param wall 이어 붙인 화면(비디오월)인가
+ * @param tiles 낱장마다 따로 그릴 때의 [가로 장 수, 세로 장 수](카메라 격자)
  */
-export function screenCanvas(kind,{aspect=16/9,variant=0,wall=false}={}){
+export function screenCanvas(kind,{aspect=16/9,variant=0,wall=false,tiles=null}={}){
  const H=540,W=Math.round(H*Math.min(12,Math.max(.5,aspect))),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
- DRAW[kind](canvas.getContext('2d'),W,H,rnd(kind.length*977+variant*131+7),variant,wall);return canvas;
+ DRAW[kind](canvas.getContext('2d'),W,H,rnd(kind.length*977+variant*131+7),variant,wall,tiles);return canvas;
 }
 /** 태블릿 앞면 — 검은 테두리 안에 위의 그림을 띄운다(제품 사진 한 장이 앞면 전체인 기기) */
 export function deviceCanvas(kind,{aspect=1.56,variant=0}={}){

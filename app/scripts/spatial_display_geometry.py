@@ -67,6 +67,12 @@ def configure_display(asset, detail, parse_dimensions, products=()):
     # An inactive screen is neutral black. Product photography is mapped onto a
     # separate front surface by the renderer, never stretched around a box.
     if not curve:parts.append(box((left-right)/2,cy+(bottom-top)/2,front_z-.00005,max(.001,pw-left-right),max(.001,ph-top-bottom),.0001,'screenOff',0))
+    tile=asset.get('tile')
+    if tile and not curve:
+        # 이어 붙인 자리 — 낱장 사이의 틈은 실제로는 1 ~ 4 mm(LED 는 0)라 조감도에서 보이지 않는다. 타일이 이어진 면임을 읽을 수 있게 조금 굵게 긋는다(tile.drawnSeam)
+        line=tile['drawnSeam'];uw,uh=tile['unit'][0],tile['unit'][1];seam_z=front_z+.0015
+        for c in range(1,tile['cols']):parts.append(box(-pw/2+c*uw,cy,seam_z,line,ph,.0006,'#101216',0))
+        for r in range(1,tile['rows']):parts.append(box(0,cy-ph/2+r*uh,seam_z,pw,line,.0006,'#101216',0))
     asset['displaySpec']={'panelSize':panel,'panelDimensionSource':panel_source,'bezel':bezel,'bezelDimensionSource':bezel_source,
                          'panelCenter':[0,cy,cz],'frontZ':front_z,'curvatureRadius':curve,
                          'hasStand':has_stand,'sides':2 if original_recipe=='doubleDisplay' else 1,

@@ -1,3 +1,4 @@
+import { baseAssetId } from '../domain/spatial/tile-forms.js';
 import {FeedbackPopup} from './feedback-popup.jsx';
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import { Icon } from './common.jsx';
@@ -89,7 +90,7 @@ export function SpatialMapCard({template,library:baseLibrary,onOpen,openLabel='ì
   const card=useRef(null);
   const visible=useNearViewport(card),{scene,assets:library=baseLibrary,error:sceneError}=useSpatialTemplate(template,baseLibrary,visible);
   const image=rendered?.scene===scene&&rendered?.library===library?rendered.image:null;
-  const productNames=useMemo(()=>[...new Set((scene?.objects||[]).filter(object=>object.assetId.startsWith('product:')).map(object=>object.assetId))].map(id=>spatialAssetLabel(library.assets.find(asset=>asset.id===id))),[scene,library]);
+  const productNames=useMemo(()=>[...new Set((scene?.objects||[]).filter(object=>object.assetId.startsWith('product:')).map(object=>baseAssetId(object.assetId)))].map(id=>spatialAssetLabel(library.assets.find(asset=>asset.id===id))),[scene,library]);
   const title=scene?.title || template.name;
   const loading=!scene||view==='3d'&&!image&&!error;
   useEffect(()=>setView(defaultView),[defaultView]);

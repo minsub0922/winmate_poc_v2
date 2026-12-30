@@ -11,7 +11,7 @@ export const PLANS={
  },
  'noc-room':r=>{
   // 네트워크 관제센터 — 거점을 잇는 망 구성 화면과 왼쪽 벽을 채운 통신 장비 랙. 교대 책임자가 태블릿으로 장애를 짚는다
-  r.zone('racks');r.f('dc-rack-row',.54,2.95,270);r.zone('screens');const a=r.entryOf('videowall')?.asset.size,wall=a?r.tile(['videowall'],'back',1.4+Math.min(3,Math.floor(3.8/a[0]))*a[0]/2,Math.min(3,Math.floor(3.8/a[0])),2,{y:1.55}):r.row(['tv'],'back',1.4,5.0,{y:1.6})[0];r.row(['signage'],'back',5.1,6.75,{y:1.55,max:1});
+  r.zone('racks');r.f('dc-rack-row',.54,2.95,270);r.zone('screens');const a=r.unit('videowall'),wall=a?r.tile(['videowall'],'back',1.4+Math.min(3,Math.floor(3.8/a[0]))*a[0]/2,Math.min(3,Math.floor(3.8/a[0])),2,{y:1.55}):r.row(['tv'],'back',1.4,5.0,{y:1.6})[0];r.row(['signage'],'back',5.1,6.75,{y:1.55,max:1});
   r.zone('desk');const c=[2.55,3.95,5.35].map(x=>r.desk('desk-console',x,2.15,'office-mesh','back')).filter(Boolean);for(const s of c)s.monitor=r.screen(s,['monitor']);r.sit(c[0]?.chair,'sit-type','operator',{uses:c[0]?.monitor?[c[0].monitor.id]:[]});r.sit(c[2]?.chair,'sit-call','operator');
   r.zone('lead');const t=r.f('table-bar-high',4.9,4.45);r.on(t,['laptop'],-.25,0,{state:'open',quiet:true});if(t)r.stand(t,3.75,4.35,200,'stand-tablet','operator',{uses:wall?[wall.id]:[]});
  },

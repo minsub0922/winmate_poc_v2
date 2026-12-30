@@ -97,6 +97,6 @@ export function cafeCounter(r,x,{staff='barista',helper='barista',width='counter
 /** 뒷벽 화면을 가리키며 말하는 사람 — 화면 왼쪽에 서서 방 쪽을 보고, 팔은 화면으로 뻗는다 */
 export const POINT=320;
 export function pointAt(r,screen,role,{pose='stand-point',z=1.0,gap=.42,zone}={}){
- if(!screen)return null;const list=r.inRoom().filter(o=>o.id===screen.id||o.facing?.activity==='array'&&o.facing.targetId===screen.id),x=Math.min(...list.map(o=>r.local(o).x-r.assets[o.assetId].size[0]/2))-gap;
+ if(!screen)return null;const x=r.span(screen).from-gap;
  return x>=.4?r.stand(screen,x,z,POINT,pose,role,{uses:[screen.id],...(zone?{zone}:{})}):r.front(screen,pose,role,{tx:.6,dist:.8});
 }

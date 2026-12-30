@@ -8,7 +8,7 @@ export function mentionedProductChoices(assets,query,limit=20){
   if(query==null)return [];
   const text=query.trim().toLocaleLowerCase();
   const rank=a=>a.model?.toLocaleLowerCase()===text?0:a.name?.toLocaleLowerCase()===text?1:2;
-  return assets.filter(a=>a.productId&&a.physical&&a.catalogVisible!==false&&spatialAssetMatches(a,query))
+  return assets.filter(a=>a.productId&&!a.formOf&&a.physical&&a.catalogVisible!==false&&spatialAssetMatches(a,query)) // 타일형 제품의 다른 형태(formOf)는 같은 제품이다 — 기본 형태만
     .sort((a,b)=>rank(a)-rank(b)).slice(0,limit);
 }
 export function addMentionedProduct(products,asset){

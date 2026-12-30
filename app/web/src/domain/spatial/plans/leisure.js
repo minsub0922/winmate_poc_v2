@@ -16,7 +16,7 @@ export const PLANS={
  },
  'casino-floor':r=>{
   // 룰렛 바퀴 앞의 딜러와 손님, 왼쪽 벽을 따라 빛나는 슬롯머신, 앞쪽은 카드 테이블. 뒷벽에는 잭팟 화면과 카드 무늬 간판
-  r.zone('screens');r.pin('casino-suits','back',1.5,1.55);r.tile(['videowall'],'back',5.5,2,2,{y:1.52});r.tile(['led'],'left',2.72,4,1,{y:2.1});r.wall(['speaker'],'left',5.2,{y:2.0});
+  r.zone('screens');r.pin('casino-suits','back',1.5,1.55);r.tile(['videowall'],'back',5.5,2,2,{y:1.52});r.tile(['led'],'left',2.5,5,1,{y:2.1});r.wall(['speaker'],'left',5.3,{y:2.0}); // 슬롯머신 위의 띠는 다섯 장(4.8 m) — 스피커는 그 앞쪽 끝에
   r.zone('rug');r.f('casino-rug',4.55,2.6,0);
   r.zone('roulette');const t=r.f('casino-roulette',4.55,2.5,0);if(t){r.stand(t,4.75,1.5,0,'stand-both-mid','croupier');r.stand(t,4.0,3.55,170,'stand-cheer','customer');r.stand(t,5.2,3.5,185,'stand-look','shopper');}
   r.zone('slots');const s=r.f('casino-slots',.36,1.75,270),s2=r.f('casino-slots',.36,3.8,270);for(const [host,z]of [[s,1.07],[s,1.75],[s,2.43],[s2,3.12],[s2,3.8],[s2,4.48]])if(host){const c=r.f('bar-pedestal',1.27,z,90);if(z>4.4)r.sit(c,'sit-point','customer',{uses:[host.id]});}

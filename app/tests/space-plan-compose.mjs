@@ -4,6 +4,7 @@
 // 모델 · 3D 렌더 없이 검사한다: 업종 기준 자동 구성의 후보 고르기, 조감도를 바로 만들지 판단, 조감도 장(업종 견본 장면이 붙은 범례 장)을 다시 채울 칸으로 보는지,
 // 놓을 3D 제품이 없어도 공간만으로 조감도 입력을 만드는지, 장면의 방 순서 = 공간 구성 순서(범례 N번 = 핀 N번).
 // node --test app/tests/space-plan-compose.mjs
+import {productIdOf} from '../web/src/domain/spatial/tile-forms.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -126,7 +127,7 @@ test('공간 구성 → 조감도: 모든 공간이 그 공간의 설계(성격 
   const designed = library.templates.filter((t) => t.scope === 'single' && t.rooms.length === 1 && !t.id.startsWith('case-'));
   const furniture = (scene) => new Set(scene.objects.filter((o) => o.assetId.startsWith('furniture:')).map((o) => o.assetId));
   const cast = (scene) => scene.objects.flatMap((o) => (o.people || []).map((x) => x.act)).sort().join(',');
-  const productsOf = (scene) => [...new Set(scene.objects.filter((o) => o.assetId.startsWith('product:')).map((o) => o.assetId.slice(8)))];
+  const productsOf = (scene) => [...new Set(scene.objects.filter((o) => o.assetId.startsWith('product:')).map((o) => productIdOf(o.assetId)))];
   let same = 0, sameAdded = 0, sameCast = 0, shared = 0, people = 0, lowest = { share: 1, name: '' }; const lost = [];
   for (const template of designed) {
     const own = scenes[template.id], room = template.rooms[0], products = productsOf(own).filter((id) => physical.has(id));

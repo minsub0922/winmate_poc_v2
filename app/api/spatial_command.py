@@ -182,7 +182,8 @@ class Context:
                     + sum(5 for word in words if word in text) + (2 if self.industry in asset.get('industries', []) else 0)
                     + (1 if not asset.get('productId') else 0))
 
-        pool = [a for a in self.assets.values() if a.get('physical') and a.get('catalogVisible') is not False]
+        # 타일형 사이니지의 다른 형태(product:<id>~3x2)는 사용자가 @ 로 골랐을 때만 — 이름이 같아 모델이 가려 고를 수 없다
+        pool = [a for a in self.assets.values() if a.get('physical') and a.get('catalogVisible') is not False and (not a.get('formOf') or a['id'] in tagged)]
         return sorted(pool, key=relevance, reverse=True)[:MAX_ASSETS]
 
     def payload(self) -> dict:

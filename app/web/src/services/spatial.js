@@ -1,3 +1,4 @@
+import { productIdOf } from "../domain/spatial/tile-forms.js";
 import { sessionSnapshot } from '../api/session.js';
 import { requestJson,postJson,fetchResource } from '../api/client.js';
 import { embedSpatial, spatialSlideRows } from "../domain/spatial/slide-binding.js";
@@ -195,7 +196,7 @@ export function spatialSlides(scene, library, { snapshot, views = snapshot ? ["3
   });
 }
 export function attachSpatial(scene,library,slides,{proposalId,historyId}={}){
-  const id=proposalId||createProposal(),products=[...new Set(scene.objects.filter(o=>o.assetId.startsWith('product:')).map(o=>o.assetId.slice(8)))];
+  const id=proposalId||createProposal(),products=[...new Set(scene.objects.filter(o=>o.assetId.startsWith('product:')).map(o=>productIdOf(o.assetId)))];
   const changed=update(id,d=>{
     if(!proposalId){d.title=scene.title;d.ind=scene.industry;d.stage='story';d.req.free=[{t:scene.title+' · 공간별 삼성 제품 배치 제안'}];}
     d.ctx.products=[...new Set([...d.ctx.products,...products])];

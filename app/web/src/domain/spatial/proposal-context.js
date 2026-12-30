@@ -1,3 +1,4 @@
+import { productIdOf } from "./tile-forms.js";
 import { spatialRowSlots } from "../templates/spatial-layouts.js";
 import { productGroupSummary } from "./product-groups.js";
 import { standardBuildingId } from "./birdseye-sheet.js";
@@ -20,7 +21,7 @@ export function spatialProposalRows(p, products = {}, scene) {
   if (generated) for (const object of scene.objects) {
     if (!object.assetId.startsWith("product:")) continue;
     if (!placed.has(object.roomId)) placed.set(object.roomId, /* @__PURE__ */ new Set());
-    placed.get(object.roomId).add(object.assetId.slice(8));
+    placed.get(object.roomId).add(productIdOf(object.assetId));
   }
   return (p?.spacePlan?.spaces || []).map((s, i) => {
     const ids = generated?.has(s.id) ? [...placed.get(generated.get(s.id)) || []] : (s.products || []).filter((id) => !selected || selected.has(id));

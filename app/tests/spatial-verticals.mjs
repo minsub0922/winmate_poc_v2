@@ -1,6 +1,7 @@
 // Taxonomy coverage of the space bird's-eye library: every vertical, space and product category
 // of app/data/vertical_space_product.json — and every space added in app/data/spatial/space-additions.json —
 // has a map, a room and a recorded placement decision.
+import {baseAssetId} from '../web/src/domain/spatial/tile-forms.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createScene,validateScene} from '../web/src/domain/spatial/scene.js';
@@ -51,7 +52,7 @@ for(const {vertical:source,layout} of merged){
       assert(decision.reason,space.id+' '+decision.category+' reason');
       if(decision.status==='placed'){
         assert(assets['product:'+decision.productId]?.physical,decision.productId+' physical');
-        for(const scene of [single,full].filter(Boolean))assert(scene.objects.some(o=>o.roomId===space.id&&o.assetId==='product:'+decision.productId),`${space.id} ${decision.category} → ${decision.productId} placed`);
+        for(const scene of [single,full].filter(Boolean))assert(scene.objects.some(o=>o.roomId===space.id&&baseAssetId(o.assetId)==='product:'+decision.productId),`${space.id} ${decision.category} → ${decision.productId} placed`);
       }else assert(['linked','logical','omitted'].includes(decision.status),decision.status);
       if(decision.status==='logical')assert(decision.category.startsWith('s_')||['shoe','ring','g_medical','g_storage','g_network','supply'].includes(decision.category),space.id+' '+decision.category+' only software or catalogue items without 3D form are logical');
     }

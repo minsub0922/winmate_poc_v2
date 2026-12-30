@@ -180,9 +180,9 @@ export const BEDROOM_PLANS={
 function trainingKitchen(r){
  const k=kitchenRun(r,{steel:true}),{w}=r;r.zone('demo');const demo=r.f('prep-steel',w/2+1.35,2.95),hot=r.on(demo,['induction'],-.35,-.02,{rot:180,quiet:true})||k.cooktop||k.range;r.prop('food-prep-board',demo,.45,-.05);
  if(demo)r.stand(demo,w/2+1.0,2.3,0,hot?'stand-cook':'stand-both-mid','chef',{uses:hot?[hot.id]:[]});if(k.oven)r.front(k.oven,'stand-touch-mid','chef');
- r.zone('screen');const board=r.wall(['board'],'left',2.55,{y:1.5});r.wall(['videowall','signage'],'left',4.35,{y:1.5});
+ r.zone('screen');const tiled=!!r.entryOf(['videowall']),board=r.wall(['board'],'left',tiled?1.8:2.55,{y:1.5});r.wall(['videowall','signage'],'left',tiled?4.05:4.35,{y:1.5}); // 비디오월은 2 × 2 한 면(2.43 m)이다 — 칠판을 안쪽으로 당겨 둘을 나란히 건다
  r.zone('class');const t=r.f('table-training-fold',1.95,3.35,90);r.on(t,['laptop'],0,0,{state:'open',rot:180,quiet:true});r.on(t,['monitor'],-.55,0,{rot:180,quiet:true});r.prop('food-plated-meal',t,.42,0);r.prop('food-plated-meal',t,.72,0); // 화면은 방 쪽으로 — 시식한 것을 적는 자리
  
  r.zone('demo');if(demo){r.stand(demo,w/2+.55,3.85,190,'stand-tablet','chef');r.stand(demo,w/2+1.35,3.9,180,'stand-look','chef');r.stand(demo,w/2+2.15,3.85,170,'stand-photo','baker');}
- if(board)r.stand(board,.75,1.45,40,'stand-tablet-show','lecturer',{uses:[board.id]});void pointAt;
+ if(board)r.stand(board,.75,tiled?1.2:1.45,40,'stand-tablet-show','lecturer',{uses:[board.id]});void pointAt;
 }

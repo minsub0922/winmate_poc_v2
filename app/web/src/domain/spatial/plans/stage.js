@@ -7,7 +7,7 @@ function backdrop(r,{y=1.45,sides=true,from=.25,to=r.w-.25}={}){
  // 큰 화면이 없고 사이니지뿐이면 같은 제품을 이어 무대 화면을 만든다
  if(!main&&!r.has('board','videowall')&&r.has('signage'))return videoWall(r,w/2,{cols:3,rows:2,y:Math.max(y,1.55)});
  if(!main)return r.row(['board','signage','tv','videowall'],'back',from+.9,to-.9,{y:1.6,space:.4,max:3})[0]||null;
- const half=r.assets[main.assetId].kind==='display'&&r.assets[main.assetId].size[0]>2?r.assets[main.assetId].size[0]/2:r.assets[main.assetId].size[0]*2.5;
+ const on=r.span(main),half=Math.max(w/2-on.from,on.to-w/2); // 실제로 놓인 폭(이어 놓은 화면 전체)
  const room=w/2-half-from-.12,side=(list,at)=>{const f=list.find(k=>r.entryOf(k)?.asset.size[0]<=room);if(f)r.wall([f],'back',at,{y});};
  if(sides){side(['board','videowall','signage','tv'],(from+w/2-half)/2);side(['videowall','signage','tv','epaper'],(to+w/2+half)/2);}
  return main;
@@ -95,7 +95,7 @@ export const STAGE_PLANS={
  },
  exhibition:r=>{
   // 전시실 — 한가운데 조명 아래의 큰 달항아리, 곁에 금관. 벽 화면은 작품 한 점
-  const {w,d}=r;r.zone('screens');const main=r.has('ledwall')?r.wall(['ledwall'],'back',w-1.9,{y:1.45}):null;const sp=r.p('spatial',1.0,.2,0);r.row(['videowall','signage','epaper'],'left',1.2,4.8,{y:1.5,space:.35,max:3});
+  const {w,d}=r;r.zone('screens');const main=r.has('ledwall')?r.wall(['ledwall'],'back',w-1.9,{y:1.45}):null;const sp=r.p('spatial',1.0,.2,0),joined=r.has('videowall');r.row(['videowall','signage','epaper'],'left',joined?.9:1.2,joined?5.72:4.8,{y:1.5,space:joined?.2:.35,max:3}); // 비디오월은 2 × 2 한 면(2.43 m) — 그때는 벽 끝까지 써서 세 화면을 나란히 건다
   if(sp)r.front(sp,'stand-photo','customer',{dist:1.05});if(main)r.front(main,'stand-look','shopper',{dist:1.45,tx:.7});
   r.zone('case-a');const a=r.f('showcase-moonjar',3.1,2.75);if(a){r.stand(a,3.0,3.95,175,'stand-look','senior');r.stand(a,4.1,3.1,250,'stand-tablet-show','guide');r.stand(a,2.05,3.0,95,'stand-earbuds','customer');}
   r.zone('case-b');const b=r.f('showcase-crown',5.75,3.75);if(b)r.stand(b,5.6,4.7,180,'stand-photo','student');
@@ -120,7 +120,7 @@ export const STAGE_PLANS={
  void w;void d;
  },
  'immersive-room':r=>{
-  const {w,d}=r;r.zone('screens');r.atLeast('led',30);const main=r.tile(['led'],'back',w/2,6,3,{y:1.35}),side=r.has('led')?r.tile(['led'],'left',2.7,4,3,{y:1.35}):null;
+  const {w,d}=r;r.zone('screens');r.atLeast('led',30);const main=r.tile(['led'],'back',w/2,6,4,{y:1.27}),side=r.has('led')?r.tile(['led'],'left',2.7,4,4,{y:1.27}):null; // 두 벽 모두 네 줄(2.16 m) — 3 × 2 · 2 × 2 를 위아래로 이어 벽 위까지 채운다
   if(main){const at=[['stand-look','customer',2.55,2.35,185],['stand-photo','student',4.55,2.55,175],['stand-xr','shopper',3.55,3.55,190],['stand-phone','customer',5.6,3.45,215]];for(const [pose,role,x,z,rot]of at)r.stand(main,x,z,rot,pose,role,{uses:[main.id]});}if(side)r.stand(side,1.75,3.6,90,'stand-view','customer',{uses:[side.id]});
   r.zone('bench');const b=r.f('bench-upholstered',1.93,d-.6,180);r.sit(b,'sit-view','customer',{dx:-.4,uses:main?[main.id]:[]});for(const [i,at]of [[.37,5.1],[w-.42,.62]].entries()){r.zone('speaker-'+i);r.atLeast('speaker',2-i);const s=r.f('speaker-stand',...at,0,{quiet:true});r.on(s,['speaker'],0,0);}
  },

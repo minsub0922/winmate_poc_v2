@@ -22,7 +22,7 @@ export const PLANS={
  },
  'popup-store':r=>{
   // 아치 무대 앞의 대형 운동화 — 친구가 사진을 찍어 준다. 옆에서는 키오스크로 입장 순서를 받는다
-  r.zone('stage');const a=r.f('shop-popup-arch',2.75,.24);r.mountOn(a,['led'],{cols:2,rows:3,e:.12,dz:0});const g=r.f('shop-giant-sneaker',2.75,1.6);r.f('shop-balloon-bunch',.55,1.0);r.f('shop-balloon-bunch',5.1,.78);
+  r.zone('stage');const a=r.f('shop-popup-arch',2.75,.24);r.mountOn(a,['led'],{cols:2,rows:2,e:.66,dz:0});/* 아치 안 화면은 2 × 2 — 위쪽에 맞춰 달아 아래는 앞의 운동화가 가린다 */const g=r.f('shop-giant-sneaker',2.75,1.6);r.f('shop-balloon-bunch',.55,1.0);r.f('shop-balloon-bunch',5.1,.78);
   if(g){r.stand(g,4.4,1.85,345,'stand-cheer','student');r.stand(g,3.3,3.7,172,'stand-photo','customer');}
   r.zone('sound');if(r.has('speaker')){const s=r.f('speaker-stand',6.35,.4);r.on(s,['speaker'],0,0);}
   kiosk(r,5.9,2.75,0,{role:'shopper'});r.zone('kiosk');r.f('shop-velvet-rope',5.05,3.5,90);
@@ -95,10 +95,10 @@ export const PLANS={
  'tv-showroom':r=>{
   // 벽을 가득 채운 TV — 소파에 앉아 리모컨으로 화질을 견줘 본다. 양쪽 스피커 소리도 함께 듣는다
   r.zone('screens');r.atLeast('tv',10);const xs=[.75,2.05,3.35,4.65,5.95],tv=[1.78,.98].flatMap(y=>xs.map(x=>r.wall(['tv'],'back',x,{y,quiet:true}))).filter(Boolean);for(const x of xs)r.pin('shop-price-card','back',x,.4,{quiet:true});
-  if(r.has('led'))r.tile(['led'],'left',3.1,3,3,{y:1.4});
+  const led=r.has('led')&&r.tile(['led'],'left',3.1,4,3,{y:1.4}); // 왼쪽 벽의 큰 화면 — 4 × 3 한 면(3.84 m)
   r.zone('sofa');r.f('rug-wool',3.45,3.35);const s=r.f('sofa-three',3.45,4.1,180);r.f('coffeetable',3.45,2.75);r.sit(s,'lounge-remote','customer',{dx:-.5,uses:tv[2]?[tv[2].id]:[]});r.sit(s,'lounge-view','shopper',{dx:.55});
   if(tv[4])r.stand(tv[4],5.35,1.35,325,'stand-point','retailer');
-  r.zone('sound');if(r.has('speaker')){r.atLeast('speaker',2);for(const [x,z,q]of [[.5,1.05,290],[.5,5.15,250]]){const p=r.f('speaker-stand',x,z,q);r.on(p,['speaker'],0,0);}}
+  r.zone('sound');if(r.has('speaker')){r.atLeast('speaker',2);for(const [x,z,q]of led?[[.62,.85,290],[.62,5.3,250]]:[[.5,1.05,290],[.5,5.15,250]]){const p=r.f('speaker-stand',x,z,q);r.on(p,['speaker'],0,0);}}
   r.zone('price');r.f('shop-price-stand',5.6,4.4);
  },
  'repair-center':r=>{

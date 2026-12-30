@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Icon,Modal} from './common.jsx';
 import {SpatialObjectThumb} from './spatial-library.jsx';
 import {useSpatialObjectPeek} from './spatial-object-preview.jsx';
-import {groupSpatialAssets,spatialAssetLabel,spatialAssetMatches,spatialAssetInFamily,isSpatialCatalogAsset} from '../domain/spatial/catalog.js';
+import {groupSpatialAssets,spatialAssetLabel,spatialFormLabel,spatialAssetMatches,spatialAssetInFamily,isSpatialCatalogAsset} from '../domain/spatial/catalog.js';
 
 // inline — 스튜디오 오른쪽에 고정된 패널(모달 아님). 추가한 뒤에도 닫히지 않고 선택만 비운다.
 export function SpatialObjectDrawer({ library, canSelect, rooms, roomId, onRoomChange, onAdd, onClose, busy = false, inline = false, panelId, columns = 1, onColumnsChange }) {
@@ -93,7 +93,7 @@ export function SpatialObjectDrawer({ library, canSelect, rooms, roomId, onRoomC
     {preview && <div className="sp-drawer-preview">
       {preview.productId ? <button type="button" className="sp-placement-product" {...peek.props(preview)}>{spatialAssetLabel(preview)}</button> : <strong>{spatialAssetLabel(preview)}</strong>}
       {previewGroup?.members.length > 1 && <select aria-label="제품 모델 선택" disabled={busy} value={preview.id} onChange={(e) => changeModel(assetMap[e.target.value])}>
-        {previewGroup.members.map((a) => <option key={a.id} value={a.id}>{spatialAssetLabel(a)}</option>)}
+        {previewGroup.members.map((a) => <option key={a.id} value={a.id}>{spatialAssetLabel(a)}{a.tile && !a.formOf ? " " + spatialFormLabel(a) : ""}</option>)}
       </select>}
       {preview.productId && <button type="button" className="btn btn-ghost btn-sm" onClick={(e) => peek.open(preview, e.currentTarget)}>상세 보기</button>}
     </div>}

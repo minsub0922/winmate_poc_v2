@@ -1,3 +1,4 @@
+import {sameProduct} from './tile-forms.js';
 import { STYLES } from './geometry.js';
 import {withObject} from './catalog.js';
 import { contextFurniture } from './furniture-catalog.js';
@@ -376,12 +377,13 @@ function createSceneLayout(config, library) {
   for (const p of placements) {
     const asset = assets["product:" + p.productId] || assets[p.assetId], room = scene.rooms.find((r) => r.id === p.roomId);
     if (!asset?.physical || !room) throw new Error("제품 또는 공간 참조가 올바르지 않습니다.");
-    const existing = scene.objects.filter((o) => o.roomId === room.id && o.assetId === asset.id).length;
-    const quantity = p.quantity ?? 1;
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 30) throw new Error("제품 수량은 1~30개여야 합니다.");
+    const existing = scene.objects.filter((o) => o.roomId === room.id && sameProduct(o.assetId, asset.id)).length; // 타일형 제품은 어느 형태로 놓였든 그 제품이다
+    const asked = p.quantity ?? 1;
+    if (!Number.isInteger(asked) || asked < 1 || asked > 30) throw new Error("제품 수량은 1~30개여야 합니다.");
+    const quantity = asset.tile ? 1 : asked; // 타일형 사이니지는 오브젝트 하나가 이어 붙인 한 면이다 — 수량만큼 면을 늘어놓지 않는다
     if (p.placementMode !== "auto" && p.x != null && p.z != null) {
-      if (quantity !== 1) throw new Error("정확한 좌표를 지정할 때는 제품별 수량을 1개로 나눠 입력해 주세요.");
-      const old = scene.objects.find((o2) => o2.assetId === asset.id && o2.roomId === room.id);
+      if (asked !== 1) throw new Error("정확한 좌표를 지정할 때는 제품별 수량을 1개로 나눠 입력해 주세요.");
+      const old = scene.objects.find((o2) => sameProduct(o2.assetId, asset.id) && o2.roomId === room.id);
       if (old) scene.objects = scene.objects.filter((o2) => o2.id !== old.id);
       const o = { id: old?.id || `user-${scene.objects.length}`, roomId: room.id, assetId: asset.id, x: round(room.x + Number(p.x)), z: round(room.z + Number(p.z)), elevation: Number(p.elevation || 0), rotation: Number(p.rotation || 0), mount: "specified" };
       if (!canPlace(o, room, scene.objects, assets)) throw new Error(`${asset.name}: 가구·제품 또는 출입문과 겹칩니다.`);
@@ -508,7 +510,7 @@ function placeProduct(scene, room, asset, assets, index, { supportId, reason, au
   if (teachingBoard && !supportId && mountTeachingDisplay(scene.objects, room, asset, assets, reason)) return;
   // 구성 6 공간에 나중에 더하는 제품도 제품군의 자리 규칙과 묶음 거리를 따른다
   if(isStaged(room)&&asset.id.startsWith('product:')&&!supportId){
-    const composer=createComposer({scene,room,assets,pool:productPool([{productId:asset.productId,quantity:1,reason}],assets),keep:true,fits:o=>canPlace(o,room,scene.objects,assets)});
+    const composer=createComposer({scene,room,assets,pool:productPool([{productId:asset.productId,quantity:1,reason,form:asset.id}],assets),keep:true,fits:o=>canPlace(o,room,scene.objects,assets)});
     composer.rest();return;
   }
   // 손으로 더하는 가구도 다른 묶음과 거리를 둔다 — 수납 · 소파 · 화분은 벽을 따라, 상과 의자는 빈 바닥 가운데로
@@ -724,7 +726,7 @@ let added=null;
   else placeProduct(next, room, { ...asset, productId: asset.productId || asset.kind }, assets, first, { near: options.near, fits });
   if (options.allowOverlap) for (const o of next.objects.slice(first)) o.manualPlacement = true;
   naturalPlacement(next,assets);
-  added||=next.objects.find(o=>!before.has(o.id)&&o.assetId===assetId);
+  added||=next.objects.find(o=>!before.has(o.id)&&sameProduct(o.assetId,assetId)); // 벽이 좁으면 타일형 제품은 더 작은 형태로 놓인다
 if(added)ADDED.set(next,added.id);
   const errors=validateScene(next,library).errors;
 if(errors.length)throw new Error(errors[0]);

@@ -537,7 +537,7 @@ def build_router():
             return (10000 if a['id'] in mentioned else 0)+(100 if a.get('model') and a['model'].lower() in prompt.lower() else 0)+sum(5 for t in terms if len(t)>1 and t in text)+(2 if scene['industry'] in a.get('industries',[]) else 0)
         people_words=re.search(r'사람|인물|고객|직원|사용|연출|눕|누워|앉',prompt)
         told=lib.told_objects(prompt)
-        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId') and (not a.get('usage') or people_words or a['id'] in mentioned) and (told(a) or a['id'] in mentioned)]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId')),key=relevance,reverse=True)[:180]
+        candidates=[a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and not a.get('productId') and (not a.get('usage') or people_words or a['id'] in mentioned) and (told(a) or a['id'] in mentioned)]+sorted((a for a in assets.values() if a.get('physical') and a.get('catalogVisible') is not False and a.get('productId') and (not a.get('formOf') or a['id'] in mentioned)),key=relevance,reverse=True)[:180]  # 타일형 제품의 다른 형태(formOf)는 같은 제품 — 짚어 말한 것만
         patch={'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in ('x','z','elevation','rotation')}}
         schema={'type':'OBJECT','properties':{'explanation':{'type':'STRING'},'operations':{'type':'ARRAY','items':{'type':'OBJECT','properties':{
             # Large identifier enums make Gemini reject the schema with HTTP 400.
@@ -578,7 +578,7 @@ def build_router():
         asked=lib.spaces_named_in(prompt)
         choices=[t for t in lib.library['templates'] if t['industry']==industry and t['variant']==lib.variant and not t['id'].startswith('case-') and (not t.get('vertical') or t['scope']=='full')
                  and ((t.get('source') or {}).get('type')!='vertical-addition' or any((r.get('spaceId') or r['key']) in asked for r in t['rooms']))]
-        candidates=[a for a in lib.library['assets'] if a.get('productId') and a['physical']]
+        candidates=[a for a in lib.library['assets'] if a.get('productId') and a['physical'] and not a.get('formOf')]  # 타일형 제품은 제품 하나로(형태는 배치가 고른다)
         terms=prompt.lower().split()
         def relevance(a):
             text=(a['name']+' '+a['model']).lower()

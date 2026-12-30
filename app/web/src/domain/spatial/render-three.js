@@ -10,7 +10,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {attachedPersonId,attachedPersonPoints,peopleRenderGroups,spatialObjectAsset} from './people-placement-geometry.js';
 import {productFamily} from './product-families.js';
 import {stateParts,pickedId,inUse} from './object-state.js';
-import {screenContent,screenCanvas,outdoorContent,pictureVariant,deviceCanvas} from './screen-content.js';
+import {screenContent,screenCanvas,outdoorContent,pictureVariant,deviceCanvas,feedWall} from './screen-content.js';
 
 /** 화면에 띄우는 그림 — 제품 사진이 없는 화면(screen)과 쓰는 중인 화면(screenOn). 가구 · 벽 · 바닥의 무늬는 render-materials.js 가 만든다 */
 function texture(kind) {
@@ -37,8 +37,9 @@ function screenArrays(scene){
   return out;
 }
 /** 패널이 맡은 조각만 보이게 UV 를 좁힌다 — 전체 비율에 맞춰 가운데를 잘라 늘어나지 않게 한다 */
-function arrayUv(geometry,{col,row,cols,rows},panelAspect){
-  const uv=geometry.getAttribute('uv'),wall=cols/rows,cropX=Math.min(1,wall),cropY=Math.min(1,1/wall);void panelAspect;
+function arrayUv(geometry,{col,row,cols,rows},shape=1){
+  // shape: 패널 하나의 비율 ÷ 사진의 비율 — 타일을 이어 붙인 오브젝트(asset.tile)는 낱장 사진을 넓은 면에 띄우므로 1 이 아니다
+  const uv=geometry.getAttribute('uv'),wall=cols/rows*shape,cropX=Math.min(1,wall),cropY=Math.min(1,1/wall);
   for(let i=0;i<uv.count;i++)uv.setXY(i,(1-cropX)/2+(col+uv.getX(i))/cols*cropX,(1-cropY)/2+(row+uv.getY(i))/rows*cropY);
   uv.needsUpdate=true;
 }
@@ -49,7 +50,7 @@ function arraySlice(geometry,{col,row,cols,rows}){
 /** 공간에 맞는 화면을 띄우는 순서 — 공간마다 화면(이어 붙인 것은 한 묶음)을 왼쪽부터 센다 */
 function screenOrders(scene,assets,arrays){
   const out=new Map(),rooms=new Map();
-  for(const o of scene.objects){const a=assets[o.assetId];if(!a?.appearance?.displayFaces?.length||o.mount==='held')continue;const key=arrays.get(o.id)?.group||o.id;if(!rooms.has(o.roomId))rooms.set(o.roomId,new Map());const seen=rooms.get(o.roomId);if(!seen.has(key))seen.set(key,{key,x:o.x,z:o.z,size:(arrays.has(o.id)?9:0)+a.size[0]});}
+  for(const o of scene.objects){const a=assets[o.assetId];if(!a?.appearance?.displayFaces?.length||o.mount==='held')continue;const key=arrays.get(o.id)?.group||o.id;if(!rooms.has(o.roomId))rooms.set(o.roomId,new Map());const seen=rooms.get(o.roomId);if(!seen.has(key))seen.set(key,{key,x:o.x,z:o.z,size:(arrays.has(o.id)||a.tile?9:0)+a.size[0]});}
   // 큰 화면이 먼저(주 화면), 같은 크기는 왼쪽부터
   for(const seen of rooms.values())[...seen.values()].sort((a,b)=>b.size-a.size||a.x-b.x||a.z-b.z).forEach((s,i)=>out.set(s.key,i));
   return out;
@@ -174,16 +175,26 @@ export function createSpatialRenderer(host,{selectPeople=false,selectPeopleWhile
       }
       for(const part of stateParts(object,asset)){const shape=spatialMetreUv(spatialPartGeometry(part,[1,1,1]),part),mesh=new THREE.Mesh(shape,mat(part.material,roomStyles[object.roomId]||style,part));mesh.position.set(...part.position);mesh.castShadow=mesh.receiveShadow=true;mesh.userData={objectId:object.id};group.add(mesh);resources.push(shape);}
       for(const face of asset.appearance?.displayFaces||[]){
-        const family=productFamily(asset),joined=face.face==='back'?null:arrays.get(object.id),live=!!joined&&family==='outled',order=orders.get(joined?.group||object.id)??0;
+        const family=productFamily(asset),joined=face.face==='back'?null:arrays.get(object.id),live=(!!joined||!!asset.tile)&&family==='outled',order=orders.get(joined?.group||object.id)??0;
         // 제품 사진의 시연 화면이 공간과 어긋나는 곳(관제실의 패션 광고)은 공간에 맞는 화면을 그려 띄운다 — screen-content.js
         const shown=face.face!=='back'&&!live&&!objectOnly&&screenContent(roomCharacter[object.roomId],family,{order,width:(joined?.cols||1)*face.size[0]});
         // 실외 LED 를 이어 붙인 화면은 제품 사진이 꺼진 패널이라 늘 그려 띄운다 — 경기장은 점수판, 그 밖은 광고
         const kind=shown||(live?outdoorContent(roomCharacter[object.roomId]):null);
-        const drawing=()=>{const wall=!!joined||asset.size[0]>2.4,aspect=joined?joined.cols*face.size[0]/(joined.rows*face.size[1]):face.size[0]/face.size[1],variant=order+roomVariant(object.roomId)+pictureVariant(roomCharacter[object.roomId],kind),id=[object.roomId,kind,order,wall,aspect.toFixed(2)].join('|');if(!drawn.has(id))drawn.set(id,new THREE.CanvasTexture(screenCanvas(kind,{aspect,variant,wall})));return drawn.get(id);};
+        const drawing=()=>{const wall=!!joined||!!asset.tile||asset.size[0]>2.4,aspect=joined?joined.cols*face.size[0]/(joined.rows*face.size[1]):face.size[0]/face.size[1],variant=order+roomVariant(object.roomId)+pictureVariant(roomCharacter[object.roomId],kind),
+          // 카메라를 지켜보는 방의 이어 붙인 화면 — 낱장마다 카메라 격자(screen-content.js feedWall)
+          tiles=asset.tile&&feedWall(roomCharacter[object.roomId])?[(joined?.cols||1)*asset.tile.cols,(joined?.rows||1)*asset.tile.rows]:null,id=[object.roomId,kind,order,wall,aspect.toFixed(2),tiles?.join('x')||''].join('|');if(!drawn.has(id))drawn.set(id,new THREE.CanvasTexture(screenCanvas(kind,{aspect,variant,wall,tiles})));return drawn.get(id);};
+        // 타일을 이어 붙인 면 — 낱장 사이의 이음 줄을 화면 그림 위에 긋는다. 부품으로 둔 줄(꺼진 화면용)은 그림에 덮인다: 그림은 비스듬히 보이는 면에서 앞으로 당겨 그리기 때문이다.
+        //   옆 · 아래에 이어 놓은 덩어리가 있으면 그 경계에도 긋는다(4 × 2 = 2 × 2 둘의 가운데 줄)
+        if(asset.tile&&face.face!=='back'){
+          const {cols,rows,drawnSeam:line}=asset.tile,[fw,fh]=face.size,material=new THREE.MeshBasicMaterial({color:'#15171c',toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});resources.push(material);
+          const seam=(w,h,x,y)=>{const geometry=new THREE.PlaneGeometry(w,h),mesh=new THREE.Mesh(geometry,material);mesh.name='tile-seam';mesh.position.set(face.position[0]+x,face.position[1]+y,face.position[2]);mesh.userData={objectId:object.id};group.add(mesh);resources.push(geometry);};
+          for(let c=joined?.col?0:1;c<cols;c++)seam(line,fh,-fw/2+c*fw/cols,0);
+          for(let r=joined?.row?0:1;r<rows;r++)seam(fw,line,0,-fh/2+r*fh/rows);
+        }
         const task=(kind?Promise.resolve(drawing()):new THREE.TextureLoader().loadAsync(face.image)).then(map=>{
           if(disposed||generation!==sceneGeneration){map.dispose();return;}
           map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
-          const geometry=spatialDisplayFaceGeometry(face),part=joined;if(part)kind?arraySlice(geometry,part):arrayUv(geometry,part);
+          const geometry=spatialDisplayFaceGeometry(face),part=joined;if(part)kind?arraySlice(geometry,part):arrayUv(geometry,part,face.photoShape);else if(!kind&&face.photoShape)arrayUv(geometry,{col:0,row:0,cols:1,rows:1},face.photoShape);
           const material=new THREE.MeshBasicMaterial({map,toneMapped:false,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
           const mesh=new THREE.Mesh(geometry,material);mesh.name='product-photo-'+face.face;mesh.position.fromArray(face.position);if(face.face==='back')mesh.rotation.y=Math.PI;
           mesh.userData={objectId:object.id,displayPhoto:face.face};group.add(mesh);resources.push(map,geometry,material);render();

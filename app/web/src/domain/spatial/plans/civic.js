@@ -23,10 +23,9 @@ export const PLANS={
  },
  'city-cctv':r=>{
   // 벽을 채운 거리 카메라 화면과 그쪽을 보고 굽은 관제석 — 영상을 짚는 경찰관
-  const {w}=r,[pw,ph]=r.entryOf('videowall')?.asset.size||[1.21,.68],wall=[];r.zone('hall');r.atLeast('videowall',8);
-  for(const row of [0,1])for(const col of [0,1,2,3])wall.push(r.wall(['videowall'],'back',.12+pw/2+col*(pw+.02),{y:1.98-row*(ph+.02)}));r.wall(['signage'],'back',w-.86,{y:1.62});
+  const {w}=r;r.zone('hall');const main=r.tile(['videowall'],'back',2.56,4,2,{y:1.63});r.wall(['signage'],'back',w-.86,{y:1.62});
   const left=station(r,1.69,3.266,18),mid=station(r,3.5,3.55),right=station(r,5.31,3.266,342);operate(r,right,'sit-type','operator');operate(r,mid,'sit-point','operator');operate(r,left,'sit-mouse','operator');
-  r.mountOn(right.seat,['desktop'],{e:.02,dx:.88,dz:-.35});r.stand(wall[5],2.1,1.35,320,'stand-point','police',{uses:ids(wall[5])});for(const z of [4.72,5.36])r.f('server-rack',.5,z,270);
+  r.mountOn(right.seat,['desktop'],{e:.02,dx:.88,dz:-.35});r.stand(main,2.1,1.35,320,'stand-point','police',{uses:ids(main)});for(const z of [4.72,5.36])r.f('server-rack',.5,z,270);
  },
  'archive-stack':r=>{
   // 모빌랙 — 바퀴를 돌려 통로를 여는 기록연구사, 열린 통로에서 태블릿으로 상자를 찾는 직원. 앞은 열람 · 정리 작업대

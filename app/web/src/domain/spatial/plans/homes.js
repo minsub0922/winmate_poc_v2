@@ -13,7 +13,7 @@ export const PLANS={
  'guard-office':r=>{
   // 통합경비실 — 정문 차단기가 내다보이는 창 앞에서 CCTV 를 보는 경비원, 맡아 둔 택배를 내어 주는 경비원과 입주민
   r.zone('gate');r.pin('home-gate-window','back',2.05,.8);const s=r.desk('desk-office',2.05,.74,'office-mesh','back'),m=r.screen(s,['monitor'],-.36);r.screen(s,['monitor'],.36,{bare:true});r.sit(s?.chair,'sit-mouse','security',{uses:m?[m.id]:[]});
-  r.zone('cctv');r.atLeast('videowall',4);for(const y of [1.86,1.18])for(const x of [4.7,5.91])r.wall(['videowall'],'back',x,{y}); // 카메라마다 한 칸 — 이어 붙인 한 면이 아니라 네 대
+  r.zone('cctv');r.tile(['videowall'],'back',5.3,2,2,{y:1.52}); // 카메라 화면 — 비디오월 2 × 2 한 면
   r.zone('keys');r.pin('key-cabinet','left',2.15,1.1);r.pin('home-guard-gear','left',3.3,1.05);r.zone('notice');r.wall(['signage'],'left',.95,{y:1.6});
   r.zone('parcel');const c=r.f('desk-reception-small',4.75,3.8,270);r.prop('parcel-boxes',c,0,0);if(c){r.stand(c,4.05,3.8,270,'stand-scan','security');r.stand(c,5.5,3.85,90,'stand-carry','customer');}
   r.zone('racks');r.line('left',4.2,['rack-boxes']);const g=r.f('roll-cage',1.75,4.75,0,{quiet:true});if(g)r.stand(g,2.5,4.4,180,'stand-carry','courier');

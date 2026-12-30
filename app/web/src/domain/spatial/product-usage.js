@@ -2,6 +2,7 @@
 //   제품은 제품군으로만 정한다(product-families.js). 어떤 모델이 들어와도 같은 연출을 쓰고, 서서 쓰는 연출은 공간에 이미 같은 제품군이
 //   있으면 그 제품을 쓰는 사람만 더한다. 없으면 장면의 다른 공간에 쓴 제품 → 그 제품군의 대표 제품 순서로 고른다.
 //   카탈로그에는 people:use-<제품군>-<연출> 로 올라가고, 놓는 순간 진짜 제품 · 가구 · 사람 오브젝트로 풀린다.
+import {sameProduct} from './tile-forms.js';
 import {PRODUCT_FAMILIES,familyMount,productFamily} from './product-families.js';
 import {withObject} from './catalog.js';
 import {POSES} from './people-poses.js';
@@ -242,7 +243,7 @@ export function templatePopularity(templates=[]){
 }
 /** 제품군의 대표 제품 — 템플릿에 자주 쓰는 것, 사진으로 형상을 맞춘 것, 실측 치수, 보통 크기 순. 제품 DB가 바뀌면 그때 있는 것에서 다시 고른다 */
 export function representative(family,assets,popular){
- const list=assets.filter(a=>a.productId&&a.physical&&a.catalogVisible!==false&&productFamily(a)===family);if(!list.length)return null;
+ const list=assets.filter(a=>a.productId&&!a.formOf&&a.physical&&a.catalogVisible!==false&&productFamily(a)===family);if(!list.length)return null; // 타일형 제품은 기본 형태만 견준다
  const area=a=>a.size[0]*a.size[1]+a.size[2]*a.size[0],mid=[...list].sort((a,b)=>area(a)-area(b))[list.length>>1],size=area(mid)||1;
  const score=a=>(popular?.get(a.productId)?-4-Math.min(3,Math.log(popular.get(a.productId))):0)+(a.appearance?.status==='image-and-spec'?0:2)+(a.dimensionSource==='catalog-spec'?0:1)+Math.min(2,Math.abs(Math.log(area(a)/size)));
  return [...list].sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id))[0];
@@ -261,7 +262,7 @@ export function usageAssets(assets,templates){
 }
 
 // 여러 장을 이어 붙여야 제 모습인 화면
-const ARRAY={led:[3,3],videowall:[2,2]};
+const ARRAY={led:[3,2],videowall:[2,2]};
 // ── 자리 만들기 — 앞(+Z)을 보는 좌표로 짜고, 놓을 때 통째로 돌려 옮긴다 ──
 const HAND=new Set(['phone','tablet','watch','earbuds','xr','headphone','laptop','remote','vacuum','microphone']);
 function build(q,u){
@@ -341,18 +342,20 @@ function attempt(ctx,u,product,anchor,{panel=false}={}){
  const pool=productPool([{productId:product.productId,quantity:1}],assets),r=createComposer({scene,room,assets,pool,fits,misses,keep:true});
  const zone='use-'+u.id+'-'+before,rot=anchor.rot||0,t=rot*Math.PI/180,at=(x,z)=>[anchor.x+x*Math.cos(t)-z*Math.sin(t),anchor.z+x*Math.sin(t)+z*Math.cos(t)];r.zone(zone);
  const mount=familyMount(product),others=family=>library.assets.find(a=>a.usage?.family===family&&assets['product:'+a.usage.productId])?assets['product:'+library.assets.find(a=>a.usage?.family===family).usage.productId]:representative(family,library.assets,templatePopularity(library.templates));let screenDepth=0;
- const q={r,size:product.size,held:null,sit:r.sit,bed:r.bed,front:r.front,prop:r.prop,face:(c,t)=>r.face(c,t,'dine'),
+ // 타일형 제품(product.tile)의 크기는 이어 붙인 한 면이다 — 받침 · 높이 · 사람이 서는 거리는 낱장의 크기로 셈한다(이어 붙이는 수는 ARRAY)
+ const unit=product.tile?.unit||product.size;
+ const q={r,size:unit,held:null,sit:r.sit,bed:r.bed,front:r.front,prop:r.prop,face:(c,t)=>r.face(c,t,'dine'),
   f:(name,x,z,turn=0,o={})=>r.f(name,...at(x,z),rot+turn,o),
   stand:(by,x,z,turn,pose,role,o)=>r.stand(by,...at(x,z),rot+turn,pose,role,o),floor:(by,x,z,turn,pose,role,o)=>r.floor(by,...at(x,z),rot+turn,pose,role,o),
   top:(host,dx=0,dz=0,o={})=>r.on(host,[u.family],dx,dz,o),
   other:(host,family,dx,dz,o={})=>{const a=others(family);if(!host||!a)return null;const c=createComposer({scene,room,assets,pool:productPool([{productId:a.productId,quantity:1}],assets),fits,keep:true});c.zone(zone);return c.on(host,[family],dx,dz,o);},
   hold:host=>{if(!host||!HAND.has(u.family))return;const o={id:`${room.id}-p${scene.objects.length}-${product.productId}`,assetId:product.id,roomId:room.id,x:host.x,z:host.z,rotation:0,elevation:.5,mount:'held',supportId:host.id,zone};scene.objects.push(o);q.held=o.id;},
   // 벽 · 바닥 · 천장 제품 하나 — 카드 그림에서는 벽 대신 세워 둔 판에 건다
-  product:()=>{let o=null;if(mount==='wall'){if(panel){const p=q.f(product.size[0]>2.6?'display-wall-wide':'display-wall',0,.1);const [cols,rows]=ARRAY[u.family]||[1,1];o=p&&r.mountOn(p,[u.family],{cols,rows,e:u.family==='cinema'?.1:u.family==='controller'?1.3:u.family==='wallac'?1.9:Math.max(.2,1.5-product.size[1]*rows/2),dz:.05});screenDepth=.12;}
+  product:()=>{let o=null;if(mount==='wall'){if(panel){const p=q.f(unit[0]>2.6?'display-wall-wide':'display-wall',0,.1);const [cols,rows]=ARRAY[u.family]||[1,1];o=p&&r.mountOn(p,[u.family],{cols,rows,e:u.family==='cinema'?.1:u.family==='controller'?1.3:u.family==='wallac'?1.9:Math.max(.2,1.5-unit[1]*rows/2),dz:.05});screenDepth=.12;}
     else if(anchor.side)o=ARRAY[u.family]?r.tile([u.family],anchor.side,anchor.at,...ARRAY[u.family],{y:1.5}):r.wall([u.family],anchor.side,anchor.at,{y:u.family==='wallac'?2.05:1.5});}
    else{o=r.p([u.family],...at(0,product.size[2]/2+.02),rot);screenDepth=product.size[2];}return o;},
   wall:(x,o={})=>panel?(()=>{const p=q.f('display-wall',0,-.06,0);return p&&r.mountOn(p,[u.family],{e:o.e??1.5,dz:.05});})():anchor.side?r.wall([u.family],anchor.side,anchor.at,o):null,
-  back:d=>d+Math.max(0,screenDepth-.12)+Math.max(0,product.size[0]-1.4)*.35,
+  back:d=>d+Math.max(0,screenDepth-.12)+Math.max(0,unit[0]-1.4)*.35,
   beside:x=>r.p([u.family],...at(x,product.size[2]/2+.02),rot),
   ceiling:(z=.35)=>{const e=product,o={id:`${room.id}-p${scene.objects.length}-${e.productId}`,assetId:e.id,roomId:room.id,x:room.x+at(0,z)[0],z:room.z+at(0,z)[1],rotation:rot,elevation:Math.max(0,room.height-e.size[1]-.1),mount:'ceiling',zone:'ceiling'};if(!fits(o))return null;scene.objects.push(o);pool[0].left=0;return o;},
   desk:(name,chair,z=0,x=0)=>{const d=r.size(name)[2],c=r.size(chair)[2],desk=q.f(name,x,z+d/2+.02);if(!desk)return null;const s=q.f(chair,x,z+d+.12+c/2,180);if(!s)return null;return {desk,chair:r.face(s,desk,'work')};},
@@ -360,7 +363,7 @@ function attempt(ctx,u,product,anchor,{panel=false}={}){
  build(q,u);
  const wanted=r.staging.length;room.staging=r.staging;stageRoom(scene,room,library,assets,{misses});
  const made=scene.objects.slice(before),people=made.reduce((n,o)=>n+(o.people?.length||0),0);
- if(misses.length||!wanted||people<wanted||!made.some(o=>o.assetId===product.id)||!made.every(inside(room,assets))||sound&&!sound()||ctx.crowded&&ctx.crowded()){undo();return null;}
+ if(misses.length||!wanted||people<wanted||!made.some(o=>sameProduct(o.assetId,product.id))||!made.every(inside(room,assets))||sound&&!sound()||ctx.crowded&&ctx.crowded()){undo();return null;}
  return made;
 }
 

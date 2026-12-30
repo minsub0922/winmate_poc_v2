@@ -6,7 +6,7 @@ const goods=(r,from,to,o={})=>r.row(['videowall','signage','tv','epaper','winsig
 
 export const RETAIL_PLANS={
  'telco-store':r=>{
-  const {w,d}=r;r.zone('screens');const s=goods(r,1.4,w-.4,{max:4})[0];
+  const {w,d}=r,joined=r.has('videowall');r.zone('screens');const s=goods(r,joined?.35:1.4,joined?w-.3:w-.4,{max:4,...(joined?{space:.16}:{})})[0]; // 비디오월은 2 × 2 한 면 — 그때는 뒷벽 끝에서 끝까지 네 화면을 나란히
   // 왼쪽 벽은 케이스와 충전기, 가운데는 켜진 체험 기기가 줄지어 선 테이블
   r.zone('cases');r.f('phone-case-wall',.11,2.45,270);r.zone('table-a');const a=r.f('demo-table',2.0,2.3);const ph=r.on(a,['phone'],-.75,.12),tab=r.on(a,['tablet'],-.1,.1),wa=r.on(a,['watch'],.4,.12),ea=r.on(a,['earbuds'],.75,.12);void tab;void wa;
   if(a){r.front(a,'stand-photo','customer',{tx:-.75,dist:.48,turn:0});r.front(a,'stand-tablet','student',{tx:.05,dist:.48,turn:0});if(ea)r.front(a,'stand-earbuds','shopper',{tx:.8,dist:.48,turn:0});}
@@ -29,7 +29,10 @@ export const RETAIL_PLANS={
    r.zone('table');const t=r.f('clothes-table',5.7,2.95);r.on(t,['tablet'],.45,.24,{quiet:true});if(t)r.front(t,'stand-phone','student',{dist:.4,turn:0,tx:.1});r.zone('rail-b');r.f('rail-clothes-loaded',.85,.42,0,{quiet:true});
    r.zone('counter');const c=r.f('desk-reception-small',1.3,4.75);r.prop('business-card',c,.4,.1);if(c){r.stand(c,1.2,4.05,0,'stand-tablet','retailer');r.stand(c,2.45,4.55,75,'stand-pay','customer');}void w;void d;return;
   }
-  r.zone('screens');const s=goods(r,2.4,w-.3)[0];if(s)r.front(s,'stand-look','shopper',{dist:1.15,tx:.3});const sp=(r.zone('spatial'),r.p('spatial',1.0,.2));if(sp)r.front(sp,'stand-photo','customer',{dist:1.05});
+  r.zone('screens');const joined=r.has('videowall'),s=goods(r,2.4,w-.3)[0];if(s)r.front(s,'stand-look','shopper',{dist:1.15,tx:.3});
+  // 비디오월(2 × 2 한 면)이 뒷벽을 채우면 남은 화면은 왼쪽 벽의 빈 곳에 — TV 는 옷걸이 앞쪽 끝, 작은 화면은 마네킹 안쪽
+  if(joined){r.wall(['tv','signage'],'left',5.15,{y:1.55,quiet:true});r.wall(['epaper'],'left',.85,{y:1.55,quiet:true});}
+  const sp=(r.zone('spatial'),r.p('spatial',1.0,.2));if(sp)r.front(sp,'stand-photo','customer',{dist:1.05});
   r.zone('mannequins');r.f('mannequin-dressed',.4,2.25,270);r.zone('rail');const a=r.f('rail-clothes-loaded',.5,3.95,270);if(a)r.stand(a,1.35,4.1,90,'stand-look','customer');
   r.zone('table');const t=r.f('clothes-table',3.0,3.35);r.on(t,['tablet'],.45,.24,{quiet:true});if(t)r.front(t,'stand-phone','student',{dist:.4,turn:0,tx:-.2});
   r.zone('rail-b');const b=r.f('rail-clothes-loaded',5.35,1.55);if(b)r.stand(b,5.4,2.2,180,'stand-hang','shopper');
@@ -46,7 +49,7 @@ export const RETAIL_PLANS={
  },
  'mart-entrance':r=>{
   // 마트 입구 — 들어서면 왼쪽에 카트, 가운데에 행사 매대 둘, 뒤는 환영 화면
-  const {w,d}=r;r.zone('screens');if(r.has('led'))r.tile(['led'],'back',3.2,4,2,{y:1.72});r.row(['videowall','signage','tv'],'back',5.4,w-.1,{y:1.65,max:1});r.row(['signage','videowall','tv'],'left',.9,3.2,{y:1.6,max:1});
+  const {w,d}=r;r.zone('screens');if(r.has('led'))r.tile(['led'],'back',3.2,4,2,{y:1.72});r.row(['signage','tv'],'back',5.4,w-.1,{y:1.65,max:1});r.row(['videowall','signage','tv'],'left',.9,3.4,{y:1.6,max:1}); // 비디오월은 2 × 2 한 면(2.43 m) — LED 옆 좁은 벽이 아니라 왼쪽 벽에 건다
   r.zone('carts');const carts=[4.35,3.95,3.55].map(z=>r.f('shopping-cart',.55,z,180,{quiet:true})).filter(Boolean);if(carts[0])r.stand(carts[0],.6,5.2,180,'stand-push','shopper');
   r.zone('island-a');const a=r.f('promo-table',2.55,2.45);if(a){r.stand(a,2.35,3.12,180,'stand-photo','customer');r.stand(a,3.55,2.45,90,'stand-phone','shopper');}
   r.zone('island-b');const b=r.f('produce-stand',5.45,2.6);if(b){r.front(b,'stand-both-mid','customer',{tx:-.3,dist:.3,turn:0});r.stand(b,5.4,1.78,0,'stand-stock','retailer');}

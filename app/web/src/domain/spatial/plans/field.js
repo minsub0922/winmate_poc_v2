@@ -113,7 +113,7 @@ export const FIELD_PLANS={
   // 외벽 — 두 층 높이의 건물에 LED 는 사람 키보다 위에 건다. 랜드마크는 모퉁이를 감싸고, 광장은 세워 둔 전광판, 매장은 입구가 보인다
   const {w,d}=r,name=r.room.name||'',back=r.room.height>4,hero=/랜드마크/.test(name)&&back,square=/^광장/.test(name)&&back,store=r.industry==='RT',campus=r.industry==='ED',led=r.has('outled');r.zone('facade');let main=null;
   const f=led&&r.f(square?'billboard-frame':back?'facade-tower':'facade-wall',square?w/2:hero?w/2+.02:w/2,square?.35:.2);
-  if(hero){r.atLeast('outled',20);main=r.mountOn(f,['outled'],{cols:7,rows:2,e:2.2,dz:.13});const g=r.f('facade-side',.16,2.706,270);r.f('facade-corner',.135,.178,0,{quiet:true});r.mountOn(g,['outled'],{cols:3,rows:2,e:2.2,dz:.13,dx:.85});}
+  if(hero){r.atLeast('outled',20);main=r.mountOn(f,['outled'],{cols:7,rows:2,e:2.2,dz:.13});const g=r.f('facade-side',.16,2.706,270);r.f('facade-corner',.135,.178,0,{quiet:true});r.mountOn(g,['outled'],{cols:4,rows:2,e:2.2,dz:.13,dx:.97});} // 모퉁이를 돌아 이어지는 면 — 4 × 2 한 면
   else if(f)main=r.mountOn(f,['outled'],square?{cols:6,rows:2,e:1.36,dz:.05}:store&&back?{cols:5,rows:2,e:2.2,dz:.13,dx:-.75}:{cols:6,rows:2,e:back?2.2:.58,dz:.13});
   const s=r.has('outsign','winsign')?r.post(['outsign','winsign'],f?(campus?5.75:store?5.8:1.4):w/2-.1,f?(campus?2.15:store?2.6:2.2):.9,0,{zone:'sign'}):null;
   if(main){const at=square?[[2.2,2.0,170,'stand-photo','customer'],[4.5,1.95,190,'stand-look','shopper']]:hero?[[2.4,2.5,165,'stand-photo','customer'],[3.6,2.3,180,'stand-look','shopper'],[4.8,2.55,195,'stand-photo','student']]  :[[store?2.1:2.6,2.25,170,'stand-photo','customer'],[store?3.2:3.75,2.6,182,'stand-look','shopper'],[store?4.2:campus?4.45:4.9,2.2,190,'stand-photo','student']];for(const [x,z,rot,p,role]of at)r.stand(f,x,z,rot,p,role,{uses:[main.id]});}if(s)r.front(s,'stand-look','student',{dist:.9});
@@ -162,7 +162,7 @@ export const FIELD_PLANS={
  },
  'stadium-board':r=>{
   // 외야 전광판과 리본보드 — 관중은 줄 맞춘 좌석에 빽빽하다
-  const {w,d}=r;r.zone('board');const back=r.room.height>4,f=r.f(back?'billboard-frame':'facade-wall',w/2,back?.36:.2),ribbon=r.has('led'),tall=(r.entryOf('outled')?.asset.size[1]||0)>.9;if(!ribbon)r.atLeast('outled',back?tall?12:18:16);const main=r.mountOn(f,['outled'],back?{cols:6,rows:2,e:tall?1.4:1.9,dz:.05}:{cols:8,rows:2,e:.7,dz:.13});if(ribbon)r.mountOn(f,['led'],back?{cols:5,rows:1,e:tall?.84:1.3,dz:.05}:{cols:6,rows:1,e:.12,dz:.13});else if(back&&!tall)r.mountOn(f,['outled'],{cols:6,rows:1,e:1.17,dz:.05});
+  const {w,d}=r;r.zone('board');const back=r.room.height>4,f=r.f(back?'billboard-frame':'facade-wall',w/2,back?.36:.2),ribbon=r.has('led'),tall=(r.unit('outled')?.[1]||0)>.9;if(!ribbon)r.atLeast('outled',back?tall?12:18:16);const main=r.mountOn(f,['outled'],back?{cols:6,rows:2,e:tall?1.4:1.9,dz:.05}:{cols:8,rows:2,e:.7,dz:.13});if(ribbon)r.mountOn(f,['led'],back?{cols:5,rows:1,e:tall?.84:1.3,dz:.05}:{cols:6,rows:1,e:.12,dz:.13});else if(back&&!tall)r.mountOn(f,['outled'],{cols:6,rows:1,e:1.17,dz:.05});
   const ball=/외야|야구/.test(r.room.name||'');r.zone('field');const turf=r.f(ball?'field-outfield':'field-turf',w/2,1.5); // 외야 = 야구장: 담장과 파울 폴, 뜬공을 잡는 외야수
   if(ball){r.f('outfield-wall',3.2,.8,0,{zone:'board'});r.f('foul-pole',6.4,.86,270,{zone:'board'});if(f)r.stand(f,3.55,1.45,25,'stand-catch','ballplayer',{zone:'field',device:false});}
   else{r.f('soccer-goal',1.35,1.35,0,{zone:'board'});r.f('soccer-ball',4.05,1.68,0,{quiet:true});}

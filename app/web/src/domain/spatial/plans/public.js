@@ -159,7 +159,10 @@ export const PUBLIC_PLANS={
  },
  'cafe-counter':r=>{
   // 메뉴판은 카운터 바로 위 — 손님의 눈이 가는 자리
-  const {w}=r,till=/주문·계산대/.test(r.room.name||'');r.zone('screens');r.row(['signage','videowall','tv','epaper'],'back',1.0,5.3,{y:1.86,space:.12,max:3});
+  const {w}=r,till=/주문·계산대/.test(r.room.name||'');r.zone('screens');
+  // 비디오월은 한 줄 띠(3 × 1 · 3.64 m)가 메뉴판이다 — 낱장 셋이 걸리던 자리 그대로. 다른 화면은 그 양옆에
+  if(r.has('videowall')){r.tile(['videowall'],'back',3.15,3,1,{y:1.86});r.wall(['signage','epaper'],'back',5.92,{y:1.86,quiet:true});r.wall(['tv','epaper','signage'],'back',.68,{y:1.86,quiet:true});}
+  else r.row(['signage','videowall','tv','epaper'],'back',1.0,5.3,{y:1.86,space:.12,max:3});
   const {counter:c}=cafeCounter(r,2.45,{cakes:!till,helper:till?'waiter':'barista'});r.front(c,'stand-pay','customer',{tx:-.35});const cake=r.inRoom().find(o=>o.assetId==='furniture:cake-case');if(cake)r.front(cake,'stand-look','shopper',{dist:.75,tx:.15});
   if(till){r.zone('drinks');r.line('back',5.25,['glass-case-drinks']);}
   kiosk(r,6.0,3.1,0);r.zone('bar');const t=r.table('table-bar-high',1.35,5.3,'bar-pedestal',{n:2,pitch:.75,gap:.1});r.prop('cup-paper',t.table,.3,0);r.sit(t.n[0],'sit-phone','customer');r.sit(t.n[1],'sit-drink','customer');
@@ -174,7 +177,8 @@ export const PUBLIC_PLANS={
  },
  concession:r=>{
   // 매점 — 팝콘 진열대와 음료, 메뉴 화면은 카운터 바로 위
-  const {w,d}=r;r.zone('screens');r.row(['signage','videowall','tv'],'back',.7,4.6,{y:1.92,space:.12,max:3});
+  const {w,d}=r;r.zone('screens');if(r.has('videowall')){r.tile(['videowall'],'back',2.4,3,1,{y:1.92});r.wall(['signage','tv'],'back',5.9,{y:1.92,quiet:true});} // 비디오월은 한 줄 띠(3 × 1)가 카운터 위 메뉴판이다 — 냉장고 왼쪽까지. 다른 화면은 냉장고 오른쪽에
+  else r.row(['signage','videowall','tv'],'back',.7,4.6,{y:1.92,space:.12,max:3});
   r.zone('counter');const l=r.line('back',.5,[{f:'worktop-120',as:'pop'},{f:'worktop-120',as:'cups'},1.5,r.has('fridge')?{p:'fridge'}:'glass-case-drinks']);r.prop('soda-fountain',l.names.cups,0,0);r.prop('cup-paper',l.names.cups,-.45,.05);r.prop('cup-paper',l.names.cups,.45,.05);r.prop('popcorn-case',l.names.pop,.2,0);
   const c=r.f('counter',2.4,2.1);r.on(c,['monitor','tablet'],-.3,-.05,{rot:180});r.prop('popcorn-case',c,-.85,0);r.prop('popcorn-case',c,.85,0);r.prop('tray-rect',c,.25,.1);
   r.stand(c,1.95,1.35,0,'stand-touch-low','retailer');r.stand(c,3.05,1.35,0,'stand-tray','waiter');r.front(c,'stand-pay','customer',{tx:-.1});r.stand(c,3.2,3.3,185,'stand-phone','customer');
@@ -306,7 +310,9 @@ export const PUBLIC_PLANS={
  },
  'ride-queue':r=>{
   // 놀이기구 대기열 — 왼쪽 승강장에 들어온 롤러코스터 열차, 난간 사이로 줄 선 사람들과 탑승을 안내하는 직원
-  const {w,d}=r;r.zone('screens');const led=r.has('led')&&r.tile(['led'],'back',2.4,4,2,{y:1.7});const main=led||videoWall(r,2.6,{cols:2,rows:2,y:1.7});r.row(['signage','videowall','outsign'],'back',4.7,w-.2,{y:1.65,max:1,space:.1});r.row(['signage','videowall','outsign'],'left',3.6,5.6,{y:1.6,max:2,space:.2});
+  const {w,d}=r;r.zone('screens');const led=r.has('led')&&r.tile(['led'],'back',2.4,4,2,{y:1.7});const main=led||videoWall(r,2.6,{cols:2,rows:2,y:1.7});r.row(['signage','outsign'],'back',4.7,w-.2,{y:1.65,max:1,space:.1});
+  // 비디오월은 2 × 2 한 면(2.43 m) — 열차 앞쪽의 왼쪽 벽에 건다
+  if(!r.wall(['videowall'],'left',4.45,{y:1.6,quiet:true}))r.row(['signage','outsign'],'left',3.6,5.6,{y:1.6,max:2,space:.2});
   r.zone('sound');r.wall(['speaker'],'left',2.6,{y:2.05,gap:.04,quiet:true});r.zone('ride');const car=r.f('coaster-car',1.15,1.75);if(car)r.stand(car,1.3,3.6,170,'stand-tablet','parkcrew');
   r.zone('queue');const rails=[2.05,3.1,4.15].flatMap((z,i)=>[3.1,4.65].map(x=>r.f('queue-rail',x+(i%2?.55:0),z,0,{quiet:true}))).filter(Boolean);
   [[2.75,2.58,90,'stand-view','shopper'],[3.75,2.58,90,'stand-phone','student'],[4.75,2.58,90,'stand-talk','customer'],[5.7,3.63,270,'stand-phone','customer'],[4.4,3.63,270,'stand-drink','student'],[3.3,3.63,270,'stand-view','student']].forEach(([x,z,rot,q,role])=>r.stand(rails.reduce((a,b)=>Math.hypot(r.local(a).x-x,r.local(a).z-z)<=Math.hypot(r.local(b).x-x,r.local(b).z-z)?a:b,rails[0]),x,z,rot,q,role));

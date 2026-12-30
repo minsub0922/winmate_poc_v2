@@ -16,7 +16,7 @@ export function SpatialStudioForm({form,library,onChange,onGenerate,onTemplates,
   const preview=useSpatialProductPeek();
   const assets=useMemo(()=>Object.fromEntries(library.assets.map(a=>[a.id,a])),[library]);
   const room=form.rooms.find(r=>r.id===picker);
-  const choices=useMemo(()=>library.assets.filter(a=>a.productId&&a.physical&&spatialAssetMatches(a,query)),[library,query]);
+  const choices=useMemo(()=>library.assets.filter(a=>a.productId&&!a.formOf&&a.physical&&spatialAssetMatches(a,query)),[library,query]);
   const setRoom=(id,patch)=>{const current=latest.current;onChange({...current,rooms:current.rooms.map(r=>r.id===id?{...r,...patch}:r)});};
   const removeRoom=id=>{const current=latest.current;onChange({...current,rooms:current.rooms.filter(r=>r.id!==id)});if(picker===id)setPicker(null);};
   const removeProduct=(roomId,productId)=>{const current=latest.current.rooms.find(r=>r.id===roomId);if(current)setRoom(roomId,{products:current.products.filter(p=>p.productId!==productId)});};

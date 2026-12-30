@@ -1,6 +1,7 @@
 // Space characters: what a space is decides its furnishings, how many people are in it and what they do there (composition 6 —
 // space-plans.js). 사용자 2026-12-23: 객실에 교탁과 선생님이 있으면 안 되고, 침대에 누워 휴대폰을 보는 사람이 있어야 한다.
 //   node app/tests/spatial-space-characters.mjs
+import {baseAssetId} from '../web/src/domain/spatial/tile-forms.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createScene,inspectNaturalLayout,validateScene} from '../web/src/domain/spatial/scene.js';
@@ -256,7 +257,7 @@ let addedSpaces=0;
   for(const space of additions.verticals.flatMap(v=>v.spaces)){
     const template=bySpace.get(space.id);assert(template,space.id+' '+space.name+' has a template');const scene=scenes[template.id],character=scene.rooms[0].character,people=scene.objects.flatMap(o=>o.people||[]);addedSpaces++;
     assert.equal(character,space.character,space.id+' '+space.name+' keeps the character it was designed for');
-    for(const id of template.rooms[0].productIds)assert(scene.objects.some(o=>o.assetId==='product:'+id),space.id+' '+space.name+' shows '+assets['product:'+id].name);
+    for(const id of template.rooms[0].productIds)assert(scene.objects.some(o=>baseAssetId(o.assetId)==='product:'+id),space.id+' '+space.name+' shows '+assets['product:'+id].name);
     if(!PACK_PLANS[character])continue;
     assert(scene.objects.some(o=>(wornBy.get(o.assetId)?.size||9)<=3),space.id+' '+space.name+' has something of its own');
     assert(people.length>=1&&people.length<=(AUDIENCE.test(character)?CAST_MAX:3),space.id+' '+space.name+' ('+character+') keeps to its key people: '+people.length);assert(PACK_CAST[character],character+' names its key people');
