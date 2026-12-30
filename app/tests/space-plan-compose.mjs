@@ -113,3 +113,45 @@ test('놓을 3D 제품이 없어도 자동 생성은 공간만으로 조감도�
   assert.equal(r.placed, 1); assert.deepEqual(r.form.rooms.map((x) => x.products.map((q) => q.productId)), [['qm55c'], ['qm55c']], '두 공간 모두 그 공간의 제품을 둔다');
   assert.equal(typeof S.ensureComposeSpaces, 'function'); assert.equal(typeof S.ensureBirdseye, 'function'); assert.equal(typeof S.autoBirdseye, 'function');
 });
+
+// 공간 구성으로 만든 조감도의 방은 그 공간의 설계 그대로여야 한다 — 설계된 공간 전부를 한 바퀴 돌린다.
+//   2026-12-29: 다른 레포의 화면을 합친 뒤 birdseyeForm 이 방의 구성 버전을 6 → 5 로 덮어, Storyboard 에서 만든 조감도가 설계(연출 배치 · 핵심 인물)를
+//   거의 쓰지 않았다(649곳 중 278곳). 스튜디오 쪽 시험은 모두 통과해 드러나지 않았다 — 이 경로를 끝까지 돌려 템플릿 장면(scenes.json)과 견준다.
+test('공간 구성 → 조감도: 모든 공간이 그 공간의 설계(성격 · 가구 · 핵심 인물)로 만들어지고 제품이 빠지지 않는다', async (t) => {
+  const S = await service();
+  const { buildStartScene } = await import('../web/src/domain/spatial/compute.js');
+  const library = read('spatial/library.json'), scenes = read('spatial/scenes.json'), additions = read('spatial/space-additions.json');
+  const added = new Set(additions.verticals.flatMap((v) => v.spaces.map((s) => s.id)));
+  const physical = new Set(library.assets.filter((a) => a.productId && a.physical).map((a) => a.productId));
+  const designed = library.templates.filter((t) => t.scope === 'single' && t.rooms.length === 1 && !t.id.startsWith('case-'));
+  const furniture = (scene) => new Set(scene.objects.filter((o) => o.assetId.startsWith('furniture:')).map((o) => o.assetId));
+  const cast = (scene) => scene.objects.flatMap((o) => (o.people || []).map((x) => x.act)).sort().join(',');
+  const productsOf = (scene) => [...new Set(scene.objects.filter((o) => o.assetId.startsWith('product:')).map((o) => o.assetId.slice(8)))];
+  let same = 0, sameAdded = 0, sameCast = 0, shared = 0, people = 0, lowest = { share: 1, name: '' }; const lost = [];
+  for (const template of designed) {
+    const own = scenes[template.id], room = template.rooms[0], products = productsOf(own).filter((id) => physical.has(id));
+    const p = { id: 'p1', customer: 'A', title: 'A', ind: template.industry, ctx: { products, solutions: [], cases: [] },
+      // 사람이 정한 구성(auto:false)으로 — 자동 구성의 제품 보정(repairDssRooms)이 고르는 것은 이 시험이 보는 것이 아니다
+      spacePlan: plan({ auto: false, vertical: { id: 'x', name: 'x', group: template.industry }, spaces: [{ id: room.key, name: room.name, kind: 'lounge', note: '', products }] }) };
+    const { form } = S.birdseyeForm(p, library, { allowEmpty: true });
+    const { scene, dropped } = buildStartScene(form, library, 'sb-p1');
+    assert.deepEqual(dropped, [], room.name + ': 구성의 제품이 모두 놓인다');
+    assert.deepEqual(productsOf(scene).sort(), [...products].sort(), room.name + ': 장면의 제품 = 구성의 제품');
+    const made = scene.rooms[0], mine = furniture(scene), theirs = furniture(own);
+    if (made.character === own.rooms[0].character) { same++; if (added.has(room.key)) sameAdded++; } else lost.push(`${room.name}: ${own.rooms[0].character} → ${made.character}`);
+    if (cast(scene) === cast(own)) sameCast++;
+    const share = theirs.size ? [...theirs].filter((id) => mine.has(id)).length / theirs.size : 1;
+    shared += share; if (share < lowest.share) lowest = { share, name: room.name };
+    people += scene.objects.reduce((n, o) => n + (o.people?.length || 0), 0);
+  }
+  const n = designed.length;
+  t.diagnostic(`설계의 성격 그대로 ${same}/${n} · 더한 공간 ${sameAdded}/${added.size} · 같은 가구 ${(shared / n * 100).toFixed(1)}%(가장 낮은 곳 ${lowest.name} ${(lowest.share * 100).toFixed(0)}%) · 같은 인물 연출 ${sameCast}/${n} · 방마다 ${(people / n).toFixed(1)}명`);
+  assert(n >= 649, '설계된 공간: ' + n);
+  assert(same >= n - 2, `설계의 성격 그대로 ${same}/${n} — 달라진 곳: ${lost.slice(0, 8).join(' | ')}`);
+  assert.equal(sameAdded, added.size, '더한 공간은 이름만으로 모두 그 설계가 된다');
+  // 평균만 보면 몇 곳이 통째로 다른 설계로 바뀌어도 가려진다(좌석 수를 정해 줘 기본 회의실이 된 상담실 11곳) — 가장 다른 방 하나도 본다
+  assert(lowest.share >= 0.7, `설계와 가구가 가장 다른 방: ${lowest.name} ${(lowest.share * 100).toFixed(0)}%`);
+  assert(shared / n >= 0.97, '템플릿과 같은 가구 ' + (shared / n * 100).toFixed(1) + '%');
+  assert(sameCast >= n - 5, `템플릿과 같은 인물 연출 ${sameCast}/${n}`);
+  assert(people / n <= 3, '핵심 인물만 — 방마다 평균 ' + (people / n).toFixed(1) + '명');
+});

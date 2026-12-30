@@ -353,7 +353,9 @@ export function birdseyeForm(p, library, { allowEmpty = false, templateMatches =
     if (source) Object.assign(room, { sourceTemplateId: source.id, templateCandidates, spaceProfile: source.rooms[0].spaceProfile });
     const note = String(s.note || "").trim().slice(0, 100);
     const context = { customer: p.customer };
-    const purpose = designed ? prepareInteriorRoom({ ...room, ...note ? { customPurpose: note } : {} }, industry, library, context) : { ...room, ...roomPurpose(source ? { ...room, kindEdited: true } : { ...s, name, kind }, industry, library, context) };
+    // roomPurpose 는 구성 5 와 용도의 기본 좌석 수를 돌려준다. 구성 6 이어야 이름으로 그 공간의 설계(연출 배치 · 핵심 인물)를 찾고,
+    // 좌석 수를 정해 주면 그 수를 못 채우는 설계(상담실 · 접견실 …)가 기본 회의실로 바뀐다 — 구성은 6, 좌석은 설계에 맡긴다
+    const purpose = designed ? prepareInteriorRoom({ ...room, ...note ? { customPurpose: note } : {} }, industry, library, context) : { ...room, ...roomPurpose(source ? { ...room, kindEdited: true } : { ...s, name, kind }, industry, library, context), ...namedRoomComposition(), capacity: room.capacity };
     const products = s.products.filter((id) => {
       if (assets.get(id)?.physical) return true;
       skipped.add(id);
